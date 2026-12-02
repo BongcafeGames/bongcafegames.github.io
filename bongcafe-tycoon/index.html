@@ -1775,7 +1775,7 @@ function styHide(){['.cr','.wt','.ttl','.wan','.rv'].forEach(k=>sQ(k).style.disp
 function styBg(k,fx){const b=sQ('.bg');b.className='bg '+(fx||'');b.style.background=k==='black'?'#000':'center/cover url('+SIMG('배경_'+k)+')';}
 function styChars(list,sp){const c=sQ('.chs');c.innerHTML='';sQ('.all').style.display='none';if(sty.cg)return;
  (list||[]).forEach(n=>{const u=styFace(n);if(!u)return;const d=document.createElement('div');d.className='ch'+(n===sp?' sp':'');d.innerHTML='<img src="'+u+'" alt="">';c.appendChild(d);});}
-function styAll(){if(sty.cg){sQ('.chs').innerHTML='';return;}const a=sQ('.all');a.innerHTML=CAFE_CREW.map(c=>'<img src="'+styFace(c[0])+'" alt="">').join('');a.style.display='flex';sQ('.chs').innerHTML='';}
+function styAll(){sQ('.chs').innerHTML='';sQ('.all').style.display='none';}  /* 선이 2026-12-02: '모두' 장면 스탠딩 격자 뺌(배경+대사만) */
 function styType(t){const s=sty;clearInterval(s.typing);const el=sQ('.tx');let k=0;el.textContent='';s.typing=setInterval(()=>{el.textContent=t.slice(0,++k);if(k>=t.length){clearInterval(s.typing);s.typing=null;if(s.auto)s.at=setTimeout(styNext,1400);}},28);}
 function styStep(){const s=sty,L=s.L;if(s.i>=L.length)return styNextSeq();const t=L[s.i];styHide();
  if(t[0]==='bg'){s.cg=false;styBg(t[1],t[2]);s.i++;return styStep();}
