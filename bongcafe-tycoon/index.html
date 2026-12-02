@@ -1768,7 +1768,9 @@ function styNextSeq(){const s=sty;if(!s)return;clearTimeout(s.at);s.crT.forEach(
  if(s.kind==='W'){s.L=[];for(let k=1;SIMG('웹툰_'+s.who+'_'+k);k++)s.L.push(SIMG('웹툰_'+s.who+'_'+k));if(!s.L.length)return styNextSeq();sQ('.box').style.display='none';sQ('.wt').style.display='block';styWt();return;}
  if(s.kind==='R'){styReveal(s.who);return;}
  s.L=STORY[s.kind];styBg('black');styStep();}
-function styEndSeq(){if(!sty)return;styNextSeq();}
+function styEndSeq(){const s=sty;if(!s)return;if(s.cr){styCrEnd();return;}
+ /* 선이 2026-12-02: 엔딩에서 건너뛰기 → 크레딧부터(크레딧은 꼭 보이게) */
+ if(s.kind==='E'&&s.L){const k=s.L.findIndex(t=>t[0]==='credits');if(k>=s.i){clearInterval(s.typing);s.typing=null;clearTimeout(s.at);s.i=k;styStep();return;}}styNextSeq();}
 function styHide(){['.cr','.wt','.ttl','.wan','.rv'].forEach(k=>sQ(k).style.display='none');sQ('.box').style.display='block';sQ('.chs').innerHTML='';sQ('.all').style.display='none';}
 function styBg(k,fx){const b=sQ('.bg');b.className='bg '+(fx||'');b.style.background=k==='black'?'#000':'center/cover url('+SIMG('배경_'+k)+')';}
 function styChars(list,sp){const c=sQ('.chs');c.innerHTML='';sQ('.all').style.display='none';if(sty.cg)return;
@@ -1791,7 +1793,7 @@ function styStep(){const s=sty,L=s.L;if(s.i>=L.length)return styNextSeq();const 
 function styNext(){const s=sty;if(!s)return;clearTimeout(s.at);
  if(s.kind==='R')return styNextSeq();
  if(s.kind==='W'){s.i++;if(s.i>=s.L.length)return styNextSeq();return styWt();}
- if(s.cr){styCrEnd();return;}
+ if(s.cr)return;/* 크레딧 중 화면 탭은 무시(건너뛰기 버튼만) */
  if(s.typing){clearInterval(s.typing);s.typing=null;const t=s.L[s.i-1];sQ('.tx').textContent=t[0]==='n'?t[1]:t[2];return;}
  styStep();}
 function styWt(){const s=sty,im=sQ('.wti');im.style.animation='none';void im.offsetWidth;im.style.animation='';im.src=s.L[s.i];sQ('.wtbg').style.backgroundImage='url('+s.L[s.i]+')';sQ('.wtc').textContent=s.who+'  '+(s.i+1)+' / '+s.L.length;}
@@ -1800,7 +1802,7 @@ function styCr(){const s=sty;s.cr=true;sQ('.box').style.display='none';sQ('.chs'
  sQ('.crp').innerHTML=P.map((p,k)=>'<div class="pol" style="transform:rotate('+((k%2?1:-1)*(1.5+k%3))+'deg)"><img src="'+SIMG('크레딧_'+p[0])+'" alt=""><p>'+p[1]+'</p></div>').join('');
  const crs=sQ('.crs');crs.innerHTML=STORY.CR.map(r=>r[0]==='r'?'<div class="r"><i>'+r[1]+'</i>'+r[2]+'</div>':'<div class="'+r[0]+'">'+r[1]+'</div>').join('');
  crs.style.transition='none';crs.style.transform='translateY(0)';void crs.offsetWidth;const h=crs.offsetHeight;crs.style.transition='transform '+total+'ms linear';crs.style.transform='translateY(-'+(h+720-260)+'px)';
- const pols=[...document.querySelectorAll('#styS .pol')];pols.forEach((el,k)=>s.crT.push(setTimeout(()=>{pols.forEach(x=>x.classList.remove('on'));el.classList.add('on');},k*per+200)));
+ const pols=[...document.querySelectorAll('#styS .pol')];pols.forEach((el,k)=>s.crT.push(setTimeout(()=>{pols.forEach(x=>x.classList.remove('on'));el.classList.add('on');},k*per)));
  s.crT.push(setTimeout(styCrEnd,total+1500));}
 function styCrEnd(){const s=sty;if(!s)return;s.crT.forEach(clearTimeout);s.crT=[];s.cr=false;sQ('.cr').style.display='none';styStep();}
 /* 등장 화면: 스탠딩 오른쪽 · 등급 왼쪽 위 · 이름 왼쪽 중하단 · 대사 아래 전체 */
