@@ -105,13 +105,14 @@ td .pb{display:inline-block;height:8px;border-radius:0 4px 4px 0;vertical-align:
 
 <script>
 /* ===== 설정 ===== */
-const ADM_H='78d85040efebf0c623c113bab3f4b93cce871bcb0d6514630c9f68e9f71ca683'; // 고르도 관리자 코드 해시
+const ADM_H='78d85040efebf0c623c113bab3f4b93cce871bcb0d6514630c9f68e9f71ca683'; // 고르도 관리자 코드 해시(옛 Firebase 비번 옮길 때 1회만)
+const MASTER_H='d3053f0e08665a1afd596e01c36823a551bd9f4ad87b62b455898868edc91774'; // 마스터 코드 해시(입장)
 const DB='https://bongranking-default-rtdb.asia-southeast1.firebasedatabase.app';
 const FB_KEY='AIzaSyAaRlEJdWgzRlrG6DuGxV96jFbCgUs4OYY';                         // Firebase 웹 API 키 (비어 있으면 로그인 없이 읽기 시도)
 const FB_MAIL='admin@bongcafegames.app';  // 관리자 계정 이메일(Firebase Authentication)
 const GAMES={cafe:{nm:'☕ 봉다방',base:''},g2:{nm:'⛏ 고르도2',base:'/g2'}};
 const MAXR=14*864e5;                     // 최대 14일
-const ADM_K='bcg-admin-ok';
+const ADM_K='bcg-master-ok';
 const DEMO=/[?&]demo/.test(location.search);
 
 /* 어두운 화면용 범주 색(검증된 8색, 순서 고정) + 순서형(회사 레벨·직원 수) 파랑 단계 */
@@ -129,23 +130,27 @@ const fmtT=(ms,step)=>{const d=new Date(ms);const day=`${d.getMonth()+1}/${d.get
 let ST={game:'cafe',field:'all',mode:'cum',from:0,to:0,off:new Set()},ROWS={},TOKEN='',PW='';
 
 /* ===== 잠금 ===== */
-async function tryCode(v){if(await sha(v)!==ADM_H)return false;PW=v;try{sessionStorage.setItem(ADM_K,v);}catch(e){}return true;}
+async function tryCode(v){const t=String(v).toUpperCase().replace(/[^0-9A-Z]/g,'');if(t.length===12)v=t.match(/.{4}/g).join('-');if(await sha(v)!==MASTER_H)return false;PW=v;try{sessionStorage.setItem(ADM_K,v);}catch(e){}return true;}
 $('go').onclick=async()=>{const v=$('code').value.trim();if(await tryCode(v)){$('gate').classList.add('hid');start();}else{$('gerr').textContent='코드가 달라요';$('code').select();}};
 $('code').onkeydown=e=>{if(e.key==='Enter')$('go').click();};
 
 /* ===== Firebase 로그인(관리자만 /s 목록을 읽을 수 있게) ===== */
-async function fbPass(){return (await sha('bcg-admin|'+PW)).slice(0,24);}
+async function fbPass(){return (await sha('bcg-master|'+PW)).slice(0,24);}
+const askOld=()=>new Promise(res=>{$('app').classList.add('hid');$('gate').classList.remove('hid');$('code').value='';$('code').placeholder='관리자 코드';$('gerr').textContent='';$('code').focus();
+  $('go').onclick=async()=>{const v=$('code').value.trim();if(await sha(v)!==ADM_H){$('gerr').textContent='코드가 달라요';return;}$('gate').classList.add('hid');$('app').classList.remove('hid');res(v);};});
 async function fbLogin(){
   if(!FB_KEY)return '';
   const pw=await fbPass(),u='https://identitytoolkit.googleapis.com/v1/accounts:';
   const post=(k,b)=>fetch(u+k+'?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
   let j=await post('signInWithPassword',{email:FB_MAIL,password:pw,returnSecureToken:true});
-  if(j.error&&/EMAIL_NOT_FOUND|INVALID_LOGIN_CREDENTIALS/.test(j.error.message))j=await post('signUp',{email:FB_MAIL,password:pw,returnSecureToken:true});
+  if(j.error&&/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD/.test(j.error.message)){ // 처음 1회: 옛 비번(관리자 코드)으로 들어가 비번만 바꿈 → 같은 계정·UID 유지
+    const old=await askOld(),opw=(await sha('bcg-admin|'+old)).slice(0,24);
+    j=await post('signInWithPassword',{email:FB_MAIL,password:opw,returnSecureToken:true});
+    if(!j.error)j=await post('update',{idToken:j.idToken,password:pw,returnSecureToken:true});}
   if(j.error)throw new Error('로그인 실패: '+j.error.message);
-  window.ADMIN_UID=j.localId;console.log('관리자 UID',j.localId);
+  window.ADMIN_UID=j.localId;
   return j.idToken;
 }
-
 /* ===== 데이터 읽기: 목록(shallow) → 각 세이브의 작은 칸(t,v,co,w,n)만, d(세이브 전체)는 안 받음 ===== */
 async function fetchGame(g){
   if(DEMO)return fakeRows(g);
