@@ -859,7 +859,7 @@ const NPC_Q={한모카:'어서 오세요! 오늘도 맛있는 하루 되세요~'
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.0.1';
+const APPVER='v1.0.2';
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -4043,7 +4043,10 @@ setTimeout(()=>{try{if(S&&S.weq&&!S.xuV1){S.xuV1=1;xuW();save();}}catch(e){}},30
 /* --- 🏆 랭킹 직원 자랑(선이 2026-12-08): 직접 고른 4명(S.shw = 얼굴 번호). 랭킹 기록에 같이 보내서 모든 줄에 보임, 누르면 가로 카드(스탠딩) */
 const RS_N=4;
 const rsNm=f=>(FIXNM&&FIXNM[f])||(typeof isNpc==='function'&&isNpc(f)&&npcOf(f)?npcOf(f).n:'')||wNm(S.wimg.indexOf(f))||'';
-function rsData(){try{const L=(S.shw||[]).filter(f=>S.wimg.includes(f)).slice(0,RS_N);return L.map(f=>{const i=S.wimg.indexOf(f),o=eqOf(f),e={},on=xOn(f),nm=rsNm(f);
+/* 선이 2026-12-08: 첫 칸은 무조건 사장, 나머지 3칸만 고름 */
+const rsBoss=()=>{const b=bossI();return b>=0?S.wimg[b]:null;};
+function rsList(){const b=rsBoss(),L=(S.shw||[]).filter(f=>S.wimg.includes(f)&&f!==b).slice(0,RS_N-1);return b==null?L:[b,...L];}
+function rsData(){try{const L=rsList();return L.map(f=>{const i=S.wimg.indexOf(f),o=eqOf(f),e={},on=xOn(f),nm=rsNm(f);
  for(const [k] of EQO){const q=eqById(o[k]);if(q)e[k]=[q.g,q.p||0,q.set?(q.sk||'luck'):0];}
  const r={f,nm,g:S.ws[i],s:stOf(i),l:lvO(f).l,e};if(on.includes('u')){const g=xgO('u');r.x=[g.st,g.p];}const yk=on.find(k=>k!=='u');if(yk){const g=xgO(yk);r.y=[g.st,g.p,yk];}return r;});}catch(e){return [];}}
 const rsGc=g=>(GRADE[g]||GRADE.D||{c:'#9aa3a0'}).c;
@@ -4056,12 +4059,12 @@ let rsFrOk=0;function rsFr(){if(rsFrOk)return;rsFrOk=1;const ds=document.documen
 function rsCard(o){rsFr();const nm=String(o.nm||''),st=IMG['_스토리_인물_'+nm],fc=(o.g==='EX'&&IMG['_카드테두리_EX'])?' gEX':(o.g==='EX+'&&IMG['_카드테두리_EX+'])?' gEXp':'';return `<div class="shc${fc}" style="--gc:${rsGc(o.g)}"><div class="shl${st?' st':''}"><img src="${st||rsFace(o.f)}" alt=""><b class="shg">${escH(String(o.g||''))}</b></div><div class="shr"><div class="shn"><b>${escH(nm)}</b><span class="shv">Lv.${o.l|0}</span></div><div class="shs">${stars(Math.min(STAR_MAX,o.s|0),1)}</div><div class="sheq">${EQO.map(([k])=>rsCell(k,(o.e||{})[k])).join('')}${rsXCell('u',o.x)}${rsXCell(o.y?String(o.y[2]):'',o.y)}</div></div></div>`;}
 function rsOpen(who,k){const L=RS_V[who];if(!L||!L[k])return;const nk=who==='me'?S.nick:((rkData&&rkData[who])||{}).n;
  modal(`<h2>🪪 ${escH(nk||'')}</h2>${rsCard(L[k])}${L.length>1?`<div class="shdots">${L.map((x,j)=>`<span class="${j===k?'on':''}" onclick="rsOpen('${who}',${j})"><img src="${rsFace(x.f)}"></span>`).join('')}</div>`:''}`,[['닫기']]);}
-function rsMine(){const L=(S.shw||[]).filter(f=>S.wimg.includes(f));return `<div class="shmy">${[0,1,2,3].map(k=>{const f=L[k];if(f==null)return `<button class="shf add" onclick="rsPick()">+</button>`;const i=S.wimg.indexOf(f);return `<button class="shf" style="--gc:${rsGc(S.ws[i])}" onclick="rsPick()"><img src="${rsFace(f)}" alt=""><b>${S.ws[i]}</b><i>${'★'.repeat(stOf(i))}</i></button>`;}).join('')}</div>`;}
+function rsMine(){const L=rsList(),b=rsBoss();return `<div class="shmy">${[0,1,2,3].map(k=>{const f=L[k];if(f==null)return `<button class="shf add" onclick="rsPick()">+</button>`;const i=S.wimg.indexOf(f);return `<button class="shf${f===b?' boss':''}" style="--gc:${rsGc(S.ws[i])}" onclick="rsPick()"><img src="${rsFace(f)}" alt=""><b>${S.ws[i]}</b><i>${'★'.repeat(stOf(i))}</i></button>`;}).join('')}</div>`;}
 let rsSel=null;
-function rsPick(){if(!rsSel)rsSel=(S.shw||[]).filter(f=>S.wimg.includes(f));const G=GORD,idx=S.wimg.map((f,i)=>i).sort((a,b)=>G.indexOf(S.ws[a])-G.indexOf(S.ws[b])||stOf(b)-stOf(a));
- modal(`<h2>🏆 ${rsSel.length} / ${RS_N}</h2><div class="shpk">${idx.map(i=>{const f=S.wimg[i],n=rsSel.indexOf(f);return `<button class="shf${n>=0?' sel':''}" style="--gc:${rsGc(S.ws[i])}" onclick="rsTog(${f})"><img src="${rsFace(f)}" alt=""><b>${S.ws[i]}</b><i>${'★'.repeat(stOf(i))}</i>${n>=0?`<u>${n+1}</u>`:''}</button>`;}).join('')}</div>`,
- [['확인',()=>{S.shw=rsSel.slice(0,RS_N);rsSel=null;save();R();try{rkSend(1);}catch(e){}},'pri'],['닫기',()=>{rsSel=null;}]]);}
-function rsTog(f){const n=rsSel.indexOf(f);if(n>=0)rsSel.splice(n,1);else if(rsSel.length<RS_N)rsSel.push(f);else return;rsPick();}
+function rsPick(){const b=rsBoss();if(!rsSel)rsSel=(S.shw||[]).filter(f=>S.wimg.includes(f)&&f!==b).slice(0,RS_N-1);const G=GORD,idx=S.wimg.map((f,i)=>i).filter(i=>S.wimg[i]!==b).sort((a,b)=>G.indexOf(S.ws[a])-G.indexOf(S.ws[b])||stOf(b)-stOf(a));
+ modal(`<h2>🏆 ${rsSel.length} / ${RS_N-1}</h2><div class="shpk">${idx.map(i=>{const f=S.wimg[i],n=rsSel.indexOf(f);return `<button class="shf${n>=0?' sel':''}" style="--gc:${rsGc(S.ws[i])}" onclick="rsTog(${f})"><img src="${rsFace(f)}" alt=""><b>${S.ws[i]}</b><i>${'★'.repeat(stOf(i))}</i>${n>=0?`<u>${n+1}</u>`:''}</button>`;}).join('')}</div>`,
+ [['확인',()=>{S.shw=rsSel.slice(0,RS_N-1);rsSel=null;save();R();try{rkSend(1);}catch(e){}},'pri'],['닫기',()=>{rsSel=null;}]]);}
+function rsTog(f){const n=rsSel.indexOf(f);if(n>=0)rsSel.splice(n,1);else if(rsSel.length<RS_N-1)rsSel.push(f);else return;rsPick();}
 (()=>{const st=document.createElement('style');st.textContent=`
 .shrw,.shmy{display:flex;gap:6px;margin-top:5px}.shmy{margin:8px 0 2px}
 .shf{position:relative;width:40px;height:40px;padding:0;border-radius:9px;border:2px solid var(--gc,#5a6461);background:#1a1f1e;overflow:hidden;cursor:pointer;flex:none;color:inherit;font:inherit}
@@ -4069,7 +4072,7 @@ function rsTog(f){const n=rsSel.indexOf(f);if(n>=0)rsSel.splice(n,1);else if(rsS
 .shf img{width:100%;height:100%;object-fit:cover;display:block}
 .shf b{position:absolute;left:0;top:0;font-size:9px;line-height:1;padding:2px 3px;background:var(--gc);color:#111;border-bottom-right-radius:6px;font-weight:900}
 .shf i{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:7.5px;line-height:9px;color:#ffd84a;background:linear-gradient(transparent,rgba(0,0,0,.85));text-align:center;letter-spacing:-1px}
-.shf u{position:absolute;right:2px;top:2px;text-decoration:none;background:#ffd84a;color:#111;font-weight:900;font-size:11px;width:16px;height:16px;border-radius:50%;line-height:16px;text-align:center}
+.shf.boss::before{content:'👑';position:absolute;right:1px;top:-1px;font-size:13px;z-index:2;filter:drop-shadow(0 1px 1px #000)}.shf u{position:absolute;right:2px;top:2px;text-decoration:none;background:#ffd84a;color:#111;font-weight:900;font-size:11px;width:16px;height:16px;border-radius:50%;line-height:16px;text-align:center}
 .shpk{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:7px;max-height:56vh;overflow:auto;padding:2px}.shpk .shf{width:100%;height:auto;aspect-ratio:1}.shpk .shf:not(.sel){opacity:.55}
 .shc{position:relative;display:flex;flex-direction:row;gap:12px;align-items:stretch;background:linear-gradient(100deg,color-mix(in srgb,var(--gc) 22%,#141817),#141817 60%);border:2px solid var(--gc);border-radius:14px;padding:10px;box-shadow:0 0 18px color-mix(in srgb,var(--gc) 35%,transparent)}
 .shl{position:relative;width:132px;flex:none;border-radius:10px;overflow:hidden;background:#0d1110}
