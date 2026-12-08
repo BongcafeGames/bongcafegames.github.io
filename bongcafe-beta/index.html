@@ -846,7 +846,12 @@ const NPC_DEF=[
  {n:'미캉',en:'MIKAN',job:'엉뚱한 배달원',sp:'인간·여',e:'🛵',img:'_npc_미캉',card:'_npc카드_미캉',home:'d',cap:3,bg:'#4a3a6b'},
  {n:'한다온',en:'HAN DAON',job:'티 마스터',sp:'인간·여',e:'🍵',img:'_npc_한다온',card:'_npc카드_한다온',home:'m',cap:4,bg:'#6b5320'},
  {n:'레이카',en:'REIKA',job:'츤데레 메이드',sp:'인간·여',e:'🎀',img:'_npc_레이카',card:'_npc카드_레이카',home:'s',cap:4,bg:'#6b5320'},
- {n:'미즈키',en:'MIZUKI',job:'블랙기업 사무직',sp:'인간 · 여',e:'📁',img:'_npc_미즈키',card:'_npc카드_미즈키',home:'m',cap:5,bg:'#2c4a6b',lock:1}];
+ {n:'미즈키',en:'MIZUKI',job:'블랙기업 사무직',sp:'인간 · 여',e:'📁',img:'_npc_미즈키',card:'_npc카드_미즈키',home:'m',cap:5,bg:'#2c4a6b',lock:1},
+ {n:'도준호',en:'DO JUNHO',job:'고르도컴퍼니 신입 사원',sp:'인간 · 남',e:'🏭',img:'_npc_도준호',card:'_npc카드_도준호',home:'m',cap:5,bg:'#3a3f4a',lock:1,at:'고르도컴퍼니'},
+ {n:'권정우',en:'KWON JEONGWOO',job:'락포드 홀딩스 기획실장',sp:'인간 · 남',e:'🏙️',img:'_npc_권정우',card:'_npc카드_권정우',home:'g',cap:5,bg:'#1f2a3a',lock:1,at:'락포드 홀딩스'},
+ {n:'서이안',en:'SEO IAN',job:'락포드 홀딩스 비서실장',sp:'인간 · 여',e:'🏙️',img:'_npc_서이안',card:'_npc카드_서이안',home:'s',cap:5,bg:'#2a1f3a',lock:1,at:'락포드 홀딩스'},
+ {n:'한봄이',en:'HAN BOMI',job:'샌디쇼어 웍스 농장 일꾼',sp:'인간 · 여',e:'🌾',img:'_npc_한봄이',card:'_npc카드_한봄이',home:'p',cap:5,bg:'#4a3a22',lock:1,at:'샌디쇼어 웍스'},
+ {n:'마석진',en:'MA SEOKJIN',job:'샌디쇼어 웍스 현장 반장',sp:'인간 · 남',e:'🌾',img:'_npc_마석진',card:'_npc카드_마석진',home:'d',cap:5,bg:'#3a3222',lock:1,at:'샌디쇼어 웍스'}];
 /* NPC 카드 뒷면 한마디 */
 const NPC_Q={한모카:'어서 오세요! 오늘도 맛있는 하루 되세요~',냥초코:'냥… 아니, 주문하시겠어요?',도우진:'케이크는 기다림이 반이에요',백구:'불 조절은 저한테 맡기세요!',서장부:'장부는 1원도 틀리지 않아요',토비안:'일정 정리는 끝났습니다, 사장님',
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
@@ -1944,7 +1949,7 @@ function lvO(f){if(!S.lvd)S.lvd={};let o=S.lvd[f];if(!o||!Array.isArray(o.t)){co
 const lvOf=i=>lvO(S.wimg[i]).l, roleTr=r=>ROLE_TR[r||'m']||ROLE_TR.m;
 const TR_CAP0=80,TR_GROW=30,EQ_TP=20.5,TRM=5;/* 장비 S+ +10 한 칸 = +10.25, 4칸 +41(S+ 기본 39~42라 늘 80). 기본+장비 80까지, 성장 +30 → 110 */
 const eqTf=f=>{const o=eqOf(f);let v=0;for(const [s] of EQS)v+=eqVal(eqById(o[s]));return v*EQ_TP;};
-const trV=(f,k)=>{const o=lvO(f);return Math.min(TR_MAX+20,Math.min(TR_CAP0,(o.t[k]||0)+eqTf(f))+((o.g&&o.g[k])||0)+xTr(f,k));}, trArr=f=>TR_N.map((n,k)=>Math.round(trV(f,k)));
+const trV=(f,k)=>{const o=lvO(f);return Math.min(TR_CAP0,(o.t[k]||0)+eqTf(f))+((o.g&&o.g[k])||0)+xTr(f,k);}, trArr=f=>TR_N.map((n,k)=>Math.round(trV(f,k)));
 const trInc=l=>Math.floor((l-1)*TR_GROW/(LV_MAX-1))-Math.floor((l-2)*TR_GROW/(LV_MAX-1));
 function trGrow(o,k){if(!Array.isArray(o.g))o.g=[0,0,0,0,0,0];o.g[k]+=trInc(o.l);}
 function trReplay(o,r){o.g=[0,0,0,0,0,0];const k=roleTr(r)[0];for(let l=2;l<=o.l;l++)o.g[k]+=trInc(l);}
@@ -2044,7 +2049,7 @@ function hexSvg(v,lb,o){o=o||{};const s=o.s||150,W=s*1.1,H=s*1.12,cx=W/2,cy=H/2,
  const poly=r=>[0,1,2,3,4,5].map(k=>pt(k,r).map(z=>z.toFixed(1)).join(',')).join(' ');let g='';
  for(const q of [.25,.5,.75,1])g+=`<polygon points="${poly(R*q)}" fill="${q===1?(dk?'#1b2024':'#fff8ec'):'none'}" stroke="${dk?'#39424a':'#d9c4a4'}" stroke-width="1"/>`;
  for(let k=0;k<6;k++){const p=pt(k,R);g+=`<line x1="${cx}" y1="${cy}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" stroke="${dk?'#39424a':'#d9c4a4'}" stroke-width="1"/>`;}
- g+=`<polygon points="${v.map((x,k)=>pt(k,R*Math.max(.04,Math.min(1,x/TR_MAX))).map(z=>z.toFixed(1)).join(',')).join(' ')}" fill="${col}" fill-opacity=".45" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`;
+ g+=`<polygon points="${v.map((x,k)=>pt(k,R*Math.max(.04,Math.min(1,x/Math.max(TR_MAX,...v)))).map(z=>z.toFixed(1)).join(',')).join(' ')}" fill="${col}" fill-opacity=".45" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`;
  for(let k=0;k<6;k++){const p=pt(k,RL-s*.03),hi=o.hi&&o.hi.includes(k);g+=`<text x="${p[0].toFixed(1)}" y="${(p[1]-s*.01).toFixed(1)}" text-anchor="middle" font-size="${(s*.075).toFixed(1)}" font-weight="${hi?900:700}" fill="${hi?(dk?'#ffd45a':'#b8742c'):(dk?'#cfd6dc':'#5a3b26')}">${lb[k]}</text>`;}
  return `<svg class="hexg" viewBox="0 0 ${W.toFixed(1)} ${H.toFixed(1)}" width="${(o.w||s)*1.1}" height="${((o.w||s)*1.12).toFixed(1)}" aria-label="특성 그래프">${g}</svg>`;}
 /* 21명 개인 조리도구질 프레임: 얼굴 번호(0부터) → 시트 이름. 2폼(나졸려2·이개모_2·앵무새 둘)은 1폼 그림. 기본 독수리 사장은 아아멘 */
@@ -3735,8 +3740,26 @@ const XTI=(z)=>IMG['_전용티켓']?`<img src="${IMG['_전용티켓']}" alt="" s
 const xgGCard=()=>`<div class="card"><h3>${XTI(22)} 전용장비 뽑기 <span class="tag g">${XTI()} ${F(S.xtk||0)}장</span><span class="tag">${Object.keys(S.xg||{}).length} / ${XG.length}</span></h3><div class="gban q" style="background:radial-gradient(ellipse at 50% 125%,#c9f1ff 0,#47a8ff 34%,#16306b 74%,#0a1430)"><i class="ray"></i>${['🐵','🦅','🤵','🦊','🐢'].map((e,k)=>`<span class="bq" style="--i:${k-2};--ec:${XQ_COL[k+1]}"><em>${e}</em></span>`).join('')}<div class="gbt"><b>전용장비 뽑기</b></div><i class="sp a">✦</i><i class="sp b">✦</i><i class="sp c">✧</i></div>
  <div class="row" style="margin-top:8px"><button class="btn pri ${(S.xtk||0)<1?'no':''}" data-a="xgPull" data-x="1">${XTI()} 1회<small>${XTI(14)} 1장</small></button><button class="btn pri ${(S.xtk||0)<10?'no':''}" data-a="xgPull" data-x="10">${XTI()} 10회<small>${XTI(14)} 10장</small></button><button class="btn" data-a="xgPrev">👀 미리보기</button></div></div>`;
 /* ✨ 어트렉션 뽑기(선이 2026-12-07: 상점에 추가, 기능은 막아 둠 — 후원 캐릭터가 들어오면 열림) */
-const attrCard=()=>`<div class="card" style="opacity:.92"><h3>✨ 어트렉션 뽑기 <span class="tag">🔒</span></h3><div class="gban" style="background:radial-gradient(ellipse at 50% 125%,#ffd1f0 0,#b45cff 36%,#2a1450 76%,#120a22);filter:grayscale(.35)"><i class="ray"></i>${['👮','🚑','🔧','🍝','⛏️'].map((e,k)=>`<span class="bq" style="--i:${k-2};--ec:#d9a6ff"><em style="filter:brightness(0) invert(.85)">${e}</em></span>`).join('')}<div class="gbt"><b>어트렉션 뽑기</b><small>COMING SOON</small></div></div>
- <div class="row" style="margin-top:8px"><button class="btn no" disabled>🔒 1회</button><button class="btn no" disabled>🔒 10회</button></div></div>`;
+const AT_W={npc:85,crew:2,an:12,ac:1},AT_C=2;/* 확률(선이 2026-12-08): 일반 NPC 85% · 정식 직원 2% · 어트렉션 NPC 12% · 어트렉션 직원 1%(후원 캐릭터 준비 중, 없으면 나머지에 비례로 나눔) */
+const AT_IDS=()=>NPC_IDS.filter(f=>npcOf(f).at),AT_CREW=()=>[];
+const ATI=z=>IMG['_어트렉션명함']?`<img src="${IMG['_어트렉션명함']}" alt="" style="width:${z||18}px;height:${z||18}px;vertical-align:-0.2em;object-fit:contain">`:'✨';
+function atCats(){const N=POOLF.filter(f=>isNpc(f)&&!npcOf(f).lock),C=POOLF.filter(f=>!isNpc(f)),A=AT_IDS(),X=AT_CREW();
+ const L=[['npc',N],['crew',C],['an',A],['ac',X]].filter(([k,l])=>l.length),T=L.reduce((t,[k])=>t+AT_W[k],0);return L.map(([k,l])=>[k,l,AT_W[k]/T*100]);}
+let ATP=0;
+{const _w=scWPick;scWPick=function(pool){if(!ATP)return _w(pool);const room=scRoom(),own=S.wimg,ok=f=>room||own.includes(f);
+ const L=atCats().map(([k,l,p])=>[k,l.filter(ok),p]).filter(x=>x[1].length);if(!L.length)return _w(pool);const T=L.reduce((t,x)=>t+x[2],0);let r=Math.random()*T;
+ for(const [k,l,p] of L){r-=p;if(r<0){if(k==='npc'){const w=l.map(f=>SC_NPC_W[npcOf(f).cap]||3),ws=w.reduce((a,b)=>a+b,0);let q=Math.random()*ws;for(let j=0;j<l.length;j++){q-=w[j];if(q<0)return l[j];}}return l[Math.floor(Math.random()*l.length)];}}
+ const z=L[L.length-1][1];return z[z.length-1];};}
+ACT.atPull=x=>{const n=+x===10?10:1;if((S.atk||0)<n){toast('✨ 어트렉션 명함이 '+(n-(S.atk||0))+'장 모자라요');return 'skip';}S.atk-=n;S.atN=(S.atN||0)+n;let out;ATP=1;try{out=scoutPull(n);}finally{ATP=0;}save();R();scoutShow(out,n);return 'skip';};
+ACT.atBuy=()=>{const mx=Math.floor((S.tk||0)/AT_C);if(mx<1){toast('📇 명함이 '+AT_C+'장 있어야 바꿀 수 있어요');return 'skip';}
+ qtyBuy(ATI(34),'어트렉션 명함',0,mx,k=>{if((S.tk||0)<k*AT_C)return;S.tk-=k*AT_C;S.atk=(S.atk||0)+k;save();R();toast('✨ 어트렉션 명함 +'+k+' (📇 −'+k*AT_C+')');});
+ setTimeout(()=>{const c=$('qC'),r=$('qR');if(!c||!r)return;const up=()=>{c.textContent='📇 '+F((+r.value||1)*AT_C)+'장';};up();r.addEventListener('input',up);document.querySelectorAll('#qM,#qP').forEach(b=>b.addEventListener('click',()=>setTimeout(up,0)));},30);return 'skip';};
+ACT.atPrev=()=>{const C=atCats(),nm={npc:'🤝 일반 NPC',crew:'🧡 정식 직원',an:'✨ 어트렉션 NPC',ac:'💎 어트렉션 직원'},own=new Set(S.wimg);
+ modal(`<h2>👀 어트렉션 뽑기</h2><div class="gtab">${['npc','crew','an','ac'].map(k=>{const c=C.find(x=>x[0]===k);return `<div><b>${nm[k]}</b><br>${c?trim(c[2].toFixed(2))+'%':'준비 중'}</div>`;}).join('')}</div>
+ <div class="pvg">${AT_IDS().map(f=>`<span class="pvf ${own.has(f)?'own':''}"><img src="${wface(f)}" alt="">${own.has(f)?'<i>✓</i>':''}<b>${escH(npcOf(f).n)}</b><small style="display:block;font-size:10px;color:var(--dim)">${escH(npcOf(f).at)}</small></span>`).join('')}</div>`,[['닫기',null,'pri']]);return 'skip';};
+const attrCard=()=>{const a=S.atk||0;return `<div class="card"><h3>${ATI(22)} 어트렉션 뽑기 <span class="tag g">${ATI()} ${F(a)}장</span><span class="tag">${AT_IDS().filter(f=>S.wimg.includes(f)).length} / ${AT_IDS().length}</span></h3><div class="gban" style="background:radial-gradient(ellipse at 50% 125%,#ffd1f0 0,#b45cff 36%,#2a1450 76%,#120a22)"><i class="ray"></i>${AT_IDS().slice(0,5).map((f,k)=>`<span class="bq" style="--i:${k-2};--ec:#d9a6ff"><em><img src="${wface(f)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></em></span>`).join('')}<div class="gbt"><b>어트렉션 뽑기</b><small>ATTRACTION</small></div></div>
+ <div class="row" style="margin-top:8px"><button class="btn pri ${a<1?'no':''}" data-a="atPull" data-x="1">${ATI()} 1회<small>${ATI(14)} 1장</small></button><button class="btn pri ${a<10?'no':''}" data-a="atPull" data-x="10">${ATI()} 10회<small>${ATI(14)} 10장</small></button><button class="btn" data-a="atBuy">📇 ${AT_C} → ${ATI()} 1<small>명함 교환</small></button><button class="btn" data-a="atPrev">👀 미리보기</button></div></div>`;};
+if(typeof NPC_Q==='object')Object.assign(NPC_Q,{도준호:'아, 저 이거 처음인데… 아니요! 할 수 있어요. 맡겨 주세요.',권정우:'일정은 정해진 대로. 오차는 허용하지 않습니다.',서이안:'제 시간은 비싸요. 그러니까 빨리 끝내죠.',한봄이:'손은 좀 거칠어도, 마음은 안 꺾여요!',마석진:'흙 묻는 일은 제가 할게요. 걱정 마세요.'});
 /* 인벤토리 · 조각 상점 */
 const xgInvCard=()=>{const L=XG.filter(d=>xgO(d[0]));return `<div class="card"><h3>💠 전용장비 <span class="tag g">💠 ${F(S.xtk||0)}장</span><span class="tag">${L.length} / ${XG.length}</span></h3>${L.length?`<div class="ivg6">${L.map(d=>{const g=xgO(d[0]);return `<button class="ivc" style="--ec:${XQ_COL[g.st]}" data-a="xgOpen" data-x="${d[0]}" title="${d[1]}"><span class="ivi">${xIc(d[0])}</span><b class="ivg" style="font-size:10px">${xStars(g.st,1)}</b>${g.p?`<em class="ivp">+${g.p}</em>`:''}<em class="ivs">${d[0]==='u'?'소속':d[0]}</em></button>`;}).join('')}</div>`:''}<div class="row" style="margin-top:8px"><button class="btn pri" data-a="tab" data-x="gacha">💠 전용장비 뽑기</button></div></div>`;};
 ACT.xpcBuy=x=>{const [k,n0]=String(x).split(':'),n=+n0||0,d=xgD(k),c=S.epc||0;if(!d)return 'skip';const g=xgO(k);
@@ -3878,7 +3901,7 @@ oddsShow=function(){const pc=v=>trim((+v).toFixed(v>=1?2:v>=.01?3:4))+'%',sec=t=
  modal(`<h2>🎲 확률 안내</h2><div style="max-height:66vh;overflow:auto;padding-right:2px">
  ${sec('⭐ 직원 스카우트 · 등급')}${tb(GORD.filter(g=>SC_P[g]>0).map(g=>[`<b style="color:${GRADE[g].c}">${g}</b>`,SC_P[g]+'%']))}
  ${sec('⭐ 직원 스카우트 · 인물')}${ln([['🧡 정식 직원 '+cr.length+'명',SC_CREW+'% (각 '+pc(cr.length?SC_CREW/cr.length:0)+')'],...Object.keys(cg).sort().map(c=>['🤝 NPC ★'+c+' 한계 '+cg[c].length+'명','각 '+pc(scRate(cg[c][0]))]),['🔟 10번 스카우트','새 직원 B+ 이상 1명 보장'],['🎯 천장','스카우트 '+CEIL+'번마다 원하는 직원 1명']])}
- ${sec('🌟 성급 돌파')}<div class="gtab" style="grid-template-columns:repeat(5,1fr)">${STAR_PC.map((p,k)=>`<div>${stars(k+1,1)}<br>×${STAR_X[k+1]}<br>🧩 ${p}</div>`).join('')}</div>
+ ${sec('✨ 어트렉션 뽑기 (📇 명함 '+AT_C+'장 → 어트렉션 명함 1장)')}${ln(['npc','crew','an','ac'].map(k=>{const c=atCats().find(x=>x[0]===k),nm={npc:'🤝 일반 NPC',crew:'🧡 정식 직원',an:'✨ 어트렉션 NPC '+AT_IDS().length+'명',ac:'💎 어트렉션 직원'}[k];return [nm+' (기본 '+AT_W[k]+'%)',c?pc(c[2])+(c[1].length?' (각 '+(k==='npc'?'★별 가중':pc(c[2]/c[1].length))+')':''):'준비 중'];}))}${sec('🌟 성급 돌파')}<div class="gtab" style="grid-template-columns:repeat(5,1fr)">${STAR_PC.map((p,k)=>`<div>${stars(k+1,1)}<br>×${STAR_X[k+1]}<br>🧩 ${p}</div>`).join('')}</div>
  ${sec('🎓 교육 성공')}${tb(Object.keys(TRAIN).map(g=>[`<b style="color:${GRADE[g].c}">${g}</b>→<b style="color:${GRADE[TRAIN[g].to].c}">${TRAIN[g].to}</b>`,Math.round(TRAIN[g].p*100)+'%']),4)}
  ${sec('🛡️ 장비 뽑기')}${tb([...EQ_G.map((g,k)=>[`<b style="color:${EQ_C[k]}">${g}</b>`,pc(EQG_P[k]*(1-SET_P*sx))]),...SETK.map(k=>[`<b style="color:${SETD[k].c}">${SETD[k].e} ${SETD[k].n}</b>`,pc(SET_P*100)])])}${ln([['🔟 10번 뽑기','B 이상 1개 보장']])}
  ${sec('🔨 장비·전용장비 강화')}${tb(EQ_P.map((p,k)=>['+'+k+'→+'+(k+1),Math.round(p*100)+'%']),5)}
