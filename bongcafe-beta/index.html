@@ -2883,7 +2883,7 @@ let tapAt=-1e9;
 let EL={v:[],w:[],c:[],chip:[],need:[],crew:[],wf:[],crn:[]};
 function grab(){const q=x=>[...document.querySelectorAll(x)];EL={v:q('[data-v]'),w:q('[data-w]'),c:q('[data-c]'),chip:q('[data-chip]'),need:q('[data-need]'),crew:q('.crew'),wf:q('[data-wf]'),crn:q('[data-crn]')};}
 function U(){if(ADMON){S.money=ADM_M;S.tk=ADM_T;}$('money').textContent=W(S.money);{const o=dlyO(),dn=Math.min(DLY_NEED,dlyN()),c=`<button class="cpl dpl ${!o.got&&dn>=DLY_NEED?'rdy':''}" data-a="dlyOpen">📋 <b>${o.got?'✅':dn+'/'+DLY_NEED}</b></button><button class="cpl" data-a="tkOpen">📇 <b>${F(S.tk||0)}</b></button>`,e=$('curr');if(e.innerHTML!==c)e.innerHTML=c;}
- $('rate').innerHTML='수입 분당 '+W(rate)+(staff()?'<br>월급 분당 '+(S.strike?'<span class="warn">못 줌</span>':W(wageAll()*60/PAY_T)):'');
+ $('rate').innerHTML='수입 분당 '+W(rateReal())+(staff()?'<br>월급 분당 '+(S.strike?'<span class="warn">못 줌</span>':W(wageAll()*60/PAY_T)):'');
  document.body.classList.toggle('fever',S.fever>0);document.body.classList.toggle('ovn',S.ov>0);document.body.classList.toggle('ev-cop',S.ev.t>0&&S.ev.k==='cop');document.body.classList.toggle('ev-mob',S.ev.t>0&&S.ev.k==='mob');if(S.ev.t>0){const E=EVENTS[S.ev.k];$('evBar').textContent=E.e+' '+E.n+'! 제작품 '+(E.x>1?E.x+'배':'절반')+' 가격 · '+Math.ceil(S.ev.t)+'초 남음';}if(S.fever>0)$('fever').textContent='🔥 피버타임! 유저 손님이 비싸게 사 갑니다 · '+Math.ceil(S.fever)+'초 남음 (눌러서 판매)';
  EL.v.forEach(e=>{const t=val(e.dataset.v);if(e.textContent!==t)e.textContent=t;});
  EL.w.forEach(e=>{const w=(wid(e.dataset.w)*100).toFixed(1)+'%';if(e.style.width!==w)e.style.width=w;});
@@ -3972,10 +3972,11 @@ oddsShow=function(){const pc=v=>trim((+v).toFixed(v>=1?2:v>=.01?3:4))+'%',sec=t=
  </div>`,[['닫기',null,'pri']]);};
 
 /* 💰 분당 수익 랭킹(선이 2026-12-08): 상단 '수입 분당'을 10분 평균(5초마다)으로 → 피버·러시 순간값으로 튀지 않게 */
-/* 선이 2026-12-08: 랭킹 분당 수익 = 예측치 말고 실제로 번 돈(S.total)의 최근 1시간 증가분 ÷ 걸린 분. 1분마다 기록, 5분 넘게 끊기면(앱 닫음·오프라인 정산) 새로 셈 */
+/* 선이 2026-12-08: 랭킹·상단 분당 수익 = 예측치 말고(10분 이상 쌓인 뒤부터, 그 전엔 예측치) 실제로 번 돈(S.total)의 최근 1시간 증가분 ÷ 걸린 분. 1분마다 기록, 5분 넘게 끊기면(앱 닫음·오프라인 정산) 새로 셈 */
 const RK_WIN=3600000;function rkRateTick(){try{if(!S||ADMON)return;if(!S.rkV2){S.rkV2=1;S.rkRA=0;S.rkH=[];}const now=Date.now(),t=S.total||0,H=S.rkH=(S.rkH||[]).filter(x=>Array.isArray(x));const last=H[H.length-1];
  if(last&&(now-last[0]>300000||t<last[1]))H.length=0;H.push([now,t]);while(H.length>2&&now-H[1][0]>=RK_WIN)H.shift();
- const a=H[0];if(H.length>=2&&now-a[0]>=60000)S.rkRA=(t-a[1])/((now-a[0])/60000);}catch(e){}}
+ const a=H[0];if(H.length>=2&&now-a[0]>=600000)S.rkRA=(t-a[1])/((now-a[0])/60000);}catch(e){}}
+function rateReal(){try{if(ADMON)return rate;const H=S.rkH||[];if(H.length>=2&&Date.now()-H[0][0]>=600000&&S.rkV2)return S.rkRA||0;}catch(e){}return rate;}
 setInterval(rkRateTick,60000);setTimeout(rkRateTick,3000);
 
 /* 선이 2026-12-08: 어트렉션 7명 + 미즈키 판매·요리 모션 */
