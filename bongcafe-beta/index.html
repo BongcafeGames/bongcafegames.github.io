@@ -860,7 +860,7 @@ const NPC_Q={한모카:'어서 오세요! 오늘도 맛있는 하루 되세요~'
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
 const APPVER='v1.1.0';
-const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
+const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
 const CAFE_CREW=[['이일원','boss'],['광순덕','gm'],['박대갈','dlv'],['아아멘','dlv'],['김바리','dlv'],['여린','maid'],['이에르','maid'],['정유이','maid'],['황동만','maid'],['애기','maid'],
@@ -3166,9 +3166,9 @@ function imgEditor(){const used={};S.ws.forEach((g,i)=>{used[S.wimg[i]]=i;});con
  const dep=i=>isBoss(i)?['👑 사장','#f2c14e']:isVac(i)?['🏖️ 휴가','#8fd3ff']:S.wrole[i]==='s'?['💰 영업','#5cb6ff']:S.wrole[i]==='f'?['🔥 주조','#ff9a3d']:S.wrole[i]==='c'?['🛠️ 제작','#c58cff']:S.wrole[i]==='d'?['🚚 배달','#ff9f43']:S.wrole[i]==='p'?['🛒 구매','#f2c14e']:S.wshift[i]===GOV?['🎡 어트랙션','#ff9b8f']:S.wshift[i]===LUP?['🛋️ 월급루팡','#c9a2ff']:S.wshift[i]<0?['📋 대기','#9aa3a0']:['🍳 요리','#3fd99a'];
  const card=f=>{const j=used[f];if(j==null)return `<button class="dxc ${ADM?'':'off'}" ${ADM?`onclick="faceBig(${f})"`:''}><span class="dxi">${src(f)?`<img src="${src(f)}" alt="">`:''}${ADM?'':'<b class="fq">?</b>'}</span><b class="dxn">${f+1}번</b><small>${ADM?'미고용':'아직 못 만남'}</small></button>`;
   const g=S.ws[j],c=GRADE[g].c,[dn,dc]=dep(j);return `<button class="dxc" onclick="${FORM2[f]!=null?`formTog(${f});imgEditor()`:`faceBig(${f})`}" ${FORM2[f]!=null?'title="이격"':''} style="--gc:${c}"><span class="dxi"><img src="${src(f)}" alt=""><b class="dxg" style="background:${c}">${g}</b></span><b class="dxn">${wNm(j)?escH(wNm(j)):(f+1)+'번'}</b>${stars(stOf(j),0,starCap(S.wimg[j]))}<small style="color:${dc}">${dn}</small></button>`;};
- const hi=[],no=[];for(const f of FACES)(used[f]!=null?hi:no).push(f);hi.sort((x,y)=>GORD.indexOf(S.ws[used[x]])-GORD.indexOf(S.ws[used[y]])||x-y);
+ const DXF=FACES.concat(NPC_IDS.filter(f=>npcOf(f).lock)),DXN=DXF.length;const hi=[],no=[];for(const f of DXF)(used[f]!=null?hi:no).push(f);hi.sort((x,y)=>GORD.indexOf(S.ws[used[x]])-GORD.indexOf(S.ws[used[y]])||x-y);
  const cnt={};hi.forEach(f=>{const d=dep(used[f])[0];cnt[d]=(cnt[d]||0)+1;});
- modal(`<h2>📒 직원 도감 <span class="tag g">${hi.length} / ${WSLOTS}</span></h2><div class="bar" style="margin:4px 0 8px"><i style="width:${(hi.length/WSLOTS*100).toFixed(1)}%;background:var(--gold)"></i></div><div class="dxs">${Object.entries(cnt).map(([k,v])=>`<span class="chip">${k} <b>${v}</b></span>`).join('')}</div>
+ modal(`<h2>📒 직원 도감 <span class="tag g">${hi.length} / ${DXN}</span></h2><div class="bar" style="margin:4px 0 8px"><i style="width:${(hi.length/DXN*100).toFixed(1)}%;background:var(--gold)"></i></div><div class="dxs">${Object.entries(cnt).map(([k,v])=>`<span class="chip">${k} <b>${v}</b></span>`).join('')}</div>
  <div class="sec">👥 만난 직원 ${hi.length}명 <small class="secs">등급 높은 순 · 누르면 크게 보기</small></div><div class="dxg2">${hi.map(card).join('')||'<span class="sub">아직 고용한 직원이 없어요.</span>'}</div>
  <div class="sec">${ADM?'🛠️ 미고용 얼굴 (관리자: 전부 열림)':'🔒 아직 못 만난 얼굴'} ${no.length}명</div><div class="dxg2">${no.map(card).join('')}</div>`,[['닫기',null,'pri']]);return 'skip';}
 window.faceBig=function(f){const src=fimg(f),j=S.wimg.indexOf(f),g=j>=0?S.ws[j]:null;modal(`<h2>🖼️ ${j>=0?(wNm(j)?escH(wNm(j)):(f+1)+'번')+` <span style="color:${GRADE[g].c}">${g}</span>`:(f+1)+'번 얼굴'}</h2>${src?`<img src="${src}" alt="" style="display:block;width:min(300px,100%);margin:0 auto;border-radius:8px;image-rendering:auto${j>=0?';box-shadow:0 0 0 4px '+GRADE[g].c:''}">`:''}${j>=0?`<p class="sub" style="text-align:center;margin:8px 0 0">${wJob(j)} · ${stars(stOf(j),0,starCap(S.wimg[j]))}</p>`:''}`,[...(j>=0?[['직원 창 열기',()=>workerMenu(j)]]:[]),['목록으로',imgEditor,'pri'],['닫기']]);};
@@ -3930,7 +3930,7 @@ setInterval(()=>{try{if(!STORY||!S||!S.sty||!S.sty.e||S.szN||styBusy())return;if
 /* ===== 🛠️ 관리자 모드 쓴 세이브 = 랭킹에서 영구 제외(선이 2026-12-08). 켜는 순간 S.admUsed=1, 서버 기록 삭제. 꺼도 그대로 */
 function rkDel(){if(!RANK_DB)return;try{const p=pidOf();fetch(RANK_DB+'/r/'+p+'.json',{method:'DELETE'}).then(r=>{if(r.ok){S.admDel=1;save();}}).catch(()=>{});if(rkData)delete rkData[p];}catch(e){}}
 function admMark(){if(!S)return;if(!S.admUsed){S.admUsed=1;save();}if(!S.admDel)rkDel();}
-{const _on=admOn;admOn=function(){admMark();return _on.apply(this,arguments);};}
+{const _on=admOn;admOn=function(){setTimeout(admMark,0);return _on.apply(this,arguments);};}
 {const _op=admOpen;admOpen=function(){if(ADMON)return _op();
  modal(`<h2>⚠️ 관리자 모드</h2><div class="warn" style="margin:8px 0;font-size:14px;line-height:1.7">관리자 모드에 들어가면 <b>이 세이브(🆔 ${pidOf()})는 랭킹에서 영구 제외</b>돼요.<br>관리자 모드를 꺼도 <b>다시 랭킹에 오르지 않아요.</b></div>`,[['들어가기',()=>_op(),'pri'],['취소']]);return 'skip';};}
 setInterval(()=>{try{if(S&&(ADMON||S.admBak))admMark();else if(S&&S.admUsed&&!S.admDel)rkDel();}catch(e){}},5000);
