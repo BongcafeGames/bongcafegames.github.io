@@ -44,6 +44,7 @@ button,input{font:inherit;color:inherit}
 table{width:100%;border-collapse:collapse;margin-top:14px;font-variant-numeric:tabular-nums}
 th,td{padding:7px 10px;border-top:1px solid var(--tileB);text-align:right}th{color:var(--dim);font-weight:600;font-size:12px}
 th:first-child,td:first-child{text-align:left}
+#rkT th{position:sticky;top:0;background:var(--pan)}th[data-s]{cursor:pointer}th[data-s].on{color:var(--acc)}tr.adm td{opacity:.55}
 td .pb{display:inline-block;height:8px;border-radius:0 4px 4px 0;vertical-align:middle;margin-right:8px}
 #load{color:var(--dim);font-size:13px}
 .hid{display:none!important}
@@ -83,6 +84,10 @@ td .pb{display:inline-block;height:8px;border-radius:0 4px 4px 0;vertical-align:
     <div class="legend" id="legend"></div>
     <div id="chart"><div id="tip"></div></div>
     <table id="tbl"></table>
+  </div>
+  <div class="panel hid" id="rkP" style="margin-top:12px">
+    <div class="bar" style="margin-bottom:0"><b style="font-size:15px">🏆 전체 유저</b><span class="sp"></span><span id="rkN" style="color:var(--dim);font-size:13px"></span><input id="rkQ" placeholder="닉네임 / 개인번호" style="background:var(--bg);border:1px solid var(--tileB);padding:6px 10px;width:180px"></div>
+    <div style="max-height:520px;overflow:auto"><table id="rkT"></table></div>
   </div>
 </div>
 
@@ -135,7 +140,7 @@ async function fetchGame(g){
   const base=DB+GAMES[g].base+'/s',q=TOKEN?'&auth='+TOKEN:'',q1=TOKEN?'?auth='+TOKEN:'';
   const r=await fetch(base+'.json?shallow=true'+q);
   if(!r.ok)throw new Error(r.status===401?'목록 읽기 권한 없음'+(window.ADMIN_UID?' · UID '+window.ADMIN_UID:''):'목록 읽기 실패 '+r.status);
-  const ids=Object.keys(await r.json()||{}),out=[],F=['t','v','co','w','n'];let done=0;
+  const ids=Object.keys(await r.json()||{}),out=[],F=['t','v','co','w','n','pid','rk'];let done=0;
   const get=async u=>{for(let k=0;k<3;k++){try{const x=await fetch(u);if(x.ok)return {ok:1,v:await x.json()};}catch(e){}await new Promise(z=>setTimeout(z,400*(k+1)));}return {ok:0};};
   const one=async id=>{const o={id};let bad=0;for(const f of F){const g=await get(`${base}/${encodeURIComponent(id)}/${f}.json${q1}`);if(g.ok)o[f]=g.v;else bad=1;}
     if(typeof o.t==='string')o.t=Date.parse(o.t)||+o.t||0;o.t=+o.t||0;o.bad=bad;out.push(o);done++;if(done%5===0||done===ids.length)$('load').textContent=`${done}/${ids.length}`;};
@@ -150,7 +155,7 @@ function fakeRows(g){ // 시험용 가짜 데이터
   for(let k=0;k<N;k++){const age=Math.pow(rnd(),2.2)*16*864e5,t=now-age,new_=age<3*864e5;
     const v=new_?vers[rnd()<.75?0:1]:vers[Math.min(vers.length-1,Math.floor(rnd()*vers.length))];
     const co=Math.max(1,Math.min(10,Math.round(1+rnd()*rnd()*9))),w=Math.round(co*1.6+rnd()*6);
-    out.push({id:'F'+k,t,v,co,w,n:rnd()<.55?'닉'+k:''});}
+    out.push({id:'F'+k,t,v,co,w,n:rnd()<.55?'닉'+k:'',pid:String(1000+k)+'-'+String(5000+k*7).slice(-4),rk:{c:Math.round(co*120+rnd()*300),r:Math.round(co*co*9e4*rnd()),w:Math.round(w*3+rnd()*20),d:Math.round(rnd()*90),m:Math.round(rnd()*co),a:rnd()<.05?1:0}});}
   return out;
 }
 
@@ -230,8 +235,29 @@ function render(){
   const cnt=Object.fromEntries(G.keys.map(k=>[k,0]));for(const o of inR)cnt[G.map(f.key(o))]++;
   const m2=Math.max(1,...Object.values(cnt));
   $('tbl').innerHTML=`<tr><th>${f.nm}</th><th>수</th><th>비율</th></tr>`+G.keys.map(k=>`<tr><td><span class="pb" style="width:${Math.round(cnt[k]/m2*120)}px;background:${G.col(k)}"></span>${k}</td><td>${fmtN(cnt[k])}</td><td>${inR.length?(cnt[k]*100/inR.length).toFixed(1)+'%':'-'}</td></tr>`).join('')+`<tr><td><b>합계</b></td><td><b>${fmtN(inR.length)}</b></td><td></td></tr>`;
+  renderRank();
 }
 
+const RKC=[['c','요리력'],['r','분당 수익'],['w','직원복지'],['d','업적'],['m','마스터'],['co','회사 Lv'],['t','마지막 접속']];
+function renderRank(){
+  const all=ROWS[ST.game]||[];$('rkP').classList.toggle('hid',!all.length);if(!all.length)return;
+  const q=(ST.rkQ||'').trim().toLowerCase().replace(/^#/,'');
+  const rk=o=>o.rk&&typeof o.rk==='object'?o.rk:null;
+  const k=ST.rkS||'c',val=o=>k==='co'?+o.co||1:k==='t'?+o.t||0:rk(o)?+rk(o)[k]||0:-1;
+  const rows=all.filter(o=>!q||(o.n||'').toLowerCase().includes(q)||(o.pid||'').includes(q)).sort((a,b)=>val(b)-val(a));
+  const nm=o=>o.n?o.n:(o.pid?'#'+o.pid:'(닉네임 없음)'),tm=ms=>ms?fmtT(ms,0):'-';
+  $('rkN').textContent=`${fmtN(rows.length)}명`;
+  $('rkT').innerHTML=`<tr><th>#</th><th style="text-align:left">닉네임 / 개인번호</th>${RKC.map(([c,n])=>`<th data-s="${c}" class="${c===k?'on':''}">${n}${c===k?' ▼':''}</th>`).join('')}<th></th></tr>`+
+    rows.map((o,i)=>{const r=rk(o);return `<tr class="${r&&r.a?'adm':''}"><td>${i+1}</td><td style="text-align:left">${nm(o)}${r&&r.a?' 🔑':''}</td>${RKC.map(([c])=>`<td>${c==='t'?tm(o.t):c==='co'?(o.co||1):r?fmtN(+r[c]||0):'-'}</td>`).join('')}<td>${ST.game==='cafe'?`<button class="btn" data-view="${all.indexOf(o)}">👁</button>`:''}</td></tr>`;}).join('');
+  $('rkT').querySelectorAll('[data-s]').forEach(h=>h.onclick=()=>{ST.rkS=h.dataset.s;renderRank();});
+  $('rkT').querySelectorAll('[data-view]').forEach(bt=>bt.onclick=()=>openView(all[+bt.dataset.view],bt));
+}
+async function openView(o,bt){
+  const w=window.open('about:blank','_blank');bt.textContent='…';
+  try{let d;if(DEMO)d=JSON.stringify({demo:1});else{const r=await fetch(`${DB}${GAMES[ST.game].base}/s/${encodeURIComponent(o.id)}/d.json${TOKEN?'?auth='+TOKEN:''}`);if(!r.ok)throw 0;d=await r.json();}
+    if(typeof d!=='string'||!d)throw 0;localStorage.setItem('bcg-view',d);w.location.href='../bongcafe-tycoon/?view';bt.textContent='👁';}
+  catch(e){if(w)w.close();bt.textContent='⚠️';}
+}
 /* ===== 범위(최대 14일) ===== */
 function setRange(a,b,preset){const now=Date.now();b=Math.min(now,b||now);a=Math.max(now-MAXR,Math.min(a,b-6e4));ST.from=a;ST.to=b;ST.preset=preset||null;
   $('from').value=toLocal(a);$('to').value=toLocal(b);$('from').min=$('to').min=toLocal(now-MAXR);$('from').max=$('to').max=toLocal(now);
@@ -249,10 +275,11 @@ function drawSegs(){
 }
 $('from').onchange=()=>{const v=new Date($('from').value).getTime();if(v)setRange(v,ST.to);};
 $('to').onchange=()=>{const v=new Date($('to').value).getTime();if(v)setRange(ST.from,v);};
+$('rkQ').oninput=e=>{ST.rkQ=e.target.value;renderRank();};
 $('csv').onclick=()=>{const all=(ROWS[ST.game]||[]).filter(o=>o.t&&o.t>=ST.from&&o.t<=ST.to).sort((a,b)=>a.t-b.t);
   const q=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
   const dt=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;};
-  const lines=[['마지막 저장','버전','회사 레벨','직원 수','닉네임'].join(',')].concat(all.map(o=>[dt(o.t),o.v||'',o.co||1,o.w||0,o.n||''].map(q).join(',')));
+  const lines=[['마지막 저장','버전','회사 레벨','직원 수','닉네임','개인번호','요리력','분당 수익','직원복지','업적','마스터','관리자 사용'].join(',')].concat(all.map(o=>[dt(o.t),o.v||'',o.co||1,o.w||0,o.n||'',o.pid||'',...(o.rk?[o.rk.c,o.rk.r,o.rk.w,o.rk.d,o.rk.m,o.rk.a?1:0]:['','','','','',''])].map(q).join(',')));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
   const f=ms=>toLocal(ms).replace('T','_').replace(':','');a.download=`${ST.game==='cafe'?'bongcafe':'gordo2'}_stats_${f(ST.from)}_${f(ST.to)}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);};
 $('reload').onclick=()=>{delete ROWS[ST.game];load();};
