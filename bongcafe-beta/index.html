@@ -847,11 +847,11 @@ const NPC_DEF=[
  {n:'한다온',en:'HAN DAON',job:'티 마스터',sp:'인간·여',e:'🍵',img:'_npc_한다온',card:'_npc카드_한다온',home:'m',cap:4,bg:'#6b5320'},
  {n:'레이카',en:'REIKA',job:'츤데레 메이드',sp:'인간·여',e:'🎀',img:'_npc_레이카',card:'_npc카드_레이카',home:'s',cap:4,bg:'#6b5320'},
  {n:'미즈키',en:'MIZUKI',job:'블랙기업 사무직',sp:'인간 · 여',e:'📁',img:'_npc_미즈키',card:'_npc카드_미즈키',home:'m',cap:5,bg:'#2c4a6b',lock:1},
- {n:'도준호',en:'DO JUNHO',job:'고르도컴퍼니 신입 사원',sp:'인간 · 남',e:'🏭',img:'_npc_도준호',card:'_npc카드_도준호',home:'m',cap:5,bg:'#3a3f4a',lock:1,at:'고르도컴퍼니'},
- {n:'권정우',en:'KWON JEONGWOO',job:'락포드 홀딩스 기획실장',sp:'인간 · 남',e:'🏙️',img:'_npc_권정우',card:'_npc카드_권정우',home:'g',cap:5,bg:'#1f2a3a',lock:1,at:'락포드 홀딩스'},
- {n:'서이안',en:'SEO IAN',job:'락포드 홀딩스 비서실장',sp:'인간 · 여',e:'🏙️',img:'_npc_서이안',card:'_npc카드_서이안',home:'s',cap:5,bg:'#2a1f3a',lock:1,at:'락포드 홀딩스'},
- {n:'한봄이',en:'HAN BOMI',job:'샌디쇼어 웍스 농장 일꾼',sp:'인간 · 여',e:'🌾',img:'_npc_한봄이',card:'_npc카드_한봄이',home:'p',cap:5,bg:'#4a3a22',lock:1,at:'샌디쇼어 웍스'},
- {n:'마석진',en:'MA SEOKJIN',job:'샌디쇼어 웍스 현장 반장',sp:'인간 · 남',e:'🌾',img:'_npc_마석진',card:'_npc카드_마석진',home:'d',cap:5,bg:'#3a3222',lock:1,at:'샌디쇼어 웍스'}];
+ {n:'레오',en:'LEO',job:'고르도컴퍼니 신입 사원',sp:'인간 · 남',e:'🏭',img:'_npc_레오',card:'_npc카드_레오',home:'m',cap:5,bg:'#3a3f4a',lock:1,at:'고르도컴퍼니'},
+ {n:'엘리엇',en:'ELLIOT',job:'락포드 홀딩스 기획실장',sp:'인간 · 남',e:'🏙️',img:'_npc_엘리엇',card:'_npc카드_엘리엇',home:'g',cap:5,bg:'#1f2a3a',lock:1,at:'락포드 홀딩스'},
+ {n:'베로니카',en:'VERONICA',job:'락포드 홀딩스 비서실장',sp:'인간 · 여',e:'🏙️',img:'_npc_베로니카',card:'_npc카드_베로니카',home:'s',cap:5,bg:'#2a1f3a',lock:1,at:'락포드 홀딩스'},
+ {n:'코하루',en:'KOHARU',job:'샌디쇼어 웍스 농장 일꾼',sp:'인간 · 여',e:'🌾',img:'_npc_코하루',card:'_npc카드_코하루',home:'p',cap:5,bg:'#4a3a22',lock:1,at:'샌디쇼어 웍스'},
+ {n:'브루노',en:'BRUNO',job:'샌디쇼어 웍스 현장 반장',sp:'인간 · 남',e:'🌾',img:'_npc_브루노',card:'_npc카드_브루노',home:'d',cap:5,bg:'#3a3222',lock:1,at:'샌디쇼어 웍스'}];
 /* NPC 카드 뒷면 한마디 */
 const NPC_Q={한모카:'어서 오세요! 오늘도 맛있는 하루 되세요~',냥초코:'냥… 아니, 주문하시겠어요?',도우진:'케이크는 기다림이 반이에요',백구:'불 조절은 저한테 맡기세요!',서장부:'장부는 1원도 틀리지 않아요',토비안:'일정 정리는 끝났습니다, 사장님',
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
@@ -3759,7 +3759,7 @@ ACT.atPrev=()=>{const C=atCats(),nm={npc:'🤝 일반 NPC',crew:'🧡 정식 직
  <div class="pvg">${AT_IDS().map(f=>`<span class="pvf ${own.has(f)?'own':''}"><img src="${wface(f)}" alt="">${own.has(f)?'<i>✓</i>':''}<b>${escH(npcOf(f).n)}</b><small style="display:block;font-size:10px;color:var(--dim)">${escH(npcOf(f).at)}</small></span>`).join('')}</div>`,[['닫기',null,'pri']]);return 'skip';};
 const attrCard=()=>{const a=S.atk||0;return `<div class="card"><h3>${ATI(22)} 어트렉션 뽑기 <span class="tag g">${ATI()} ${F(a)}장</span><span class="tag">${AT_IDS().filter(f=>S.wimg.includes(f)).length} / ${AT_IDS().length}</span></h3><div class="gban" style="background:radial-gradient(ellipse at 50% 125%,#ffd1f0 0,#b45cff 36%,#2a1450 76%,#120a22)"><i class="ray"></i>${AT_IDS().slice(0,5).map((f,k)=>`<span class="bq" style="--i:${k-2};--ec:#d9a6ff"><em><img src="${wface(f)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></em></span>`).join('')}<div class="gbt"><b>어트렉션 뽑기</b><small>ATTRACTION</small></div></div>
  <div class="row" style="margin-top:8px"><button class="btn pri ${a<1?'no':''}" data-a="atPull" data-x="1">${ATI()} 1회<small>${ATI(14)} 1장</small></button><button class="btn pri ${a<10?'no':''}" data-a="atPull" data-x="10">${ATI()} 10회<small>${ATI(14)} 10장</small></button><button class="btn" data-a="atBuy">📇 ${AT_C} → ${ATI()} 1<small>명함 교환</small></button><button class="btn" data-a="atPrev">👀 미리보기</button></div></div>`;};
-if(typeof NPC_Q==='object')Object.assign(NPC_Q,{도준호:'아, 저 이거 처음인데… 아니요! 할 수 있어요. 맡겨 주세요.',권정우:'일정은 정해진 대로. 오차는 허용하지 않습니다.',서이안:'제 시간은 비싸요. 그러니까 빨리 끝내죠.',한봄이:'손은 좀 거칠어도, 마음은 안 꺾여요!',마석진:'흙 묻는 일은 제가 할게요. 걱정 마세요.'});
+if(typeof NPC_Q==='object')Object.assign(NPC_Q,{레오:'아, 저 이거 처음인데… 아니요! 할 수 있어요. 맡겨 주세요.',엘리엇:'일정은 정해진 대로. 오차는 허용하지 않습니다.',베로니카:'제 시간은 비싸요. 그러니까 빨리 끝내죠.',코하루:'손은 좀 거칠어도, 마음은 안 꺾여요!',브루노:'흙 묻는 일은 제가 할게요. 걱정 마세요.'});
 /* 인벤토리 · 조각 상점 */
 const xgInvCard=()=>{const L=XG.filter(d=>xgO(d[0]));return `<div class="card"><h3>💠 전용장비 <span class="tag g">💠 ${F(S.xtk||0)}장</span><span class="tag">${L.length} / ${XG.length}</span></h3>${L.length?`<div class="ivg6">${L.map(d=>{const g=xgO(d[0]);return `<button class="ivc" style="--ec:${XQ_COL[g.st]}" data-a="xgOpen" data-x="${d[0]}" title="${d[1]}"><span class="ivi">${xIc(d[0])}</span><b class="ivg" style="font-size:10px">${xStars(g.st,1)}</b>${g.p?`<em class="ivp">+${g.p}</em>`:''}<em class="ivs">${d[0]==='u'?'소속':d[0]}</em></button>`;}).join('')}</div>`:''}<div class="row" style="margin-top:8px"><button class="btn pri" data-a="tab" data-x="gacha">💠 전용장비 뽑기</button></div></div>`;};
 ACT.xpcBuy=x=>{const [k,n0]=String(x).split(':'),n=+n0||0,d=xgD(k),c=S.epc||0;if(!d)return 'skip';const g=xgO(k);
