@@ -106,7 +106,7 @@ td .pb{display:inline-block;height:8px;border-radius:0 4px 4px 0;vertical-align:
 <script>
 /* ===== 설정 ===== */
 const ADM_H='78d85040efebf0c623c113bab3f4b93cce871bcb0d6514630c9f68e9f71ca683'; // 고르도 관리자 코드 해시(옛 Firebase 비번 옮길 때 1회만)
-const MASTER_H='d3053f0e08665a1afd596e01c36823a551bd9f4ad87b62b455898868edc91774'; // 마스터 코드 해시(입장)
+const MASTER_H='3c2a649a59ba7af38c4b9b4da83773f78fe702dd1487f33f1a8e8c8524bdfae3'; // 마스터 코드 해시(입장)
 const DB='https://bongranking-default-rtdb.asia-southeast1.firebasedatabase.app';
 const FB_KEY='AIzaSyAaRlEJdWgzRlrG6DuGxV96jFbCgUs4OYY';                         // Firebase 웹 API 키 (비어 있으면 로그인 없이 읽기 시도)
 const FB_MAIL='admin@bongcafegames.app';  // 관리자 계정 이메일(Firebase Authentication)
@@ -130,14 +130,14 @@ const fmtT=(ms,step)=>{const d=new Date(ms);const day=`${d.getMonth()+1}/${d.get
 let ST={game:'cafe',field:'all',mode:'cum',from:0,to:0,off:new Set()},ROWS={},TOKEN='',PW='';
 
 /* ===== 잠금 ===== */
-async function tryCode(v){const t=String(v).toUpperCase().replace(/[^0-9A-Z]/g,'');if(t.length===12)v=t.match(/.{4}/g).join('-');if(await sha(v)!==MASTER_H)return false;PW=v;try{sessionStorage.setItem(ADM_K,v);}catch(e){}return true;}
+async function tryCode(v){v=String(v).replace(/[^0-9]/g,'');if(await sha(v)!==MASTER_H)return false;PW=v;try{sessionStorage.setItem(ADM_K,v);}catch(e){}return true;}
 $('go').onclick=async()=>{const v=$('code').value.trim();if(await tryCode(v)){$('gate').classList.add('hid');start();}else{$('gerr').textContent='코드가 달라요';$('code').select();}};
 $('code').onkeydown=e=>{if(e.key==='Enter')$('go').click();};
 
 /* ===== Firebase 로그인(관리자만 /s 목록을 읽을 수 있게) ===== */
 async function fbPass(){return (await sha('bcg-master|'+PW)).slice(0,24);}
 const askOld=()=>new Promise(res=>{$('app').classList.add('hid');$('gate').classList.remove('hid');$('code').value='';$('code').placeholder='게임 관리자 코드';$('gerr').textContent='처음 1번만: 게임 관리자 코드';$('gerr').style.color='var(--acc)';$('code').focus();
-  $('go').onclick=async()=>{const v=$('code').value.trim();if(await sha(v)!==ADM_H){$('gerr').style.color='';$('gerr').textContent=(await sha(String(v).toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/(.{4})(?=.)/g,'$1-')))===MASTER_H?'마스터 코드 말고 게임 관리자 코드를 넣어 주세요':'게임 관리자 코드가 달라요';return;}$('gate').classList.add('hid');$('app').classList.remove('hid');res(v);};});
+  $('go').onclick=async()=>{const v=$('code').value.trim();if(await sha(v)!==ADM_H){$('gerr').style.color='';$('gerr').textContent=(await sha(String(v).replace(/[^0-9]/g,'')))===MASTER_H?'마스터 코드 말고 게임 관리자 코드를 넣어 주세요':'게임 관리자 코드가 달라요';return;}$('gate').classList.add('hid');$('app').classList.remove('hid');res(v);};});
 async function fbLogin(){
   if(!FB_KEY)return '';
   const pw=await fbPass(),u='https://identitytoolkit.googleapis.com/v1/accounts:';
