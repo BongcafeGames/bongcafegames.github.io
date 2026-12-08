@@ -3541,6 +3541,15 @@ addEventListener('storage',e=>{if(e.key==='gordo-alarm'){const old=ALM;try{ALM=J
 setInterval(almTick,1000);almTick();
 addEventListener('beforeunload',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
 R();
+
+/* ⚠️ 2.1.0 예고 세이브 백업 경고(선이 2026-12-08): 접속·새로고침 때 무조건, 켜 둔 동안 1시간마다. 끄기 없음 */
+(function(){const SRC='img/0e3fdbf8b1ad9770.webp',EV=3600e3;
+ const css=document.createElement('style');css.textContent='#svWarn{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}#svWarn .w{max-width:min(460px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px}#svWarn img{width:100%;max-height:calc(100vh - 90px);object-fit:contain;border-radius:8px;display:block}#svWarn .b{display:flex;gap:8px}#svWarn button{flex:1;padding:12px;font-size:16px;font-weight:800;border-radius:8px;border:0;cursor:pointer}#svWarn .x1{background:#ffc83a;color:#201400}#svWarn .x2{background:#2a3038;color:#fff}';document.head.appendChild(css);
+ const el=document.createElement('div');el.id='svWarn';el.innerHTML='<div class="w"><img src="'+SRC+'" alt="세이브 백업 공지"><div class="b"><button class="x1">💾 저장 내보내기</button><button class="x2">닫기</button></div></div>';document.body.appendChild(el);
+ const hide=()=>{el.style.display='none';};el.querySelector('.x1').onclick=()=>{hide();try{exportSave();}catch(e){}};el.querySelector('.x2').onclick=hide;
+ let last=0;const show=()=>{last=Date.now();el.style.display='flex';};
+ setTimeout(show,1200);
+ setInterval(()=>{if(!document.hidden&&el.style.display!=='flex'&&Date.now()-last>=EV)show();},30000);})();
 </script>
 </body>
 </html>
