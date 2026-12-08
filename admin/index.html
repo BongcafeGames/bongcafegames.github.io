@@ -44,6 +44,7 @@ button,input{font:inherit;color:inherit}
 table{width:100%;border-collapse:collapse;margin-top:14px;font-variant-numeric:tabular-nums}
 th,td{padding:7px 10px;border-top:1px solid var(--tileB);text-align:right}th{color:var(--dim);font-weight:600;font-size:12px}
 th:first-child,td:first-child{text-align:left}
+#mRows .bar select,#mRows .bar input{background:var(--bg);border:1px solid var(--tileB);padding:7px 8px}
 #rkT th{position:sticky;top:0;background:var(--pan)}th[data-s]{cursor:pointer}th[data-s].on{color:var(--acc)}tr.adm td{opacity:.55}
 td .pb{display:inline-block;height:8px;border-radius:0 4px 4px 0;vertical-align:middle;margin-right:8px}
 #load{color:var(--dim);font-size:13px}
@@ -84,6 +85,17 @@ td .pb{display:inline-block;height:8px;border-radius:0 4px 4px 0;vertical-align:
     <div class="legend" id="legend"></div>
     <div id="chart"><div id="tip"></div></div>
     <table id="tbl"></table>
+  </div>
+    <div class="panel" id="mailP" style="margin-top:12px">
+    <div class="bar"><b style="font-size:15px">🎁 보상 보내기</b><span class="sp"></span></div>
+    <div class="bar"><input id="mId" placeholder="XXXX-XXXX-XXXX" maxlength="16" autocomplete="off" style="background:var(--bg);border:1px solid var(--tileB);padding:8px 10px;width:200px;letter-spacing:1px;font-family:monospace"><button class="btn" id="mFind">찾기</button><span id="mWho" style="font-size:14px"></span></div>
+    <div id="mForm" class="hid">
+      <div class="bar"><input id="mT" placeholder="제목" value="🎁 보상" style="flex:1;min-width:200px;background:var(--bg);border:1px solid var(--tileB);padding:8px 10px"></div>
+      <div class="bar"><input id="mB" placeholder="내용" style="flex:1;min-width:200px;background:var(--bg);border:1px solid var(--tileB);padding:8px 10px"></div>
+      <div id="mRows"></div>
+      <div class="bar"><button class="btn" id="mAdd">＋ 보상 추가</button><span class="sp"></span><span id="mMsg" style="font-size:13px"></span><button class="btn pri cut" id="mSend">보내기</button></div>
+      <table id="mList"></table>
+    </div>
   </div>
   <div class="panel hid" id="rkP" style="margin-top:12px">
     <div class="bar" style="margin-bottom:0"><b style="font-size:15px">🏆 전체 유저</b><span class="sp"></span><span id="rkN" style="color:var(--dim);font-size:13px"></span><input id="rkQ" placeholder="닉네임 / 개인번호" style="background:var(--bg);border:1px solid var(--tileB);padding:6px 10px;width:180px"></div>
@@ -240,6 +252,7 @@ function render(){
 
 const RKC=[['c','요리력'],['r','분당 수익'],['w','직원복지'],['d','업적'],['m','마스터'],['co','회사 Lv'],['t','마지막 접속']];
 function renderRank(){
+  $('mailP').classList.toggle('hid',ST.game!=='cafe');
   const all=ROWS[ST.game]||[];$('rkP').classList.toggle('hid',!all.length);if(!all.length)return;
   const q=(ST.rkQ||'').trim().toLowerCase().replace(/^#/,'');
   const rk=o=>o.rk&&typeof o.rk==='object'?o.rk:null;
@@ -258,6 +271,58 @@ async function openView(o,bt){
     if(typeof d!=='string'||!d)throw 0;localStorage.setItem('bcg-view',d);w.location.href='../bongcafe-tycoon/?view';bt.textContent='👁';}
   catch(e){if(w)w.close();bt.textContent='⚠️';}
 }
+/* ===== 🎁 보상 보내기: /m/<세이브ID> 에 push. 세이브 ID는 입력만, 화면에 다시 안 보임 ===== */
+const XQ=[['u','카페 정장'],['이일원','이일원 테일게이터 핸들'],['김몽키','김몽키 원숭이 탈'],['황동만','황동만 주크박스'],['박대갈','박대갈 강아지 탈'],['광순덕','광순덕 눈사람'],['아아멘','아아멘 독수리 탈'],['갠차나','갠차나 하이에나 탈'],['배나온','배나온 털 모자'],['이개모','이개모 스노우 고글'],['고만해','고만해 여우 탈'],['나졸려','나졸려 거북이 탈']];
+const GR=['D','C','B','A','S'];
+const REW=[ // 봉다방 우편 보상 키(게임 1.0.3 01e906a 기준)
+ {k:'tk',nm:'📇 명함',kind:'num',def:30},{k:'money',nm:'💰 돈(원)',kind:'num',def:10000000},{k:'xtk',nm:'💠 전용 티켓',kind:'num',def:1},
+ {k:'eq',nm:'🛡️ 장비',kind:'eq'},{k:'xq',nm:'🎽 전용장비',kind:'xq'},
+ {k:'atk',nm:'✨ 어트렉션 명함',kind:'num',def:1},{k:'stone',nm:'💎 강화석',kind:'num',def:10},
+ {k:'spB',nm:'🏗️ 건설 가속권',kind:'num',def:1},{k:'spR',nm:'🔬 연구 가속권',kind:'num',def:1},
+ {k:'lvR',nm:'🔄 레벨 초기화권',kind:'num',def:1},{k:'trR',nm:'🔄 특성 초기화권',kind:'num',def:1},
+ {k:'selSp',nm:'🎟️ S+ 3성 직원 선택권',kind:'num',def:1},{k:'eqS5',nm:'🛡️ S급 +5 장비(무작위)',kind:'num',def:1},{k:'setS5',nm:'🧩 세트 +5 장비',kind:'num',def:1},
+ {k:'bean',nm:'원두',kind:'num',def:100},{k:'wheat',nm:'밀',kind:'num',def:100},{k:'rice',nm:'쌀',kind:'num',def:100},{k:'cacao',nm:'카카오',kind:'num',def:100},{k:'cane',nm:'사탕수수',kind:'num',def:100},{k:'butter',nm:'버터',kind:'num',def:100},{k:'vanilla',nm:'바닐라',kind:'num',def:100}];
+const NI=(w,v,mn,mx)=>`<input type="number" min="${mn}" ${mx?`max="${mx}"`:''} value="${v}" style="width:${w}px">`;
+let mCur=null;
+const clNorm=v=>{const t=String(v||'').toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/I/g,'1');return t.length===12?t.match(/.{4}/g).join('-'):null;};
+const authQ=(c)=>TOKEN?(c||'?')+'auth='+TOKEN:'';
+function mRow(){const d=document.createElement('div');d.className='bar';
+  d.innerHTML=`<select class="rk">${REW.map((r,i)=>`<option value="${i}">${r.nm}</option>`).join('')}</select><span class="rv"></span><button class="btn rx">✕</button>`;
+  const sel=d.querySelector('.rk'),rv=d.querySelector('.rv');
+  const draw=()=>{const r=REW[+sel.value];rv.innerHTML=r.kind==='num'?NI(140,r.def||1,1):
+    r.kind==='eq'?`<select>${GR.map((g,i)=>`<option value="${i}" ${i===4?'selected':''}>${g}급</option>`).join('')}</select> +${NI(60,0,0)} × ${NI(70,1,1,100)}`:
+    `<select>${XQ.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select> ★${NI(60,1,1,5)} × ${NI(70,1,1,20)}`;};
+  sel.onchange=draw;draw();d.querySelector('.rx').onclick=()=>d.remove();$('mRows').appendChild(d);}
+function mReward(){const r={};let bad=0;
+  $('mRows').querySelectorAll('.bar').forEach(d=>{const R=REW[+d.querySelector('.rk').value],f=[...d.querySelectorAll('.rv input,.rv select')].map(x=>x.value);
+    if(R.kind==='num'){const n=Math.floor(+f[0]);if(!(n>0)){bad=1;return;}r[R.k]=(r[R.k]||0)+n;}
+    else if(R.kind==='eq'){const n=Math.min(100,Math.floor(+f[2]));if(!(n>0)){bad=1;return;}(r.eq=r.eq||[]).push({g:+f[0],p:Math.max(0,Math.floor(+f[1])||0),n});}
+    else{const n=Math.min(20,Math.floor(+f[2]));if(!(n>0)){bad=1;return;}(r.xq=r.xq||[]).push({k:f[0],s:Math.max(1,Math.min(5,Math.floor(+f[1])||1)),n});}});
+  return bad||!Object.keys(r).length?null:r;}
+const rwTxt=r=>Object.entries(r||{}).map(([k,v])=>{const R=REW.find(x=>x.k===k),nm=R?R.nm:k;
+  if(k==='eq'&&Array.isArray(v))return v.map(o=>`🛡️ ${GR[o.g]||'?'}급 +${o.p||0}${o.n>1?' ×'+o.n:''}`).join(', ');
+  if(k==='xq'&&Array.isArray(v))return v.map(o=>`🎽 ${(XQ.find(x=>x[0]===o.k)||[0,o.k])[1]} ★${o.s}${o.n>1?' ×'+o.n:''}`).join(', ');
+  return nm+' '+fmtN(+v);}).join(' · ');
+async function mFind(){const id=clNorm($('mId').value);$('mForm').classList.add('hid');mCur=null;
+  if(!id){$('mWho').textContent='⚠️ 12자리';return;}$('mWho').textContent='…';
+  const base=`${DB}${GAMES[ST.game].base}/s/${id}`;let o={};
+  try{if(DEMO)o={n:'닉테스트',pid:'1234-5678',t:Date.now()-6e5,v:'1.0.3'};else for(const f of ['n','pid','t','v']){const r=await fetch(`${base}/${f}.json${authQ()}`);o[f]=r.ok?await r.json():null;}}catch(e){}
+  if(!o.t){$('mWho').textContent='⚠️ 없는 코드';return;}
+  mCur=id;$('mId').value='';$('mId').placeholder='••••-••••-'+id.slice(-4);
+  $('mWho').innerHTML=`<b>${o.n||'(닉네임 없음)'}</b> <span style="color:var(--dim)">${o.pid?'#'+o.pid:''} · v${o.v||'?'} · ${fmtT(o.t,0)}</span>`;
+  $('mForm').classList.remove('hid');if(!$('mRows').children.length)mRow();$('mMsg').textContent='';mLoad();}
+async function mLoad(){if(!mCur)return;let m={};
+  try{if(DEMO)m=window._demoM||{};else{const r=await fetch(`${DB}${GAMES[ST.game].base}/m/${mCur}.json${authQ()}`);m=r.ok?(await r.json()||{}):{};}}catch(e){}
+  const ks=Object.keys(m).sort((a,b)=>(m[b].at||0)-(m[a].at||0));
+  $('mList').innerHTML=ks.length?`<tr><th>보낸 때</th><th style="text-align:left">제목</th><th style="text-align:left">보상</th><th></th></tr>`+ks.map(k=>`<tr><td>${fmtT(m[k].at||0,0)}</td><td style="text-align:left">${m[k].t||''}</td><td style="text-align:left">${rwTxt(m[k].r)}</td><td><button class="btn" data-del="${k}">🗑</button></td></tr>`).join(''):'';
+  $('mList').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('이 우편을 지울까요? (이미 받았으면 되돌아오지 않아요)'))return;
+    if(DEMO)delete window._demoM[b.dataset.del];else await fetch(`${DB}${GAMES[ST.game].base}/m/${mCur}/${b.dataset.del}.json${authQ()}`,{method:'DELETE'}).catch(()=>{});mLoad();});}
+$('mFind').onclick=mFind;$('mId').onkeydown=e=>{if(e.key==='Enter')mFind();};$('mAdd').onclick=mRow;
+$('mSend').onclick=async()=>{const r=mReward();if(!mCur||!r){$('mMsg').textContent='⚠️ 보상 확인';return;}
+  const body={t:$('mT').value.trim()||'🎁 보상',b:$('mB').value.trim(),r,at:Date.now()};
+  if(!confirm(`${$('mWho').textContent}\n${rwTxt(r)}\n보낼까요?`))return;$('mSend').disabled=true;$('mMsg').textContent='…';
+  let ok=false;try{if(DEMO){window._demoM=window._demoM||{};window._demoM['k'+Date.now()]=body;ok=true;}else{const x=await fetch(`${DB}${GAMES[ST.game].base}/m/${mCur}.json${authQ()}`,{method:'POST',body:JSON.stringify(body)});ok=x.ok;if(!ok)$('mMsg').textContent='⚠️ '+x.status+(x.status===401?' 규칙 확인':'');}}catch(e){$('mMsg').textContent='⚠️ 연결 실패';}
+  $('mSend').disabled=false;if(ok){$('mMsg').textContent='✅ 보냈어요';mLoad();}};
 /* ===== 범위(최대 14일) ===== */
 function setRange(a,b,preset){const now=Date.now();b=Math.min(now,b||now);a=Math.max(now-MAXR,Math.min(a,b-6e4));ST.from=a;ST.to=b;ST.preset=preset||null;
   $('from').value=toLocal(a);$('to').value=toLocal(b);$('from').min=$('to').min=toLocal(now-MAXR);$('from').max=$('to').max=toLocal(now);
