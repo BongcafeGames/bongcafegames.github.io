@@ -136,8 +136,8 @@ $('code').onkeydown=e=>{if(e.key==='Enter')$('go').click();};
 
 /* ===== Firebase 로그인(관리자만 /s 목록을 읽을 수 있게) ===== */
 async function fbPass(){return (await sha('bcg-master|'+PW)).slice(0,24);}
-const askOld=()=>new Promise(res=>{$('app').classList.add('hid');$('gate').classList.remove('hid');$('code').value='';$('code').placeholder='관리자 코드';$('gerr').textContent='';$('code').focus();
-  $('go').onclick=async()=>{const v=$('code').value.trim();if(await sha(v)!==ADM_H){$('gerr').textContent='코드가 달라요';return;}$('gate').classList.add('hid');$('app').classList.remove('hid');res(v);};});
+const askOld=()=>new Promise(res=>{$('app').classList.add('hid');$('gate').classList.remove('hid');$('code').value='';$('code').placeholder='게임 관리자 코드';$('gerr').textContent='처음 1번만: 게임 관리자 코드';$('gerr').style.color='var(--acc)';$('code').focus();
+  $('go').onclick=async()=>{const v=$('code').value.trim();if(await sha(v)!==ADM_H){$('gerr').style.color='';$('gerr').textContent=(await sha(String(v).toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/(.{4})(?=.)/g,'$1-')))===MASTER_H?'마스터 코드 말고 게임 관리자 코드를 넣어 주세요':'게임 관리자 코드가 달라요';return;}$('gate').classList.add('hid');$('app').classList.remove('hid');res(v);};});
 async function fbLogin(){
   if(!FB_KEY)return '';
   const pw=await fbPass(),u='https://identitytoolkit.googleapis.com/v1/accounts:';
