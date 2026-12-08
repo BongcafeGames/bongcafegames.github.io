@@ -3721,7 +3721,7 @@ const xShopCard=()=>`<div class="card"><h3>💠 전용</h3>${shopRow('💠','전
 
 /* --- 🏆 유저 랭킹: Firebase 실시간 데이터베이스(무료 Spark). RANK_DB가 비어 있으면 '준비 중'.
    /r/<개인식별번호> = {n 닉네임, c 요리력, w 직원복지, d 다이아 업적 수, m 마스터 단계, mt 마스터 걸린 시간(초), t 올린 시각} */
-const RANK_DB='';
+const RANK_DB='https://bongranking-default-rtdb.asia-southeast1.firebasedatabase.app';
 const RK=[['c','🍳','요리력'],['w','💝','직원복지'],['d','💎','업적왕'],['m','👑','마스터']];
 let rkData=null,rkES=null,rkErr=0,rkPoll=0,rkLastR=0,rkSentAt=0;
 const nickOk=v=>/^[가-힣a-zA-Z0-9_]{2,10}$/.test(v);
