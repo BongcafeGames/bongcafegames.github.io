@@ -4270,7 +4270,7 @@ ACT.xmOpen=x=>{const o=XM(),n=Math.min(+x||1,o.g,10);if(n<1){toast('🎁 꾸러�
   out.push({eq:1,g:w[2],c:w[2]==='S+'?'#ff4d5e':w[2]==='S'?'#ffd84a':w[2]==='A'?'#62c8ff':w[2]==='B'?'#8fd36a':'#9aa3a0',ic:XU_K[k]?xuIc({k}):xmIc(k),nm:w[3],set:w[2]==='S+'||w[2]==='S'?'🎄':0});}
  if(money)gain(money);save();R();scoutShow(out,out.length,'eq');try{const el=$('gx'),tt=el.querySelector('.gxtt'),pk=el.querySelector('.gxpack');if(tt)tt.textContent='🎄 선물 꾸러미';if(pk)pk.innerHTML=`<i>🎁</i><span>선물 꾸러미 ×${n}</span>`;el.querySelectorAll('.gxc .bk').forEach(b=>b.textContent='🎁');}catch(e){}return 'skip';};
 /* ❄️ 눈꽃 상점: 랭킹 닉네임 꾸미기(코드로 그림) */
-const XM_SHOP=[['t','🏷️ 크리스마스 태그',20,8],['b','🖼️ 눈꽃 테두리',40,20],['n','✨ 빛나는 닉네임',60,32]],XM_EQS=[['santaM',8,4],['santaF',8,4],['rdfH',6,3],['rdfA',6,3]];
+const XM_SHOP=[['t','🏷️ 크리스마스 태그',5,2],['b','🖼️ 눈꽃 테두리',10,5],['n','✨ 빛나는 닉네임',15,8]],XM_EQS=[['santaM',8,4],['santaF',8,4],['rdfH',6,3],['rdfA',6,3]];
 ACT.xmEq=k=>{const o=XM(),it=XM_EQS.find(x=>x[0]===k);if(!it)return 'skip';if(o.sn<it[1]||o.rg<it[2]){toast('❄️ '+Math.max(0,it[1]-o.sn)+' · 🌿 '+Math.max(0,it[2]-o.rg)+' 모자라요');return 'skip';}
  modal(`<h2>${XU_K[k][1]} ${XU_K[k][0]}</h2><div style="text-align:center;font-size:64px">${xuIc({k},90)}</div><p style="text-align:center">❄️ ${it[1]} · 🌿 ${it[2]}</p>`,[['사기',()=>{if(o.sn<it[1]||o.rg<it[2])return;o.sn-=it[1];o.rg-=it[2];const c=xuNew();c.k=k;o.eqN=(o.eqN||0)+1;save();R();toast(XU_K[k][1]+' '+XU_K[k][0]+' ✔');},'pri'],['닫기']]);return 'skip';};
 ACT.xmBuy=k=>{const o=XM(),it=XM_SHOP.find(x=>x[0]===k);if(!it||o.own[k])return 'skip';if(o.sn<it[2]||o.rg<it[3]){toast('❄️ '+Math.max(0,it[2]-o.sn)+' · 🌿 '+Math.max(0,it[3]-o.rg)+' 모자라요');return 'skip';}
