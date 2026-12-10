@@ -3485,7 +3485,7 @@ function audShow(){MFN=[];const row=([k,n])=>{const t=AUD.t[k],cur=k===BGM_K&&AU
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(AUD.on&&(!BGM_A||BGM_A.paused))bgmPlay();},{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)bgmStop();else bgmPlay();});
 function menuSub(k){MFN=[];const m=MENU.find(x=>x.k===k)||MENU[1],re=()=>menuSub(k);
- const IT={guide:()=>mB('📘 튜토리얼 다시 보기',()=>tutStart())+mB('🎟️ 직원 뽑기 확률',oddsShow),
+ const IT={guide:()=>mB('📝 패치노트',pnShow110)+mB('📘 튜토리얼 다시 보기',()=>tutStart())+mB('🎟️ 직원 뽑기 확률',oddsShow),
   set:()=>mB('✨ 이펙트 '+(FXON?'켜짐':'꺼짐'),()=>{setFx(!FXON);toast(FXON?'✨ 이펙트를 켰습니다':'이펙트를 껐습니다 (카페 애니메이션만 남음)');re();},FXON)+mB('🔊 오디오 · 배경음악 '+(AUD.on?'켜짐':'꺼짐'),audShow,AUD.on)+mB('🛠️ 관리자 모드',admOpen,isAdm()),
   save:()=>mB('☁️ 서버 저장',cloudMenu)+mB('🗑️ 처음부터 다시',()=>modal('<h2>처음부터 다시 할까요?</h2><p>지금까지 모은 돈과 차가 모두 사라집니다.</p>',[['취소',re],['모두 지우고 다시 시작',()=>{S=fresh();S.fv=2;S.fm200=1;S.rlk=1;S.seen=1;save();R();},'pri']])),
   studio:()=>mB('🎮 개발 소개 · 봉다방게임즈',studioShow),
@@ -4413,6 +4413,24 @@ function flDel110(){if(!S||S.fl110||!Array.isArray(S.fleet))return 0;S.fl110=1;f
   S.fleet.splice(j,1);S.flD.splice(j,1);S.fOwn.splice(j,1);for(const f in S.dl||{}){const d=S.dl[f];if(d.c>j)d.c--;else if(d.c===j)d.c=-2;}}
  if(n){S.money+=v;toast('🚐 법인차 정리 · '+n+'대 정가 보상 +'+W(v));}return n;}
 setTimeout(()=>{try{if(S&&Array.isArray(S.ws)&&S.ws.length&&!S.fl110){flDel110();save();R();}}catch(e){}},3200);
+
+/* 선이 2026-12-10: 자세한 패치 내용은 예전처럼 패치노트로. ≡ 메뉴 › 안내 › 📝 패치노트(자동 팝업 없음) */
+const PN110={v:'v1.1.0',t:'🎄 크리스마스 업데이트',l:[
+ '🎄 <b>크리스마스 기간</b>: 1.1.0 공개 ~ <b>12월 31일 24:00</b>. 기간 동안 화면에 ❄️ 눈이 내려요(설정 › 이펙트를 끄면 꺼짐).',
+ '🎁 <b>선물 꾸러미</b>: 메뉴를 만들 때마다 0.01% 확률로 나와요. 크리스마스 세트 장비를 끼면 최대 2배. 열면 10칸, 칸마다 ❄️ <b>눈꽃결정</b> 1.6% · 🌿 <b>대림환</b> 0.8%.',
+ '🛒 <b>크리스마스 상점</b>(눈꽃 + 대림환): 🎅 산타옷 남·여 (눈꽃 8 + 대림환 4) · 🦌 루돌프 머리띠·빨간코 (6 + 3) · 꾸미기 태그 (5 + 2) · 테두리 (10 + 5) · 빛나는 닉네임 (15 + 8).',
+ '🎅 산타옷은 카페 소속 전용, 🦌 루돌프는 누구나 입을 수 있어요. 크리스마스 세트(은방울 목걸이·진저쿠키 쟁반·눈꽃 털모자·트리 니트)는 장비 뽑기에서 나와요.',
+ '🦹 <b>크리스마스 범죄단</b> 어트렉션 NPC: 🎅 <b>노엘</b>(두목 · 메이드) · 🦌 <b>루디</b>(운전수 · 배달). 어트렉션 뽑기에는 <b>12월 31일까지만</b> 나오고, 뽑은 직원은 그 뒤에도 그대로 남아요.',
+ '💠 노엘·루디 개인 전용장비: 🎒 <b>산타 도둑 자루</b>(판매 속도) · 🔑 <b>썰매 차 키</b>(배달 속도). 크리스마스 기간에만 전용 뽑기에서 나와요.',
+ '🎅 <b>산타 이벤트</b>: 크리스마스 기간엔 단체 주문·잡범 습격의 절반이 산타 버전으로 와요. 그림과 대사만 다르고 보상은 같아요.',
+ '⭐ <b>한계 돌파</b>: 메뉴당 0.01% 확률로 ✨ <b>별빛 각설탕</b>. 일반 NPC를 ★5 · S+까지 올릴 수 있어요. 성공 확률 50% → 30% → 15%.',
+ '💞 <b>커플 전용장비</b>(소속 전용, 남·여 따로): 🌙 달빛 잠옷 · 🧥 단짝 후드 · 👟 주말 산책룩. 같은 짝 번호를 두 직원이 입으면 둘 다 ×1.1.',
+ '🚐 <b>법인차</b>: 🏍️ 하쿠초우 추가 · 📦 <b>택배차</b>(한 번에 4건 배달) · 🚛 <b>트레일러 화물트럭</b> 새로. SUV 배달비를 조정했어요.',
+ '🚐 법인차 목록에서 <b>팬토 · 클럽 · 테일게이터 S · 펠론 GT · 친퀘밀라</b>가 빠졌어요. 이미 가진 차는 처음 접속할 때 <b>차값 정가</b>를 돈으로 돌려받아요(사장 차 전시장은 그대로).',
+ '📷 사진첩에 <b>🎄 성탄</b> 칸: 정식 직원 18명의 크리스마스 스탠딩. 합류한 직원부터 열려요.',
+ '🧍 정유이 스탠딩이 새로 바뀌었어요.',
+ '🔧 직원 관리 화면이 아래로 밀리던 문제를 고쳤어요. 큰 그림을 따로 불러와서 게임이 가벼워졌어요.']};
+function pnShow110(){modal(`<h2>📝 패치노트</h2><div class="sec">${PN110.v} ${PN110.t}${PN110.v===APPVER?' <span class="tag g">지금 버전</span>':''}</div><ul class="pnote">${PN110.l.map(x=>`<li>${x}</li>`).join('')}</ul>`,[['← 안내',()=>menuSub('guide')],['확인',null,'pri']]);}
 
 setTimeout(()=>{const L=["img/c3e931fc373d.webp", "img/c1cb4080ccdc.webp", "img/45a9a16c4e99.webp", "img/ec84a593b954.webp", "img/5677d945d907.webp", "img/8bf22fd83744.webp", "img/283f126e04ab.webp", "img/0bade81417f7.webp", "img/87ff2563ad5c.webp", "img/1d35c0688185.webp", "img/91f7b9cb9da2.webp", "img/15b556df31ab.webp", "img/ca6d3f3de022.webp", "img/f62ea5ccf526.webp", "img/c11c6be4772b.webp", "img/ae7729b6b9b5.webp", "img/84da288e988b.webp", "img/a2606dd30cbd.webp", "img/bcfe7e3f5035.webp", "img/408b7edcdd8e.webp", "img/865e1b6e1f5e.webp", "img/0b51245f0ad7.webp", "img/6325a2b44540.webp", "img/23d4a39fb6e1.webp", "img/66d1c1f43f4c.webp", "img/ce58cca4589e.webp", "img/1e2c69f3540a.webp", "img/a6bbb2dfbaf0.webp", "img/0f08bb64b4cc.webp", "img/df290df82476.webp", "img/f09968d36dba.webp", "img/81e3c86b7e06.webp", "img/def1e6023fac.webp", "img/a6566bb1d57c.webp", "img/4adc6a71a9bd.webp", "img/3665fc309fc1.webp", "img/37e7f401ea5a.webp", "img/a68bab58f24b.webp", "img/b7234f3bea39.webp", "img/b9ab6728e0a4.webp", "img/59b1d0ddef6d.webp", "img/3df2e3972382.webp", "img/8c4c8de1bb7b.webp", "img/8ccbb79d5583.webp", "img/d3e76455159c.webp", "img/f60a17c6c39b.webp", "img/827231a2940f.webp", "img/fd18d26224b7.webp", "img/d6d82eee68f1.webp", "img/a399da73d8f4.webp", "img/5e9646d537da.webp", "img/59c4457340ed.webp", "img/0432d7e2c020.webp", "img/5ce0b4cdea84.webp", "img/2c2a263d2194.webp", "img/97f615f8c8ac.webp", "img/49ddaa6d8bda.webp", "img/08683fbbd7f9.webp", "img/9844ddebb31d.webp", "img/d600196b96f8.webp", "img/18109cb1eeb0.webp", "img/ffa372476b1e.webp"];let j=0;const nx=()=>{if(j>=L.length)return;const im=new Image();im.onload=im.onerror=()=>setTimeout(nx,150);im.src=L[j++];};nx();},8000);
 /* ===== 시작 ===== */
