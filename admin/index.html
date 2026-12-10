@@ -86,7 +86,12 @@ td .pb{display:inline-block;height:8px;border-radius:0 4px 4px 0;vertical-align:
     <div id="chart"><div id="tip"></div></div>
     <table id="tbl"></table>
   </div>
-    <div class="panel" id="mailP" style="margin-top:12px">
+    <div class="panel" id="grP" style="margin-top:12px">
+    <div class="bar" style="margin-bottom:6px"><b style="font-size:15px">📈 성장 (켜 둔 시간별)</b><span class="sp"></span><div class="seg" id="grSeg"></div><label style="font-size:13px;color:var(--dim)"><input type="checkbox" id="grAdm"> 🔑 포함</label><button class="btn" id="grGo">세이브 받기</button><span id="grLd" style="color:var(--dim);font-size:13px"></span></div>
+    <div id="grC" style="position:relative"></div>
+    <table id="grT"></table>
+  </div>
+  <div class="panel" id="mailP" style="margin-top:12px">
     <div class="bar"><b style="font-size:15px">🎁 보상 보내기</b><span class="sp"></span></div>
     <div class="bar"><input id="mId" placeholder="XXXX-XXXX-XXXX" maxlength="16" autocomplete="off" style="background:var(--bg);border:1px solid var(--tileB);padding:8px 10px;width:200px;letter-spacing:1px;font-family:monospace"><button class="btn" id="mFind">찾기</button><span id="mWho" style="font-size:14px"></span></div>
     <div id="mForm" class="hid">
@@ -257,7 +262,7 @@ function render(){
 
 const RKC=[['c','요리력'],['r','분당 수익'],['w','직원복지'],['d','업적'],['m','마스터'],['co','회사 Lv'],['t','마지막 접속']];
 function renderRank(){
-  $('mailP').classList.toggle('hid',ST.game!=='cafe');
+  $('mailP').classList.toggle('hid',ST.game!=='cafe');$('grP').classList.toggle('hid',ST.game!=='cafe');if(!$('grSeg').children.length)grSeg();if(ST._grG!==ST.game){ST._grG=ST.game;GRD=null;grDraw();}
   const all=ROWS[ST.game]||[];$('rkP').classList.toggle('hid',!all.length);if(!all.length)return;
   const q=(ST.rkQ||'').trim().toLowerCase().replace(/^#/,'');
   const rk=o=>o.rk&&typeof o.rk==='object'?o.rk:null;
@@ -328,6 +333,38 @@ $('mSend').onclick=async()=>{const r=mReward();if(!mCur||!r){$('mMsg').textConte
   if(!confirm(`${$('mWho').textContent}\n${rwTxt(r)}\n보낼까요?`))return;$('mSend').disabled=true;$('mMsg').textContent='…';
   let ok=false;try{if(DEMO){window._demoM=window._demoM||{};window._demoM['k'+Date.now()]=body;ok=true;}else{const x=await fetch(`${DB}${GAMES[ST.game].base}/m/${mCur}.json${authQ()}`,{method:'POST',body:JSON.stringify(body)});ok=x.ok;if(!ok)$('mMsg').textContent='⚠️ '+x.status+(x.status===401?' 규칙 확인':'');}}catch(e){$('mMsg').textContent='⚠️ 연결 실패';}
   $('mSend').disabled=false;if(ok){$('mMsg').textContent='✅ 보냈어요';mLoad();}};
+/* ===== 📈 성장: 세이브(d) 전체를 받아 켜 둔 시간(S.playT)별로 점 + 구간 중간값 선 ===== */
+const GM=[['co','회사 레벨',S=>+S.co||1],['r','분당 수익',S=>+S.rkRA||0],['tot','누적 번 돈',S=>+S.total||0],['w','직원 수',S=>(S.wimg||[]).length],['ach','업적',S=>Object.keys(S.ach||{}).length]];
+const GB=[0,1,2,4,8,12,24,48,72,120,1e9];
+let GRD=null;ST.gm='co';
+function grSeg(){$('grSeg').innerHTML=GM.map(([k,n])=>`<button class="btn ${ST.gm===k?'on':''}" data-gm="${k}">${n}</button>`).join('');
+  $('grSeg').querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>{ST.gm=b.dataset.gm;grSeg();grDraw();});}
+async function grLoad(){const rows=ROWS[ST.game]||[];if(!rows.length)return;const out=[];let i=0,done=0;$('grGo').disabled=true;
+  const one=async o=>{let d=null;try{if(DEMO)d=fakeSave(o);else{const r=await fetch(`${DB}${GAMES[ST.game].base}/s/${encodeURIComponent(o.id)}/d.json${authQ()}`);if(r.ok)d=await r.json();}}catch(e){}
+    try{const S=typeof d==='string'?JSON.parse(d):d;if(S&&typeof S==='object'){const v={nm:o.n||(o.pid?'#'+o.pid:'?'),h:(+S.playT||0)/3600,adm:!!S.admUsed,end:!!(S.sty&&S.sty.e)};GM.forEach(([k,,f])=>{try{v[k]=f(S);}catch(e){v[k]=0;}});out.push(v);}}catch(e){}
+    done++;if(done%5===0||done===rows.length)$('grLd').textContent=`${done}/${rows.length}`;};
+  await Promise.all(Array.from({length:Math.min(6,rows.length)},async()=>{while(i<rows.length)await one(rows[i++]);}));
+  GRD=out;$('grGo').disabled=false;$('grLd').textContent='';grDraw();}
+function fakeSave(o){const h=Math.pow(Math.random(),1.6)*90,co=Math.min(10,1+Math.floor(Math.log2(1+h)*1.5*(.7+Math.random()*.6)));return {playT:h*3600,co,rkRA:Math.round(co*co*6e4*(.6+Math.random()*.8)),total:Math.round(Math.pow(h,1.8)*4e6),wimg:Array(Math.round(4+co*2.5)).fill(0),ach:{},admUsed:Math.random()<.04,sty:{e:h>40&&Math.random()<.6}};}
+const med=a=>{if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2;};
+function grDraw(){const box=$('grC');if(!GRD){box.innerHTML='';$('grT').innerHTML='';return;}
+  const k=ST.gm,nm=GM.find(x=>x[0]===k)[1],pts=GRD.filter(v=>$('grAdm').checked||!v.adm);
+  const W=Math.max(320,box.clientWidth||$('chart').clientWidth),H=300,L=56,R=12,T=10,Bm=28,pw=W-L-R,ph=H-T-Bm;
+  const xm=Math.max(1,...pts.map(v=>v.h)),xMax=GB.find(b=>b>=xm)||xm,ym=Math.max(1,...pts.map(v=>v[k]));
+  const nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;return (m<=1?1:m<=2?2:m<=5?5:10)*p;},ts=Math.max(k==='co'?1:1,nice(ym/4)),top=ts*Math.ceil(ym/ts);
+  const X=h=>L+Math.sqrt(h/xMax)*pw,Y=v=>T+ph-v/top*ph,fy=v=>k==='tot'||k==='r'?(v>=1e8?(v/1e8).toFixed(v>=1e9?0:1)+'억':v>=1e4?Math.round(v/1e4)+'만':fmtN(Math.round(v))):fmtN(Math.round(v*10)/10);
+  let s=`<svg viewBox="0 0 ${W} ${H}" height="${H}" style="display:block;width:100%">`;
+  for(let v=0;v<=top+1e-9;v+=ts)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${Y(v)+4}" fill="var(--dim)" font-size="11" text-anchor="end">${fy(v)}</text>`;
+  GB.filter(b=>b<=xMax).forEach(b=>{s+=`<line x1="${X(b)}" x2="${X(b)}" y1="${T}" y2="${T+ph}" stroke="var(--grid)" stroke-dasharray="2 4"/><text x="${X(b)}" y="${H-8}" fill="var(--dim)" font-size="11" text-anchor="middle">${b}h</text>`;});
+  pts.forEach((v,i)=>{s+=`<circle cx="${X(v.h).toFixed(1)}" cy="${Y(v[k]).toFixed(1)}" r="4" fill="${v.adm?OTHER:CAT[0]}" fill-opacity=".55" stroke="var(--pan)" stroke-width="1" data-i="${i}"/>`;});
+  const bins=[];for(let j=0;j<GB.length-1&&GB[j]<xMax;j++){const a=pts.filter(v=>v.h>=GB[j]&&v.h<GB[j+1]);if(a.length)bins.push({a:GB[j],b:Math.min(GB[j+1],xMax),n:a.length,m:med(a.map(v=>v[k])),end:a.filter(v=>v.end).length});}
+  if(bins.length>1)s+=`<polyline points="${bins.map(b=>`${X((b.a+b.b)/2).toFixed(1)},${Y(b.m).toFixed(1)}`).join(' ')}" fill="none" stroke="${CAT[1]}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  bins.forEach(b=>{s+=`<circle cx="${X((b.a+b.b)/2)}" cy="${Y(b.m)}" r="4.5" fill="${CAT[1]}" stroke="var(--pan)" stroke-width="2"/>`;});
+  s+='</svg><div id="grTip" style="position:absolute;display:none;pointer-events:none;background:#0e1110;border:1px solid var(--tileB);padding:6px 9px;font-size:12px"></div>';
+  box.innerHTML=`<div class="legend"><span><i style="background:${CAT[0]}"></i>유저 1명</span><span><i style="background:${CAT[1]}"></i>구간 중간값</span>${$('grAdm').checked?`<span><i style="background:${OTHER}"></i>🔑 관리자 사용</span>`:''}</div>`+s;
+  const tip=$('grTip');box.querySelectorAll('circle[data-i]').forEach(c=>{c.onmouseenter=()=>{const v=pts[+c.dataset.i];tip.innerHTML=`<b>${v.nm}</b>${v.end?' 🎬':''}<br>${v.h.toFixed(1)}시간 · ${nm} ${fy(v[k])}`;tip.style.display='block';const r=box.getBoundingClientRect(),q=c.getBoundingClientRect();tip.style.left=Math.min(q.left-r.left+10,r.width-160)+'px';tip.style.top=(q.top-r.top-10)+'px';};c.onmouseleave=()=>{tip.style.display='none';};});
+  $('grT').innerHTML=`<tr><th style="text-align:left">켜 둔 시간</th><th>인원</th><th>${nm} 중간값</th><th>엔딩 본 사람</th></tr>`+bins.map(b=>`<tr><td style="text-align:left">${b.a}~${b.b>=1e9?'':b.b}h</td><td>${fmtN(b.n)}</td><td>${fy(b.m)}</td><td>${b.end}</td></tr>`).join('');}
+$('grGo').onclick=grLoad;$('grAdm').onchange=grDraw;
 /* ===== 범위(최대 14일) ===== */
 function setRange(a,b,preset){const now=Date.now();b=Math.min(now,b||now);a=Math.max(now-MAXR,Math.min(a,b-6e4));ST.from=a;ST.to=b;ST.preset=preset||null;
   $('from').value=toLocal(a);$('to').value=toLocal(b);$('from').min=$('to').min=toLocal(now-MAXR);$('from').max=$('to').max=toLocal(now);
