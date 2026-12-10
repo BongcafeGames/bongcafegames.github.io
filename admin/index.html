@@ -91,6 +91,10 @@ td .pb{display:inline-block;height:8px;border-radius:0 4px 4px 0;vertical-align:
     <div id="grC" style="position:relative"></div>
     <table id="grT"></table>
   </div>
+  <div class="panel hid" id="qP" style="margin-top:12px">
+    <div class="bar" style="margin-bottom:6px"><b style="font-size:15px">📮 문의함</b><span class="sp"></span><span id="qN" style="color:var(--dim);font-size:13px"></span></div>
+    <table id="qT"></table>
+  </div>
   <div class="panel" id="mailP" style="margin-top:12px">
     <div class="bar"><b style="font-size:15px">🎁 보상 보내기</b><span class="sp"></span></div>
     <div class="bar"><input id="mId" placeholder="XXXX-XXXX-XXXX" maxlength="16" autocomplete="off" style="background:var(--bg);border:1px solid var(--tileB);padding:8px 10px;width:200px;letter-spacing:1px;font-family:monospace"><button class="btn" id="mFind">찾기</button><span id="mWho" style="font-size:14px"></span></div>
@@ -162,7 +166,7 @@ async function fetchGame(g){
   const base=DB+GAMES[g].base+'/s',q=TOKEN?'&auth='+TOKEN:'',q1=TOKEN?'?auth='+TOKEN:'';
   const r=await fetch(base+'.json?shallow=true'+q);
   if(!r.ok)throw new Error(r.status===401?'목록 읽기 권한 없음'+(window.ADMIN_UID?' · UID '+window.ADMIN_UID:''):'목록 읽기 실패 '+r.status);
-  const ids=Object.keys(await r.json()||{}),out=[],F=['t','v','co','w','n','pid','rk'];let done=0;
+  const ids=Object.keys(await r.json()||{}),out=[],F=['t','v','co','w','n','pid','rk','q'];let done=0;
   const get=async u=>{for(let k=0;k<3;k++){try{const x=await fetch(u);if(x.ok)return {ok:1,v:await x.json()};}catch(e){}await new Promise(z=>setTimeout(z,400*(k+1)));}return {ok:0};};
   const one=async id=>{const o={id};let bad=0;for(const f of F){const g=await get(`${base}/${encodeURIComponent(id)}/${f}.json${q1}`);if(g.ok)o[f]=g.v;else bad=1;}
     if(typeof o.t==='string')o.t=Date.parse(o.t)||+o.t||0;o.t=+o.t||0;o.bad=bad;out.push(o);done++;if(done%5===0||done===ids.length)$('load').textContent=`${done}/${ids.length}`;};
@@ -177,7 +181,7 @@ function fakeRows(g){ // 시험용 가짜 데이터
   for(let k=0;k<N;k++){const age=Math.pow(rnd(),2.2)*16*864e5,t=now-age,new_=age<3*864e5;
     const v=new_?vers[rnd()<.75?0:1]:vers[Math.min(vers.length-1,Math.floor(rnd()*vers.length))];
     const co=Math.max(1,Math.min(10,Math.round(1+rnd()*rnd()*9))),w=Math.round(co*1.6+rnd()*6);
-    out.push({id:'F'+k,t,v,co,w,n:rnd()<.55?'닉'+k:'',pid:String(1000+k)+'-'+String(5000+k*7).slice(-4),rk:{c:Math.round(co*120+rnd()*300),r:Math.round(co*co*9e4*rnd()),w:Math.round(w*3+rnd()*20),d:Math.round(rnd()*90),m:Math.round(rnd()*co),a:rnd()<.05?1:0}});}
+    out.push({id:'F'+k,t,v,co,w,n:rnd()<.55?'닉'+k:'',pid:String(1000+k)+'-'+String(5000+k*7).slice(-4),rk:{c:Math.round(co*120+rnd()*300),r:Math.round(co*co*9e4*rnd()),w:Math.round(w*3+rnd()*20),d:Math.round(rnd()*90),m:Math.round(rnd()*co),a:rnd()<.05?1:0},q:k%60===0?[{t,m:'문의 예시 '+k+'\n<b>둘째 줄</b>'}]:undefined});}
   return out;
 }
 
@@ -261,7 +265,16 @@ function render(){
 }
 
 const RKC=[['c','요리력'],['r','분당 수익'],['w','직원복지'],['d','업적'],['m','마스터'],['co','회사 Lv'],['t','마지막 접속']];
+function renderQ(){
+  const all=(ST.game==='cafe'?ROWS[ST.game]:null)||[],L=[];
+  all.forEach(o=>{const q=o.q;const a=Array.isArray(q)?q:q&&typeof q==='object'?Object.values(q):[];a.forEach(x=>{if(x&&x.m)L.push({t:+x.t||0,m:String(x.m).slice(0,400),n:o.n,pid:o.pid});});});
+  L.sort((a,b)=>b.t-a.t);$('qP').classList.toggle('hid',ST.game!=='cafe');
+  const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  $('qN').textContent=`${fmtN(L.length)}건`;
+  $('qT').innerHTML=L.length?`<tr><th>받은 시각</th><th style="text-align:left">닉네임 / 개인번호</th><th style="text-align:left">내용</th></tr>`+L.map(x=>`<tr><td style="white-space:nowrap">${x.t?fmtT(x.t,0):'-'}</td><td style="text-align:left;white-space:nowrap">${esc(x.n||'')}${x.pid?' <span style="color:var(--dim)">#'+esc(x.pid)+'</span>':''}</td><td style="text-align:left;white-space:pre-wrap;word-break:break-all">${esc(x.m)}</td></tr>`).join(''):'<tr><td style="color:var(--dim)">아직 문의가 없어요</td></tr>';
+}
 function renderRank(){
+  renderQ();
   $('mailP').classList.toggle('hid',ST.game!=='cafe');$('grP').classList.toggle('hid',ST.game!=='cafe');if(!$('grSeg').children.length)grSeg();if(ST._grG!==ST.game){ST._grG=ST.game;GRD=null;grDraw();}
   const all=ROWS[ST.game]||[];$('rkP').classList.toggle('hid',!all.length);if(!all.length)return;
   const q=(ST.rkQ||'').trim().toLowerCase().replace(/^#/,'');
