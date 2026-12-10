@@ -863,7 +863,7 @@ const NPC_Q={한모카:'어서 오세요! 오늘도 맛있는 하루 되세요~'
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.1.0';
+const APPVER='v1.1.1.0',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -3456,7 +3456,7 @@ function mailTake(m){if(!mailOk(m))return;const r=m.r||{};for(const [k,v] of Obj
 function mailBox(){mailFetch(()=>{MFN=[];const L=mailList(),G=fn=>{MFN.push(fn);return MFN.length-1;};
  modal(`<h2>📮 우편함 <span class="tag g">${L.length}</span></h2><p class="sub" style="margin:0 0 8px">🆔 ${pidOf()}</p>${L.length?`<div class="wcl">${L.map(m=>`<div class="wcrow"><span class="ic big">📩</span><div class="grow"><b>${escH(m.t||'우편')}</b>${m.b?`<br><span class="sub">${escH(m.b)}</span>`:''}${m.r?`<br><span class="sub">${mailRw(m)}</span>`:''}</div><button class="btn pri" onclick="mGo(${G(()=>{mailTake(m);save();R();toast('📮 '+(m.t||'우편')+' 받음');if(!s2After())mailBox();})})">받기</button></div>`).join('')}</div>`:'<p class="sub">📭</p>'}`,[...(L.length>1?[['모두 받기',()=>{for(const m of L)mailTake(m);save();R();toast('📮 우편 '+L.length+'개 받음');if(!s2After())mailBox();},'pri']]:[]),['← 메뉴',menuMain]]);});}
 const MENU=[{k:'story',e:'📖',n:'스토리',d:'프롤로그 · 직원 합류 이야기 · 엔딩'},{k:'album',e:'📷',n:'사진첩',d:'추억 사진 · 직원 스탠딩 · 배경'},{k:'dex',e:'📒',n:'직원 도감',d:'직원 얼굴 · 이름 · 모은 직원'},{k:'mail',e:'📮',n:'우편함',d:'받은 우편'},{k:'guide',e:'📘',n:'안내',d:'튜토리얼 · 로드맵 · 확률'},{k:'set',e:'⚙️',n:'설정',d:'이펙트 · 오디오 · 관리자'},{k:'save',e:'💾',n:'세이브',d:'서버 저장 · 처음부터'},{k:'studio',e:'🎮',n:'봉다방게임즈',d:'개발 소개 · 저작권'}];
-function menuMain(){MFN=[];modal(`<h2>≡ 메뉴</h2><div class="mcat">${MENU.map(m=>{MFN.push(m.k==='album'?()=>albumMenu():m.k==='story'?storyMenu:m.k==='dex'?imgEditor:m.k==='mail'?mailBox:()=>menuSub(m.k));return `<button class="btn ${m.w?'w':''}" onclick="mGo(${MFN.length-1})"><span class="me">${m.e}${m.k==='mail'&&mailN()?`<em class="mbad">${mailN()}</em>`:''}</span>${m.w?`<span><b>${m.n}</b><small>${m.d}</small></span>`:`<b>${m.n}</b><small>${m.d}</small>`}</button>`;}).join('')}</div><p class="sub" style="margin:12px 0 0;text-align:right">${APPVER}</p>`,[['닫기',null,'pri']]);}
+function menuMain(){MFN=[];modal(`<h2>≡ 메뉴</h2><div class="mcat">${MENU.map(m=>{MFN.push(m.k==='album'?()=>albumMenu():m.k==='story'?storyMenu:m.k==='dex'?imgEditor:m.k==='mail'?mailBox:()=>menuSub(m.k));return `<button class="btn ${m.w?'w':''}" onclick="mGo(${MFN.length-1})"><span class="me">${m.e}${m.k==='mail'&&mailN()?`<em class="mbad">${mailN()}</em>`:''}</span>${m.w?`<span><b>${m.n}</b><small>${m.d}</small></span>`:`<b>${m.n}</b><small>${m.d}</small>`}</button>`;}).join('')}</div><p class="sub" style="margin:12px 0 0;text-align:right">${APPV}</p>`,[['닫기',null,'pri']]);}
 /* 🔊 오디오(배경음악): bgm/ 곡들을 켜 둔 것만 차례로 반복. ≡ 메뉴 › 설정 › 오디오에서 전체 켜기·전체 음량·곡별 켜기·곡별 음량(브라우저에 기억).
    실제 음량 = 전체 음량 × 곡 음량. 브라우저 정책상 첫 터치·클릭 뒤에 재생, 창을 내리면 멈춤 */
 const BGM_T=[['main','봉누도 봉다방 (Remastered)'],['morning','봉다방의 아침'],['calm','봉다방 잔잔한 효과음'],['frost','Frost on the Glass'],['glasswalls','Glass Walls at Three AM'],['sunday','Sunday at the Window'],['sunlight','Sunlight Through the Glass']];
@@ -3583,7 +3583,7 @@ function studioGo(k){if(k==='mine'){$('mBg').style.display='none';toast('🍳 �
 function previewShow(){if(!PREVIEW)return;modal(`<h2>📢 다음 패치 예고</h2>${previewHtml()}`,[['기대할게요!',null,'pri']]);}
 (function(){if(!PREVIEW)return;const K='gordo-tycoon-preview-'+PREVIEW.v+'d';let seen=false;try{seen=!!localStorage.getItem(K);}catch(e){}if(seen)return;let n=0;const iv=setInterval(()=>{n++;if(n>900){clearInterval(iv);return;}if(document.hidden)return;let tut=true;try{tut=!!localStorage.getItem('gordo-tycoon-tut');}catch(e){}if(!tut||$('mBg').style.display==='flex'||$('adBg').style.display==='flex')return;clearInterval(iv);previewShow();try{localStorage.setItem(K,'1');}catch(e){}},2500);})();
 function patchShow(from){if(IMG['_패치_포스터_2.0.0']){modal(`<h2>📝 ${APPVER} 패치 포스터</h2><div class="ppw"><img class="ppost" onclick="this.classList.toggle('z')" src="${IMG['_패치_포스터_2.0.0']}" alt="${APPVER} 패치 포스터"></div>`,[['확인',null,'pri']]);return;}let L=PATCH.slice(0,1);
- modal(`<h2>📝 패치노트</h2>${previewHtml()}${L.map(p=>`<div class="sec">${p.v}${p.t?' '+p.t:''}${p.v===APPVER?' <span class="tag g">지금 버전</span>':''}</div><ul class="pnote">${p.l.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}`,[['확인',null,'pri']]);}
+ modal(`<h2>📝 패치노트</h2>${previewHtml()}${L.map(p=>`<div class="sec">${p.v}${p.t?' '+p.t:''}${p.v===APPV?' <span class="tag g">지금 버전</span>':''}</div><ul class="pnote">${p.l.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}`,[['확인',null,'pri']]);}
 function roadShow(){try{localStorage.setItem('gordo-tycoon-roadhint-2','1');}catch(e){}rdHintOff();
  const rh=84,y=rh/2+ROAD_POS*rh,src=fsrc(-1);
  modal(`<h2>🗺️ 패치 로드맵</h2><div class="rmTop">🦅 열심히 달리고 있다!<br>후원이 더욱 열심히 달리게 한다 💨<small>독수리 사장님은 지금 1.8.0을 향해 달리는 중이에요</small></div>
@@ -3829,7 +3829,7 @@ const xTrTxt=g=>'+'+trim((XQ_B[g.st]+g.p*.5).toFixed(1));
 function xgFxTxt(k,g){const d=xgD(k);return k==='u'?`📈 모든 특성 <b>${xTrTxt(g)}</b> · 💖 매력 · 🤲 손기술 <b>+${trim((XQ_U[g.st]+g.p*.5).toFixed(1))}</b>`:`📈 모든 특성 <b>${xTrTxt(g)}</b> · ${d[4]} <b>+${Math.round(xfxV(g)*100)}%</b>`;}
 /* 장비 칸 2열 3행: 기존 4칸 + 소속 전용 + 개인 전용 */
 function xSlot(i,s){XUC=null;const f=S.wimg[i],o=eqOf(f),key=s==='x'?'u':faceNm(f),d=xgD(key),g=d&&(s==='x'?xuById(o.x):xgO(key)),on=!!g&&(s==='x'?xuCan(f,g):o.y===key),lk=s==='y'?(!d||key==='u'):!(xuOk(f)||xuAny());
- return `<div class="eqsw"><button class="eqsl ${on?'on':''}" style="--ec:${on?XQ_COL[g.st]:lk?'#3a403f':'#5a6461'}${lk?';opacity:.45':''}" onclick="mGo(${(MFN.push(()=>xPick(i,s)),MFN.length-1)})">${on?`<span class="ivi">${s==='x'?xuIc(g):xIc(key)}</span><b class="ivg" style="font-size:10px">${xStars(g.st,1)}</b>${g.p?`<em class="ivp">+${g.p}</em>`:''}`:lk?'<span class="plus">🔒</span>':'<span class="plus">+</span>'}</button><b class="eqln">${s==='x'?'소속 전용':'개인 전용'}</b></div>`;}
+ return `<div class="eqsw"><button class="eqsl ${on?'on':''}" style="--ec:${on?XQ_COL[g.st]:lk?'#3a403f':'#5a6461'}${lk?';opacity:.45':''}" onclick="mGo(${(MFN.push(()=>xPick(i,s)),MFN.length-1)})">${on?`<span class="ivi">${s==='x'?xuIc(g):xIc(key)}</span><b class="ivg" style="font-size:10px">${xStars(g.st,1)}</b>${g.p?`<em class="ivp">+${g.p}</em>`:''}`:lk?'<span class="plus">🔒</span>':'<span class="plus">+</span>'}</button><b class="eqln">${s==='x'?(on&&g&&typeof XU_CP!=='undefined'&&XU_CP.includes(xuK(g))?(xuPairK(g)>1?'💞 짝 ×'+XU_PK:'💞 #'+g.pr+' 짝 없음'):on&&g&&typeof xuK==='function'&&xuK(g)!=='u'?XU_K[xuK(g)][0]:'소속 전용'):'개인 전용'}</b></div>`;}
 function xPick(i,s){i=+i;if(s==='x')return xuPick(i);const f=S.wimg[i],key=faceNm(f),d=xgD(key),g=d&&xgO(key),o=eqOf(f),on=g&&o.y===key;MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;};
  if(!d||(s==='y'&&key==='u')){modal(`<h2>🔒 개인 전용</h2><div style="text-align:center;font-size:54px;opacity:.4">💠</div>`,[['← 돌아가기',()=>workerMenu(i)]]);return;}
  const tog=()=>{if(!S.weq)S.weq={};const w=Object.assign({},eqOf(f));if(on)delete w[s];else w[s]=key;S.weq[f]=w;save();R();workerMenu(i);},xw=-1;
@@ -3898,7 +3898,7 @@ const attrCard=()=>{const a=S.atk||0;if(!atOpen())return `<div class="card"><h3>
  <div class="row" style="margin-top:8px"><button class="btn pri ${a<1?'no':''}" data-a="atPull" data-x="1">${ATI()} 1회<small>${ATI(14)} 1장</small></button><button class="btn pri ${a<10?'no':''}" data-a="atPull" data-x="10">${ATI()} 10회<small>${ATI(14)} 10장</small></button><button class="btn" data-a="atBuy">📇 ${AT_C} → ${ATI()} 1<small>명함 교환</small></button><button class="btn" data-a="atPrev">👀 미리보기</button></div>${atCeilRow()}</div>`;};
 if(typeof NPC_Q==='object')Object.assign(NPC_Q,{펠릭스:'아, 저 이거 처음인데… 아니요! 할 수 있어요. 맡겨 주세요.',엘리엇:'일정은 정해진 대로. 오차는 허용하지 않습니다.',베로니카:'제 시간은 비싸요. 그러니까 빨리 끝내죠.',코하루:'손은 좀 거칠어도, 마음은 안 꺾여요!',브루노:'흙 묻는 일은 제가 할게요. 걱정 마세요.',나나미:'아… 커피 사러 왔다가 눌러앉았어요. 일은 할게요.',카이:'동네 일이면 다 알아요. 배달이든 뭐든 맡겨요!'});
 /* 인벤토리 · 조각 상점 */
-const xgInvCard=()=>{const L=XG.filter(d=>xgO(d[0]));return `<div class="card"><h3>💠 전용장비 <span class="tag g">💠 ${F(S.xtk||0)}장</span><span class="tag">${L.length} / ${XG.length}</span></h3>${L.length?`<div class="ivg6">${L.map(d=>{const g=xgO(d[0]);return `<button class="ivc" style="--ec:${XQ_COL[g.st]}" data-a="xgOpen" data-x="${d[0]}" title="${d[1]}"><span class="ivi">${xIc(d[0])}</span><b class="ivg" style="font-size:10px">${xStars(g.st,1)}</b>${g.p?`<em class="ivp">+${g.p}</em>`:''}<em class="ivs">${d[0]==='u'?'소속 ×'+xuL().length:d[0]}</em></button>`;}).join('')}</div>`:''}<div class="row" style="margin-top:8px"><button class="btn pri" data-a="tab" data-x="gacha">💠 전용장비 뽑기</button></div></div>`;};
+const xgInvCard=()=>{const L=XG.filter(d=>xgO(d[0]));return `<div class="card"><h3>💠 전용장비 <span class="tag g">💠 ${F(S.xtk||0)}장</span><span class="tag">${L.length} / ${XG.length}</span></h3>${L.length?`<div class="ivg6">${L.map(d=>{const g=xgO(d[0]);return `<button class="ivc" style="--ec:${XQ_COL[g.st]}" data-a="xgOpen" data-x="${d[0]}" title="${d[1]}"><span class="ivi">${xIc(d[0])}</span><b class="ivg" style="font-size:10px">${xStars(g.st,1)}</b>${g.p?`<em class="ivp">+${g.p}</em>`:''}<em class="ivs">${d[0]==='u'?'소속 ×'+xuL().length:d[0]}</em></button>`;}).join('')}${typeof xuInvCells==='function'?xuInvCells():''}</div>`:''}<div class="row" style="margin-top:8px"><button class="btn pri" data-a="tab" data-x="gacha">💠 전용장비 뽑기</button></div></div>`;};
 ACT.xpcBuy=x=>{const [k,n0]=String(x).split(':'),n=+n0||0,d=xgD(k),c=S.epc||0;if(!d)return 'skip';const g=xgO(k);
  if(n){if(!g)return 'skip';if(c<n*XQ_X){toast('🔧 '+F(n*XQ_X-c)+'개 모자라요');return 'skip';}S.epc-=n*XQ_X;g.pc=(g.pc||0)+n;toast('🧩 +'+n);return;}
  if(g)return 'skip';if(c<PC_NEW){toast('🔧 '+F(PC_NEW-c)+'개 모자라요');return 'skip';}S.epc-=PC_NEW;if(!S.xg)S.xg={};if(k==='u')xuNew();else S.xg[k]={st:1,p:0,pc:0};toast('💠 '+d[1]+'!');};
@@ -4048,7 +4048,7 @@ oddsShow=function(){const pc=v=>trim((+v).toFixed(v>=1?2:v>=.01?3:4))+'%',sec=t=
  ${sec('🎓 교육 성공')}${tb(Object.keys(TRAIN).map(g=>[`<b style="color:${GRADE[g].c}">${g}</b>→<b style="color:${GRADE[TRAIN[g].to].c}">${TRAIN[g].to}</b>`,Math.round(TRAIN[g].p*100)+'%']),4)}
  ${sec('🛡️ 장비 뽑기')}${tb([...EQ_G.map((g,k)=>[`<b style="color:${EQ_C[k]}">${g}</b>`,pc(EQG_P[k]*(1-SET_P*sx))]),...SETK.map(k=>[`<b style="color:${SETD[k].c}">${SETD[k].e} ${SETD[k].n}</b>`,pc(SET_P*100)])])}${ln([['🔟 10번 뽑기','B 이상 1개 보장']])}
  ${sec('🔨 장비·전용장비 강화')}${tb(EQ_P.map((p,k)=>['+'+k+'→+'+(k+1),Math.round(p*100)+'%']),5)}
- ${sec('💠 전용장비 뽑기')}${ln([['🤵 '+XG[0][1],pc(xpu/2*100)],...XU_CP.map(k=>['💞 '+XU_K[k][0]+' 남·여 한 쌍',pc(xpu/2/XU_CP.length*100)]),...XG_POOL().map(d=>[d[2]+' '+d[1]+(XG_LIM[d[0]]?' 🎄':''),pc(xpe*100)]),['🛡️ 일반 장비(위 장비 뽑기 확률)',pc((1-XQ_XP)*100)]])}
+ ${sec('💠 전용장비 뽑기')}${ln([['🤵 '+XG[0][1],pc(xpu/2*100)],...XU_CP.map(k=>['💞 '+XU_K[k][0]+' (남·여 중 1벌)',pc(xpu/2/XU_CP.length*100)]),...XG_POOL().map(d=>[d[2]+' '+d[1]+(XG_LIM[d[0]]?' 🎄':''),pc(xpe*100)]),['🛡️ 일반 장비(위 장비 뽑기 확률)',pc((1-XQ_XP)*100)]])}
  ${sec('🎁 일하다 줍는 것')}${ln([['📇 스카우트 명함 · 직원 1명 4초마다',pc(CD_P*100)+' (🍀 행운 세트 ×'+SET_X.slice(1).map(x=>trim(x.toFixed(1))).join('/×')+')'],['🌟 전설의 원두 · 요리사 1명 4초마다',pc(LOOT_P.lgBean*100)+' (🌟 로스터 세트 ×'+SETD.aq.x.slice(1).join('/×')+')'],['🌟 히든 메뉴 · 메뉴 1개 만들 때',pc(RARE_P*100)+' (값 ×'+RARE_X+')'],['🔩 드릴 부품 · 손님 1명',pc(DRILL_P*100)],['🔩 드릴 부품 · 단골 방문',pc(REG_DRILL*100)+' (1~3개)']])}
  ${sec('🎉 이벤트 (1초마다)')}${ln([['🔥 피버',pc(FEVER_P*100)],['🍱 점심시간 러시 · 🌧️ 소나기',pc(EV_P*100)+' (러시 60% · 소나기 40%)'],['☕ 단골 손님',pc(REG_P*100)+' (테라스 레벨마다 +20%, 메이드 없으면 ×0.3)'],['🍰 단체 주문',pc(GANG_P*100)],['🏢 그중 고르도컴퍼니 대량 주문',pc(CORP_P*100)+' (양 ×'+CORP_Q+' · 보상 ×'+CORP_X+')'],['🛞 차 타이어 탈취 · 🚓 압류',pc(CAR_BAD_P*100)+' (탈취 60% · 압류 40%)'],['🚗 직원 차 사 달라고 함',pc(CARREQ_P*100)]])}
  ${sec('🦹 잡범 습격 · 💀 쓰러짐')}${ln([...Object.values(SITES).filter(o=>o.rob).map(o=>['🧺 '+o.e+' '+o.n+' 수급 1번',pc(o.rob*100)]),['🛵 배달 1번',pc(ROB_P*50)],['🌙 철야근무 뒤 직원마다 쓰러짐',pc(OV_DIE*100)]])}
@@ -4305,7 +4305,7 @@ const XM_MN=1000000,XM_MX=10000000;
 /* ===== 봉다방 1.1.0 (2026-12-10 선이) =====
  🎄 크리스마스(꾸러미·눈꽃결정·대림환·눈꽃 상점·크리스마스 세트·산타옷·루돌프) · 🔓 한계 돌파(별빛 각설탕) · 💞 커플 소속 장비 · 🚚 법인차 역할 분리 */
 const XM_END=Date.UTC(2026,11,31,15,0,0)/* 12/31 24:00 KST */,xmOn=()=>Date.now()<XM_END;
-const XM_GP=.0001/* 메뉴 1개당 꾸러미 */,XM_SLOTS=10,LB_P=.0001/* 메뉴 1개당 별빛 각설탕(선이 2026-12-10 0.01%) */;
+const XM_GP=.0001/* 메뉴 1개당 꾸러미 */,XM_SLOTS=2,LB_P=.0001/* 메뉴 1개당 별빛 각설탕(선이 2026-12-10 0.01%) */;
 const XM=()=>{if(!S.xm)S.xm={g:0,sn:0,rg:0,own:{},on:{},gN:0,oN:0};return S.xm;};
 const lbSug=()=>S.lbs||0;
 /* 꾸러미 한 칸 보상표: [키, 확률, 등급색(뽑기 연출), 이름, 아이콘] */
@@ -4360,7 +4360,7 @@ function lbBtn(i){const f=S.wimg[i];if(!lbCan(f))return '';const o=fst(f);if(o.s
 function lbDo(i){const f=S.wimg[i];if(!lbCan(f))return;if(lbSug()<1){toast('✨ 별빛 각설탕이 없어요');workerMenu(i);return;}const nx=starCap(f)+1,ok=Math.random()<LB_PR[nx];S.lbs--;S.lbT=(S.lbT||0)+1;if(ok){(S.lb=S.lb||{})[f]=((S.lb[f])||0)+1;S.lbOk=(S.lbOk||0)+1;}save();R();
  const res=()=>{modal(`<h2>${ok?'🔓 한계 돌파 성공!':'💥 한계 돌파 실패…'}</h2><div style="text-align:center"><img src="${wsrc(i)}" alt="" style="width:96px;height:96px;border-radius:8px;object-fit:cover"></div><p style="text-align:center;margin:8px 0 0">${ok?`<b style="color:#ffd84a">★${nx} · ${npcGMax(f)}</b>`:'✨ −1'}</p>`,[['직원 보기',()=>workerMenu(i),'pri'],['닫기']]);};
  if(!FXON){res();return;}modal(`<h2>🔓 한계 돌파…</h2><div class="trn" style="--gc:#ffd84a;--gn:#ffd84a"><div class="trf"><img src="${wsrc(i)}" alt=""><i class="rg"></i></div><span class="te a">✨</span><span class="te b">⭐</span><span class="te c">✨</span><span class="te d">🌟</span></div>`,[]);const tok=mTok;setTimeout(()=>{if(mTok===tok)res();},TRFX_MS);}
-/* 💞 소속 장비 종류: 카페 정장 + 산타옷 + 커플 3종(남·여 2벌이 짝 번호로 같이 들어옴, 같은 번호끼리 입으면 둘 다 ×1.1) */
+/* 💞 소속 장비 종류: 카페 정장 + 산타옷 + 커플 3종(1벌씩, 남·여 짝 번호, 같은 번호끼리 입으면 둘 다 ×1.1) */
 const XU_K={u:['카페 정장','🤵'],santaM:['산타옷(남)','🎅'],santaF:['산타옷(여)','🤶'],rdfH:['루돌프 머리띠','🦌'],rdfA:['빨간코','🔴'],moon:['달빛 잠옷','🌙'],hood:['단짝 후드','🧸'],date:['주말 산책룩','☀️']},XU_CP=['moon','hood','date'],XU_PK=1.1;
 const xuK=c=>(c&&XU_K[c.k])?c.k:'u';
 const xuNm=c=>{if(!c)return XU_K.u[0];const k=xuK(c),b=XU_K[k][0];return XU_CP.includes(k)?`${b}(${c.sx==='f'?'여':'남'}) #${c.pr}`:b;};
@@ -4368,8 +4368,11 @@ const xuImgN=c=>{const k=xuK(c),b=XU_K[k][0];return XU_CP.includes(k)?`${b}(${c.
 const xuIc=(c,sz)=>{const u=IMG['_장비_'+xuImgN(c)];return u?`<img class="eqim" src="${u}" alt=""${sz?` style="width:${sz}px;height:${sz}px"`:''}>`:(c&&XU_K[xuK(c)]?XU_K[xuK(c)][1]:'🤵')+(c&&XU_CP.includes(xuK(c))?`<i class="xuS">${c.sx==='f'?'♀':'♂'}</i>`:'');};
 const xuMate=c=>{if(!c||!XU_CP.includes(xuK(c))||!c.pr)return null;return xuL().find(x=>x!==c&&x.k===c.k&&x.pr===c.pr)||null;};
 const xuPairK=c=>{const m=xuMate(c);return m&&xuWho(c.id)>=0&&xuWho(m.id)>=0?XU_PK:1;};
-function xuRollNew(){if(Math.random()<.5)return [xuNew()];const k=XU_CP[Math.floor(Math.random()*XU_CP.length)];S.xuPr=S.xuPr||{};const pr=(S.xuPr[k]=(S.xuPr[k]||0)+1);const a=xuNew();Object.assign(a,{k,sx:'m',pr});const b=xuNew();Object.assign(b,{k,sx:'f',pr});return [a,b];}
-const XU_ALL=['rdfH','rdfA'],xuCan=(f,c)=>!!c&&(XU_ALL.includes(xuK(c))||xuOk(f)),xuAny=()=>xuL().some(c=>XU_ALL.includes(xuK(c)));
+/* 커플 장비는 1벌씩(선이 2026-12-10 버그 제보): 남·여 중 하나, 짝 없는 반대쪽 번호가 있으면 그 번호(먼저 것부터), 없으면 새 번호 */
+function xuRollNew(){if(Math.random()<.5)return [xuNew()];const k=XU_CP[Math.floor(Math.random()*XU_CP.length)];S.xuPr=S.xuPr||{};const sx=Math.random()<.5?'m':'f',ox=sx==='m'?'f':'m',L=(S.xu||[]).filter(c=>c&&c.k===k);
+ const free=L.filter(c=>c.sx===ox&&c.pr&&!L.some(d=>d.sx===sx&&d.pr===c.pr)).map(c=>c.pr).sort((a,b)=>a-b);const pr=free.length?free[0]:(S.xuPr[k]=(S.xuPr[k]||0)+1);
+ const a=xuNew();Object.assign(a,{k,sx,pr});return [a];}
+const XU_ALL=['rdfH','rdfA','moon','hood','date']/* 커플은 어트렉션 직원도(선이 2026-12-10) */,xuCan=(f,c)=>!!c&&(XU_ALL.includes(xuK(c))||xuOk(f)),xuAny=()=>xuL().some(c=>XU_ALL.includes(xuK(c)));
 let XUC=null;const _xIc=xIc;xIc=function(k,sz){if(k==='u'&&XUC)return xuIc(XUC,sz);return _xIc(k,sz);};
 const xuMateTxt=c=>{const m=xuMate(c);if(!m)return '';const w=xuWho(m.id);return `<br><span class="tag" style="color:#ff7ad9">💞 #${c.pr} 짝: ${w>=0?escH(wNm(S.wimg.indexOf(w))||S.ws[S.wimg.indexOf(w)]+'등급'):'—'}${xuPairK(c)>1?' · ×'+XU_PK:''}</span>`;};
 /* 🚚 법인차 역할(선이 2026-12-10): 배달 = 오토바이·택배차, 수급 = 트레일러 화물트럭. [짐칸 칸수(×LOAD_RAW), 속도, 배달비] */
@@ -4428,9 +4431,9 @@ function flDel110(){if(!S||S.fl110||!Array.isArray(S.fleet))return 0;S.fl110=1;f
 setTimeout(()=>{try{if(S&&Array.isArray(S.ws)&&S.ws.length&&!S.fl110){flDel110();save();R();}}catch(e){}},3200);
 
 /* 선이 2026-12-10: 자세한 패치 내용은 예전처럼 패치노트로. ≡ 메뉴 › 안내 › 📝 패치노트(자동 팝업 없음) */
-const PN110={v:'v1.1.0',t:'🎄 크리스마스 업데이트',l:[
+const PN110={v:'v1.1.1',t:'🎄 크리스마스 업데이트',l:['🩹 <b>1.1.1</b>: 🎁 선물 꾸러미는 열면 2칸 · 꾸러미·각설탕 큰 연출은 10번에 1번 · 💞 커플 장비는 뽑기에서 1벌씩(남·여 중 하나, 짝 없는 번호부터 채움) · 창고·수집함에 별빛 각설탕·눈꽃결정·대림환 표시',
  '🎄 <b>크리스마스 기간</b>: 1.1.0 공개 ~ <b>12월 31일 24:00</b>. 기간 동안 화면에 ❄️ 눈이 내려요(설정 › 이펙트를 끄면 꺼짐).',
- '🎁 <b>선물 꾸러미</b>: 메뉴를 만들 때마다 0.01% 확률로 나와요. 크리스마스 세트 장비를 끼면 최대 2배. 열면 10칸, 칸마다 ❄️ <b>눈꽃결정</b> 1.6% · 🌿 <b>대림환</b> 0.8%.',
+ '🎁 <b>선물 꾸러미</b>: 메뉴를 만들 때마다 0.01% 확률로 나와요. 크리스마스 세트 장비를 끼면 최대 2배. 열면 2칸, 칸마다 ❄️ <b>눈꽃결정</b> 1.6% · 🌿 <b>대림환</b> 0.8%.',
  '🛒 <b>크리스마스 상점</b>(눈꽃 + 대림환): 🎅 산타옷 남·여 (눈꽃 8 + 대림환 4) · 🦌 루돌프 머리띠·빨간코 (6 + 3) · 꾸미기 태그 (5 + 2) · 테두리 (10 + 5) · 빛나는 닉네임 (15 + 8).',
  '🎅 산타옷은 카페 소속 전용, 🦌 루돌프는 누구나 입을 수 있어요. 크리스마스 세트(은방울 목걸이·진저쿠키 쟁반·눈꽃 털모자·트리 니트)는 장비 뽑기에서 나와요.',
  '🦹 <b>실버벨 패밀리</b>(크리스마스 한정) 어트렉션 NPC: 🎅 <b>노엘</b>(두목 · 메이드) · 🦌 <b>루디</b>(운전수 · 배달). 어트렉션 뽑기에는 <b>12월 31일까지만</b> 나오고, 뽑은 직원은 그 뒤에도 그대로 남아요.',
@@ -4444,7 +4447,7 @@ const PN110={v:'v1.1.0',t:'🎄 크리스마스 업데이트',l:[
  '📷 사진첩에 <b>🎄 성탄</b> 칸: 정식 직원 18명의 크리스마스 스탠딩. 합류한 직원부터 열려요.',
  '🧍 정유이 스탠딩이 새로 바뀌었어요.',
  '🔧 직원 관리 화면이 아래로 밀리던 문제를 고쳤어요. 큰 그림을 따로 불러와서 게임이 가벼워졌어요.']};
-function pnShow110(){modal(`<h2>📝 패치노트</h2><div class="sec">${PN110.v} ${PN110.t}${PN110.v===APPVER?' <span class="tag g">지금 버전</span>':''}</div><ul class="pnote">${PN110.l.map(x=>`<li>${x}</li>`).join('')}</ul>`,[['← 안내',()=>menuSub('guide')],['확인',null,'pri']]);}
+function pnShow110(){modal(`<h2>📝 패치노트</h2><div class="sec">${PN110.v} ${PN110.t}${PN110.v===APPV?' <span class="tag g">지금 버전</span>':''}</div><ul class="pnote">${PN110.l.map(x=>`<li>${x}</li>`).join('')}</ul>`,[['← 안내',()=>menuSub('guide')],['확인',null,'pri']]);}
 (()=>{const st=document.createElement('style');st.textContent='#gx .gxgrid.c100 .gxc .gxe{font-size:20px!important;line-height:1.2}#gx .gxgrid.c100 .gxc .gxe img{width:100%!important;height:auto!important;max-height:34px;object-fit:contain;margin:2px auto!important}';document.head.appendChild(st);})();
 
 /* 선이 2026-12-10: 어트렉션 NPC·어트렉션 직원도 뽑기에서 처음 나오면 정식 직원과 같은 등장 화면(웹툰만 없음). 배경은 정식과 다르게(보라·금빛 + ATTRACTION 글자) */
@@ -4529,9 +4532,15 @@ const xmWhRows=()=>XM_LOOT.map(r=>`<div class="whr" data-a="xmLoot" data-x="${r[
 ACT.xmLoot=k=>{const r=XM_LOOT.find(x=>x[0]===k);if(!r)return 'skip';const u=IMG[r[3]];
  modal(`<h2>${r[2]} ${r[1]}</h2><div style="text-align:center;margin:6px 0">${u?`<img src="${u}" style="width:96px;height:96px;object-fit:contain" alt="">`:`<span style="font-size:60px">${r[2]}</span>`}</div><p style="text-align:center;margin:0">가진 수 <b>${F(xmLN(k))}</b>개<br><small>${k==='lbs'?'메뉴 만들 때 드물게 · 직원 🔓 한계 돌파':'🎁 선물 꾸러미 · 🎄 크리스마스 상점'}</small></p>`,[['닫기']]);return 'skip';};
 
+/* 인벤토리 전용장비: 정장 말고 소속 장비(커플·산타·루돌프)는 1벌씩 칸으로 → 눌러서 강화·돌파 */
+const xuInvCells=()=>{try{return xuL().filter(c=>xuK(c)!=='u').sort((a,b)=>(a.k>b.k?1:a.k<b.k?-1:0)||(a.pr||0)-(b.pr||0)||(a.sx>b.sx?1:-1)).map(c=>{const w=xuWho(c.id);return `<button class="ivc" style="--ec:${XQ_COL[c.st]}" data-a="xgOpen" data-x="u:${c.id}" title="${escH(xuNm(c))}"><span class="ivi">${xuIc(c)}</span><b class="ivg" style="font-size:10px">${xStars(c.st,1)}</b>${c.p?`<em class="ivp">+${c.p}</em>`:''}<em class="ivs">${XU_CP.includes(xuK(c))?(c.sx==='f'?'♀':'♂')+'#'+c.pr:XU_K[xuK(c)][1]}${w>=0?' 👕':''}</em></button>`;}).join('');}catch(e){return '';}};
+/* 하단 메시지(토스트)는 직접 누른 뒤 1.5초 안에 뜬 것만(선이 2026-12-10 "하단 메세지 뜨는거 없애": 저절로 뜨는 알림이 계속 떠서) */
+let tsUser=0;['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{tsUser=Date.now();},true));
+{const _t=toast;toast=function(t){if(Date.now()-tsUser>1500)return;return _t(t);};}
+
 setTimeout(()=>{const L=["img/c3e931fc373d.webp", "img/c1cb4080ccdc.webp", "img/45a9a16c4e99.webp", "img/ec84a593b954.webp", "img/5677d945d907.webp", "img/8bf22fd83744.webp", "img/283f126e04ab.webp", "img/0bade81417f7.webp", "img/87ff2563ad5c.webp", "img/1d35c0688185.webp", "img/91f7b9cb9da2.webp", "img/15b556df31ab.webp", "img/ca6d3f3de022.webp", "img/f62ea5ccf526.webp", "img/c11c6be4772b.webp", "img/ae7729b6b9b5.webp", "img/84da288e988b.webp", "img/a2606dd30cbd.webp", "img/bcfe7e3f5035.webp", "img/408b7edcdd8e.webp", "img/865e1b6e1f5e.webp", "img/0b51245f0ad7.webp", "img/6325a2b44540.webp", "img/23d4a39fb6e1.webp", "img/66d1c1f43f4c.webp", "img/ce58cca4589e.webp", "img/1e2c69f3540a.webp", "img/a6bbb2dfbaf0.webp", "img/0f08bb64b4cc.webp", "img/df290df82476.webp", "img/f09968d36dba.webp", "img/81e3c86b7e06.webp", "img/def1e6023fac.webp", "img/a6566bb1d57c.webp", "img/4adc6a71a9bd.webp", "img/3665fc309fc1.webp", "img/37e7f401ea5a.webp", "img/a68bab58f24b.webp", "img/b7234f3bea39.webp", "img/b9ab6728e0a4.webp", "img/59b1d0ddef6d.webp", "img/3df2e3972382.webp", "img/8c4c8de1bb7b.webp", "img/8ccbb79d5583.webp", "img/d3e76455159c.webp", "img/f60a17c6c39b.webp", "img/827231a2940f.webp", "img/fd18d26224b7.webp", "img/d6d82eee68f1.webp", "img/a399da73d8f4.webp", "img/5e9646d537da.webp", "img/59c4457340ed.webp", "img/0432d7e2c020.webp", "img/5ce0b4cdea84.webp", "img/2c2a263d2194.webp", "img/97f615f8c8ac.webp", "img/49ddaa6d8bda.webp", "img/08683fbbd7f9.webp", "img/9844ddebb31d.webp", "img/d600196b96f8.webp", "img/18109cb1eeb0.webp", "img/ffa372476b1e.webp"];let j=0;const nx=()=>{if(j>=L.length)return;const im=new Image();im.onload=im.onerror=()=>setTimeout(nx,150);im.src=L[j++];};nx();},8000);
 /* ===== 시작 ===== */
-$('ver').textContent=APPVER;
+$('ver').textContent=APPV;
 try{if(isAdm())admOn();else if(S.admBak)admOff();}catch(e){}
 if(IMG['_알바_아이콘']){const st=document.createElement('style');st.textContent='.crew .pw{background-image:url('+IMG['_알바_아이콘']+')}';document.head.appendChild(st);}
 function genSprites(){try{
@@ -4659,7 +4668,7 @@ const AD_EVERY=600,AD_OFF='gordo-tycoon-adoff',adOff=()=>{try{return !!localStor
 const UPD_URL='https://bongcafegames.github.io/bongcafe-tycoon/version.json',IS_WEB=/^https?:$/.test(location.protocol);
 let updSeen='';
 const verN=v=>String(v||'').replace(/^v/,'').split('.').map(n=>+n||0),verGt=(a,b)=>{a=verN(a);b=verN(b);for(let i=0;i<Math.max(a.length,b.length);i++){if((a[i]||0)!==(b[i]||0))return (a[i]||0)>(b[i]||0);}return false;};
-async function updCheck(){try{const r=await fetch(UPD_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&verGt(j.v,APPVER)&&j.v!==updSeen){$('updV').textContent=j.v;$('updGo').textContent=IS_WEB?'새로고침':'받으러 가기';$('updBar').style.display='flex';}}catch(e){}}
+async function updCheck(){try{const r=await fetch(UPD_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&verGt(j.v,APPVER)&&j.v!==updSeen){$('updV').textContent=String(j.v).split('.').slice(0,3).join('.');$('updGo').textContent=IS_WEB?'새로고침':'받으러 가기';$('updBar').style.display='flex';}}catch(e){}}
 setTimeout(()=>{$('updGo').onclick=()=>{try{save();}catch(e){}if(IS_WEB)location.reload();else window.open('https://bongcafegames.github.io/bongcafe-tycoon/','_blank');};$('updX').onclick=()=>{updSeen=$('updV').textContent;$('updBar').style.display='none';};updCheck();setInterval(()=>{if(!document.hidden)updCheck();},300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck();});},3000);
 let adN=0;
 const AD_LK={_자료실_광고:[['💝 후원자 자료실 열기','https://bongcafegames.github.io/sponsors/',''],['🏠 봉다방게임즈 홈','https://bongcafegames.github.io/','s']],_후원_광고:[['🏠 봉다방게임즈 홈','https://bongcafegames.github.io/','s']]};
