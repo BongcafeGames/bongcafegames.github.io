@@ -914,7 +914,7 @@ const CR_MAX=12;
 /* 카페 6특성(옛 봉다방 그대로): 매력·손기술·운전·지력·체력·눈치 */
 const TR_N=['매력','손기술','운전','지력','체력','눈치'],TR_IC=['💖','🤲','🚗','🧠','💪','👀'];
 /* 부서 [주특성, 부특성]: 옛 봉다방 팀 특성(사장 지력·매력, 총무 지력·눈치, 수급 운전·눈치, 주방 손기술·체력, 메이드 매력·눈치, 배달 운전·체력) */
-const ROLE_TR={k:[1,4],n:[0,5],g:[3,5],m:[1,4],b:[3,0],p:[2,5],f:[1,4],c:[1,4],d:[2,4],s:[0,5]};
+const ROLE_TR={k:[1,4],n:[0,5],t:[2,5],g:[3,5],m:[1,4],b:[3,0],p:[2,5],f:[1,4],c:[1,4],d:[2,4],s:[0,5]};
 /* 켜 둔 시간 Lv10 0.6h·Lv30 11h·Lv50 40h */          /* Lv1→2 8초 … Lv49→50 약 3.1시간. 쉬지 않고 일하면 Lv10 ≈ 1시간, Lv30 ≈ 30시간, Lv50 ≈ 150시간 */
 const trLbl=(f,k)=>TR_N[k];
    /* 지금 부서 주특성: 30 → ×1, 110 → ×2 */
@@ -1888,7 +1888,7 @@ function wPush(g,role){role=role||'m';const wt=role==='w';if(wt)role='m';S.wrole
 function wSplice(i){S.wcarDur.splice(i,1);S.wcarDead.splice(i,1);S.wloy.splice(i,1);S.ws.splice(i,1);S.wname.splice(i,1);S.wimg.splice(i,1);S.wfat.splice(i,1);S.wrest.splice(i,1);S.wforce.splice(i,1);S.wburn.splice(i,1);S.wshift.splice(i,1);S.wcarOwn.splice(i,1);S.wrole.splice(i,1);sfCount();if(S.wcar&&S.wcar.who)S.wcar.who=S.wcar.who.filter(j=>j!==i).map(j=>j>i?j-1:j);}
 const VAC=-2,LUP=-4,LUP_W=1000000,NSH=4,SH_CAP=4,SH_X=4/3,VAC_MAX=6,VAC_LOY=.05;/* 1.4.0: 4교대, 조마다 5명. 한 번에 일하는 사람이 1/3→1/4로 줄어든 만큼 한 명이 캐는 양 ×4/3 (같은 인원이면 예전과 같은 양) */
 const isGm=i=>!!(S.wrole&&S.wrole[i]==='g'),gmI=()=>S.wrole?S.wrole.indexOf('g'):-1;
-const SFSH=-3,isSF=i=>!!(S.wrole&&(S.wrole[i]==='g'||S.wrole[i]==='k'||S.wrole[i]==='n'||S.wrole[i]==='s'||S.wrole[i]==='f'||S.wrole[i]==='c'||S.wrole[i]==='b'||S.wrole[i]==='d'||S.wrole[i]==='p')),wJob=i=>S.wrole&&S.wrole[i]==='k'?'👨‍🍳 주방장':S.wrole&&S.wrole[i]==='n'?'🎀 매니저':S.wrole&&S.wrole[i]==='g'?'🗂️ 총무':S.wrole&&S.wrole[i]==='s'?'메이드':S.wrole&&S.wrole[i]==='f'?'주조 직원':S.wrole&&S.wrole[i]==='c'?'제작 직원':S.wrole&&S.wrole[i]==='d'?'배달 직원':S.wrole&&S.wrole[i]==='p'?'구매 직원':S.wrole&&S.wrole[i]==='b'?'👑 사장':'요리 알바';
+const SFSH=-3,isSF=i=>!!(S.wrole&&(S.wrole[i]==='g'||S.wrole[i]==='k'||S.wrole[i]==='n'||S.wrole[i]==='t'||S.wrole[i]==='s'||S.wrole[i]==='f'||S.wrole[i]==='c'||S.wrole[i]==='b'||S.wrole[i]==='d'||S.wrole[i]==='p')),wJob=i=>S.wrole&&S.wrole[i]==='k'?'👨‍🍳 주방장':S.wrole&&S.wrole[i]==='n'?'🎀 매니저':S.wrole&&S.wrole[i]==='t'?'🚚 수급·배달 팀장':S.wrole&&S.wrole[i]==='g'?'🗂️ 총무':S.wrole&&S.wrole[i]==='s'?'메이드':S.wrole&&S.wrole[i]==='f'?'주조 직원':S.wrole&&S.wrole[i]==='c'?'제작 직원':S.wrole&&S.wrole[i]==='d'?'배달 직원':S.wrole&&S.wrole[i]==='p'?'구매 직원':S.wrole&&S.wrole[i]==='b'?'👑 사장':'요리 알바';
 const isVac=i=>(S.wshift&&S.wshift[i]===VAC)||!!(S.jail&&S.jail[S.wimg[i]]>0),nVac=()=>S.ws.filter((g,i)=>isVac(i)).length,nWA=()=>S.ws.filter((g,i)=>!isSF(i)&&!isVac(i)&&S.wshift[i]>=0).length;
 const shCnt=v=>S.ws.filter((g,i)=>S.wshift[i]===v).length;
 function autoShift(){const c=Array(NSH).fill(0);for(const s of (S.wshift||[]))if(s>=0)c[s%NSH]++;let m=0;for(let k=1;k<NSH;k++)if(c[k]<c[m])m=k;return c[m]>=SH_CAP?-1:m;}
@@ -2518,10 +2518,10 @@ function crewW(){if(!S.ws.length)return '';if(shSel>=S.ws.length)shSel=-1;
  const wbox=`<div class="shcol un" data-x="-1"><h4>📋 대기 <small>${wL.length}명</small></h4><div class="crew">${wL.map(([g,i])=>one(g,i,'fireW')).join('')||'<em class="emp">비어 있음</em>'}</div></div>`;
  const vac=S.ws.map((g,i)=>[g,i]).filter(([g,i])=>isVac(i)&&!isBoss(i)).sort((a,b)=>GORD.indexOf(a[0])-GORD.indexOf(b[0]));const vbox=`<div class="vacbox"><h4>🏖️ 유급 휴가 <small>${vac.length} / ${VAC_MAX}명 · 월급 ×${vacX()}</small></h4><div class="crew">${vac.map(([g,i])=>one(g,i,'fireW')).join('')||'<em class="emp">휴가 간 직원이 없어요</em>'}</div></div>`;
  const lup=S.ws.map((g,i)=>[g,i]).filter(([g,i])=>isLup(i)).sort((a,b)=>GORD.indexOf(a[0])-GORD.indexOf(b[0]));const lbox=`<div class="shcol lupbox" data-x="lup"><h4>🛋️ 월급루팡 <small>${lup.length}명 · ${W(LUP_W)}</small></h4><div class="crew">${lup.map(([g,i])=>one(g,i,'fireW')).join('')||'<em class="emp">월급루팡 중인 직원이 없어요</em>'}</div></div>`;
- const sbox=k=>`<div class="shcol sfc" data-x="${k}"><h4>${k==='s'?'🎀 메이드팀':k==='d'?'🚚 배달팀':k==='p'?'🛒 수급팀':k==='c'?'🛠️ 제작팀':'🔥 주조팀'} <small>${k==='s'?S.sw:k==='d'?(S.dw||0):k==='p'?(S.pw||0):k==='c'?(S.cw||0):(S.fw||0)} / ${k==='s'?sMax():k==='d'?dMax():k==='p'?pMax():k==='c'?cMax():fMax()}명</small>${k==='p'||k==='d'?ldBtn(k):''}</h4>${sfCrew(k)||'<div class="crew"><em class="emp">비어 있음</em></div>'}</div>`;
+ const sbox=k=>`<div class="shcol sfc" data-x="${k}"><h4>${k==='s'?'🎀 메이드팀':k==='d'?'🚚 배달팀':k==='p'?'🛒 수급팀':k==='c'?'🛠️ 제작팀':'🔥 주조팀'} <small>${k==='s'?S.sw:k==='d'?(S.dw||0):k==='p'?(S.pw||0):k==='c'?(S.cw||0):(S.fw||0)} / ${k==='s'?sMax():k==='d'?dMax():k==='p'?pMax():k==='c'?cMax():fMax()}명</small></h4>${sfCrew(k)||'<div class="crew"><em class="emp">비어 있음</em></div>'}</div>`;
  const bi=bossI(),bbox=`<div class="shcol bsc" data-x="b"><h4>👑 사장</h4><div class="crew">${bi>=0?one(S.ws[bi],bi,'fireW').replace(' tired','').replace(/<span class=.zzz.>[^<]*<\/span>/,''):`<span class="wk bdef" style="--gc:var(--gold)" data-a="boss"><img src="${fsrc(-1)}" alt=""><b class="gr" style="color:var(--gold)">👑</b></span>`}<em class="emp" style="align-self:center">${escH(fnm(bi))} · 요리 ×${bossX()}</em></div></div>`;
  const gi0=gmI(),gbox=`<div class="shcol gmc" data-x="g"><h4>🗂️ 총무</h4><div class="crew">${gi0>=0?one(S.ws[gi0],gi0,'fireW'):''}<em class="emp" style="align-self:center">${gi0>=0?'':'비어 있음 · '}<button class="btn mini" data-a="gmSet">⚙️ 맡길 일</button></em></div></div>`;
- return foot+`<div class="shgrid g4">${bbox}${gbox}${['k','n'].map(x=>{const j=ldI(x),lk=(S.co||1)<LD_LV;return `<div class="shcol gmc ldc" data-x="${x}"><h4>${LD_N[x]}</h4><div class="crew">${j>=0?one(S.ws[j],j,'fireW'):''}<em class="emp" style="align-self:center">${lk?'🔒 회사 Lv.'+LD_LV:j>=0?LD_E[x]+' +'+Math.round((ldX(x)-1)*100)+'%':'비어 있음'}</em></div></div>`;}).join('')}</div><div class="shgrid g3">${mbox}${sbox('s')}${sbox('p')}${sbox('d')}${wbox}</div>${vbox}${lbox}`;}
+ return foot+`<div class="shgrid g4">${bbox}${gbox}${['k','n','t'].map(x=>{const j=ldI(x),lk=(S.co||1)<LD_LV;return `<div class="shcol gmc ldc" data-x="${x}"><h4>${LD_N[x]}</h4><div class="crew">${j>=0?one(S.ws[j],j,'fireW'):''}<em class="emp" style="align-self:center">${lk?'🔒 회사 Lv.'+LD_LV:j>=0?LD_E[x]+' +'+Math.round((ldX(x)-1)*100)+'%':'비어 있음'}</em></div></div>`;}).join('')}</div><div class="shgrid g3">${mbox}${sbox('s')}${sbox('p')}${sbox('d')}${wbox}</div>${vbox}${lbox}`;}
 function crew(n,e,cls){if(!n)return '';const m=Math.min(n,32),ic='<i class="rbico"></i>';let h='';for(let i=0;i<m;i++)h+=`<span>${ic}</span>`;
  return `<div class="crew ${cls} ${S.strike?'rest':''}">${h}${n>m?`<em>+${n-m}명</em>`:''}<em class="zz">💤 월급을 못 받아 쉬는 중</em></div>`;}
 function chart(){const el=$('chart');if(!el)return;const h=S.hist.length?S.hist.concat([S.money]):[S.money,S.money],n=h.length,mx=Math.max(1,...h),Wd=600,Hd=120,pad=6;
@@ -2554,7 +2554,7 @@ function workerMenu(i){i=+i;const g=S.ws[i];if(!g)return;const sf=isSF(i),t=gCap
    새 얼굴 → 스카우트 등급으로 입사(요리 칸 → 판매 → 가공 순으로 빈자리), 이미 있는 얼굴 → 그 직원 성급 조각 +1.
    10번 뽑기: 새 얼굴이 나왔는데 B+ 이상이 없으면 마지막 새 얼굴을 B+로 */
 /* 전체 정원: 요리+판매+가공 자리 합. 미편성 직원도 셈(사장·휴가는 빼고, 휴가 월급이 인원수만큼 비싸짐). 중복 없는 모집으로 얼굴을 다 모으지 못하게 */
-const totMax=()=>wMax()+sMax()+fMax()+cMax()+dMax()+pMax(),isLup=i=>S.wshift&&S.wshift[i]===LUP&&!isSF(i),totN=()=>S.ws.filter((g,i)=>!isBoss(i)&&!isVac(i)&&!isLup(i)&&!isGov(i)&&!(S.wrole[i]==='m'&&S.wshift[i]<0)&&S.wrole[i]!=='k'&&S.wrole[i]!=='n').length,totRoom=()=>totN()<totMax();
+const totMax=()=>wMax()+sMax()+fMax()+cMax()+dMax()+pMax(),isLup=i=>S.wshift&&S.wshift[i]===LUP&&!isSF(i),totN=()=>S.ws.filter((g,i)=>!isBoss(i)&&!isVac(i)&&!isLup(i)&&!isGov(i)&&!(S.wrole[i]==='m'&&S.wshift[i]<0)&&S.wrole[i]!=='k'&&S.wrole[i]!=='n'&&S.wrole[i]!=='t').length,totRoom=()=>totN()<totMax();
 function scRoom(){return 'w';}  /* 2.0.0b: 새로 온 직원은 모두 📋 대기로 */
 function scoutPull(n){const out=[];for(let k=0;k<n;k++){const room=scRoom(),own=S.wimg.slice(),pool=[];for(const f of POOLF)if(room||own.includes(f))pool.push(f);
   const f=scWPick(pool),j=S.wimg.indexOf(f);S.scoutN=(S.scoutN||0)+1;
@@ -4439,7 +4439,7 @@ const PN110={v:'v1.1.0',t:'🎄 크리스마스 업데이트',l:[
  '⭐ <b>한계 돌파</b>: 메뉴당 0.01% 확률로 ✨ <b>별빛 각설탕</b>. 일반 NPC를 ★5 · S+까지 올릴 수 있어요. 성공 확률 50% → 30% → 15%.',
  '💞 <b>커플 전용장비</b>(소속 전용, 남·여 따로): 🌙 달빛 잠옷 · 🧥 단짝 후드 · 👟 주말 산책룩. 같은 짝 번호를 두 직원이 입으면 둘 다 ×1.1.',
  '🚐 <b>법인차</b>: 🏍️ 하쿠초우 추가 · 📦 <b>택배차</b>(한 번에 4건 배달) · 🚛 <b>트레일러 화물트럭</b> 새로. 배달비 조정: 아스보 ×1.1, SUV 3종 ×0.5(수급용). 🏍️ 하쿠초우·📦 택배차는 1대마다 배달 주문 +25%(최대 4대 = 2배). 배달팀·수급팀은 최대 4명(넘는 인원은 대기로).',
- '⭐ <b>팀장</b>: 사장·총무 줄에 👨‍🍳 주방장(요리량)·🎀 매니저(판매 속도) 자리(회사 Lv.4, 정원에 안 셈), 수급·배달팀은 팀원 중 ⭐ 팀장 지정(짐칸·차 속도). 효과 +10~20%(맡은 팀 주특성이 높을수록). 수급 목표 재고 3배.',
+ '⭐ <b>수장</b>: 총무 옆에 👨‍🍳 주방장(요리량)·🎀 매니저(판매 속도)·🚚 수급·배달 팀장(짐칸·차 속도) 자리(회사 Lv.4, 정원에 안 셈). 효과 +10~20%(맡은 팀 주특성이 높을수록). 수급 목표 재고 3배.',
  '🚐 법인차 목록에서 <b>팬토 · 클럽 · 테일게이터 S · 펠론 GT · 친퀘밀라</b>가 빠졌어요. 이미 가진 차는 처음 접속할 때 <b>차값 정가</b>를 돈으로 돌려받아요(사장 차 전시장은 그대로).',
  '📷 사진첩에 <b>🎄 성탄</b> 칸: 정식 직원 18명의 크리스마스 스탠딩. 합류한 직원부터 열려요.',
  '🧍 정유이 스탠딩이 새로 바뀌었어요.',
@@ -4493,21 +4493,21 @@ setTimeout(()=>{try{if(S&&Array.isArray(S.ws)&&S.ws.length&&!S.cap110){capFix110
 
 /* 선이 2026-12-10 팀장: 👨‍🍳 주방장·🎀 매니저 = 사장·총무 줄의 따로 자리(정원에 안 셈, 회사 Lv.4), 🛒 수급팀장·🚚 배달팀장 = 팀원 중 1명 지정.
    효과 +10%~+20%(맡은 팀 주특성 비례): 주방장 요리량, 매니저 판매 속도, 수급팀장 짐칸(재료 더 많이), 배달팀장 차 속도 */
-const LD_LV=4,LD_N={k:'👨‍🍳 주방장',n:'🎀 매니저',p:'🛒 수급팀장',d:'🚚 배달팀장'},LD_E={k:'요리',n:'판매',p:'짐칸',d:'속도'},LD_FX={k:'cook',n:'sell',p:'raw',d:'dlv'};
-function ldI(x){if(!S||!S.wrole)return -1;let i=-1;if(x==='k'||x==='n'){if((S.co||1)<LD_LV)return -1;i=S.wrole.indexOf(x);}else{const f=S.ld&&S.ld[x];i=f==null?-1:S.wimg.indexOf(f);if(i>=0&&S.wrole[i]!==x)i=-1;}
+const LD_LV=4,LD_N={k:'👨‍🍳 주방장',n:'🎀 매니저',t:'🚚 팀장'},LD_E={k:'요리',n:'판매',t:'짐칸·속도'},LD_FX={k:['cook'],n:['sell'],t:['raw','dlv']};
+function ldI(x){if(!S||!S.wrole||(S.co||1)<LD_LV)return -1;const i=S.wrole.indexOf(x);
  if(i<0||isVac(i)||isDead(i))return -1;return i;}
-function ldX(x){const i=ldI(x);if(i<0)return 1;try{return 1+.1+.1*trK(trOf(i,ROLE_TR[x==='k'?'m':x==='n'?'s':x][0]));}catch(e){return 1.1;}}
-{const _x=xfx;xfx=function(fx){let m=_x(fx);for(const x in LD_FX)if(LD_FX[x]===fx)m*=ldX(x);return m;};}
-{const _n=npcOk;npcOk=function(i,x,q){return _n(i,x==='k'?'0':x==='n'?'s':x,q);};}
+function ldX(x){const i=ldI(x);if(i<0)return 1;try{return 1+.1+.1*trK(trOf(i,ROLE_TR[x==='k'?'m':x==='n'?'s':'p'][0]));}catch(e){return 1.1;}}
+{const _x=xfx;xfx=function(fx){let m=_x(fx);for(const x in LD_FX)if(LD_FX[x].includes(fx))m*=ldX(x);return m;};}
+{const _n=npcOk;npcOk=function(i,x,q){return _n(i,x==='k'?'0':x==='n'?'s':x==='t'?'p':x,q);};}
 function ldSet(i,x){i=+i;if(!S.ws[i])return;if((S.co||1)<LD_LV){toast('🔒 '+LD_N[x]+'는 회사 Lv.'+LD_LV+'부터 둘 수 있어요');return;}
  if(isBoss(i)){toast('👑 사장은 '+LD_N[x]+'를 겸할 수 없어요');return;}if(isDead(i)){toast('💀 쓰러진 직원은 옮길 수 없어요');return;}if(S.wrole[i]===x)return;
  const o=S.wrole.indexOf(x);if(o>=0){S.wrole[o]='m';S.wshift[o]=-1;}const f=S.wimg[i];if(S.dl&&S.dl[f]){try{if(S.dl[f].ph>0)dlBack(S.dl[f]);else delete S.dl[f];}catch(e){delete S.dl[f];}}
- if(S.wrole[i]==='g'){}S.wrole[i]=x;S.wshift[i]=SFSH;S.wrest[i]=0;S.wforce[i]=0;sfCount();toast(LD_N[x]+' → '+(wNm(i)||S.ws[i]+'등급 직원')+(o>=0?' (전 '+LD_N[x].slice(3)+'는 대기로)':''));}
-{const _d=dropTo;dropTo=function(i,x){if(x==='k'||x==='n'){ldSet(i,x);return;}return _d(i,x);};}
+ if(S.wrole[i]==='g'){}S.wrole[i]=x;S.wshift[i]=SFSH;S.wrest[i]=0;S.wforce[i]=0;sfCount();toast(LD_N[x]+' → '+(wNm(i)||S.ws[i]+'등급 직원')+(o>=0?' (전 '+LD_N[x].replace(/^\S+ /,'')+'는 대기로)':''));}
+{const _d=dropTo;dropTo=function(i,x){if(x==='k'||x==='n'||x==='t'){ldSet(i,x);return;}return _d(i,x);};}
 function ldBtn(k){const i=ldI(k);return `<button class="btn mini" data-a="ldPick" data-x="${k}" style="margin-left:6px;padding:1px 7px">⭐ ${i>=0?escH(wNm(i)||S.ws[i])+' +'+Math.round((ldX(k)-1)*100)+'%':'팀장'}</button>`;}
 ACT.ldPick=k=>{const L=S.ws.map((g,i)=>i).filter(i=>S.wrole[i]===k&&!isVac(i)&&!isDead(i));if(!L.length){toast(LD_N[k]+': 팀원이 없어요');return 'skip';}MFN=[];
  modal(`<h2>${LD_N[k]}</h2><p style="text-align:center">${LD_E[k]} +10~20% (${TR_IC[ROLE_TR[k][0]]} ${TR_N[ROLE_TR[k][0]]} 높을수록)</p><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${L.map(i=>`<button class="btn ${S.ld&&S.ld[k]===S.wimg[i]?'pri':''}" onclick="mGo(${(MFN.push(()=>{(S.ld=S.ld||{})[k]=S.wimg[i];save();R();toast(LD_N[k]+' → '+(wNm(i)||S.ws[i]));}),MFN.length-1)})">${escH(wNm(i)||S.ws[i]+'등급')} <small>${TR_IC[ROLE_TR[k][0]]}${trOf(i,ROLE_TR[k][0])}</small></button>`).join('')}</div>`,[['닫기']]);return 'skip';};
-(()=>{const st=document.createElement('style');st.textContent='.shgrid.g4{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:6px}@media(max-width:520px){.shgrid.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}';document.head.appendChild(st);})();
+(()=>{const st=document.createElement('style');st.textContent='.shgrid.g4{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:6px}.shgrid.g4 .bsc{grid-column:auto}.shgrid.g4 .crew .wk{transform:scale(.9);transform-origin:top center}.shgrid.g4 .shcol{padding:5px 6px}.shgrid.g4 .shcol h4{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shgrid.g4 .crew{min-height:0;flex-direction:column;align-items:center;gap:2px}.shgrid.g4 .emp{font-size:11px;text-align:center}.shgrid.g4 .btn.mini{padding:1px 6px;font-size:11px}';document.head.appendChild(st);})();
 
 setTimeout(()=>{const L=["img/c3e931fc373d.webp", "img/c1cb4080ccdc.webp", "img/45a9a16c4e99.webp", "img/ec84a593b954.webp", "img/5677d945d907.webp", "img/8bf22fd83744.webp", "img/283f126e04ab.webp", "img/0bade81417f7.webp", "img/87ff2563ad5c.webp", "img/1d35c0688185.webp", "img/91f7b9cb9da2.webp", "img/15b556df31ab.webp", "img/ca6d3f3de022.webp", "img/f62ea5ccf526.webp", "img/c11c6be4772b.webp", "img/ae7729b6b9b5.webp", "img/84da288e988b.webp", "img/a2606dd30cbd.webp", "img/bcfe7e3f5035.webp", "img/408b7edcdd8e.webp", "img/865e1b6e1f5e.webp", "img/0b51245f0ad7.webp", "img/6325a2b44540.webp", "img/23d4a39fb6e1.webp", "img/66d1c1f43f4c.webp", "img/ce58cca4589e.webp", "img/1e2c69f3540a.webp", "img/a6bbb2dfbaf0.webp", "img/0f08bb64b4cc.webp", "img/df290df82476.webp", "img/f09968d36dba.webp", "img/81e3c86b7e06.webp", "img/def1e6023fac.webp", "img/a6566bb1d57c.webp", "img/4adc6a71a9bd.webp", "img/3665fc309fc1.webp", "img/37e7f401ea5a.webp", "img/a68bab58f24b.webp", "img/b7234f3bea39.webp", "img/b9ab6728e0a4.webp", "img/59b1d0ddef6d.webp", "img/3df2e3972382.webp", "img/8c4c8de1bb7b.webp", "img/8ccbb79d5583.webp", "img/d3e76455159c.webp", "img/f60a17c6c39b.webp", "img/827231a2940f.webp", "img/fd18d26224b7.webp", "img/d6d82eee68f1.webp", "img/a399da73d8f4.webp", "img/5e9646d537da.webp", "img/59c4457340ed.webp", "img/0432d7e2c020.webp", "img/5ce0b4cdea84.webp", "img/2c2a263d2194.webp", "img/97f615f8c8ac.webp", "img/49ddaa6d8bda.webp", "img/08683fbbd7f9.webp", "img/9844ddebb31d.webp", "img/d600196b96f8.webp", "img/18109cb1eeb0.webp", "img/ffa372476b1e.webp"];let j=0;const nx=()=>{if(j>=L.length)return;const im=new Image();im.onload=im.onerror=()=>setTimeout(nx,150);im.src=L[j++];};nx();},8000);
 /* ===== 시작 ===== */
