@@ -863,7 +863,7 @@ const NPC_Q={한모카:'어서 오세요! 오늘도 맛있는 하루 되세요~'
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.1.1.0',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.1.1.1',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-c1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -4178,7 +4178,7 @@ const auBusy=()=>{const v=id=>{const e=document.getElementById(id);return e&&get
  const gx=document.getElementById('gx'),aq=document.getElementById('aq');return v('mBg')||v('sty')||(gx&&gx.classList.contains('on'))||(aq&&aq.classList.contains('on'));};
 function auTry(){if(!auV||IS_BETA||IS_VIEW||!/^https?:$/.test(location.protocol))return;let k='';try{k=sessionStorage.getItem('bc-autoupd')||'';}catch(e){}if(k===auV)return;
  if(!document.hidden&&(auBusy()||Date.now()-auIn<60000))return;try{sessionStorage.setItem('bc-autoupd',auV);}catch(e){}try{save();}catch(e){}try{if(typeof clPut==='function')clPut(1);}catch(e){}setTimeout(()=>location.reload(),800);}
-{const _uc=updCheck;updCheck=async function(){await _uc();try{const b=document.getElementById('updBar'),v=document.getElementById('updV');if(b&&b.style.display==='flex'&&v&&v.textContent)auV=v.textContent;}catch(e){}};}
+{const _uc=updCheck;updCheck=async function(){await _uc();try{const b=document.getElementById('updBar'),v=document.getElementById('updV');if(b&&b.style.display==='flex'&&v&&v.textContent)auV=updB||v.textContent;}catch(e){}};}
 setInterval(()=>{try{auTry();}catch(e){}},5000);
 document.addEventListener('visibilitychange',()=>{try{auTry();}catch(e){}});
 
@@ -4305,7 +4305,7 @@ const XM_MN=1000000,XM_MX=10000000;
 /* ===== 봉다방 1.1.0 (2026-12-10 선이) =====
  🎄 크리스마스(꾸러미·눈꽃결정·대림환·눈꽃 상점·크리스마스 세트·산타옷·루돌프) · 🔓 한계 돌파(별빛 각설탕) · 💞 커플 소속 장비 · 🚚 법인차 역할 분리 */
 const XM_END=Date.UTC(2026,11,31,15,0,0)/* 12/31 24:00 KST */,xmOn=()=>Date.now()<XM_END;
-const XM_GP=.0001/* 메뉴 1개당 꾸러미 */,XM_SLOTS=2,LB_P=.0001/* 메뉴 1개당 별빛 각설탕(선이 2026-12-10 0.01%) */;
+const XM_GP=.0001/* 메뉴 1개당 꾸러미 */,XM_SLOTS=2,LB_P=.00001/* 메뉴 1개당 별빛 각설탕(선이 2026-12-10 0.01% → 10배 낮춰 0.001%) */;
 const XM=()=>{if(!S.xm)S.xm={g:0,sn:0,rg:0,own:{},on:{},gN:0,oN:0};return S.xm;};
 const lbSug=()=>S.lbs||0;
 /* 꾸러미 한 칸 보상표: [키, 확률, 등급색(뽑기 연출), 이름, 아이콘] */
@@ -4439,7 +4439,7 @@ const PN110={v:'v1.1.1',t:'🎄 크리스마스 업데이트',l:['🩹 <b>1.1.1<
  '🦹 <b>실버벨 패밀리</b>(크리스마스 한정) 어트렉션 NPC: 🎅 <b>노엘</b>(두목 · 메이드) · 🦌 <b>루디</b>(운전수 · 배달). 어트렉션 뽑기에는 <b>12월 31일까지만</b> 나오고, 뽑은 직원은 그 뒤에도 그대로 남아요.',
  '💠 노엘·루디 개인 전용장비: 🎒 <b>산타 도둑 자루</b>(판매 속도) · 🔑 <b>썰매 차 키</b>(배달 속도). 크리스마스 기간에만 전용 뽑기에서 나와요.',
  '🎅 <b>산타 이벤트</b>: 크리스마스 기간엔 단체 주문·잡범 습격의 절반이 산타 버전으로 와요. 그림과 대사만 다르고 보상은 같아요.',
- '⭐ <b>한계 돌파</b>: 메뉴당 0.01% 확률로 ✨ <b>별빛 각설탕</b>. 일반 NPC를 ★5 · S+까지 올릴 수 있어요. 성공 확률 50% → 30% → 15%.',
+ '⭐ <b>한계 돌파</b>: 메뉴당 0.001% 확률로 ✨ <b>별빛 각설탕</b>. 일반 NPC를 ★5 · S+까지 올릴 수 있어요. 성공 확률 50% → 30% → 15%.',
  '💞 <b>커플 전용장비</b>(소속 전용, 남·여 따로): 🌙 달빛 잠옷 · 🧥 단짝 후드 · 👟 주말 산책룩. 같은 짝 번호를 두 직원이 입으면 둘 다 ×1.1.',
  '🚐 <b>법인차</b>: 🏍️ 하쿠초우 추가 · 📦 <b>택배차</b>(한 번에 4건 배달) · 🚛 <b>트레일러 화물트럭</b> 새로. 배달비 조정: 아스보 ×1.1, SUV 3종 ×0.5(수급용). 🏍️ 하쿠초우·📦 택배차는 1대마다 배달 주문 +25%(최대 4대 = 2배). 배달팀·수급팀은 최대 4명(넘는 인원은 대기로).',
  '⭐ <b>수장</b>: 총무 옆에 👨‍🍳 주방장(요리량)·🎀 매니저(판매 속도)·🚚 수급·배달 팀장(짐칸·차 속도) 자리(회사 Lv.4). 주방장·매니저는 정원에 안 세고, 팀장은 수급·배달 팀원 중 1명을 지정해 원래 자리에서 계속 일해요. 효과 +10~20%(맡은 팀 주특성이 높을수록). 수급 목표 재고 3배.',
@@ -4536,7 +4536,7 @@ ACT.xmLoot=k=>{const r=XM_LOOT.find(x=>x[0]===k);if(!r)return 'skip';const u=IMG
 const xuInvCells=()=>{try{return xuL().filter(c=>xuK(c)!=='u').sort((a,b)=>(a.k>b.k?1:a.k<b.k?-1:0)||(a.pr||0)-(b.pr||0)||(a.sx>b.sx?1:-1)).map(c=>{const w=xuWho(c.id);return `<button class="ivc" style="--ec:${XQ_COL[c.st]}" data-a="xgOpen" data-x="u:${c.id}" title="${escH(xuNm(c))}"><span class="ivi">${xuIc(c)}</span><b class="ivg" style="font-size:10px">${xStars(c.st,1)}</b>${c.p?`<em class="ivp">+${c.p}</em>`:''}<em class="ivs">${XU_CP.includes(xuK(c))?(c.sx==='f'?'♀':'♂')+'#'+c.pr:XU_K[xuK(c)][1]}${w>=0?' 👕':''}</em></button>`;}).join('');}catch(e){return '';}};
 /* 하단 메시지(토스트)는 직접 누른 뒤 1.5초 안에 뜬 것만(선이 2026-12-10 "하단 메세지 뜨는거 없애": 저절로 뜨는 알림이 계속 떠서) */
 let tsUser=0;['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{tsUser=Date.now();},true));
-{const _t=toast;toast=function(t){if(Date.now()-tsUser>1500)return;return _t(t);};}
+/* 선이 2026-12-10 다시: 하단 메시지 전부 없앰 */toast=function(){};
 
 setTimeout(()=>{const L=["img/c3e931fc373d.webp", "img/c1cb4080ccdc.webp", "img/45a9a16c4e99.webp", "img/ec84a593b954.webp", "img/5677d945d907.webp", "img/8bf22fd83744.webp", "img/283f126e04ab.webp", "img/0bade81417f7.webp", "img/87ff2563ad5c.webp", "img/1d35c0688185.webp", "img/91f7b9cb9da2.webp", "img/15b556df31ab.webp", "img/ca6d3f3de022.webp", "img/f62ea5ccf526.webp", "img/c11c6be4772b.webp", "img/ae7729b6b9b5.webp", "img/84da288e988b.webp", "img/a2606dd30cbd.webp", "img/bcfe7e3f5035.webp", "img/408b7edcdd8e.webp", "img/865e1b6e1f5e.webp", "img/0b51245f0ad7.webp", "img/6325a2b44540.webp", "img/23d4a39fb6e1.webp", "img/66d1c1f43f4c.webp", "img/ce58cca4589e.webp", "img/1e2c69f3540a.webp", "img/a6bbb2dfbaf0.webp", "img/0f08bb64b4cc.webp", "img/df290df82476.webp", "img/f09968d36dba.webp", "img/81e3c86b7e06.webp", "img/def1e6023fac.webp", "img/a6566bb1d57c.webp", "img/4adc6a71a9bd.webp", "img/3665fc309fc1.webp", "img/37e7f401ea5a.webp", "img/a68bab58f24b.webp", "img/b7234f3bea39.webp", "img/b9ab6728e0a4.webp", "img/59b1d0ddef6d.webp", "img/3df2e3972382.webp", "img/8c4c8de1bb7b.webp", "img/8ccbb79d5583.webp", "img/d3e76455159c.webp", "img/f60a17c6c39b.webp", "img/827231a2940f.webp", "img/fd18d26224b7.webp", "img/d6d82eee68f1.webp", "img/a399da73d8f4.webp", "img/5e9646d537da.webp", "img/59c4457340ed.webp", "img/0432d7e2c020.webp", "img/5ce0b4cdea84.webp", "img/2c2a263d2194.webp", "img/97f615f8c8ac.webp", "img/49ddaa6d8bda.webp", "img/08683fbbd7f9.webp", "img/9844ddebb31d.webp", "img/d600196b96f8.webp", "img/18109cb1eeb0.webp", "img/ffa372476b1e.webp"];let j=0;const nx=()=>{if(j>=L.length)return;const im=new Image();im.onload=im.onerror=()=>setTimeout(nx,150);im.src=L[j++];};nx();},8000);
 /* ===== 시작 ===== */
@@ -4666,10 +4666,10 @@ let adT=0;
 const AD_EVERY=600,AD_OFF='gordo-tycoon-adoff',adOff=()=>{try{return !!localStorage.getItem(AD_OFF);}catch(e){return false;}};
 /* 새 버전 알림: 공개 사이트의 version.json을 5분마다 확인 */
 const UPD_URL='https://bongcafegames.github.io/bongcafe-tycoon/version.json',IS_WEB=/^https?:$/.test(location.protocol);
-let updSeen='';
+let updSeen='',updB='';
 const verN=v=>String(v||'').replace(/^v/,'').split('.').map(n=>+n||0),verGt=(a,b)=>{a=verN(a);b=verN(b);for(let i=0;i<Math.max(a.length,b.length);i++){if((a[i]||0)!==(b[i]||0))return (a[i]||0)>(b[i]||0);}return false;};
-async function updCheck(){try{const r=await fetch(UPD_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&verGt(j.v,APPVER)&&j.v!==updSeen){$('updV').textContent=String(j.v).split('.').slice(0,3).join('.');$('updGo').textContent=IS_WEB?'새로고침':'받으러 가기';$('updBar').style.display='flex';}}catch(e){}}
-setTimeout(()=>{$('updGo').onclick=()=>{try{save();}catch(e){}if(IS_WEB)location.reload();else window.open('https://bongcafegames.github.io/bongcafe-tycoon/','_blank');};$('updX').onclick=()=>{updSeen=$('updV').textContent;$('updBar').style.display='none';};updCheck();setInterval(()=>{if(!document.hidden)updCheck();},300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck();});},3000);
+async function updCheck(){try{const r=await fetch(UPD_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const jb=j&&(j.b||j.v);if(jb&&verGt(jb,APPVER)&&jb!==updSeen){updB=jb;$('updV').textContent=String(j.v||jb).split('.').slice(0,3).join('.');$('updGo').textContent=IS_WEB?'새로고침':'받으러 가기';$('updBar').style.display='flex';}}catch(e){}}
+setTimeout(()=>{$('updGo').onclick=()=>{try{save();}catch(e){}if(IS_WEB)location.reload();else window.open('https://bongcafegames.github.io/bongcafe-tycoon/','_blank');};$('updX').onclick=()=>{updSeen=updB||$('updV').textContent;$('updBar').style.display='none';};updCheck();setInterval(()=>{if(!document.hidden)updCheck();},300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck();});},3000);
 let adN=0;
 const AD_LK={_자료실_광고:[['💝 후원자 자료실 열기','https://bongcafegames.github.io/sponsors/',''],['🏠 봉다방게임즈 홈','https://bongcafegames.github.io/','s']],_후원_광고:[['🏠 봉다방게임즈 홈','https://bongcafegames.github.io/','s']]};
 function adShow(k,cap){if(!k){k=(adN++%2&&IMG['_자료실_광고'])?'_자료실_광고':'_후원_광고';}const bg=$('adBg'),im=$('adImg');if(!bg||!IMG[k])return;im.src=IMG[k];{const L=$('adL');if(L)L.innerHTML=(AD_LK[k]||[]).map(x=>`<a class="${x[2]}" href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a>`).join('');}$('adT').textContent=cap||'10분마다 뜨는 광고예요 · ≡ 메뉴에서 끌 수 있어요';bg.style.display='flex';}
