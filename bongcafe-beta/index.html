@@ -2510,7 +2510,7 @@ const shLabel=v=>v===VAC?'휴가':v<0?'미편성':(v+1)+'조', shName=i=>shLabel
 function shiftUI(){return `<div class="row" style="margin:8px 0 0"><span class="tag g" style="align-self:center">🔄 4교대 근무</span><button class="btn" data-a="shAuto">자동 편성</button><button class="btn" data-a="shClear">모두 빼기</button></div><div class="sub" style="margin-top:4px">지금 <b>${S.shiftCur+1}조</b> 근무 · ${SHIFT_LEN}초마다 교대 · 조마다 최대 ${SH_CAP}명</div>`;}
 function crewW(){if(!S.ws.length)return '';if(shSel>=S.ws.length)shSel=-1;
  const L=S.ws.map((g,i)=>[g,i]).filter(([g,i])=>!isSF(i)).sort((a,b)=>GORD.indexOf(a[0])-GORD.indexOf(b[0]));
- const one=(g,i,act)=>{const src=wsrc(i),frc=S.wforce&&S.wforce[i],rst=S.wrest&&S.wrest[i],vc=isVac(i),off=offSh(i),bn=S.wburn&&S.wburn[i]>=3,tired=frc||rst||(off&&!vc&&!isGov(i))||isOut(i)||isDead(i);return `<span class="wk g${g.replace('+','p')} ${tired?'tired':''}${typeof ldOut==='function'&&ldOut(i)?' ldo':''} ${act==='shPick'&&shSel===i?'sel':''}" style="--gc:${GRADE[g].c}" data-a="${act}" data-x="${i}" title="${wNm(i)?escH(wNm(i))+' · ':''}${g}등급${frc?' · 쉬게 함':rst?' · 자동 휴식':vc?' · 유급 휴가 중':off?' · '+(S.wshift[i]===GOV?'어트랙션':S.wshift[i]===LUP?'월급루팡':S.wshift[i]<0?'미편성 대기':'비번('+shName(i)+')'):''}">${src?`<img src="${src}" alt="">`:(IMG['_알바_아이콘']?'<i class="pw"></i>':'👷')}<b class="gr" style="color:${GRADE[g].c}">${g}</b>${stars(stOf(i),0,starCap(S.wimg[i]))}<span class="fb"><i data-wf="${i}"></i></span>${isDead(i)?'<span class="zzz">💀</span>':isGov(i)?'<span class="zzz">'+(govK(i)==='e'?'🚑':'🚧')+'</span>':isOut(i)?'<span class="zzz">🚚</span>':vc?'<span class="zzz">🏖️</span>':frc||rst?'<span class="zzz">😴</span>':off?'<span class="zzz">💤</span>':''}${bn?'<span class="zzz" style="left:auto;right:-4px">🥵</span>':''}${(S.wloy[i]??LOY_START)<LOY_LOW?'<span class="lh">💔</span>':(S.wloy[i]??0)>=LOY_HIGH?'<span class="lh">💖</span>':''}${wNm(i)?`<small class="nm${nmCls(S.wimg[i])}">${escH(wNm(i))}</small>`:''}</span>`;};
+ const one=(g,i,act)=>{const src=wsrc(i),frc=S.wforce&&S.wforce[i],rst=S.wrest&&S.wrest[i],vc=isVac(i),off=offSh(i),bn=S.wburn&&S.wburn[i]>=3,tired=frc||rst||(off&&!vc&&!isGov(i))||isOut(i)||isDead(i);return `<span class="wk g${g.replace('+','p')} ${tired?'tired':''}${typeof ldOut==='function'&&ldOut(i)?' ldo':''}${typeof xuCpC==='function'?xuCpC(i):''} ${act==='shPick'&&shSel===i?'sel':''}" style="--gc:${GRADE[g].c}" data-a="${act}" data-x="${i}" title="${wNm(i)?escH(wNm(i))+' · ':''}${g}등급${frc?' · 쉬게 함':rst?' · 자동 휴식':vc?' · 유급 휴가 중':off?' · '+(S.wshift[i]===GOV?'어트랙션':S.wshift[i]===LUP?'월급루팡':S.wshift[i]<0?'미편성 대기':'비번('+shName(i)+')'):''}">${src?`<img src="${src}" alt="">`:(IMG['_알바_아이콘']?'<i class="pw"></i>':'👷')}<b class="gr" style="color:${GRADE[g].c}">${g}</b>${stars(stOf(i),0,starCap(S.wimg[i]))}<span class="fb"><i data-wf="${i}"></i></span>${isDead(i)?'<span class="zzz">💀</span>':isGov(i)?'<span class="zzz">'+(govK(i)==='e'?'🚑':'🚧')+'</span>':isOut(i)?'<span class="zzz">🚚</span>':vc?'<span class="zzz">🏖️</span>':frc||rst?'<span class="zzz">😴</span>':off?'<span class="zzz">💤</span>':''}${bn?'<span class="zzz" style="left:auto;right:-4px">🥵</span>':''}${(S.wloy[i]??LOY_START)<LOY_LOW?'<span class="lh">💔</span>':(S.wloy[i]??0)>=LOY_HIGH?'<span class="lh">💖</span>':''}${wNm(i)?`<small class="nm${nmCls(S.wimg[i])}">${escH(wNm(i))}</small>`:''}</span>`;};
  const foot=`<div class="pwr">🍳 요리력 합계 ×${trim(power().toFixed(1))}</div>`;
  const mL=L.filter(([g,i])=>S.wshift[i]>=0&&!isVac(i)),wL=L.filter(([g,i])=>S.wshift[i]<0&&!isVac(i)&&S.wshift[i]!==LUP&&S.wshift[i]!==GOV);
  const shb=v=>{const m=mL.filter(([g,i])=>S.wshift[i]===v),on=!(S.ovR>0)&&(S.ov>0||v===S.shiftCur);return `<div class="shcol shs ${on?'cur':''}" data-x="${v}"><h4>${v+1}조${on?' · 근무 중 🍳':''} <small>${m.length} / ${SH_CAP}</small></h4><div class="crew ${S.strike?'rest':''}">${m.map(([g,i])=>one(g,i,'fireW')).join('')||'<em class="emp">비어 있음</em>'}</div></div>`;};
@@ -3829,7 +3829,7 @@ const xTrTxt=g=>'+'+trim((XQ_B[g.st]+g.p*.5).toFixed(1));
 function xgFxTxt(k,g){const d=xgD(k);return k==='u'?`📈 모든 특성 <b>${xTrTxt(g)}</b> · 💖 매력 · 🤲 손기술 <b>+${trim((XQ_U[g.st]+g.p*.5).toFixed(1))}</b>`:`📈 모든 특성 <b>${xTrTxt(g)}</b> · ${d[4]} <b>+${Math.round(xfxV(g)*100)}%</b>`;}
 /* 장비 칸 2열 3행: 기존 4칸 + 소속 전용 + 개인 전용 */
 function xSlot(i,s){XUC=null;const f=S.wimg[i],o=eqOf(f),key=s==='x'?'u':faceNm(f),d=xgD(key),g=d&&(s==='x'?xuById(o.x):xgO(key)),on=!!g&&(s==='x'?xuCan(f,g):o.y===key),lk=s==='y'?(!d||key==='u'):!(xuOk(f)||xuAny());
- return `<div class="eqsw"><button class="eqsl ${on?'on':''}" style="--ec:${on?XQ_COL[g.st]:lk?'#3a403f':'#5a6461'}${lk?';opacity:.45':''}" onclick="mGo(${(MFN.push(()=>xPick(i,s)),MFN.length-1)})">${on?`<span class="ivi">${s==='x'?xuIc(g):xIc(key)}</span><b class="ivg" style="font-size:10px">${xStars(g.st,1)}</b>${g.p?`<em class="ivp">+${g.p}</em>`:''}`:lk?'<span class="plus">🔒</span>':'<span class="plus">+</span>'}</button><b class="eqln">${s==='x'?(on&&g&&typeof XU_CP!=='undefined'&&XU_CP.includes(xuK(g))?(xuPairK(g)>1?'💞 짝 ×'+XU_PK:'💞 #'+g.pr+' 짝 없음'):on&&g&&typeof xuK==='function'&&xuK(g)!=='u'?XU_K[xuK(g)][0]:'소속 전용'):'개인 전용'}</b></div>`;}
+ return `<div class="eqsw"><button class="eqsl ${on?'on':''}" style="--ec:${on?XQ_COL[g.st]:lk?'#3a403f':'#5a6461'}${lk?';opacity:.45':''}" onclick="mGo(${(MFN.push(()=>xPick(i,s)),MFN.length-1)})">${on?`<span class="ivi">${s==='x'?xuIc(g):xIc(key)}</span><b class="ivg" style="font-size:10px">${xStars(g.st,1)}</b>${g.p?`<em class="ivp">+${g.p}</em>`:''}`:lk?'<span class="plus">🔒</span>':'<span class="plus">+</span>'}</button><b class="eqln">${s==='x'?(on&&g&&typeof XU_CP!=='undefined'&&XU_CP.includes(xuK(g))?((()=>{const m=xuWhos(g.id).filter(x=>x!==f)[0];return m!=null?'💞 '+escH(wNm(S.wimg.indexOf(m))||'짝')+'와 공유':'💞 짝 없음';})()):on&&g&&typeof xuK==='function'&&xuK(g)!=='u'?XU_K[xuK(g)][0]:'소속 전용'):'개인 전용'}</b></div>`;}
 function xPick(i,s){i=+i;if(s==='x')return xuPick(i);const f=S.wimg[i],key=faceNm(f),d=xgD(key),g=d&&xgO(key),o=eqOf(f),on=g&&o.y===key;MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;};
  if(!d||(s==='y'&&key==='u')){modal(`<h2>🔒 개인 전용</h2><div style="text-align:center;font-size:54px;opacity:.4">💠</div>`,[['← 돌아가기',()=>workerMenu(i)]]);return;}
  const tog=()=>{if(!S.weq)S.weq={};const w=Object.assign({},eqOf(f));if(on)delete w[s];else w[s]=key;S.weq[f]=w;save();R();workerMenu(i);},xw=-1;
@@ -3839,7 +3839,7 @@ function xPick(i,s){i=+i;if(s==='x')return xuPick(i);const f=S.wimg[i],key=faceN
 function xuPick(i){const f=S.wimg[i],o=eqOf(f),cur=o.x,L=xuL().filter(c=>xuCan(f,c)).sort((a,b)=>b.st-a.st||b.p-a.p),d=xgD('u');MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;};
  if(!xuOk(f)&&!xuAny()){modal(`<h2>🔒 소속 전용</h2><div style="text-align:center;font-size:54px;opacity:.4">💠</div>`,[['← 돌아가기',()=>workerMenu(i)]]);return;}
  if(!L.length){modal(`<h2>💠 ${d[1]}</h2><div style="text-align:center;font-size:54px;opacity:.4">${xIc('u',60)}</div>`,[['🎟️ 전용장비 뽑기',()=>{S.tab='gacha';tabJump=1;R();}],['← 돌아가기',()=>workerMenu(i)]]);return;}
- const wear=id=>{if(!S.weq)S.weq={};for(const k in S.weq)if(S.weq[k]&&S.weq[k].x===id){const w=Object.assign({},S.weq[k]);delete w.x;S.weq[k]=w;}const w=Object.assign({},eqOf(f));if(cur===id)delete w.x;else w.x=id;S.weq[f]=w;save();R();workerMenu(i);};
+ const wear=id=>{if(!S.weq)S.weq={};const _cp=typeof XU_CP!=='undefined'&&xuById(id)&&XU_CP.includes(xuK(xuById(id)));let _keep=_cp&&cur!==id?1:0;for(const k in S.weq)if(S.weq[k]&&S.weq[k].x===id&&+k!==f&&!(_keep-->0)){const w=Object.assign({},S.weq[k]);delete w.x;S.weq[k]=w;}const w=Object.assign({},eqOf(f));if(cur===id)delete w.x;else w.x=id;S.weq[f]=w;save();R();workerMenu(i);};
  modal(`<h2>💠 소속 전용 <span class="tag">${L.length}벌</span></h2><div class="ivg6 xug">${L.map(c=>{const w=xuWho(c.id);return `<button class="ivc${c.id===cur?' sel':''}" style="--ec:${XQ_COL[c.st]}${c.id===cur?';box-shadow:0 0 0 3px #ffd84a':''}" onclick="mGo(${G(()=>wear(c.id))})"><span class="ivi">${xuIc(c)}</span><b class="ivg" style="font-size:10px">${xStars(c.st,1)}</b>${c.p?`<em class="ivp">+${c.p}</em>`:''}${w>=0?`<img src="${wface(w)}" alt="" style="position:absolute;right:3px;bottom:3px;width:20px;height:20px;border-radius:5px;object-fit:cover;border:1px solid #000">`:''}</button>`;}).join('')}</div>`,
   [...(typeof cur==='number'&&xuById(cur)?[['빼기',()=>wear(cur)],['💠 장비 보기',()=>xgOpen('u:'+cur)]]:[]),['← 돌아가기',()=>workerMenu(i)]]);}
 /* 장비 창: 강화(강화석, S+와 같은 값·확률) · 돌파(전용장비 조각) */
@@ -4048,7 +4048,7 @@ oddsShow=function(){const pc=v=>trim((+v).toFixed(v>=1?2:v>=.01?3:4))+'%',sec=t=
  ${sec('🎓 교육 성공')}${tb(Object.keys(TRAIN).map(g=>[`<b style="color:${GRADE[g].c}">${g}</b>→<b style="color:${GRADE[TRAIN[g].to].c}">${TRAIN[g].to}</b>`,Math.round(TRAIN[g].p*100)+'%']),4)}
  ${sec('🛡️ 장비 뽑기')}${tb([...EQ_G.map((g,k)=>[`<b style="color:${EQ_C[k]}">${g}</b>`,pc(EQG_P[k]*(1-SET_P*sx))]),...SETK.map(k=>[`<b style="color:${SETD[k].c}">${SETD[k].e} ${SETD[k].n}</b>`,pc(SET_P*100)])])}${ln([['🔟 10번 뽑기','B 이상 1개 보장']])}
  ${sec('🔨 장비·전용장비 강화')}${tb(EQ_P.map((p,k)=>['+'+k+'→+'+(k+1),Math.round(p*100)+'%']),5)}
- ${sec('💠 전용장비 뽑기')}${ln([['🤵 '+XG[0][1],pc(xpu/2*100)],...XU_CP.map(k=>['💞 '+XU_K[k][0]+' (남·여 중 1벌)',pc(xpu/2/XU_CP.length*100)]),...XG_POOL().map(d=>[d[2]+' '+d[1]+(XG_LIM[d[0]]?' 🎄':''),pc(xpe*100)]),['🛡️ 일반 장비(위 장비 뽑기 확률)',pc((1-XQ_XP)*100)]])}
+ ${sec('💠 전용장비 뽑기')}${ln([['🤵 '+XG[0][1],pc(xpu/2*100)],...XU_CP.map(k=>['💞 '+XU_K[k][0],pc(xpu/2/XU_CP.length*100)]),...XG_POOL().map(d=>[d[2]+' '+d[1]+(XG_LIM[d[0]]?' 🎄':''),pc(xpe*100)]),['🛡️ 일반 장비(위 장비 뽑기 확률)',pc((1-XQ_XP)*100)]])}
  ${sec('🎁 일하다 줍는 것')}${ln([['📇 스카우트 명함 · 직원 1명 4초마다',pc(CD_P*100)+' (🍀 행운 세트 ×'+SET_X.slice(1).map(x=>trim(x.toFixed(1))).join('/×')+')'],['🌟 전설의 원두 · 요리사 1명 4초마다',pc(LOOT_P.lgBean*100)+' (🌟 로스터 세트 ×'+SETD.aq.x.slice(1).join('/×')+')'],['🌟 히든 메뉴 · 메뉴 1개 만들 때',pc(RARE_P*100)+' (값 ×'+RARE_X+')'],['🔩 드릴 부품 · 손님 1명',pc(DRILL_P*100)],['🔩 드릴 부품 · 단골 방문',pc(REG_DRILL*100)+' (1~3개)']])}
  ${sec('🎉 이벤트 (1초마다)')}${ln([['🔥 피버',pc(FEVER_P*100)],['🍱 점심시간 러시 · 🌧️ 소나기',pc(EV_P*100)+' (러시 60% · 소나기 40%)'],['☕ 단골 손님',pc(REG_P*100)+' (테라스 레벨마다 +20%, 메이드 없으면 ×0.3)'],['🍰 단체 주문',pc(GANG_P*100)],['🏢 그중 고르도컴퍼니 대량 주문',pc(CORP_P*100)+' (양 ×'+CORP_Q+' · 보상 ×'+CORP_X+')'],['🛞 차 타이어 탈취 · 🚓 압류',pc(CAR_BAD_P*100)+' (탈취 60% · 압류 40%)'],['🚗 직원 차 사 달라고 함',pc(CARREQ_P*100)]])}
  ${sec('🦹 잡범 습격 · 💀 쓰러짐')}${ln([...Object.values(SITES).filter(o=>o.rob).map(o=>['🧺 '+o.e+' '+o.n+' 수급 1번',pc(o.rob*100)]),['🛵 배달 1번',pc(ROB_P*50)],['🌙 철야근무 뒤 직원마다 쓰러짐',pc(OV_DIE*100)]])}
@@ -4368,18 +4368,18 @@ function lbDo(i){const f=S.wimg[i];if(!lbCan(f))return;if(lbSug()<1){toast('✨ 
 /* 💞 소속 장비 종류: 카페 정장 + 산타옷 + 커플 3종(1벌씩, 남·여 짝 번호, 같은 번호끼리 입으면 둘 다 ×1.1) */
 const XU_K={u:['카페 정장','🤵'],santaM:['산타옷(남)','🎅'],santaF:['산타옷(여)','🤶'],rdfH:['루돌프 머리띠','🦌'],rdfA:['빨간코','🔴'],moon:['달빛 잠옷','🌙'],hood:['단짝 후드','🧸'],date:['주말 산책룩','☀️']},XU_CP=['moon','hood','date'],XU_PK=1.1;
 const xuK=c=>(c&&XU_K[c.k])?c.k:'u';
-const xuNm=c=>{if(!c)return XU_K.u[0];const k=xuK(c),b=XU_K[k][0];return XU_CP.includes(k)?`${b}(${c.sx==='f'?'여':'남'}) #${c.pr}`:b;};
-const xuImgN=c=>{const k=xuK(c),b=XU_K[k][0];return XU_CP.includes(k)?`${b}(${c.sx==='f'?'여':'남'})`:b;};
-const xuIc=(c,sz)=>{const u=IMG['_장비_'+xuImgN(c)];return u?`<img class="eqim" src="${u}" alt=""${sz?` style="width:${sz}px;height:${sz}px"`:''}>`:(c&&XU_K[xuK(c)]?XU_K[xuK(c)][1]:'🤵')+(c&&XU_CP.includes(xuK(c))?`<i class="xuS">${c.sx==='f'?'♀':'♂'}</i>`:'');};
-const xuMate=c=>{if(!c||!XU_CP.includes(xuK(c))||!c.pr)return null;return xuL().find(x=>x!==c&&x.k===c.k&&x.pr===c.pr)||null;};
-const xuPairK=c=>{const m=xuMate(c);return m&&xuWho(c.id)>=0&&xuWho(m.id)>=0?XU_PK:1;};
+const xuNm=c=>{if(!c)return XU_K.u[0];const k=xuK(c),b=XU_K[k][0];return b;};
+const xuImgN=c=>{const k=xuK(c),b=XU_K[k][0];return XU_CP.includes(k)?`${b}(${c&&c.sx==='f'?'여':'남'})`:b;};
+const xuIc=(c,sz)=>{if(c&&XU_CP.includes(xuK(c))&&!c.sx){const b=XU_K[xuK(c)][0],m=IMG['_장비_'+b+'(남)'],f=IMG['_장비_'+b+'(여)'];if(m&&f)return `<span style="display:flex;align-items:center;justify-content:center;width:100%;height:100%"><img class="eqim" src="${m}" alt="" style="width:50%;height:auto;object-fit:contain"><img class="eqim" src="${f}" alt="" style="width:50%;height:auto;object-fit:contain"></span>`;}const u=IMG['_장비_'+xuImgN(c)];return u?`<img class="eqim" src="${u}" alt=""${sz?` style="width:${sz}px;height:${sz}px"`:''}>`:(c&&XU_K[xuK(c)]?XU_K[xuK(c)][1]:'🤵')+(c&&XU_CP.includes(xuK(c))?`<i class="xuS">${c.sx==='f'?'♀':'♂'}</i>`:'');};
+/* 커플 = 1벌을 두 직원이 같이 입음(선이 2026-12-10). 같이 입으면 6개 특성 모두 둘 중 높은 값 공유 */
+const xuWhos=id=>Object.keys(S.weq||{}).filter(f=>S.weq[f]&&S.weq[f].x===+id&&S.wimg.includes(+f)).map(Number);
+const xuMate=c=>null;
+const xuPairK=c=>1;
 /* 커플 장비는 1벌씩(선이 2026-12-10 버그 제보): 남·여 중 하나, 짝 없는 반대쪽 번호가 있으면 그 번호(먼저 것부터), 없으면 새 번호 */
-function xuRollNew(){if(Math.random()<.5)return [xuNew()];const k=XU_CP[Math.floor(Math.random()*XU_CP.length)];S.xuPr=S.xuPr||{};const sx=Math.random()<.5?'m':'f',ox=sx==='m'?'f':'m',L=(S.xu||[]).filter(c=>c&&c.k===k);
- const free=L.filter(c=>c.sx===ox&&c.pr&&!L.some(d=>d.sx===sx&&d.pr===c.pr)).map(c=>c.pr).sort((a,b)=>a-b);const pr=free.length?free[0]:(S.xuPr[k]=(S.xuPr[k]||0)+1);
- const a=xuNew();Object.assign(a,{k,sx,pr});return [a];}
+function xuRollNew(){if(Math.random()<.5)return [xuNew()];const k=XU_CP[Math.floor(Math.random()*XU_CP.length)];const a=xuNew();Object.assign(a,{k});return [a];}
 const XU_ALL=['rdfH','rdfA','moon','hood','date']/* 커플은 어트렉션 직원도(선이 2026-12-10) */,xuCan=(f,c)=>!!c&&(XU_ALL.includes(xuK(c))||xuOk(f)),xuAny=()=>xuL().some(c=>XU_ALL.includes(xuK(c)));
 let XUC=null;const _xIc=xIc;xIc=function(k,sz){if(k==='u'&&XUC)return xuIc(XUC,sz);return _xIc(k,sz);};
-const xuMateTxt=c=>{const m=xuMate(c);if(!m)return '';const w=xuWho(m.id);return `<br><span class="tag" style="color:#ff7ad9">💞 #${c.pr} 짝: ${w>=0?escH(wNm(S.wimg.indexOf(w))||S.ws[S.wimg.indexOf(w)]+'등급'):'—'}${xuPairK(c)>1?' · ×'+XU_PK:''}</span>`;};
+const xuMateTxt=c=>{if(!c||!XU_CP.includes(xuK(c)))return '';const L=xuWhos(c.id);return `<br><span class="tag" style="color:#ff7ad9">💞 ${L.length?L.map(f=>escH(wNm(S.wimg.indexOf(f))||S.ws[S.wimg.indexOf(f)]+'등급')).join(' ♥ '):'—'}${L.length>1?' · 특성 공유':''}</span>`;};
 /* 🚚 법인차 역할(선이 2026-12-10): 배달 = 오토바이·택배차, 수급 = 트레일러 화물트럭. [짐칸 칸수(×LOAD_RAW), 속도, 배달비] */
 /* 선이 2026-12-10 배달 조정: 파지오 100 기준 아스보 110, SUV 3종 50(수급용), 하쿠초우·택배차는 차 1대마다 배달 주문 +25%(최대 4대 = 2배 → 200). 하쿠초우는 빨라서, 택배차는 4건씩 실어서 늘어난 주문을 소화 */
 const CFL={'아스보':[3,107,1.1],'하쿠초우':[2,180,1],'택배차':[9,130,1],'트레일러 화물트럭':[25,110,.1],'그레인저 3600LX':[5,138,.5],'아스트론':[8,158,.5],'토로스':[10,177,.5]},TB_N=4,SHIP_B=.25;
@@ -4412,7 +4412,7 @@ body.nofx .xmN,body.nofx .rkr.xmB{animation:none}
 /* 전용장비 미리보기: 카페 정장 옆에 커플 소속 장비 남·여(선이 2026-12-10) */
 ACT.xgPrev=()=>{const XGv=XG.filter(d=>d[0]==='u'||XG_POOL().includes(d)||xgO(d[0]));const cell=(ic,nm,tag,col)=>`<span class="ivc" style="--ec:${col}" title="${nm}"><span class="ivi">${ic}</span><em class="ivs">${tag}</em></span>`;
  const L=XGv.map(d=>cell(xIc(d[0]),d[1],d[0]==='u'?'소속':d[0],xgO(d[0])?XQ_COL[xgO(d[0]).st]:'#5a6461'));
- const cp=[];for(const k of XU_CP)for(const sx of ['m','f']){const c={k,sx},own=xuL().some(x=>x.k===k&&x.sx===sx);cp.push(cell(xuIc(c),xuImgN(c),sx==='f'?'💞여':'💞남',own?'#ff7ad9':'#5a6461'));}
+ const cp=[];for(const k of XU_CP){const c={k},own=xuL().some(x=>x.k===k);cp.push(cell(xuIc(c),XU_K[k][0],'💞',own?'#ff7ad9':'#5a6461'));}
  L.splice(1,0,...cp);modal(`<h2>👀 전용장비 미리보기</h2><div class="ivg6">${L.join('')}</div>`,[['닫기',null,'pri']]);return 'skip';};
 /* 크리스마스 이벤트 그림: 기간 중 _이벤트_산타_<제목> 있으면 그걸 씀 */
 var XEV=0;const XM_EVP=.5,XM_SAY={'산타 잡범 습격':'메리 크리스마스! 선물은 내가 대신 받아 갈게~','산타 단체 주문 완료':'호호호! 이걸로 오늘 밤 배달도 거뜬하겠어요!','산타 단체 주문 시간 끝':'썰매 출발 시간이라… 나온 것만 챙겨 갈게요.'};
@@ -4436,7 +4436,7 @@ function flDel110(){if(!S||S.fl110||!Array.isArray(S.fleet))return 0;S.fl110=1;f
 setTimeout(()=>{try{if(S&&Array.isArray(S.ws)&&S.ws.length&&!S.fl110){flDel110();save();R();}}catch(e){}},3200);
 
 /* 선이 2026-12-10: 자세한 패치 내용은 예전처럼 패치노트로. ≡ 메뉴 › 안내 › 📝 패치노트(자동 팝업 없음) */
-const PN110={v:'v1.1.1',t:'🎄 크리스마스 업데이트',l:['🩹 <b>1.1.1</b>: 🎁 선물 꾸러미는 열면 2칸 · 꾸러미·각설탕 큰 연출은 10번에 1번 · 💞 커플 장비는 뽑기에서 1벌씩(남·여 중 하나, 짝 없는 번호부터 채움) · 창고·수집함에 별빛 각설탕·눈꽃결정·대림환 표시',
+const PN110={v:'v1.1.1',t:'🎄 크리스마스 업데이트',l:['🩹 <b>1.1.1</b>: 🎁 선물 꾸러미는 열면 2칸 · 꾸러미·각설탕 큰 연출은 10번에 1번 · 💞 커플 장비는 1벌을 두 직원이 같이 입고, 6개 특성 모두 둘 중 높은 값 공유 · 창고·수집함에 별빛 각설탕·눈꽃결정·대림환 표시',
  '🎄 <b>크리스마스 기간</b>: 1.1.0 공개 ~ <b>12월 31일 24:00</b>. 기간 동안 화면에 ❄️ 눈이 내려요(설정 › 이펙트를 끄면 꺼짐).',
  '🎁 <b>선물 꾸러미</b>: 게임을 켜 둔 동안 평균 30분에 1개 나와요(요리력과 상관없음). 크리스마스 세트 장비를 끼면 최대 2배. 열면 2칸, 칸마다 ❄️ <b>눈꽃결정</b> 1.6% · 🌿 <b>대림환</b> 0.8%.',
  '🛒 <b>크리스마스 상점</b>(눈꽃 + 대림환): 🎅 산타옷 남·여 (눈꽃 8 + 대림환 4) · 🦌 루돌프 머리띠·빨간코 (6 + 3) · 꾸미기 태그 (5 + 2) · 테두리 (10 + 5) · 빛나는 닉네임 (15 + 8).',
@@ -4445,7 +4445,7 @@ const PN110={v:'v1.1.1',t:'🎄 크리스마스 업데이트',l:['🩹 <b>1.1.1<
  '💠 노엘·루디 개인 전용장비: 🎒 <b>산타 도둑 자루</b>(판매 속도) · 🔑 <b>썰매 차 키</b>(배달 속도). 크리스마스 기간에만 전용 뽑기에서 나와요.',
  '🎅 <b>산타 이벤트</b>: 크리스마스 기간엔 단체 주문·잡범 습격의 절반이 산타 버전으로 와요. 그림과 대사만 다르고 보상은 같아요.',
  '⭐ <b>한계 돌파</b>: 게임을 켜 둔 동안 평균 10시간에 1개 ✨ <b>별빛 각설탕</b>. 일반 NPC를 ★5 · S+까지 올릴 수 있어요. 성공 확률 50% → 30% → 15%.',
- '💞 <b>커플 전용장비</b>(소속 전용, 남·여 따로): 🌙 달빛 잠옷 · 🧥 단짝 후드 · 👟 주말 산책룩. 같은 짝 번호를 두 직원이 입으면 둘 다 ×1.1.',
+ '💞 <b>커플 전용장비</b>: 🌙 달빛 잠옷 · 🧥 단짝 후드 · 👟 주말 산책룩. 1벌을 두 직원이 같이 입고, 같이 입으면 6개 특성 모두 둘 중 높은 값을 나눠 가져요. 강화도 1벌로 둘 다.',
  '🚐 <b>법인차</b>: 🏍️ 하쿠초우 추가 · 📦 <b>택배차</b>(한 번에 4건 배달) · 🚛 <b>트레일러 화물트럭</b> 새로. 배달비 조정: 아스보 ×1.1, SUV 3종 ×0.5(수급용). 🏍️ 하쿠초우·📦 택배차는 1대마다 배달 주문 +25%(최대 4대 = 2배). 배달팀·수급팀은 최대 4명(넘는 인원은 대기로).',
  '⭐ <b>수장</b>: 총무 옆에 👨‍🍳 주방장(요리량)·🎀 매니저(판매 속도)·🚚 수급·배달 팀장(짐칸·차 속도) 자리(회사 Lv.4). 주방장·매니저는 정원에 안 세고, 팀장은 수급·배달 팀원 중 1명을 지정해 원래 자리에서 계속 일해요. 효과 +10~20%(맡은 팀 주특성이 높을수록). 수급 목표 재고 3배.',
  '🚐 법인차 목록에서 <b>팬토 · 클럽 · 테일게이터 S · 펠론 GT · 친퀘밀라</b>가 빠졌어요. 이미 가진 차는 처음 접속할 때 <b>차값 정가</b>를 돈으로 돌려받아요(사장 차 전시장은 그대로).',
@@ -4519,7 +4519,7 @@ function ldTSet(i){i=+i;if(!S.ws[i])return;if((S.co||1)<LD_LV){toast('🔒 '+LD_
  if(!(S.wrole[i]==='p'||S.wrole[i]==='d')){toast('🚚 팀장은 수급팀·배달팀 직원만 될 수 있어요');return;}
  if(ldTI()===i)return;S.ldT={i,f:S.wimg[i]};toast('🚚 팀장 → '+(wNm(i)||S.ws[i]+'등급 직원')+' (원래 팀에서 계속 일해요)');}
 function ldTFix(){if(!S||!Array.isArray(S.wrole)||S.ld110)return;S.ld110=1;for(let i=0;i<S.wrole.length;i++)if(S.wrole[i]==='t'){S.wrole[i]='m';S.wshift[i]=-1;}}
-{const _sc=sfCrew;sfCrew=function(k){let h=_sc(k);if(k!=='p'&&k!=='d'||!h)return h;const i=ldTI();if(i<0)return h;return h.replace(new RegExp('<span class="wk ([^>]*?data-x="'+i+'")'),'<span class="wk ldo $1');};}
+{const _sc=sfCrew;sfCrew=function(k){let h=_sc(k);if(!h)return h;h=h.replace(/<span class="wk ([^>]*?data-x="(\d+)")/g,(m,a,i)=>'<span class="wk'+xuCpC(+i)+' '+a);if(k!=='p'&&k!=='d')return h;const i=ldTI();if(i<0)return h;return h.replace(new RegExp('<span class="wk ([^>]*?data-x="'+i+'")'),'<span class="wk ldo $1');};}
 setTimeout(()=>{try{if(S&&Array.isArray(S.ws)&&S.ws.length&&!S.ld110){ldTFix();save();R();}}catch(e){}},3600);
 {const _d=dropTo;dropTo=function(i,x){if(x==='t'){ldTSet(i);return;}if(x==='k'||x==='n'){ldSet(i,x);return;}return _d(i,x);};}
 function ldBtn(k){const i=ldI(k);return `<button class="btn mini" data-a="ldPick" data-x="${k}" style="margin-left:6px;padding:1px 7px">⭐ ${i>=0?escH(wNm(i)||S.ws[i])+' +'+Math.round((ldX(k)-1)*100)+'%':'팀장'}</button>`;}
@@ -4538,10 +4538,27 @@ ACT.xmLoot=k=>{const r=XM_LOOT.find(x=>x[0]===k);if(!r)return 'skip';const u=IMG
  modal(`<h2>${r[2]} ${r[1]}</h2><div style="text-align:center;margin:6px 0">${u?`<img src="${u}" style="width:96px;height:96px;object-fit:contain" alt="">`:`<span style="font-size:60px">${r[2]}</span>`}</div><p style="text-align:center;margin:0">가진 수 <b>${F(xmLN(k))}</b>개<br><small>${k==='lbs'?'메뉴 만들 때 드물게 · 직원 🔓 한계 돌파':'🎁 선물 꾸러미 · 🎄 크리스마스 상점'}</small></p>`,[['닫기']]);return 'skip';};
 
 /* 인벤토리 전용장비: 정장 말고 소속 장비(커플·산타·루돌프)는 1벌씩 칸으로 → 눌러서 강화·돌파 */
-const xuInvCells=()=>{try{return xuL().filter(c=>xuK(c)!=='u').sort((a,b)=>(a.k>b.k?1:a.k<b.k?-1:0)||(a.pr||0)-(b.pr||0)||(a.sx>b.sx?1:-1)).map(c=>{const w=xuWho(c.id);return `<button class="ivc" style="--ec:${XQ_COL[c.st]}" data-a="xgOpen" data-x="u:${c.id}" title="${escH(xuNm(c))}"><span class="ivi">${xuIc(c)}</span><b class="ivg" style="font-size:10px">${xStars(c.st,1)}</b>${c.p?`<em class="ivp">+${c.p}</em>`:''}<em class="ivs">${XU_CP.includes(xuK(c))?(c.sx==='f'?'♀':'♂')+'#'+c.pr:XU_K[xuK(c)][1]}${w>=0?' 👕':''}</em></button>`;}).join('');}catch(e){return '';}};
+const xuInvCells=()=>{try{return xuL().filter(c=>xuK(c)!=='u').sort((a,b)=>(a.k>b.k?1:a.k<b.k?-1:0)||b.st-a.st||b.p-a.p).map(c=>{const n=xuWhos(c.id).length;return `<button class="ivc" style="--ec:${XQ_COL[c.st]}" data-a="xgOpen" data-x="u:${c.id}" title="${escH(xuNm(c))}"><span class="ivi">${xuIc(c)}</span><b class="ivg" style="font-size:10px">${xStars(c.st,1)}</b>${c.p?`<em class="ivp">+${c.p}</em>`:''}<em class="ivs">${XU_CP.includes(xuK(c))?'💞'+(n?' 👕'+n:''):XU_K[xuK(c)][1]+(n?' 👕':'')}</em></button>`;}).join('');}catch(e){return '';}};
 /* 하단 메시지(토스트)는 직접 누른 뒤 1.5초 안에 뜬 것만(선이 2026-12-10 "하단 메세지 뜨는거 없애": 저절로 뜨는 알림이 계속 떠서) */
 let tsUser=0;['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{tsUser=Date.now();},true));
 /* 선이 2026-12-10 다시: 하단 메시지 전부 없앰 */toast=function(){};
+
+/* 특성 공유: 같은 커플 장비를 입은 두 직원은 6개 특성 모두 둘 중 높은 값 */
+let xuShG=0,xuShM={},xuShT=0;const xuShMate=f=>{const n=Date.now();if(n-xuShT>1000){xuShT=n;xuShM={};try{const by={};for(const k in (S.weq||{})){const o=S.weq[k];if(!o||typeof o.x!=='number'||!S.wimg.includes(+k))continue;const c=xuById(o.x);if(!c||!XU_CP.includes(xuK(c)))continue;(by[o.x]=by[o.x]||[]).push(+k);}
+ for(const id in by){const L=by[id];if(L.length===2){xuShM[L[0]]=L[1];xuShM[L[1]]=L[0];}}}catch(e){}}return xuShM[f]??-1;};
+{const _xt=xTr;xTr=function(f,k){const v=_xt(f,k);if(xuShG)return v;const g=xuShMate(f);if(g<0)return v;xuShG=1;let a=0,b=0;try{a=trV(f,k);b=trV(g,k);}catch(e){}finally{xuShG=0;}return v+Math.max(0,b-a);};}
+/* 옛 세이브: 남·여 짝(같은 번호)을 따로 입던 두 직원 → 좋은 쪽 1벌로 같이 입힘(다른 1벌은 그대로 남음) */
+function xuCp111(){if(!S||S.xuCp111||!Array.isArray(S.xu))return;S.xuCp111=1;try{const L=S.xu.filter(c=>c&&XU_CP.includes(xuK(c))&&c.pr);const seen={};
+ for(const c of L){const key=c.k+'#'+c.pr;if(seen[key])continue;seen[key]=1;const P=L.filter(d=>d.k===c.k&&d.pr===c.pr);if(P.length<2)continue;const W=P.map(d=>xuWho(d.id));if(W.some(w=>w<0))continue;
+  const best=P.slice().sort((a,b)=>b.st-a.st||b.p-a.p)[0];for(const w of W){const o=Object.assign({},S.weq[w]);o.x=best.id;S.weq[w]=o;}}
+ for(const c of S.xu)if(c&&XU_CP.includes(xuK(c))){delete c.sx;delete c.pr;}}catch(e){}}
+setTimeout(()=>{try{if(S&&Array.isArray(S.ws)&&S.ws.length&&!S.xuCp111){xuCp111();save();R();}}catch(e){}},3800);
+
+/* 커플 표시(선이 2026-12-10): 같은 커플 장비를 같이 입은 두 직원 카드에 같은 색 그림자 + 왼쪽 위 하트. 짝마다 다른 색 */
+const XU_CPC=['#ff4d8d','#4dc3ff','#ffb020','#a56bff','#3fe07a','#ff6b3d','#f5e04a','#3dffe0','#ff8ad8','#8ab4ff'];
+let xuCpM={},xuCpT=0;const xuCpC=i=>{const n=Date.now();if(n-xuCpT>500){xuCpT=n;xuCpM={};try{const by={};for(const k in (S.weq||{})){const o=S.weq[k];if(!o||typeof o.x!=='number'||!S.wimg.includes(+k))continue;const c=xuById(o.x);if(!c||!XU_CP.includes(xuK(c)))continue;(by[o.x]=by[o.x]||[]).push(+k);}
+ Object.keys(by).map(Number).sort((a,b)=>a-b).filter(id=>by[id].length===2).forEach((id,q)=>{for(const f of by[id])xuCpM[f]=q%XU_CPC.length;});}catch(e){}}const q=xuCpM[S.wimg[i]];return q==null?'':' cp cp'+q;};
+{const st=document.createElement('style');st.textContent=XU_CPC.map((c,q)=>`.wk.cp${q}{--cpc:${c}}`).join('')+`.crew .wk.cp{box-shadow:0 0 0 2px var(--gc,#555),0 0 0 4px var(--cpc),0 0 14px 3px var(--cpc)!important}.wk.cp::before{content:'♥';position:absolute;left:-5px;top:-7px;z-index:4;font-size:15px;line-height:1;color:var(--cpc);text-shadow:0 0 2px #000,0 0 4px #000;pointer-events:none}`;document.head.appendChild(st);}
 
 setTimeout(()=>{const L=["img/c3e931fc373d.webp", "img/c1cb4080ccdc.webp", "img/45a9a16c4e99.webp", "img/ec84a593b954.webp", "img/5677d945d907.webp", "img/8bf22fd83744.webp", "img/283f126e04ab.webp", "img/0bade81417f7.webp", "img/87ff2563ad5c.webp", "img/1d35c0688185.webp", "img/91f7b9cb9da2.webp", "img/15b556df31ab.webp", "img/ca6d3f3de022.webp", "img/f62ea5ccf526.webp", "img/c11c6be4772b.webp", "img/ae7729b6b9b5.webp", "img/84da288e988b.webp", "img/a2606dd30cbd.webp", "img/bcfe7e3f5035.webp", "img/408b7edcdd8e.webp", "img/865e1b6e1f5e.webp", "img/0b51245f0ad7.webp", "img/6325a2b44540.webp", "img/23d4a39fb6e1.webp", "img/66d1c1f43f4c.webp", "img/ce58cca4589e.webp", "img/1e2c69f3540a.webp", "img/a6bbb2dfbaf0.webp", "img/0f08bb64b4cc.webp", "img/df290df82476.webp", "img/f09968d36dba.webp", "img/81e3c86b7e06.webp", "img/def1e6023fac.webp", "img/a6566bb1d57c.webp", "img/4adc6a71a9bd.webp", "img/3665fc309fc1.webp", "img/37e7f401ea5a.webp", "img/a68bab58f24b.webp", "img/b7234f3bea39.webp", "img/b9ab6728e0a4.webp", "img/59b1d0ddef6d.webp", "img/3df2e3972382.webp", "img/8c4c8de1bb7b.webp", "img/8ccbb79d5583.webp", "img/d3e76455159c.webp", "img/f60a17c6c39b.webp", "img/827231a2940f.webp", "img/fd18d26224b7.webp", "img/d6d82eee68f1.webp", "img/a399da73d8f4.webp", "img/5e9646d537da.webp", "img/59c4457340ed.webp", "img/0432d7e2c020.webp", "img/5ce0b4cdea84.webp", "img/2c2a263d2194.webp", "img/97f615f8c8ac.webp", "img/49ddaa6d8bda.webp", "img/08683fbbd7f9.webp", "img/9844ddebb31d.webp", "img/d600196b96f8.webp", "img/18109cb1eeb0.webp", "img/ffa372476b1e.webp"];let j=0;const nx=()=>{if(j>=L.length)return;const im=new Image();im.onload=im.onerror=()=>setTimeout(nx,150);im.src=L[j++];};nx();},8000);
 /* ===== 시작 ===== */
