@@ -2108,7 +2108,7 @@ const HUB={p:GMAP?GMAP.mine:[0,0]};
 
 /* 법인차(옛 봉다방: 배달 오토바이·수급 차는 SUV까지만) = 오토바이·소형차·세단·SUV 중 차고에 있는 것. 기본 = 파지오 모드(공짜) */
 const SUVK=CARS.map((c,k)=>k).filter(k=>(CARS[k][2]==='오토바이'?CARS[k][0]==='파지오 모드':['소형차','세단','SUV'].includes(CARS[k][2]))&&!CAR_DELN.has(CARS[k][0])), isSuvK=k=>SUVK.includes(k), nBody=()=>(S.fleet||[]).length, nSuv=nBody,
- fleetMax=()=>dMax()+pMax(), dMax=()=>Math.min(D_CAP,1+(S.lg||0)), pMax=()=>Math.min(P_CAP,1+Math.floor((S.lg||0)/2)),P_CAP=4,D_CAP=4;
+ fleetMax=()=>dMax()+pMax(), dMax=()=>Math.min(D_CAP,1+(S.lg||0)), pMax=()=>Math.min(P_CAP,1+(S.lg||0)),P_CAP=4,D_CAP=4;
 
 let EVQ=[];/* 주문 이벤트 창: 재고 없음·환경미화 연락 두절 */
 const evArt=(e,t)=>IMG[evK(t)]?`<div style="text-align:center;margin:6px 0 4px;animation:evpop .5s ease-out"><img src="${IMG[evK(t)]}" alt="" style="width:100%;max-width:360px;border-radius:8px;image-rendering:pixelated;display:inline-block"></div>`:`<div style="font-size:84px;line-height:1.1;text-align:center;margin:6px 0 4px;animation:evpop .5s ease-out">${e}</div>`;
