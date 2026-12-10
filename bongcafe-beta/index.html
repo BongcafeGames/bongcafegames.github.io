@@ -2108,7 +2108,7 @@ const HUB={p:GMAP?GMAP.mine:[0,0]};
 
 /* 법인차(옛 봉다방: 배달 오토바이·수급 차는 SUV까지만) = 오토바이·소형차·세단·SUV 중 차고에 있는 것. 기본 = 파지오 모드(공짜) */
 const SUVK=CARS.map((c,k)=>k).filter(k=>(CARS[k][2]==='오토바이'?CARS[k][0]==='파지오 모드':['소형차','세단','SUV'].includes(CARS[k][2]))&&!CAR_DELN.has(CARS[k][0])), isSuvK=k=>SUVK.includes(k), nBody=()=>(S.fleet||[]).length, nSuv=nBody,
- fleetMax=()=>dMax()+pMax(), dMax=()=>Math.min(D_CAP,1+(S.lg||0)), pMax=()=>Math.min(P_CAP,1+Math.floor((S.lg||0)/2)),P_CAP=5,D_CAP=8;
+ fleetMax=()=>dMax()+pMax(), dMax=()=>Math.min(D_CAP,1+(S.lg||0)), pMax=()=>Math.min(P_CAP,1+Math.floor((S.lg||0)/2)),P_CAP=4,D_CAP=4;
 
 let EVQ=[];/* 주문 이벤트 창: 재고 없음·환경미화 연락 두절 */
 const evArt=(e,t)=>IMG[evK(t)]?`<div style="text-align:center;margin:6px 0 4px;animation:evpop .5s ease-out"><img src="${IMG[evK(t)]}" alt="" style="width:100%;max-width:360px;border-radius:8px;image-rendering:pixelated;display:inline-block"></div>`:`<div style="font-size:84px;line-height:1.1;text-align:center;margin:6px 0 4px;animation:evpop .5s ease-out">${e}</div>`;
@@ -4437,7 +4437,7 @@ const PN110={v:'v1.1.0',t:'🎄 크리스마스 업데이트',l:[
  '🎅 <b>산타 이벤트</b>: 크리스마스 기간엔 단체 주문·잡범 습격의 절반이 산타 버전으로 와요. 그림과 대사만 다르고 보상은 같아요.',
  '⭐ <b>한계 돌파</b>: 메뉴당 0.01% 확률로 ✨ <b>별빛 각설탕</b>. 일반 NPC를 ★5 · S+까지 올릴 수 있어요. 성공 확률 50% → 30% → 15%.',
  '💞 <b>커플 전용장비</b>(소속 전용, 남·여 따로): 🌙 달빛 잠옷 · 🧥 단짝 후드 · 👟 주말 산책룩. 같은 짝 번호를 두 직원이 입으면 둘 다 ×1.1.',
- '🚐 <b>법인차</b>: 🏍️ 하쿠초우 추가 · 📦 <b>택배차</b>(한 번에 4건 배달) · 🚛 <b>트레일러 화물트럭</b> 새로. 배달비 조정: 아스보 ×1.1, SUV 3종 ×0.5(수급용). 🏍️ 하쿠초우·📦 택배차는 1대마다 배달 주문 +25%(최대 4대 = 2배).',
+ '🚐 <b>법인차</b>: 🏍️ 하쿠초우 추가 · 📦 <b>택배차</b>(한 번에 4건 배달) · 🚛 <b>트레일러 화물트럭</b> 새로. 배달비 조정: 아스보 ×1.1, SUV 3종 ×0.5(수급용). 🏍️ 하쿠초우·📦 택배차는 1대마다 배달 주문 +25%(최대 4대 = 2배). 배달팀·수급팀은 최대 4명(넘는 인원은 대기로).',
  '🚐 법인차 목록에서 <b>팬토 · 클럽 · 테일게이터 S · 펠론 GT · 친퀘밀라</b>가 빠졌어요. 이미 가진 차는 처음 접속할 때 <b>차값 정가</b>를 돈으로 돌려받아요(사장 차 전시장은 그대로).',
  '📷 사진첩에 <b>🎄 성탄</b> 칸: 정식 직원 18명의 크리스마스 스탠딩. 합류한 직원부터 열려요.',
  '🧍 정유이 스탠딩이 새로 바뀌었어요.',
@@ -4480,6 +4480,14 @@ const XM_BGK={'_카페_카운터':'_성탄_배경_카페','_키오스크_배경'
 {const _ls=layScene;layScene=function(id,k,...a){const x=XM_BGK[k];return _ls(id,x&&xmOn()&&IMG[x]?x:k,...a);};}
 /* 크리스마스 동안 카페 내부·카페 안 카운터도 성탄 그림으로(같은 키를 쓰는 모든 화면) */
 {const A={'_카페_내부':'_성탄_배경_카페내부','_카페_카운터':'_성탄_배경_카페'};try{if(xmOn())for(const k in A)if(IMG[A[k]])IMG[k]=IMG[A[k]];}catch(e){}}
+
+/* 선이 2026-12-10: 배달 4명·수급 4명으로 감축(D_CAP·P_CAP). 넘는 인원은 한 번 📋 대기로(등급 높은 순으로 남김) */
+function capFix110(){if(!S||S.cap110||!Array.isArray(S.ws))return 0;S.cap110=1;let n=0;
+ for(const [r,mx] of [['d',dMax()],['p',pMax()]]){const L=S.ws.map((g,i)=>i).filter(i=>S.wrole[i]===r&&!isBoss(i)).sort((a,b)=>GORD.indexOf(S.ws[a])-GORD.indexOf(S.ws[b]));
+  for(const i of L.slice(mx)){const f=S.wimg[i];if(S.dl&&S.dl[f]){try{if(S.dl[f].ph>0)dlBack(S.dl[f]);else delete S.dl[f];}catch(e){delete S.dl[f];}}if(S.dlIdle)delete S.dlIdle[f];
+   S.wrole[i]='m';if(!isVac(i))S.wshift[i]=-1;S.wrest[i]=0;S.wforce[i]=0;n++;}}
+ if(n){try{sfCount();fOwnFix();}catch(e){}toast('📋 배달·수급팀은 최대 4명! 넘는 '+n+'명은 대기로 옮겼어요');}return n;}
+setTimeout(()=>{try{if(S&&Array.isArray(S.ws)&&S.ws.length&&!S.cap110){capFix110();save();R();}}catch(e){}},3400);
 
 setTimeout(()=>{const L=["img/c3e931fc373d.webp", "img/c1cb4080ccdc.webp", "img/45a9a16c4e99.webp", "img/ec84a593b954.webp", "img/5677d945d907.webp", "img/8bf22fd83744.webp", "img/283f126e04ab.webp", "img/0bade81417f7.webp", "img/87ff2563ad5c.webp", "img/1d35c0688185.webp", "img/91f7b9cb9da2.webp", "img/15b556df31ab.webp", "img/ca6d3f3de022.webp", "img/f62ea5ccf526.webp", "img/c11c6be4772b.webp", "img/ae7729b6b9b5.webp", "img/84da288e988b.webp", "img/a2606dd30cbd.webp", "img/bcfe7e3f5035.webp", "img/408b7edcdd8e.webp", "img/865e1b6e1f5e.webp", "img/0b51245f0ad7.webp", "img/6325a2b44540.webp", "img/23d4a39fb6e1.webp", "img/66d1c1f43f4c.webp", "img/ce58cca4589e.webp", "img/1e2c69f3540a.webp", "img/a6bbb2dfbaf0.webp", "img/0f08bb64b4cc.webp", "img/df290df82476.webp", "img/f09968d36dba.webp", "img/81e3c86b7e06.webp", "img/def1e6023fac.webp", "img/a6566bb1d57c.webp", "img/4adc6a71a9bd.webp", "img/3665fc309fc1.webp", "img/37e7f401ea5a.webp", "img/a68bab58f24b.webp", "img/b7234f3bea39.webp", "img/b9ab6728e0a4.webp", "img/59b1d0ddef6d.webp", "img/3df2e3972382.webp", "img/8c4c8de1bb7b.webp", "img/8ccbb79d5583.webp", "img/d3e76455159c.webp", "img/f60a17c6c39b.webp", "img/827231a2940f.webp", "img/fd18d26224b7.webp", "img/d6d82eee68f1.webp", "img/a399da73d8f4.webp", "img/5e9646d537da.webp", "img/59c4457340ed.webp", "img/0432d7e2c020.webp", "img/5ce0b4cdea84.webp", "img/2c2a263d2194.webp", "img/97f615f8c8ac.webp", "img/49ddaa6d8bda.webp", "img/08683fbbd7f9.webp", "img/9844ddebb31d.webp", "img/d600196b96f8.webp", "img/18109cb1eeb0.webp", "img/ffa372476b1e.webp"];let j=0;const nx=()=>{if(j>=L.length)return;const im=new Image();im.onload=im.onerror=()=>setTimeout(nx,150);im.src=L[j++];};nx();},8000);
 /* ===== 시작 ===== */
