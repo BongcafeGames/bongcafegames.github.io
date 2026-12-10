@@ -2035,7 +2035,7 @@ const VIEW={
    ${crewW()}</div>`;},
  semi(){if(semSel>=0&&(!S.ws[semSel]||isVac(semSel)))semSel=-1;const i=semSel,g=i>=0?S.ws[i]:null,t=g?TRAIN[g]:null;
   const L=S.ws.map((g,j)=>j).filter(j=>!isVac(j)).sort((a,b)=>GORD.indexOf(S.ws[b])-GORD.indexOf(S.ws[a])||a-b);
-  const slot=i>=0?`<span class="wk semface" style="--gc:${GRADE[g].c}"><img src="${wsrc(i)}" alt=""></span><b class="semnm">${wNm(i)?escH(wNm(i)):g+'등급 '+wJob(i)}</b>${t?`<div class="semup"><b style="color:${GRADE[g].c}">${g}</b> ➜ <b style="color:${GRADE[t.to].c}">${t.to}</b></div><div class="semp">성공 확률 <b>${Math.round(t.p*100)}%</b> · ${wJob(i).replace(' 알바','').replace(' 직원','')} ×${GRADE[g].x} → ×${GRADE[t.to].x}</div>${t.aq?`<div class="semp">${ic(TR_AQ)} ×${t.aq} <span class="sub">(${Math.floor(S.inv[TR_AQ]||0)})</span></div>`:''}${costB('🎓 교육 시작',t.c,'train',i,'pri')}`:'<div class="semp">최고 등급(S+)이에요. 더 배울 게 없어요.</div>'}`:`<div class="semhint"><span style="font-size:40px;font-weight:300;opacity:.6">+</span></div>`;
+  const slot=i>=0?`<span class="wk semface" style="--gc:${GRADE[g].c}"><img src="${wsrc(i)}" alt=""></span><b class="semnm">${wNm(i)?escH(wNm(i)):g+'등급 '+wJob(i)}</b>${t?`<div class="semup"><b style="color:${GRADE[g].c}">${g}</b> ➜ <b style="color:${GRADE[t.to].c}">${t.to}</b></div><div class="semp">성공 확률 <b>${Math.round(Math.min(.95,t.p*setXk(i,'edu'))*100)}%</b> · ${wJob(i).replace(' 알바','').replace(' 직원','')} ×${GRADE[g].x} → ×${GRADE[t.to].x}</div>${t.aq?`<div class="semp">${ic(TR_AQ)} ×${t.aq} <span class="sub">(${Math.floor(S.inv[TR_AQ]||0)})</span></div>`:''}${costB('🎓 교육 시작',t.c,'train',i,'pri')}`:'<div class="semp">최고 등급(S+)이에요. 더 배울 게 없어요.</div>'}`:`<div class="semhint"><span style="font-size:40px;font-weight:300;opacity:.6">+</span></div>`;
   return `<div class="card"><h3>🎓 세미나</h3>
   <div class="semi"><div class="shcol semslot" data-x="semi"><div class="semin">${slot}</div></div>
   <div class="shcol seminv" data-x="inv"><h4>👥 직원 <small>${L.length}명</small></h4>${[['b','👑 사장'],['m','⛏️ 채굴팀'],['s','💰 영업팀'],['f','🔥 주조팀'],['w','📋 대기']].map(([dk,dn])=>{const D=L.filter(j=>dk==='w'?(S.wrole[j]==='m'&&S.wshift[j]<0):dk==='m'?(S.wrole[j]==='m'&&S.wshift[j]>=0):S.wrole[j]===dk);return D.length?`<div class="semdep">${dn} <small>${D.length}</small></div><div class="crew">${D.map(j=>{const g=S.ws[j];return `<span class="wk g${g.replace('+','p')} ${j===i?'sel':''}" style="--gc:${GRADE[g].c}" data-a="semPick" data-x="${j}" title="${wNm(j)?escH(wNm(j))+' · ':''}${g}등급 ${wJob(j)}"><img src="${wsrc(j)}" alt=""><b class="gr" style="color:${GRADE[g].c}">${g}</b>${stars(stOf(j))}${wNm(j)?`<small class="nm">${escH(wNm(j))}</small>`:''}</span>`;}).join('')}</div>`:'';}).join('')||'<em class="emp">교육할 직원이 없어요</em>'}</div></div></div>`;},
@@ -3539,7 +3539,7 @@ function almGo(k,v){if((+v||0)>=90)almFed(k,ALM[k]);const w=Math.max(0,+$('almW'
 ['hg','th'].forEach(k=>$('r_'+k).onclick=()=>almSet(k));$('almOk').onclick=()=>{$('almT').style.display='none';};
 addEventListener('storage',e=>{if(e.key==='gordo-alarm'){const old=ALM;try{ALM=JSON.parse(e.newValue||'{}')||{};}catch(_){}for(const k of ['hg','th'])if(old[k]&&ALM[k]&&ALM[k].end>old[k].end+60000&&ALM[k].end-Date.now()>=ALMFULL[k]*60000*.9)almFed(k,old[k]);almTick();}});
 setInterval(almTick,1000);almTick();
-addEventListener('beforeunload',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+addEventListener('beforeunload',()=>save());document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
 R();
 
 /* ===== 고르도2 2.1.0 (2026-12-08 선이): 🏆 랭킹 · ☁️ 서버 저장. 봉다방 mod1207.js에서 옮김.
@@ -3614,13 +3614,17 @@ const clNew=()=>{const r=crypto.getRandomValues(new Uint8Array(12));let s='';r.f
 const clNorm=v=>{const t=String(v||'').toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/I/g,'1');return t.length===12?t.match(/.{4}/g).join('-'):null;};
 function clId(){if(!S.betaCl){S.betaCl=1;S.cloudId=null;}if(!clNorm(S.cloudId)){let k=null;try{k=localStorage.getItem(CL_K);}catch(e){}S.cloudId=clNorm(k)||clNew();}try{localStorage.setItem(CL_K,S.cloudId);}catch(e){}return S.cloudId;}
 function clDev(){let d=null;try{d=localStorage.getItem(CL_DV);}catch(e){}if(!d){d=clNew();try{localStorage.setItem(CL_DV,d);}catch(e){}}return d;}
-let clAt=0,clBusy=0,clStop=0;
-function clPut(force,cb){if(clBusy){cb&&cb(false);return;}const now=Date.now();if(!force&&(clStop||now-clAt<240000))return;clAt=now;clBusy=1;const id=clId(),dv=clDev();
- const done=ok=>{clBusy=0;cb&&cb(ok);};
- fetch(G2+'/s/'+id+'/dv.json').then(r=>r.ok?r.json():null).catch(()=>null).then(sdv=>fetch(G2+'/s/'+id+'/t.json').then(r=>r.ok?r.json():0).catch(()=>0).then(st=>{
+let clAt=0,clBusy=0,clStop=0,SV_STALE=0,CL_STALE=0,CL_OK_ID='',SV_SKIP=0;
+function clPut(force,cb){if(clBusy||SV_STALE||CL_STALE){cb&&cb(false);return;}const now=Date.now();if(!force&&(clStop||now-clAt<240000))return;clAt=now;clBusy=1;const id=clId(),dv=clDev(),pid=pidOf();
+ const done=ok=>{clBusy=0;cb&&cb(ok);},gj=k=>fetch(G2+'/s/'+id+'/'+k+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+ Promise.all(['dv','t','pt','pid'].map(gj)).then(([sdv,st,spt,spd])=>{
+  /* 선이 2026-12-10: 플레이 시간이 더 짧은 세이브로 서버를 덮어쓰지 않음(봉다방 1.0.5 롤백 막기) */
+  if(spt!=null&&+spt>(S.playT||0)+60&&CL_OK_ID!==id){
+   if(spd&&spd!==pid){S.cloudId=clNew();try{localStorage.setItem(CL_K,S.cloudId);}catch(e){}clBusy=0;clAt=0;save();clPut(1,cb);return;} /* 처음부터 다시 한 새 세이브 → 옛 서버 세이브는 그대로 두고 새 ID */
+   CL_STALE=1;done(false);svStaleUI('cl');return;}
   if(!force&&sdv&&sdv!==dv&&(+st||0)>(S.cloudOk||0)){clStop=1;done(false);toast('☁️ 다른 기기에서 더 최근에 저장돼서 이 기기 자동 저장을 멈췄어요');return;}
-  const t=Date.now(),body={d:JSON.stringify(S),t,v:APPVER,co:S.co||1,w:(S.ws||[]).length,n:S.nick||'',dv};const js=JSON.stringify(body);
-  fetch(G2+'/s/'+id+'.json',{method:'PUT',body:js,keepalive:js.length<60000}).then(r=>{if(r.ok){S.cloudOk=t;clStop=0;save();}done(r.ok);}).catch(()=>done(false));}));}
+  CL_OK_ID='';const t=Date.now(),body={d:JSON.stringify(S),t,v:APPVER,co:S.co||1,w:(S.ws||[]).length,n:S.nick||'',dv,pt:Math.floor(S.playT||0),pid};const js=JSON.stringify(body);
+  fetch(G2+'/s/'+id+'.json',{method:'PUT',body:js,keepalive:js.length<60000}).then(r=>{if(r.ok){S.cloudOk=t;clStop=0;save();}done(r.ok);}).catch(()=>done(false));});}
 setInterval(()=>{try{if(S&&!document.hidden)clPut();}catch(e){}},30000);
 document.addEventListener('visibilitychange',()=>{try{if(document.hidden&&S&&!clStop&&Date.now()-clAt>30000)clPut();}catch(e){}});
 const clWhen=t=>t?new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'아직 없음';
@@ -3634,7 +3638,26 @@ function clSaveNow(){const go=()=>clPut(1,ok=>{toast(ok?'☁️ 서버에 저장
 function clGet(v){const id=clNorm(v);if(!id){toast('ID는 12글자예요');cloudMenu();return;}
  fetch(G2+'/s/'+id+'.json').then(r=>r.json()).then(o=>{if(!o||!o.d){toast('그 ID의 세이브가 없어요');cloudMenu();return;}let sv=null;try{sv=parseSave(o.d)||JSON.parse(o.d);}catch(e){}if(!sv||typeof sv.money!=='number'){toast('세이브를 읽지 못했어요');return;}
   modal(`<h2>☁️ 이 세이브를 불러올까요?</h2><p class="sub" style="text-align:center">${o.n?'🪪 '+escH(o.n)+'<br>':''}🏢 회사 Lv.${o.co||1} · 👥 직원 ${o.w||0}명<br>☁️ ${clWhen(o.t)} 저장</p><p class="sub" style="text-align:center">지금 이 기기의 진행 상황은 덮어써요.<br>먼저 💾 저장 내보내기로 받아 두면 안전해요.</p>`,
-   [['불러오기',()=>{const bak=localStorage.getItem(SAVEKEY);try{if(bak)localStorage.setItem('gordo2-before-cloud',bak);}catch(e){}if(loadSave(sv)){S.cloudId=id;S.cloudOk=o.t||Date.now();clStop=0;try{localStorage.setItem(CL_K,id);}catch(e){}clAt=Date.now();save();setTimeout(()=>clPut(1),1500);}},'pri'],['취소',cloudMenu]]);}).catch(()=>{toast('서버에 연결하지 못했어요');});}
+   [['불러오기',()=>{const bak=localStorage.getItem(SAVEKEY);try{if(bak)localStorage.setItem('gordo2-before-cloud',bak);}catch(e){}CL_STALE=0;CL_OK_ID=id;if(loadSave(sv)){S.cloudId=id;S.cloudOk=o.t||Date.now();clStop=0;try{localStorage.setItem(CL_K,id);}catch(e){}clAt=Date.now();save();setTimeout(()=>clPut(1),1500);}},'pri'],['취소',cloudMenu]]);}).catch(()=>{toast('서버에 연결하지 못했어요');});}
+
+/* ===== 선이 2026-12-10 롤백 막기(봉다방 1.0.5 정책): 같은 세이브(같은 개인번호)를 더 오래 플레이한 창이 있으면
+   덜 플레이한(옛) 창은 기기·서버에 저장하지 않음. 기준 = S.playT(켜 둔 시간, 늘기만 함). 표시 칸 SAVEKEY+'-g' = {p 개인번호, t playT}.
+   처음부터 다시(새 개인번호)·세이브 불러오기(SV_SKIP)는 통과. 업데이트 새로고침 전 저장도 이 save()를 거침 */
+const SV_G=SAVEKEY+'-g';let svFailT=0,svStaleShown=0;
+function svGuard(){try{const g=JSON.parse(localStorage.getItem(SV_G)||'null');return g&&typeof g==='object'?g:null;}catch(e){return null;}}
+function svStaleUI(w){if(svStaleShown)return;svStaleShown=1;const cl=w==='cl';
+ setTimeout(()=>modal(cl?'<h2>☁️ 서버에 더 진행된 세이브가 있어요</h2><p style="text-align:center">이 기기 세이브는 서버에 올리지 않았어요.</p>':'<h2>📂 다른 창에서 더 진행됐어요</h2><p style="text-align:center">이 창은 저장을 멈췄어요.</p>',
+  cl?[['서버 세이브 불러오기',()=>{svStaleShown=0;clGet(S.cloudId);},'pri'],['닫기']]:[['새로고침',()=>location.reload(),'pri']]),50);}
+save=function(){if(SV_STALE)return;if(!S.pid||!/^\d{4}-\d{4}$/.test(S.pid)){const a=new Uint32Array(2);try{crypto.getRandomValues(a);}catch(e){a[0]=Math.random()*1e9;a[1]=Math.random()*1e9;}S.pid=String(1000+a[0]%9000)+'-'+String(a[1]%10000).padStart(4,'0');}
+ const pid=String(S.pid),pt=S.playT||0;
+ if(!SV_SKIP){const g=svGuard();if(g&&g.p===pid&&(+g.t||0)>pt+5){SV_STALE=1;svStaleUI('sv');return;}}
+ SV_SKIP=0;S.last=Date.now();
+ try{localStorage.setItem(SAVEKEY,JSON.stringify(S));localStorage.setItem(SV_G,JSON.stringify({p:pid,t:pt}));}catch(e){const n=Date.now();if(n-svFailT>600000){svFailT=n;try{toast('⚠️ 기기 저장 공간이 부족해서 저장이 안 돼요');}catch(e2){}}}};
+{const _ls=loadSave;loadSave=function(o){SV_SKIP=1;SV_STALE=0;svStaleShown=0;const r=_ls(o);SV_SKIP=0;return r;};}
+window.addEventListener('storage',e=>{try{if(!S||SV_STALE)return;
+ if(e.key===SV_G){const g=JSON.parse(e.newValue||'null');if(g&&g.p&&g.p===String(S.pid||'')&&(+g.t||0)>(S.playT||0)+5){SV_STALE=1;svStaleUI('sv');}return;}
+ /* 2.1.0 전 옛 창(가드 없음)이 더 짧은 세이브를 쓰면 이 창 진행으로 다시 덮음 */
+ if(e.key===SAVEKEY&&e.newValue){const o=JSON.parse(e.newValue);if(o&&o.pid===S.pid){if((+o.playT||0)>(S.playT||0)+5){SV_STALE=1;svStaleUI('sv');}else if((+o.playT||0)<(S.playT||0)-5)save();}}}catch(x){}});
 
 /* 2.0.2 공지: 패치 포스터를 한 번 띄움(선이 2026-12-08 "패치와 함께 공지로 띄워"). 튜토리얼 끝난 세이브, 다른 창 없을 때 */
 (function(){const K='gordo2b-notice-'+APPVER;let seen=false;try{seen=!!localStorage.getItem(K);}catch(e){}if(seen)return;let n=0;
