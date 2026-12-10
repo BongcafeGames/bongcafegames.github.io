@@ -1443,8 +1443,8 @@ function buyPlan(load){const w={};let tot=0;for(const it of RAWS){const n=Math.m
 const pendRaw=it=>Object.values(S.dl||{}).reduce((a,d)=>a+(d.k==='buy'&&d.b?d.b[it]||0:0),0);
 const pSite=i=>{const r=(S.dRole||{})[S.wimg[i]];return r==='v'?'vine':r==='f'?'farm':'farm';};
 function tripGo(i,d){const best=fCarOf(i);if(best<0){if(d.k!=='buy')return false;const st=SITES[d.s];Object.assign(d,{c:-2,ph:1,t:0,T:st.m/(fSpd(-2)*SPK)/drvX(i)});return true;}const c=S.fleet[best],st=SITES[d.s],m=d.k==='ship'?d.m:st.m,fu=fFuel(c,m);if(S.money<fu){return false;}S.money-=fu;S.fuelPaid=(S.fuelPaid||0)+fu;if(best>=0)flWear(best,m);Object.assign(d,{c:best,ph:1,t:0,T:m/(fSpd(c)*SPK)/drvX(i)});return true;}
-function shipStep(dt){if(!S.ship)S.ship=[];if(!hasTeam('d'))return;S.shipT=(S.shipT||0)+dt;const mx=Math.max(2,sfIdx('d').length*2);
- if(S.shipT>=ORD_GAP/Math.max(1,Math.sqrt(sfIdx('d').length))&&S.ship.length<mx&&GMAP){S.shipT=0;const Z=GMAP.zones.filter(z=>z.m&&z.m<9000),z=Z[Math.floor(Math.random()*Z.length)],M=MENU_K.filter(menuOpen),it=M[Math.floor(Math.random()*M.length)];
+function shipStep(dt){if(!S.ship)S.ship=[];if(!hasTeam('d'))return;S.shipT=(S.shipT||0)+dt;const mx=Math.round(Math.max(2,sfIdx('d').length*2)*shipB());
+ if(S.shipT>=ORD_GAP/Math.max(1,Math.sqrt(sfIdx('d').length))/shipB()&&S.ship.length<mx&&GMAP){S.shipT=0;const Z=GMAP.zones.filter(z=>z.m&&z.m<9000),z=Z[Math.floor(Math.random()*Z.length)],M=MENU_K.filter(menuOpen),it=M[Math.floor(Math.random()*M.length)];
   if(z&&it){const q=Math.round((5+Math.random()*25)*Math.sqrt(dlvK()));S.shipId=(S.shipId||0)+1;S.ship.push({id:S.shipId,it,q,z:z.n,m:z.m,age:0,w:0});}}
  for(const o of S.ship)if(!o.w)o.age+=dt;S.ship=S.ship.filter(o=>o.w||o.age<SHIP_AGE);
  for(const i of teamIdle('d')){const o=S.ship.find(o=>!o.w&&have(o.it)>=o.q);if(!o)break;const f=S.wimg[i],d={k:'ship',s:'vine',sh:o.id,it:o.it,q:o.q,z:o.z,m:o.m};if(!tripGo(i,d))continue;S.inv[o.it]-=o.q;o.w=f;S.dl[f]=d;shipMore(d,f,i);dlDid=1;}}
@@ -4372,7 +4372,9 @@ const XU_ALL=['rdfH','rdfA'],xuCan=(f,c)=>!!c&&(XU_ALL.includes(xuK(c))||xuOk(f)
 let XUC=null;const _xIc=xIc;xIc=function(k,sz){if(k==='u'&&XUC)return xuIc(XUC,sz);return _xIc(k,sz);};
 const xuMateTxt=c=>{const m=xuMate(c);if(!m)return '';const w=xuWho(m.id);return `<br><span class="tag" style="color:#ff7ad9">💞 #${c.pr} 짝: ${w>=0?escH(wNm(S.wimg.indexOf(w))||S.ws[S.wimg.indexOf(w)]+'등급'):'—'}${xuPairK(c)>1?' · ×'+XU_PK:''}</span>`;};
 /* 🚚 법인차 역할(선이 2026-12-10): 배달 = 오토바이·택배차, 수급 = 트레일러 화물트럭. [짐칸 칸수(×LOAD_RAW), 속도, 배달비] */
-const CFL={'하쿠초우':[2,180,3.2],'택배차':[9,130,1],'트레일러 화물트럭':[25,110,.1],'그레인저 3600LX':[5,138,1.2],'아스트론':[8,158,1.3],'토로스':[10,177,1.4]},TB_N=4;
+/* 선이 2026-12-10 배달 조정: 파지오 100 기준 아스보 110, SUV 3종 50(수급용), 하쿠초우·택배차는 차 1대마다 배달 주문 +25%(최대 4대 = 2배 → 200). 하쿠초우는 빨라서, 택배차는 4건씩 실어서 늘어난 주문을 소화 */
+const CFL={'아스보':[3,107,1.1],'하쿠초우':[2,180,1],'택배차':[9,130,1],'트레일러 화물트럭':[25,110,.1],'그레인저 3600LX':[5,138,.5],'아스트론':[8,158,.5],'토로스':[10,177,.5]},TB_N=4,SHIP_B=.25;
+function shipB(){try{const n=(S.fleet||[]).filter(k=>CARS[k]&&(CARS[k][0]==='하쿠초우'||CARS[k][0]==='택배차')).length;return 1+SHIP_B*Math.min(4,n);}catch(e){return 1;}}
 if(!CARS.some(c=>c[0]==='택배차'))CARS.push(['택배차',120000000,'트럭',9,130,''],['트레일러 화물트럭',300000000,'트럭',25,110,'']);
 ['택배차','트레일러 화물트럭'].forEach(n=>CAR_DELN.add(n));
 for(const n of ['하쿠초우','택배차','트레일러 화물트럭']){const k=CARS.findIndex(c=>c[0]===n);if(k>=0&&!SUVK.includes(k))SUVK.push(k);}
@@ -4435,7 +4437,7 @@ const PN110={v:'v1.1.0',t:'🎄 크리스마스 업데이트',l:[
  '🎅 <b>산타 이벤트</b>: 크리스마스 기간엔 단체 주문·잡범 습격의 절반이 산타 버전으로 와요. 그림과 대사만 다르고 보상은 같아요.',
  '⭐ <b>한계 돌파</b>: 메뉴당 0.01% 확률로 ✨ <b>별빛 각설탕</b>. 일반 NPC를 ★5 · S+까지 올릴 수 있어요. 성공 확률 50% → 30% → 15%.',
  '💞 <b>커플 전용장비</b>(소속 전용, 남·여 따로): 🌙 달빛 잠옷 · 🧥 단짝 후드 · 👟 주말 산책룩. 같은 짝 번호를 두 직원이 입으면 둘 다 ×1.1.',
- '🚐 <b>법인차</b>: 🏍️ 하쿠초우 추가 · 📦 <b>택배차</b>(한 번에 4건 배달) · 🚛 <b>트레일러 화물트럭</b> 새로. SUV 배달비를 조정했어요.',
+ '🚐 <b>법인차</b>: 🏍️ 하쿠초우 추가 · 📦 <b>택배차</b>(한 번에 4건 배달) · 🚛 <b>트레일러 화물트럭</b> 새로. 배달비 조정: 아스보 ×1.1, SUV 3종 ×0.5(수급용). 🏍️ 하쿠초우·📦 택배차는 1대마다 배달 주문 +25%(최대 4대 = 2배).',
  '🚐 법인차 목록에서 <b>팬토 · 클럽 · 테일게이터 S · 펠론 GT · 친퀘밀라</b>가 빠졌어요. 이미 가진 차는 처음 접속할 때 <b>차값 정가</b>를 돈으로 돌려받아요(사장 차 전시장은 그대로).',
  '📷 사진첩에 <b>🎄 성탄</b> 칸: 정식 직원 18명의 크리스마스 스탠딩. 합류한 직원부터 열려요.',
  '🧍 정유이 스탠딩이 새로 바뀌었어요.',
