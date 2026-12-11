@@ -864,7 +864,7 @@ const NPC_Q={한모카:'어서 오세요! 오늘도 맛있는 하루 되세요~'
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.1.4.2',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.1.4.3',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -1894,7 +1894,7 @@ const isVac=i=>(S.wshift&&S.wshift[i]===VAC)||!!(S.jail&&S.jail[S.wimg[i]]>0),nV
 const shCnt=v=>S.ws.filter((g,i)=>S.wshift[i]===v).length;
 function autoShift(){const c=Array(NSH).fill(0);for(const s of (S.wshift||[]))if(s>=0)c[s%NSH]++;let m=0;for(let k=1;k<NSH;k++)if(c[k]<c[m])m=k;return c[m]>=SH_CAP?-1:m;}
 function vacGo(i){i=+i;if(!S.ws[i]||isVac(i))return;if(isBoss(i)){toast('👑 사장은 휴가를 갈 수 없어요');return;}if(nVac()>=VAC_MAX){toast('휴가는 한 번에 '+VAC_MAX+'명까지 보낼 수 있어요');return;}S.wshift[i]=VAC;S.wforce[i]=0;S.wrest[i]=0;if(S.dl&&S.dl[S.wimg[i]]){if(S.dl[S.wimg[i]].ph>0)dlBack(S.dl[S.wimg[i]]);else delete S.dl[S.wimg[i]];}if(S.wcar&&S.wcar.who)S.wcar.who=S.wcar.who.filter(j=>j!==i);S.vacN=(S.vacN||0)+1;save();R();toast('🏖️ '+(wNm(i)||S.ws[i]+'등급 알바')+' 유급 휴가! 휴가 중엔 월급 1인당 '+vacX()+'배(휴가 '+nVac()+'명 × 2), 충성도가 쑥쑥 올라요');}
-function vacBack(i){i=+i;if(!isVac(i))return;if(!totRoom()){toast('👥 정원('+totMax()+'명)이 꽉 차서 복귀할 자리가 없어요. 다른 직원을 내보내거나 회사 레벨을 올려 주세요');return;}if(isSF(i)){S.wshift[i]=SFSH;save();R();toast('🏠 '+(wNm(i)||S.ws[i]+'등급 '+wJob(i))+' 휴가 끝! 다시 일하러 왔어요');return;}S.wshift[i]=nWA()>=wMax()?-1:autoShift();save();R();toast('🏠 '+(wNm(i)||S.ws[i]+'등급 알바')+' 휴가 끝! '+shLabel(S.wshift[i])+(S.wshift[i]<0?' (대기)':'')+'(으)로 복귀');}
+function vacBack(i){i=+i;if(!isVac(i))return;const full=!totRoom();if(isSF(i)){S.wshift[i]=SFSH;save();R();toast('🏠 '+(wNm(i)||S.ws[i]+'등급 '+wJob(i))+' 휴가 끝! 다시 일하러 왔어요');return;}S.wshift[i]=full||nWA()>=wMax()?-1:autoShift();save();R();toast('🏠 '+(wNm(i)||S.ws[i]+'등급 알바')+' 휴가 끝! '+shLabel(S.wshift[i])+(S.wshift[i]<0?' (대기)':'')+'(으)로 복귀');}
 function distributeShifts(){let n=0;for(let i=0;i<S.ws.length;i++){if(isVac(i))continue;if(isSF(i)){S.wshift[i]=SFSH;continue;}S.wshift[i]=n<Math.min(SH_CAP*NSH,wMax())?n%NSH:-1;n++;}}
 /* 1.4.0 판매·주조 직원: 로봇 대신 캐릭터. 번아웃 없이 피로가 100이면 알아서 잠깐 쉬고(SF_DN) 다시 일함 */
 const SF_UP=100/1024,SF_DN=100/32;
