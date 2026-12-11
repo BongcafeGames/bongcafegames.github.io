@@ -864,7 +864,7 @@ const NPC_Q={한모카:'어서 오세요! 오늘도 맛있는 하루 되세요~'
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.1.4.1',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.1.4.2',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-c1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -2008,7 +2008,7 @@ function eqOff(id){for(const f in (S.weq||{})){const o=S.weq[f];if(!o)continue;f
 function eqWear(i,id){const f=S.wimg[i],e=eqById(id);if(!e||typeof f!=='number')return;eqOff(id);if(!S.weq)S.weq={};S.weq[f]=Object.assign({},eqOf(f),{[e.s]:id});}
 /* 옛 부서 장비(S.eq)는 같은 등급·강화 수치의 개인 장비로 바꿔 줌 */
 function eqMig(){if(S.eqV2)return;S.eqV2=1;if(S.eq){let k=0;for(const r in S.eq){const L=S.eq[r]|0;if(L>0){const e=eqNew(Math.min(5,Math.floor(L/10)),EQS[k%3][0]);e.p=Math.min(EQ_PL,L%10);k++;}}delete S.eq;}}
-function eqPick(i,s){i=+i;const f=S.wimg[i],cur=eqOf(f)[s],sl=eqSl(s),L=eqInv().filter(e=>e.s===s).sort((a,b)=>eqVal(b)-eqVal(a)||a.id-b.id);MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;};
+function eqPick(i,s){i=+i;const f=S.wimg[i],cur=eqOf(f)[s],sl=eqSl(s),L=eqInv().filter(e=>e.s===s&&(e.id===cur||eqWho(e.id)<0)).sort((a,b)=>eqVal(b)-eqVal(a)||a.id-b.id);MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;};
  modal(`<h2>${sl[2]} 장비 고르기</h2>${L.length?`<div class="wcl">${L.map(e=>{const w=eqWho(e.id),me=e.id===cur;return `<div class="wcrow"><span style="font-size:34px;width:40px;text-align:center;line-height:1">${eqIc(e)}</span><div class="grow"><b style="color:${eqCol(e)}">${eqTag(e)}</b> <b>${eqNm(e)}</b><br><span class="sub">📈 모든 특성 ${eqPct(eqVal(e))}${w>=0&&!me?' · 👤 '+escH(eqWN(w))+' 착용 중':''}</span></div>${me?`<button class="btn" onclick="mGo(${G(()=>{eqOff(e.id);save();R();workerMenu(i);})})">빼기</button>`:`<button class="btn pri" onclick="mGo(${G(()=>{eqWear(i,e.id);save();R();workerMenu(i);})})">끼기</button>`}</div>`;}).join('')}</div>`:'<p>이 칸에 낄 장비가 없어요. 🎟️ 뽑기의 🛡️ 장비 뽑기로 얻어요.</p>'}`,[...(L.length?[]:[['🎟️ 장비 뽑기',()=>{S.tab='gacha';tabJump=1;R();}]]),['← 돌아가기',()=>workerMenu(i)]]);}
 function lvReset(i){i=+i;const f=S.wimg[i];if((S.lvR||0)<1){toast('🔄 레벨 초기화권이 없어요. 상점 › 🛒 일반상점에서 살 수 있어요');return;}
  modal(`<h2>🔄 레벨 초기화</h2><p><b>${escH(eqWN(f))}</b>의 레벨을 <b>Lv.1</b>로, 특성을 처음 상태로 되돌려요. 칭호도 사라져요. 초기화권 1장을 써요(가진 것 ${S.lvR}장).</p>`,[['초기화',()=>{const g=S.ws[i],b=Math.max(0,GORD.length-1-GORD.indexOf(g));S.lvd[f]={v:3,l:1,x:0,g:[0,0,0,0,0,0],t:TR_N.map(()=>TR_MIN+b+Math.floor(Math.random()*4))};S.lvR--;S.lvRN=(S.lvRN||0)+1;save();R();toast('🔄 레벨을 처음으로 되돌렸어요');workerMenu(i);},'pri'],['취소',()=>workerMenu(i)]]);}
