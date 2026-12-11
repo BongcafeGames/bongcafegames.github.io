@@ -289,7 +289,7 @@ const tileAt=(r,c)=>tiles.find(q=>q.r===r&&q.c===c);
 const waveSize=()=>5+stageNo*2;
 function reset(){
   for(const u of [...allies,...enemies])u.P.root.remove(); for(const f of fx)f.el.remove();
-  allies=[];enemies=[];fx=[];stageNo=1;kills=0;waveSpawned=0;spawnT=1;GAME='fight';SCROLL=0;
+  allies=[];enemies=[];fx=[];stageNo=(G&&G.best)?G.best():1;kills=0;waveSpawned=0;spawnT=1;GAME='fight';SCROLL=0;
   for(const [si,[r,c]] of START.entries()){const P=makeDot(unitsG);const tl=tileAt(r,c);
     const u={S:si===2?SPR3:((si===1||si===3)?SPR2:SPR),P,tile:tl,x:tl.x,z:tl.z,si,hp:hpOf(si),max:hpOf(si),sh:0,shMax:0,ammo:MAG,reloadT:0,atk:null,atkT:0,dead:0,hitT:0,ph:Math.random()*9};
     P.lvT.textContent='Lv.'+stOf(si).lv+' ';P.nmT.textContent=u.S.nm;allies.push(u);bindDrag(u);}
