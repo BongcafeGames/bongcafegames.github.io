@@ -102,10 +102,10 @@ const G={
       {k:'motion',n:'모션 3종 (광산·판매·가공)',p:90,d:'세 칸에서 내 모습으로 일해요 · 카드 그림이 나온 뒤 만들어요',ph:'body'}],
   full:{reg:'new',price:200,sv:20,txt:'처음 등록하면서 카드와 모션을 모두 고르면 풀패키지 <b>200만원</b>(20만원 할인)이 돼요.'}},
  cafe:{t:'봉다방 타이쿤',
-  reg:[{k:'new',n:'새 캐릭터예요',d:'어트랙션 캐릭터 50만원 (이름 지정 포함)',p:50},{k:'gordo',n:'고르도에 있는 캐릭터예요',d:'봉다방 등록 20만원',p:20},{k:'gfull',n:'고르도 풀패키지를 했어요',d:'봉다방 풀패키지 130만원',p:0,fix:130},{k:'old',n:'봉다방에 이미 있어요',d:'추가 항목만 신청',p:0}],
+  reg:[{k:'new',n:'새 캐릭터예요',d:'어트랙션 캐릭터 50만원 (이름 지정 포함)',p:50},{k:'gordo',n:'고르도에 있는 캐릭터예요',d:'봉다방 등록 20만원 · 전부 고르면 고르도 캐릭터 풀패키지 180만원',p:20,full:180},{k:'gfull',n:'고르도 풀패키지를 했어요',d:'봉다방 풀패키지 130만원',p:0,fix:130},{k:'old',n:'봉다방에 이미 있어요',d:'추가 항목만 신청',p:0}],
   it:[{k:'card',n:'카드 + 스탠딩',p:90,d:'카드에 이야기 속 전신 스탠딩까지',ph:['🧍','카드용 전신 사진','머리부터 발끝까지 나오게 1장'],prof:1},
       {k:'motion',n:'봉다방 모션 (판매·요리)',p:90,d:'두 칸에서 내 모습으로 일해요 · 카드 그림이 나온 뒤 만들어요',ph:'body'}],
-  full:{reg:'new',price:210,sv:20,txt:'새 캐릭터로 두 항목을 모두 고르면 풀패키지 <b>210만원</b>(20만원 할인)이 돼요. 고르도 풀패키지 후원자는 <b>130만원</b>이에요.'}}};
+  full:{reg:'new',price:210,sv:20,txt:'새 캐릭터로 두 항목을 모두 고르면 풀패키지 <b>210만원</b>(20만원 할인)이 돼요. 고르도 캐릭터는 <b>180만원</b>, 고르도 풀패키지 후원자는 <b>130만원</b>이에요.'}}};
 const $=id=>document.getElementById(id);
 const gk=()=>document.querySelector('input[name=gm]:checked').value;
 const g=()=>G[gk()];
@@ -124,6 +124,7 @@ function total(){const x=g(),r=R(),s=sel();
  if(r.fix)return{s,t:r.fix,full:'gfull'};
  let t=r.p+s.reduce((a,i)=>a+i.p,0);
  if(r.k===x.full.reg&&s.length===x.it.length)return{s,t:x.full.price,orig:t,full:'full'};
+ if(r.full&&s.length===x.it.length)return{s,t:r.full,orig:t,full:'gpkg'};
  return{s,t}}
 function draw(){
  const x=g(),r=R();
@@ -133,7 +134,7 @@ function draw(){
  $('baseN').textContent=gk()==='mine'?'캐릭터 등록':(r.k==='gordo'?'봉다방 등록 (고르도 캐릭터)':'어트랙션 캐릭터');
  $('baseD').textContent='기본 항목 · 이름 지정 포함';$('baseP').textContent=r.p+'만원';
  const {s,t,orig,full}=total();
- $('sum').innerHTML=full==='full'?`<span>합계</span><s>${orig}만원</s><span class="v">${t}만원</span><span class="dc">풀패키지 ${x.full.sv}만원 할인</span>`:full==='gfull'?`<span>합계</span><span class="v">${t}만원</span><span class="dc">고르도 풀패키지 후원자 특별가</span>`:`<span>합계</span><span class="v">${t}만원</span>`;
+ $('sum').innerHTML=full==='full'?`<span>합계</span><s>${orig}만원</s><span class="v">${t}만원</span><span class="dc">풀패키지 ${x.full.sv}만원 할인</span>`:full==='gpkg'?`<span>합계</span><s>${orig}만원</s><span class="v">${t}만원</span><span class="dc">고르도 캐릭터 풀패키지 20만원 할인</span>`:full==='gfull'?`<span>합계</span><span class="v">${t}만원</span><span class="dc">고르도 풀패키지 후원자 특별가</span>`:`<span>합계</span><span class="v">${t}만원</span>`;
  $('prof').hidden=!s.some(i=>i.prof);
  const ph=[];if(r.k==='new')ph.push(['🤳','캐릭터 등록용 셀카','얼굴이 잘 보이게 1장']);
  if(!r.fix)s.forEach(i=>{if(i.ph==='body'){if(!ph.some(p=>p[1]==='모션용 전신 사진'))ph.push(['🧍','모션용 전신 사진','옷차림이 다 보이게 1장'])}else if(i.ph)ph.push(i.ph)});
@@ -146,7 +147,7 @@ $('go').onclick=()=>{
  const nm=$('nm').value.trim();if(!nm){$('err').textContent='이름을 적어 주세요.';$('nm').focus();return}$('err').textContent='';
  const x=g(),r=R(),{s,t,full}=total();
  const its=[...(r.p?[$('baseN').textContent]:[]),...s.map(i=>i.n)];
- let L=['['+x.t+' 후원 신청]','이름: '+nm,'등록 여부: '+r.n,'신청 항목: '+(its.join(', ')||'-'),'합계: '+t+'만원'+(full==='full'?' (풀패키지)':full==='gfull'?' (고르도 풀패키지 후원자 봉다방 풀패키지)':'')];
+ let L=['['+x.t+' 후원 신청]','이름: '+nm,'등록 여부: '+r.n,'신청 항목: '+(its.join(', ')||'-'),'합계: '+t+'만원'+(full==='full'?' (풀패키지)':full==='gfull'?' (고르도 풀패키지 후원자 봉다방 풀패키지)':full==='gpkg'?' (고르도 캐릭터 봉다방 풀패키지)':'')];
  if(s.some(i=>i.prof))L.push('소속: '+$('aff').value.trim(),'직급: '+$('rank').value.trim(),'성격: '+$('per').value.trim(),'특징: '+$('feat').value.trim());
  const pb=[...$('ph').querySelectorAll('b')].map(b=>b.firstChild.textContent);L.push('보낼 사진: '+(pb.join(', ')||'없음'));
  const txt=L.join('\n');$('out').textContent=txt;$('out').hidden=false;
