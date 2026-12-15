@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.122',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.123',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -6005,10 +6005,24 @@ IMG['_스토리_배경_bwalley']='bw/bg/front_back.png';
 const BW_BOXM='bw-intro-box';
 MAIL_R.bwBox=['🧰','무기 상자',v=>F(v)+'개'];
 MAIL_R.bwTkt=['🎟️','바인우드 입장권',v=>F(v)+'장'];
+/* 선이 12/16 확정: 1.1.4 체험판 보상 — 최고 단계 구간별(누적), 체험판 기록 S.bt 있는 세이브에 우편 한 번 */
+const BW_TRM='bw-trial-reward',BW_TRW=[[0,'D급 권총 1 · 쇠지렛대 60 · 입장권 30'],[10,'검은돈 300 · 철주괴·알루미늄·플라스틱 각 30 · 파츠 설계도 3'],[20,'C급 권총 1 · B급 옷·모자 한 벌'],[30,'A급 권총 1 · A급 파츠 1']];
+MAIL_R.bwTrial=['🎖️','짭인우드 체험판 보상',v=>'최고 '+F(v)+'단계'];
+function bwTrialGive(best){const b=bwS();const P=(t,g)=>{try{bwNew(t,g);}catch(e){}};
+ P('pis',0);bwAcc();b.lv=(b.lv|0)+60;bwAdd('tkt',30);
+ if(best>=10){bwAdd('black',300);bwAdd('steel',30);bwAdd('alu',30);bwAdd('plas',30);bwAdd('bpT',3);}
+ if(best>=20){P('pis',1);P('bv',2);P('he',2);}
+ if(best>=30){P('pis',3);P(['dot','barr','las'][Math.floor(Math.random()*3)],3);}
+ save();}
+{const _mt=mailTake;mailTake=function(m){const ok=m&&mailOk(m)&&m.r&&m.r.bwTrial!=null&&!(S.mailGot&&S.mailGot[m.id]),v=ok?+m.r.bwTrial||0:0;const r=_mt.apply(this,arguments);if(ok&&S.mailGot&&S.mailGot[m.id])bwTrialGive(v);return r;};}
+function bwTrialMail(){try{const bt=S.bt;if(!bt||typeof bt!=='object')return;const b=bwS();if(b.trm)return;b.trm=1;if(S.mailGot&&S.mailGot[BW_TRM])return;if(!Array.isArray(S.mailIn))S.mailIn=[];if(S.mailIn.some(m=>m&&m.id===BW_TRM))return;const best=Math.max(0,bt.best|0);
+ S.mailIn.push({id:BW_TRM,to:'all',t:'🎖️ 짭인우드 체험판 보상',b:'체험판 최고 '+best+'단계 기록 보상\n'+BW_TRW.filter(x=>best>=x[0]).map(x=>(x[0]?x[0]+'단계 이상: ':'참여: ')+x[1]).join('\n'),r:{bwTrial:best}});save();}catch(e){}}
+setTimeout(bwTrialMail,1500);
+
 {const _mt=mailTake;mailTake=function(m){const ok=m&&mailOk(m)&&m.r&&+m.r.bwTkt>0,n=ok?+m.r.bwTkt:0;const r=_mt.apply(this,arguments);if(ok&&S.mailGot&&S.mailGot[m.id])bwAdd('tkt',n);return r;};}
 let bwIntroOn=0,bwBoxAsk=0;
 function bwIntro(){if(bwS().intro2||sty){bwIntroOn=0;return;}if(typeof styRun!=='function'){bwIntroDone();return;}styRun([['BW']],bwIntroDone);}
-function bwLv240(){const b=bwS();if(b.lv240)return;b.lv240=1;b.lv=(b.lv|0)+240;save();}
+/* 선이 12/16: 첫 시작 쇠지렛대 120 + 입장권 30 */function bwLv240(){const b=bwS();if(b.lv240)return;b.lv240=1;b.lv=(b.lv|0)+120;bwAdd('tkt',30);save();}
 function bwIntroDone(){const b=bwS();bwIntroOn=0;if(b.intro2)return;b.intro2=b.intro=b.intro||Date.now();if(!b.intro2)b.intro2=Date.now();bwAgGive();bwLv240();if(!Array.isArray(S.mailIn))S.mailIn=[];if(!(S.mailGot&&S.mailGot[BW_BOXM])&&!S.mailIn.some(m=>m&&m.id===BW_BOXM))S.mailIn.push({id:BW_BOXM,to:'all',t:'🧰 실버벨 패밀리 무기 상자',b:'노엘이 보낸 선물',r:{bwBox:1}});save();try{R();}catch(e){}bwBoxFx();setTimeout(()=>{bwBoxAsk=1;mailBox();},2300);}
 function bwBoxFx(){const e=$('aq');if(!e)return;clearTimeout(aqT);e.classList.remove('on','gold');e.classList.add('gold','bwok');e.style.zIndex=9500;let h='<div class="ring"></div><div class="ring r2"></div>';for(let i=0;i<20;i++){const a=Math.PI*2*i/20+Math.random()*.3,d=150+Math.random()*190;h+=`<span class="sp" style="--dx:${Math.round(Math.cos(a)*d)}px;--dy:${Math.round(Math.sin(a)*d)}px;animation-delay:${(Math.random()*.25).toFixed(2)}s">${['🔫','✨','💥','⭐'][i%4]}</span>`;}
  e.innerHTML=h+`<div class="gem" style="font-size:110px">🧰</div><div class="txt" style="color:#ffd27a">🧰 무기 상자!<small>📮 우편함</small></div>`;void e.offsetWidth;e.classList.add('on');aqT=setTimeout(()=>{e.classList.remove('on','gold','bwok');e.innerHTML='';e.style.zIndex='';},2250);}
