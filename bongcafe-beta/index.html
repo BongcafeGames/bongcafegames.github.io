@@ -871,7 +871,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.74',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.75',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5920,13 +5920,20 @@ mdtFit=function(){const st=document.querySelector('#mdt .mdS');if(!st)return;con
 
 /* 선이 12/15: 총 효과음(단발·장전) + 짭인우드 배경음악 2곡(지도·메뉴 = bgm1, 전투 = bgm2). 오디오 켜짐·전체 음량 따름 */
 const BW_SFX={shot:['bw/a/shot.mp3',.5,6],rl:['bw/a/reload.mp3',.55,3]},bwSfxP={};
-function bwSfx(k){try{if(!AUD.on||document.hidden)return;const d=BW_SFX[k];if(!d)return;const P=bwSfxP[k]||(bwSfxP[k]={i:0,L:[]});if(P.L.length<d[2]){const a=new Audio(d[0]);a.preload='auto';P.L.push(a);}const a=P.L[P.i++%P.L.length];a.volume=Math.max(0,Math.min(1,AUD.vol/100*d[1]));a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}}
+function bwSfx(k){try{if(!AUD.on||document.hidden||!bwAu().sfx)return;const d=BW_SFX[k];if(!d)return;const P=bwSfxP[k]||(bwSfxP[k]={i:0,L:[]});if(P.L.length<d[2]){const a=new Audio(d[0]);a.preload='auto';P.L.push(a);}const a=P.L[P.i++%P.L.length];a.volume=Math.max(0,Math.min(1,AUD.vol/100*d[1]));a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}}
 let BWB=null,BWB_K='',BWB_BF=null,BWB_BT='';const BW_BT=['bgm2','bgm3','bgm4'];/* 선이 12/15: 전투 음악 3곡 중 판마다 하나(bgm3·4 = 게임 슈팅 스테이지 BGM, 기존과 같은 크기로 맞춤) */
 const bwInMode=()=>document.body.classList.contains('bwm');
-function bwBgm(){try{if(!bwInMode()||!AUD.on||document.hidden){if(BWB&&!BWB.paused)BWB.pause();return;}bgmStop();const k=S.tab==='bwf'?(BWB_BF!==BWF||!BWB_BT?(BWB_BF=BWF,BWB_BT=BW_BT[Math.floor(Math.random()*BW_BT.length)]):BWB_BT):'bgm1';if(!BWB){BWB=new Audio();BWB.loop=true;BWB.preload='auto';}if(BWB_K!==k){BWB_K=k;BWB.src='bw/a/'+k+'.mp3';}BWB.volume=Math.max(0,Math.min(1,AUD.vol/100*.6));if(BWB.paused){const p=BWB.play();if(p&&p.catch)p.catch(()=>{});}}catch(e){}}
+/* 선이 12/15: 짭인우드 소리 설정 = AUD.bw{t:{bgm1..4:{on,vol}},sfx}. 전투 음악은 습격·스테이지(로드맵) 들어갈 때 바뀜 */
+const BW_AT=[['bgm1','지도·메뉴'],['bgm2','전투 1'],['bgm3','전투 2'],['bgm4','전투 3']],BW_BTAB={bwr:1,bwsq:1,bwf:1};
+function bwAu(){const a=AUD.bw||(AUD.bw={});if(!a.t)a.t={};BW_AT.forEach(([k])=>{a.t[k]=Object.assign({on:true,vol:100},a.t[k]||{});});if(a.sfx==null)a.sfx=true;return a;}
+let BWB_IN=false;
+function bwBgm(){try{if(!bwInMode()||!AUD.on||document.hidden){if(BWB&&!BWB.paused)BWB.pause();BWB_IN=false;return;}bgmStop();const A=bwAu(),bt=!!BW_BTAB[S.tab];let k;
+ if(bt){if(!BWB_IN||!BWB_BT||!A.t[BWB_BT].on){const L=BW_BT.filter(x=>A.t[x].on);BWB_BT=L.length?L[Math.floor(Math.random()*L.length)]:'';}BWB_IN=true;k=BWB_BT;}else{BWB_IN=false;k=A.t.bgm1.on?'bgm1':'';}
+ if(!BWB){BWB=new Audio();BWB.loop=true;BWB.preload='auto';}if(!k){if(!BWB.paused)BWB.pause();return;}if(BWB_K!==k){BWB_K=k;BWB.src='bw/a/'+k+'.mp3';}BWB.volume=bwBV(k);if(BWB.paused){const p=BWB.play();if(p&&p.catch)p.catch(()=>{});}}catch(e){}}
+const bwBV=k=>Math.max(0,Math.min(1,AUD.vol/100*.6*(bwAu().t[k]?bwAu().t[k].vol/100:1)));
 {const _bp=bgmPlay;bgmPlay=function(){if(bwInMode()){bwBgm();return;}if(BWB&&!BWB.paused)BWB.pause();return _bp.apply(this,arguments);};}
 {const _ao=audOn;audOn=function(){const r=_ao.apply(this,arguments);if(!AUD.on&&BWB)BWB.pause();else if(bwInMode())bwBgm();return r;};}
-{const _av=audVol;audVol=function(){const r=_av.apply(this,arguments);if(BWB)BWB.volume=Math.max(0,Math.min(1,AUD.vol/100*.6));return r;};}
+{const _av=audVol;audVol=function(){const r=_av.apply(this,arguments);if(BWB&&BWB_K)BWB.volume=bwBV(BWB_K);return r;};}
 let bwWasM=false;setInterval(()=>{const m=bwInMode();if(m)bwBgm();else if(bwWasM){if(BWB)BWB.pause();try{bgmPlay();}catch(e){}}bwWasM=m;},700);
 addEventListener('visibilitychange',()=>{if(document.hidden&&BWB)BWB.pause();});
 /* 선이 12/15: 짭인우드 화면에선 봉다방 이벤트 창·이펙트·자동 스토리·후원 광고 안 뜸(돌아오면 이벤트 창은 차례로) */
@@ -5988,7 +5995,7 @@ let bwTrWM=-1;
 {const _f=fireAsk;fireAsk=function(kind,idx){if(kind==='w'&&isBwAg(S.wimg[+idx]))return;return _f.apply(this,arguments);};}
 /* 선이 12/15: 상단바 밑(↩️☕ 옆)에 쇠지렛대 개수/최대 · 다음 쇠지렛대까지 · 입장권 개수 */
 function bwResTxt(){const b=bwS(),adm=bwAdm(),lv=bwHave('lever'),full=!adm&&lv>=BW_LEV_MAX,left=full||adm?0:Math.max(0,300000-((Date.now()-(b.lt||Date.now()))%300000)),m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
- return `<span class="it">${bwIm(BW_IT.lever[1],'bwi s')}<b>${adm?'∞':F(lv)}</b><i>/${BW_LEV_MAX}</i></span><span class="it tm">⏱<b>${adm?'—':full?'MAX':m+':'+String(s).padStart(2,'0')}</b></span><span class="it">${bwIm(BW_IT.tkt[1],'bwi s')}<b>${F(bwHave('tkt'))}</b><button class="tkp" data-a="bwTkPlus" title="입장권">＋</button></span><span class="it tm">⏱<b>${bwTkLeft()}</b></span>`;}
+ return `<span class="it">${bwIm(BW_IT.lever[1],'bwi s')}<b>${adm?'∞':F(lv)}</b><i>/${BW_LEV_MAX}</i></span><span class="it tm">⏱<b>${adm?'—':full?'MAX':m+':'+String(s).padStart(2,'0')}</b></span><span class="it">${bwIm(BW_IT.tkt[1],'bwi s')}<b>${F(bwHave('tkt'))}</b></span><span class="it tm">⏱<b>${bwTkLeft()}</b></span><button class="tkp snd" data-a="bwAud" title="소리">${AUD.on?'🔊':'🔇'}</button>`;}
 function bwTkLeft(){const b=bwS();if(bwHave('tkt')>=BW_TKT_MAX)return 'MAX';const l=Math.max(0,BW_TKT_T-(Date.now()-(b.tt||Date.now()))),s=Math.floor(l/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function bwResUp(){try{const q=document.getElementById('bwqs');if(!q)return;let e=document.getElementById('bwrs');if(!e){e=document.createElement('div');e.id='bwrs';q.appendChild(e);}if(document.body.classList.contains('bwm'))e.innerHTML=bwResTxt();}catch(e){}}
 setInterval(bwResUp,1000);{const _r=R;R=function(){const x=_r.apply(this,arguments);bwResUp();return x;};}
@@ -6032,6 +6039,30 @@ ACT.bwRepN=x=>{const mx=bwRepMax();bwRP=x==='max'?mx:Math.max(1,Math.min(mx,bwRP
 ACT.bwfRepStop=()=>{const B=BWF;if(B&&B.rep){B.rep.go=0;B.rep.done=1;}};
 function bwRepTot(r){const T=r.t;return `<div class="bwrpt"><i>반복 ${r.i}회 합계${r.win?'':' · 패배로 멈춤'}</i><div class="bwrs">${[['black','검은돈'],['steel','철주괴'],['alu','알루미늄'],['plas','플라스틱'],['bpP','권총 설계도'],['bpT','파츠 설계도']].filter(([k])=>T[k]).map(([k,n])=>`<span class="bwr">${bwIm(BW_IT[k][1],'bwi s')}${n} +${F(T[k])}</span>`).join('')}${T.money?`<span class="bwr">💰 ${F(T.money)}</span>`:''}${T.xp?`<span class="bwr">EXP +${F(T.xp)}</span>`:''}${(T.eq||[]).join('')}</div></div>`;}
 (function(){const st=document.createElement('style');st.textContent='.ncrp{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;border:1px solid rgba(46,196,214,.35);background:rgba(46,196,214,.06)}.ncrpc{display:flex;align-items:center;gap:4px;flex:1;justify-content:center}.ncrpc b{min-width:48px;text-align:center;font-size:15px;color:#f5a623}.ncrpb{white-space:nowrap;min-width:30px;height:28px;padding:0 6px;border:1px solid rgba(46,196,214,.5);background:rgba(10,30,40,.6);color:#bfeef5;font-weight:800;font-size:12px}.bwrpt{margin:8px 0 2px;padding:6px 8px;border-top:1px dashed rgba(255,255,255,.2)}.bwrpt>i{display:block;font-style:normal;font-size:12px;color:#f5a623;font-weight:800;margin-bottom:4px}';document.head.appendChild(st);})();
+
+/* 선이 12/15: 상단 띠 입장권 ＋ 대신 소리 버튼 → 짭인우드 소리 창(음악 켜기·전체 음량·곡 4개·효과음) */
+ACT.bwAud=()=>{bwAudShow();return 'skip';};
+function bwAudShow(){const A=bwAu(),row=([k,n])=>{const t=A.t[k],cur=k===BWB_K&&AUD.on&&BWB&&!BWB.paused;return `<div class="audr${t.on?'':' off'}${cur?' cur':''}"><label><input type="checkbox" ${t.on?'checked':''} onchange="bwAudT('${k}',this.checked)"> <span>${cur?'▶ ':''}${n}</span></label><span></span><input type="range" min="0" max="100" step="5" value="${t.vol}" oninput="bwAudTV('${k}',this.value)"><b id="bwAT_${k}">${t.vol}%</b></div>`;};
+ modal(`<style>.audm{display:grid;gap:8px}.audb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#1f2630;border:1px solid #3b4656;border-radius:10px;padding:8px 10px}.audb input[type=range]{flex:1;min-width:120px}.audr{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;background:#1a2028;border:1px solid #2f3946;border-radius:9px;padding:7px 9px}.audr label{display:flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer}.audr input[type=range]{width:100%}.audr b{font-size:12px;text-align:right;min-width:38px}.audr.off{opacity:.55}.audr.cur{border-color:#3ddc84}</style>
+ <h2>🔊 짭인우드 소리</h2><div class="audm"><div class="audb"><b>배경음악</b><button type="button" class="btn ${AUD.on?'on':''}" onclick="bwAudOn(${!AUD.on})">${AUD.on?'켜짐':'꺼짐'}</button></div>
+ <div class="audb"><b>🔊 전체 음량</b><input type="range" min="0" max="100" step="5" value="${AUD.vol}" oninput="audVol(this.value)"><b id="audVT">${AUD.vol}%</b></div>
+ ${BW_AT.map(row).join('')}
+ <div class="audb"><b>💥 효과음</b><button type="button" class="btn ${A.sfx?'on':''}" onclick="bwAudSfx(${!A.sfx})">${A.sfx?'켜짐':'꺼짐'}</button></div></div>`,[['닫기',null,'pri']]);}
+function bwAudOn(on){AUD.on=!!on;audSave();if(AUD.on)bwBgm();else if(BWB)BWB.pause();bwAudShow();bwResUp();}
+function bwAudT(k,on){bwAu().t[k].on=!!on;audSave();if(!on&&k===BWB_K){BWB_K='';if(BWB)BWB.pause();BWB_BT=BW_BT.includes(k)?'':BWB_BT;BWB_IN=false;}bwBgm();bwAudShow();}
+function bwAudTV(k,v){bwAu().t[k].vol=Math.max(0,Math.min(100,Math.round(+v||0)));audSave();if(BWB&&k===BWB_K)BWB.volume=bwBV(k);const t=document.getElementById('bwAT_'+k);if(t)t.textContent=bwAu().t[k].vol+'%';}
+function bwAudSfx(on){bwAu().sfx=!!on;audSave();bwAudShow();}
+{const st=document.createElement('style');st.textContent='#bwrs .tkp.snd{width:auto;padding:0 6px;background:rgba(46,196,214,.18);box-shadow:inset 0 0 0 1px rgba(46,196,214,.6);font-size:15px}';document.head.appendChild(st);}
+
+/* 선이 12/15: 기기(브라우저) 뒤로가기 = 게임 안 뒤로(열린 창 닫기 → 이전 화면). 사이트를 나가지 않게 기록을 하나 깔아 둠 */
+{let bkSt=[],bkLast=null,bkPop=false;
+ const bkArm=()=>{try{history.pushState({bc:1},'');}catch(e){}};
+ try{if(!(history.state&&history.state.bc)){history.replaceState({bc0:1},'');bkArm();}}catch(e){}
+ setInterval(()=>{try{const t=S.tab;if(t!==bkLast){if(bkLast!=null&&!bkPop){bkSt.push(bkLast);if(bkSt.length>30)bkSt.shift();}bkPop=false;bkLast=t;}}catch(e){}},250);
+ window.addEventListener('popstate',()=>{bkArm();try{const mb=$('mBg');if(mb&&mb.style.display==='flex'){clearInterval(mIv);mb.style.display='none';R();return;}
+  if(S.tab==='bwf'&&BWF&&!BWF.over&&!BWF.prep)return;/* 전투 중엔 무시 */
+  if(S.tab==='bwf'&&BWF&&BWF.prep&&BWF.fm){ACT.bwFmX();R();bkPop=true;return;}/* 진영 편집 → 취소(입장권 돌려줌) */
+  let p=bkSt.pop();while(p!=null&&p===S.tab)p=bkSt.pop();if(p==null)return;if(p==='bwf'){p=bkSt.pop()||'bwm';}bkPop=true;if(S.tab==='bwf'&&BWF&&BWF.over)BWF=null;S.tab=p;R();}catch(e){}});}
 
 /* ===== 시작 ===== */
 $('ver').textContent=APPV;
