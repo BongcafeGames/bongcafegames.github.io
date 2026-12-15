@@ -871,7 +871,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.67',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.68',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5690,10 +5690,43 @@ VIEW.bwf=()=>{const b=bwS(),B=BWF;
  const cards=A.map(u=>{const j=bwFI(u.f);return `<div class="bwuc${u.ld?' ld':''}" id="bwu${u.k}">${j>=0&&wsrc(j)?`<img src="${wsrc(j)}" alt="">`:'<span>👷</span>'}<div class="in"><b>${escH(u.nm)}</b><div class="hp"><i></i></div><small class="am"></small></div></div>`;}).join('');
  const res=B.res?`<div class="bwres ${B.res.win?'win':'lose'}"><div class="bwrp"><i>${B.res.win?'VICTORY':B.raid?'DEFEAT':'RESULT'}</i><b>${B.raid?'습격':'STAGE '+B.st}</b><div class="bwrk"><span>KILL <b>${B.kills}</b></span>${B.raid?'':`<span>BEST <b>${b.best|0}</b></span>`}<span>EXP <b>+${F(B.got.xp||0)}</b></span>${B.raid&&B.tm?`<span>TIME <b>${bwTmF(B.tm)}</b>${B.nr?' <b style="color:#f5a623">NEW</b>':''}</span>`:''}</div><div class="bwrs">${B.res.row||'—'}</div><div class="bwrb"><button class="btn" data-a="bwfAgain">↻ 다시</button><button class="btn pri" data-a="bwfOk">확인</button></div></div></div>`:'';
  const prep=B.prep&&!B.res?`<div class="bwprep"><div class="bwbn"><i>FORMATION</i><b>${B.raid?bwfPh(B.st)[1]+' · '+BW_DIF[B.dif|0][0]:'STAGE '+B.st}</b></div><button class="bwgo" data-a="bwfRun">전투 시작</button></div>`:'';
- return `<div id="bwArena" class="bwar"><div class="bwht"><div class="bwchip"><i id="bwhP"></i><b id="bwhS"></b>${B.raid?`<div class="bwrt" id="bwhR">${BWF_RAID.map(()=>'<s></s>').join('')}</div>`:''}</div>
+ /* 선이 12/15: 배치도 = 위 전장(크게) → 고른 팀원 정보 → 팀원 줄 → 자동·배속 → 시작 버튼 */
+ const WW=BWF_COLS*BWF_TW+BWF_TW/2+2*BWF_PX,WH=WW*.5+BWF_RS*(BWF_ROWS-4);
+ if(!A.some(u=>u.k===bwSelK))bwSelK=A.length?A[0].k:0;
+ const ros=A.map(u=>{const j=bwFI(u.f);return `<button class="bwxu${u.ld?' ld':''}${u.k===bwSelK?' sel':''}" id="bwu${u.k}" data-a="bwSel" data-x="${u.k}">${j>=0&&wsrc(j)?`<img src="${wsrc(j)}" alt="">`:'<span>👷</span>'}<b>${escH(u.nm)}</b><div class="hp"><i></i></div><small class="am"></small>${u.ld?'<em>팀장</em>':''}</button>`;}).join('');
+ const su=A.find(u=>u.k===bwSelK),sj=su?bwFI(su.f):-1,tv=su?(()=>{try{return trArr(su.f);}catch(e){return [0,0,0,0,0,0];}})():[0,0,0,0,0,0];
+ const sel=su?`<div class="bwxs"><div class="pf">${sj>=0&&wsrc(sj)?`<img src="${wsrc(sj)}" alt="">`:'👷'}</div><div class="nm"><b>${escH(su.nm)}</b><span><em>Lv.${sj>=0?lvOf(sj):'-'}</em>${su.ld?'팀장':'팀원'}</span><small id="bwxsA"></small></div><div class="st">
+  <div><i>체력</i><span class="br g"><s id="bwxsH"></s></span><b id="bwxsHv"></b></div>
+  <div><i>무력</i><span class="br r"><s style="width:${Math.round(100*Math.min(1,tv[5]/TR_MAX))}%"></s></span><b>${tv[5]}</b></div>
+  <div><i>지력</i><span class="br b"><s style="width:${Math.round(100*Math.min(1,tv[3]/TR_MAX))}%"></s></span><b>${tv[3]}</b></div></div></div>`:'';
+ const go=B.prep&&!B.res?`<button class="bwxgo" data-a="bwfRun"><b>배치 완료 · 전투 시작</b><small>${B.raid?bwfPh(B.st)[1]+' · '+BW_DIF[B.dif|0][0]:'STAGE '+B.st}</small></button>`:'';
+ const alive=A.filter(u=>u.hp>0).length;
+ return `<div id="bwArena" class="bwar bwx"><div class="bwxw"><div class="bwht"><div class="bwchip"><i id="bwhP"></i><b id="bwhS"></b>${B.raid?`<div class="bwrt" id="bwhR">${BWF_RAID.map(()=>'<s></s>').join('')}</div>`:''}</div>
  <div class="bwen"><span>ENEMY</span><div class="bar"><i id="bwhEb"></i></div><b id="bwhE"></b></div>
- <div class="bwhb"><button class="${b.auto?'on':''}" data-a="bwfAuto">AUTO</button><button class="${spd>1?'on':''}" data-a="bwfSpd">${spd}×</button><button class="x" data-a="bwfQuit">✕</button></div></div>
- <div class="bwbd"><div class="bwhd">${cards}</div><div id="bwHost" class="bwhost2"></div></div>${prep}${res}</div>`;};
+ <div class="bwhb"><span class="bwxal">👥 <b id="bwxAl">${alive}</b>/${A.length}</span><button class="x" data-a="bwfQuit">✕</button></div></div>
+ <div id="bwHost" class="bwhost2 bwxf" style="aspect-ratio:${Math.round(WW)}/${Math.round(WH)}"></div>
+ ${sel}<div class="bwxr">${ros}</div>
+ <div class="bwxc"><button class="bwxt${b.auto?' on':''}" data-a="bwfAuto"><span>자동 전투</span><i><s></s></i></button><button class="bwxt sp" data-a="bwfSpd"><span>배속</span><b>×${spd}</b></button></div>${go}</div>${res}</div>`;};
+let bwSelK=0;ACT.bwSel=k=>{bwSelK=+k;};
+{const _h=bwfHud;bwfHud=function(){_h.apply(this,arguments);try{const B=BWF;if(!B)return;if(bwfDrag&&bwfDrag.u&&bwfDrag.u.k!=null&&bwfDrag.u.k!==bwSelK&&!bwfDrag.u.side){bwSelK=bwfDrag.u.k;R();return;}
+ const u=B.u.find(x=>!x.side&&x.k===bwSelK);const h=document.getElementById('bwxsH');if(u&&h){const r=Math.max(0,u.hp/u.mh);h.style.width=Math.round(r*100)+'%';document.getElementById('bwxsHv').textContent=Math.max(0,Math.round(u.hp))+'/'+Math.round(u.mh);const a=document.getElementById('bwxsA');if(a)a.textContent=u.hp<=0?'KO':u.gun?(u.rl>0?'RELOAD':'🔫 '+u.ammo+'/'+u.p.mag):'근접';}
+ const al=document.getElementById('bwxAl');if(al)al.textContent=B.u.filter(x=>!x.side&&x.k!=null&&x.hp>0).length;}catch(e){}};}
+(()=>{const st=document.createElement('style');st.textContent=`.bwar.bwx{overflow-y:auto;overflow-x:hidden}.bwxw{width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.bwx .bwht{flex-wrap:wrap}.bwx .bwen{order:3;flex-basis:100%;max-width:none;margin:0}.bwxal{font-size:13px;font-weight:900;color:#9fe8b8;padding:6px 8px}.bwxal b{color:#fff}
+.bwx .bwxf{flex:none;width:100%;max-height:52vh;min-height:180px;margin:0 auto;border:1px solid rgba(46,196,214,.35);border-radius:12px;background:#08131a}
+.bwxs{display:flex;align-items:center;gap:12px;margin:0 8px;padding:10px 12px;border-radius:14px;border:2px solid #f5a623;background:linear-gradient(90deg,#13222b,#0e1a21)}
+.bwxs .pf{flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;border:2px solid #f5a623;background:#0b0d10;display:grid;place-items:center;font-size:30px}.bwxs .pf img{width:100%;height:100%;object-fit:cover}
+.bwxs .nm{flex:none;width:96px;display:flex;flex-direction:column;gap:3px}.bwxs .nm b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bwxs .nm span{font-size:12px;color:#9fb3be}.bwxs .nm em{font-style:normal;font-weight:900;color:#071015;background:#f5a623;border-radius:6px;padding:1px 6px;margin-right:5px}.bwxs .nm small{font-size:11px;font-weight:900;color:#2ec4d6}
+.bwxs .st{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.bwxs .st div{display:flex;align-items:center;gap:8px}.bwxs .st i{font-style:normal;font-size:12px;font-weight:800;width:30px;flex:none}.bwxs .st b{font-size:13px;min-width:46px;text-align:right}
+.bwxs .br{flex:1;height:9px;border-radius:5px;background:#0a0f13;overflow:hidden}.bwxs .br s{display:block;height:100%;border-radius:5px;transition:width .2s}.bwxs .br.g s{background:linear-gradient(90deg,#3fd97a,#8ff0a8)}.bwxs .br.r s{background:linear-gradient(90deg,#e0443a,#ff8a72)}.bwxs .br.b s{background:linear-gradient(90deg,#2e7ad6,#6ab8ff)}
+.bwx .bwhb{margin-left:auto}.bwxr{display:grid;grid-template-columns:repeat(5,minmax(0,92px));justify-content:center;gap:6px;margin:0 8px;padding:8px;border-radius:14px;background:rgba(16,30,38,.7);border:1px solid rgba(46,196,214,.25)}
+.bwxu{position:relative;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:4px;border-radius:10px;border:2px solid rgba(46,196,214,.3);background:#0e1a21;color:inherit;font:inherit;cursor:pointer}
+.bwxu.sel{border-color:#f5a623;box-shadow:0 0 10px rgba(245,166,35,.5)}.bwxu img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;background:#0b0d10}.bwxu b{font-size:11px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bwxu .hp{height:5px;border-radius:3px;background:#0b0b10;overflow:hidden}.bwxu .hp i{display:block;height:100%;background:#5ce08a}.bwxu .am{font-size:9px;text-align:center;color:#9fb3be}.bwxu em{position:absolute;left:3px;top:3px;font-style:normal;font-size:9px;font-weight:900;background:#f5a623;color:#071015;border-radius:5px;padding:0 4px}.bwxu.dead{filter:grayscale(1) brightness(.6)}
+.bwxc{display:grid;grid-template-columns:1.6fr 1fr;gap:8px;margin:0 8px}.bwxt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-radius:14px;border:1px solid rgba(46,196,214,.35);background:#111f27;color:#dce8ee;font:inherit;font-weight:900;font-size:15px;cursor:pointer}
+.bwxt i{width:52px;height:28px;border-radius:999px;background:#33414a;position:relative;flex:none}.bwxt i s{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}.bwxt.on i{background:#2fbf63}.bwxt.on i s{left:27px}
+.bwxt.sp b{background:#f5a623;color:#071015;border-radius:8px;padding:2px 10px}
+.bwxgo{margin:4px 8px 0;padding:14px;border-radius:16px;border:0;background:linear-gradient(180deg,#ffb347,#f5871f);color:#2a1300;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 5px 0 #b45f10}.bwxgo b{font-size:20px;font-weight:900}.bwxgo small{font-size:12px;font-weight:700}`;document.head.appendChild(st);})();
 ACT.bwTmGo=k=>{const t=bwTm();S.tab='bwv';if(t[+k]!=null){bwVsub='gear';bwWho=+k;}else bwVsub='team';};
 ACT.bwfOk=()=>{BWF=null;S.tab='bwm';};ACT.bwfAgain=()=>{const B=BWF;if(!B)return;BWF=null;bwfStart(B.mode,B.st0||1,B.dif|0);};
 ACT.bwfGo=x=>{if(BWF&&!BWF.over)return 'skip';BWF=null;bwfStart(x);};
