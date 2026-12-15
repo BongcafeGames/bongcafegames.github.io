@@ -868,7 +868,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.5',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.6',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5119,7 +5119,7 @@ const bwBanner=()=>`<div class="gban bwp"><i class="ray"></i>${[['eq_pis_S','#ff
 VIEW.bws=()=>{const b=bwS(),a=Object.keys(b.ad).filter(k=>b.ad[k]).map(k=>BW_G[k]);
  const sub=`<div class="bwtabs"><button class="${bwSub==='post'?'on':''}" data-a="bwSub" data-x="post">📮 부촌</button><button class="${bwSub==='craft'?'on':''}" data-a="bwSub" data-x="craft">🔧 제작대</button></div>`;
  const cr=k=>{const c=BW_CR[k],cost=bwCr(k);return `<button class="btn${bwHave(c.bp)>0&&bwCan(cost)?' pri':''}" data-a="bwCraft" data-x="${k}">${k==='pis'?'🔫 권총':'🧩 파츠'} 제작<br><small>${bwIm(BW_IT[c.bp][1],'bwi s')}1 ${bwCostTxt(cost)}</small></button>`;};
- if(bwSub==='craft')return `${bwTop()}${sub}<div class="bwp"><div class="bwbt">${cr('pis')}${cr('pt')}</div><div class="bwlv">성공 ${Math.round(BW_YS*100)}%</div></div>`;
+ if(bwSub==='craft')return `${bwTop()}${sub}<div class="bwp"><img class="bwban" src="bw/craft_bench.png" alt=""><div class="bwbt">${cr('pis')}${cr('pt')}</div><div class="bwlv">성공 ${Math.round(BW_YS*100)}%</div></div>`;
  return `${bwTop()}${sub}<div class="bwp">${bwBanner()}<div class="bwlv">${bwLevTxt()}</div><div class="bwbt"><button class="btn pri" data-a="bwPull" data-x="1">1회 <small>${bwIm('item_lever','bwi s')}1</small></button><button class="btn pri" data-a="bwPull" data-x="10">10회 <small>${bwIm('item_lever','bwi s')}10</small></button><button class="btn${a.length?' pri':''}" data-a="bwAd">⚙️ 자동분해${a.length?' <small>'+a.join('·')+'</small>':''}</button></div></div>`;};
 VIEW.bwb=()=>VIEW.work();
 const bwStrip=()=>{};
@@ -5203,6 +5203,7 @@ body.bwm #tabs{display:none}
 .bwpick{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}.bwq{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.bwq span{background:var(--tile);border:1px solid var(--tileB);border-radius:12px;padding:3px 9px;font-size:13px}
 .bwpf{width:84px;height:84px;border-radius:12px;object-fit:cover;display:block;margin:0 auto 3px}.bwg small{display:block;font-size:11px;opacity:.8}
 .bwhost{width:100%;margin:6px 0;border-radius:10px;overflow:hidden;background:#1c1f24;min-height:120px}.bwhost canvas{display:block;margin:0 auto}
+.bwban{display:block;width:100%;border-radius:12px;image-rendering:pixelated;margin-bottom:6px}
 .bwe{grid-column:1/-1;text-align:center;opacity:.6;padding:14px}
 .bwhub{position:relative;height:250px;margin:4px 0 8px;background:var(--tile);border:1px solid var(--tileB);border-radius:10px}.bwg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
 .bwsl{position:absolute;width:84px;height:84px;border:1.5px dashed var(--tileB);border-radius:10px;background:transparent;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px}
