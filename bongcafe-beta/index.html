@@ -871,7 +871,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.78',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.79',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5570,6 +5570,7 @@ setInterval(()=>{try{const t=document.getElementById('bwWsT');if(!t||S.tab!=='bw
 /* 선이 12/15 조정안1: 작전팀은 카페 '대기'(wshift -1)로 잡혀 기본 lvStep이 경험치를 초당 0.5씩 깎음 → 작전팀은 안 깎이게 */
 const _bwLvStep=lvStep;lvStep=function(dt){let keep=null;try{if(S.bw){keep=[];for(const f of bwTm()){if(f==null)continue;const o=S.lvd&&S.lvd[f];if(o)keep.push([o,o.x]);}}}catch(e){keep=null;}_bwLvStep(dt);if(keep)for(const [o,x] of keep)if(o.x<x)o.x=x;};
 
+const BWF_AIMT=.45;
 /* 선이 12/15 조정: 재료 획득 ×1/2(BW_MK), 처치 경험치 ×1/2(BW_XPK), 스테이지 클리어마다 BW_EQD 확률로 짭인우드 장비(D~S+) */const BW_MK=.5,BW_XPK=.5,BW_EQD=.08;
 /* ---------- 3차: 전장 (반3D 헥사 타일, 자동 전투) ----------
    그림: bw/t/<번호>.png 타일, bw/s/<이름>.png 동작 띠(256칸). 캐릭터는 지금 전부 노엘 띠, 적은 좀비 띠(선이가 주는 대로 같은 이름으로 덮어씀) */
@@ -5624,14 +5625,15 @@ function bwfStep(dt){const B=BWF;if(!B||B.over)return;if(B.prep){if(B.clang>0)B.
   if(!B.raid&&s>(bwS().best|0)){bwS().best=s;}
   if(B.st>=B.maxSt){if(Math.random()<Math.min(1,BW_BPC[0]*dm))B.got.bpP++;if(Math.random()<Math.min(1,BW_BPC[1]*dm))B.got.bpT++;if(B.raid&&(B.dif|0)>=(bwS().rd|0))bwS().rd=Math.min(4,(B.dif|0)+1);if(B.raid){const rt=bwS().rt||(bwS().rt=[]),dv=B.dif|0,tm=Math.round(B.t*10)/10;B.tm=tm;if(!(rt[dv]>0)||tm<rt[dv]){rt[dv]=tm;B.nr=1;}}bwfEnd(true);return;}
   B.st++;B.clang=1.1;B.map=bwfMap(B.raid?bwfPh(B.st)[0]:'stage');B.ob=bwfObs();B.u=B.u.filter(u=>u.side===0&&u.hp>0);for(const u of B.u){u.ammo=u.p.mag;u.rl=0;u.an='idle';}bwfWave();if(!bwS().auto){B.prep=1;setTimeout(()=>{try{R();}catch(e){}},0);}return;}
- for(const u of B.u){u.at+=dt;if(u.fi!=null&&u.fi<1)u.fi=Math.min(1,u.fi+dt*3);if(u.side===0&&!u.dead&&u.x!=null){const xy=bwfXY(u.c,u.r),dx=xy[0]-u.x,dy=xy[1]-u.y,dd=Math.hypot(dx,dy);if(dd>2){const k=Math.min(1,230*dt/dd);u.x+=dx*k;u.y+=dy*k;u.fl=dx<-1;if(u.an!=='run'){u.an='run';u.at=0;}continue;}else if(u.an==='run'){u.x=xy[0];u.y=xy[1];u.an='idle';u.at=0;u.fl=0;}}if(u.dead){u.dead+=dt;continue;}
+ for(const u of B.u){u.at+=dt;if(u.fi!=null&&u.fi<1)u.fi=Math.min(1,u.fi+dt*3);if(u.side===0&&!u.dead&&u.x!=null){const xy=bwfXY(u.c,u.r),dx=xy[0]-u.x,dy=xy[1]-u.y,dd=Math.hypot(dx,dy);if(dd>2){const k=Math.min(1,230*dt/dd);u.x+=dx*k;u.y+=dy*k;u.fl=dx<-1;if(u.up){u.up=0;u.an='lower';u.at=0;}else if(u.an!=='run'&&!(u.an==='lower'&&u.at<BWF_AIMT)){u.an='run';u.at=0;}continue;}else if(u.an==='run'){u.x=xy[0];u.y=xy[1];u.an='idle';u.at=0;u.fl=0;}}if(u.dead){u.dead+=dt;continue;}
   if(u.side===0){const p=u.p;if(p.regen)u.hp=Math.min(u.mh,u.hp+u.mh*p.regen*dt);if(p.heal){u.hc-=dt;if(u.hc<=0){u.hc=10;for(const v of A)if(bwfDist(u,v)<=2)v.hp=Math.min(v.mh,v.hp+v.mh*p.heal);B.fx.push({k:'heal',x:u.x,y:u.y-60,t:0});}}
    if(u.an==='melee'){if(!u.mh2&&u.at>=.26){u.mh2=1;const tg=u.mt;if(tg&&tg.hp>0){const cr=Math.random()<p.cr,dm=p.atk*1.3*(cr?p.cd:1)*(.9+Math.random()*.2);bwfHit(u,tg,dm,cr);}}if(u.at<.68)continue;u.an='idle';u.at=0;}
    let nr=null,nd=1e9;for(const e of E){const d=bwfPD(u,e);if(e.x>u.x-20&&d<nd){nd=d;nr=e;}}
-   if(nr&&nd<=.8){u.cd-=dt;if(u.cd<=0){u.cd=.9;u.an='melee';u.at=0;u.mh2=0;u.mt=nr;}continue;}
+   if(nr&&nd<=.8){u.cd-=dt;if(u.cd<=0){u.cd=.9;u.up=0;u.an='melee';u.at=0;u.mh2=0;u.mt=nr;}continue;}
    if(!u.gun){u.cd=Math.max(0,u.cd-dt);continue;}/* 권총 없으면 총 못 쏨, 근접만 (선이 12/15) */
-   if(u.rl>0){u.rl-=dt;if(u.rl<=0){u.ammo=p.mag;u.an='idle';u.at=0;}continue;}
-   u.cd-=dt;if(u.cd>0)continue;let best=null,bd=1e9;for(const e of E){if(e.x>860||bwfBlk(u,e))continue;const d=bwfPD(u,e);if(d<bd){bd=d;best=e;}}if(!best||bd>3.5){u.cd=.1;continue;}
+   if(u.rl>0){u.rl-=dt;if(u.rl<=0){u.ammo=p.mag;u.an=u.up?'hold':'idle';u.at=0;}continue;}
+   u.cd-=dt;if(u.cd>0)continue;let best=null,bd=1e9;for(const e of E){if(e.x>860||bwfBlk(u,e))continue;const d=bwfPD(u,e);if(d<bd){bd=d;best=e;}}if(!best||bd>3.5){u.cd=.1;if(u.up&&(u.an==='hold'||u.an==='idle')){u.up=0;u.an='lower';u.at=0;}continue;}
+   if(!u.up){if(u.an==='lower'&&u.at<BWF_AIMT)continue;u.up=1;u.an='aim';u.at=0;u.cd=BWF_AIMT;continue;}/* 선이 12/15: 처음 쏠 땐 총들기, 다 쏘면 총들기 거꾸로 */
    if(u.ammo<=0){u.rl=1.6/p.rl;u.an='reload';u.at=0;bwSfx('rl');continue;}
    u.ammo--;u.cd=1;u.an='shoot';u.at=0;const hit=Math.random()<Math.max(.3,Math.min(.98,p.acc-best.ev));B.fx.push({k:'tr',x:u.x+30,y:u.y-95,x2:best.x,y2:best.y-80,t:0});B.fx.push({k:'mz',x:u.x+40,y:u.y-95,t:0});bwSfx('shot');
    if(hit){const cr=Math.random()<p.cr,dm=p.atk*(cr?p.cd:1)*(.9+Math.random()*.2);bwfHit(u,best,dm,cr);}else B.fx.push({k:'miss',x:best.x,y:best.y-110,t:0});}
@@ -5641,7 +5643,7 @@ function bwfStep(dt){const B=BWF;if(!B||B.over)return;if(B.prep){if(B.clang>0)B.
     if(u.an==='attack'&&!u.hd&&u.at>=.5){u.hd=1;if(Math.random()<best.p.ev)B.fx.push({k:'miss',x:best.x,y:best.y-110,t:0});else{const dm=u.atk*(100/(100+best.p.df))*(.9+Math.random()*.2);bwfHit(u,best,dm,false);}}}
    else{if(u.an==='attack'&&u.at<.9)continue;if(u.an!=='walk'){u.an='walk';u.at=0;}let mx=dx/dd*u.sp*dt,my=dy/dd*u.sp*dt;if(Math.abs(mx)>Math.abs(dx))mx=dx;if(Math.abs(my)>Math.abs(dy))my=dy;
     for(const o of E){if(o===u)continue;const ox=u.x-o.x,oy=(u.y-o.y)*1.6,od=Math.hypot(ox,oy);if(od<40&&od>0){mx+=ox/od*20*dt;my+=oy/od*12*dt;}}u.x+=mx;u.y+=my;const y0=bwfXY(0,0)[1],y1=bwfXY(0,BWF_ROWS-1)[1];u.y=Math.max(y0-6,Math.min(y1+6,u.y));u.x=Math.max(20,Math.min(BWF_COLS*BWF_TW+BWF_TW/2-20,u.x));bwfObPush(u,dt,ty);}}}
- for(const u of B.u)if(u.side===0&&!u.dead&&(u.an==='hit'||u.an==='shoot')&&u.at>.6){u.an='idle';u.at=0;}
+ for(const u of B.u)if(u.side===0&&!u.dead){if(u.an==='hit'&&u.at>.6){u.an='idle';u.at=0;u.up=0;}else if(u.an==='shoot'&&u.at>.9){u.an=u.up?'hold':'idle';u.at=0;}else if(u.an==='lower'&&u.at>=BWF_AIMT){u.an='idle';u.at=0;}else if(u.an==='aim'&&u.at>=BWF_AIMT+.3){u.an='hold';u.at=0;}}
  B.u=B.u.filter(u=>!(u.side===1&&u.dead>.6));B.fx=B.fx.filter(f=>(f.t+=dt)<(f.k==='num'?.9:f.k==='tr'?.08:f.k==='mz'?.12:f.k==='xp'?.9:f.k==='lvup'?1.4:.6));}
 function bwfEnd(win){const B=BWF;B.over=1;const g=B.got,b=bwS();for(const k of ['black','steel','alu','plas','bpP','bpT'])if(g[k])bwAdd(k,g[k]);if(g.money)S.money+=g.money;const eqR=[];for(const [t,gg] of (g.eq||[])){const e=bwNew(t,gg);if(b.ad&&b.ad[gg]){bwGive(e);eqR.push(`<span class="bwr" style="opacity:.7">${bwIm(bwIc(e),'bwi s')}🔨 ${bwNm(e)}</span>`);}else eqR.push(`<span class="bwr" style="color:${BW_C[gg]}">${bwIm(bwIc(e),'bwi s')}${bwNm(e)}</span>`);}save();
  const row=[['black','검은돈'],['steel','철주괴'],['alu','알루미늄'],['plas','플라스틱'],['bpP','권총 설계도'],['bpT','파츠 설계도']].filter(([k])=>g[k]).map(([k,n])=>`<span class="bwr">${bwIm(BW_IT[k][1],'bwi s')}${n} +${g[k]}</span>`).join('')+(g.money?`<span class="bwr">💰 ${F(g.money)}</span>`:'')+eqR.join('');
@@ -5658,7 +5660,7 @@ function bwfDraw(){const cv=bwfCv;if(!cv||!cv.isConnected)return;const B=BWF,ctx
  {ctx.save();for(let r=0;r<BWF_ROWS;r++)for(let c=0;c<BWF_AZ;c++){const [tx,ty]=bwfXY(c,r);ctx.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k+Math.PI/6;ctx.lineTo(tx+58*Math.cos(a),ty+12+36*Math.sin(a));}ctx.closePath();ctx.fillStyle=B.prep?'rgba(46,196,214,.16)':'rgba(46,196,214,.05)';ctx.fill();ctx.strokeStyle=B.prep?'rgba(46,196,214,.7)':'rgba(46,196,214,.25)';ctx.lineWidth=2;ctx.stroke();}ctx.restore();}
  if(bwfDrag&&bwfDrag.cell){const [tx,ty]=bwfXY(...bwfDrag.cell),u=bwfDrag.u;ctx.save();ctx.globalAlpha=.45;ctx.fillStyle='#3fd99a';ctx.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k+Math.PI/6;ctx.lineTo(tx+60*Math.cos(a),ty+12+38*Math.sin(a));}ctx.fill();ctx.globalAlpha=.9;ctx.strokeStyle='#3fd99a';ctx.lineWidth=4;ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(u.x,u.y);ctx.lineTo(tx,ty);ctx.stroke();ctx.restore();}
  const L=B.u.slice().concat(B.ob||[]).sort((a,b)=>a.y-b.y);
- for(const u of L){if(u.ob){bwfObDraw(ctx,u);continue;}const an=u.side===0?u.an:(u.an==='attack'?'attack':'walk');let n=BWF_AN[an]||1,im=bwfImg('bw/s/'+(u.side===0?'noel_':'zombie_')+an+'.png');if(u.side===0){const ck=BW_CK[u.nm],ca=an==='run'?'idle':an;if(ck){const ci=bwfImg('bw/c/'+ck+'_'+ca+'.webp');if(ci.complete&&ci.naturalWidth){im=ci;n=9;}}}const fps=an==='melee'?13:an==='idle'?8:an==='walk'?8:10;let fr=Math.floor(u.at*fps);fr=(an==='down'||an==='hit'||an==='shoot'||an==='reload'||an==='attack'||an==='melee')?Math.min(n-1,fr):fr%n;const sz=u.boss?230:180;ctx.save();if(u.fi!=null&&u.fi<1)ctx.globalAlpha=u.fi;if(u.dead)ctx.globalAlpha=Math.max(0,1-u.dead/.6);
+ for(const u of L){if(u.ob){bwfObDraw(ctx,u);continue;}const an=u.side===0?u.an:(u.an==='attack'?'attack':'walk');const nan={aim:'idle',lower:'idle',hold:'shoot'}[an]||an;let n=BWF_AN[nan]||1,im=bwfImg('bw/s/'+(u.side===0?'noel_':'zombie_')+nan+'.png'),own=0;if(u.side===0){const ck=BW_CK[u.nm],ca=an==='run'?'idle':an==='lower'?'aim':an==='hold'?'shoot':an;if(ck){const ci=bwfImg('bw/c/'+ck+'_'+ca+'.webp');if(ci.complete&&ci.naturalWidth){im=ci;n=9;own=1;}}}const fps=an==='melee'?13:an==='idle'?8:an==='walk'?8:(an==='aim'||an==='lower')?9/BWF_AIMT:10;let fr=Math.floor(u.at*fps);fr=an==='hold'?0:(an==='down'||an==='hit'||an==='shoot'||an==='reload'||an==='attack'||an==='melee'||an==='aim'||an==='lower')?Math.min(n-1,fr):fr%n;if(an==='lower'&&own)fr=n-1-fr;const sz=u.boss?230:180;ctx.save();if(u.fi!=null&&u.fi<1)ctx.globalAlpha=u.fi;if(u.dead)ctx.globalAlpha=Math.max(0,1-u.dead/.6);
   if(im.complete&&im.naturalWidth){/* 선이 12/15: 좀비 시트는 원래 왼쪽을 봄 → 뒤집지 않음(뒷걸음 버그). 아군이 왼쪽(뒤)으로 달릴 땐 몸을 돌림 */if(u.side===0&&u.fl&&an==='run'){ctx.translate(u.x,0);ctx.scale(-1,1);ctx.translate(-u.x,0);}ctx.drawImage(im,fr*256,0,256,256,u.x-sz/2,u.y-sz*.96+8,sz,sz);}
   ctx.restore();if(u.dead)continue;/* 죽으면 이름·체력바 숨김 */
   {/* 기존 짭인우드 전투 표시 그대로: 모따기 체력바(38x6) + 'Lv.n 이름' (선이 12/15) */
