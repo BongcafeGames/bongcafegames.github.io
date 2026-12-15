@@ -868,7 +868,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.18',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.19',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5386,14 +5386,14 @@ function bwfDraw(){const cv=bwfCv;if(!cv||!cv.isConnected)return;const B=BWF,ctx
  const L=B.u.slice().sort((a,b)=>a.y-b.y);
  for(const u of L){const an=u.side===0?u.an:(u.an==='attack'?'attack':'walk'),n=BWF_AN[an]||1,im=bwfImg('bw/s/'+(u.side===0?'noel_':'zombie_')+an+'.png');const fps=an==='melee'?13:an==='idle'?8:an==='walk'?8:10;let fr=Math.floor(u.at*fps);fr=(an==='down'||an==='hit'||an==='shoot'||an==='reload'||an==='attack'||an==='melee')?Math.min(n-1,fr):fr%n;const sz=u.boss?230:180;ctx.save();if(u.fi!=null&&u.fi<1)ctx.globalAlpha=u.fi;if(u.dead)ctx.globalAlpha=Math.max(0,1-u.dead/.6);
   if(im.complete&&im.naturalWidth){if(u.side===1){ctx.translate(u.x,0);ctx.scale(-1,1);ctx.drawImage(im,fr*256,0,256,256,-sz/2,u.y-sz*.96+8,sz,sz);}else ctx.drawImage(im,fr*256,0,256,256,u.x-sz/2,u.y-sz*.96+8,sz,sz);}
-  ctx.restore();if(u.dead&&u.side===1)continue;
+  ctx.restore();if(u.dead)continue;/* 죽으면 이름·체력바 숨김 */
   {/* 기존 짭인우드 전투 표시 그대로: 모따기 체력바(38x6) + 'Lv.n 이름' (선이 12/15) */
-   const k=1.134*sz/180,bx=u.x,by=u.y-150*k,R=u.hp/u.mh,ch=(w)=>{ctx.beginPath();const P=[[-17,0],[17,0],[19,2],[19,4],[17,6],[-17,6],[-19,4],[-19,2]];P.forEach(([x,y],q)=>{const X=bx+Math.max(-19,Math.min(w,x))*k,Y=by+y*k;q?ctx.lineTo(X,Y):ctx.moveTo(X,Y);});ctx.closePath();};
-   ch(19);ctx.globalAlpha=.72;ctx.fillStyle='#0b0b10';ctx.fill();ctx.globalAlpha=1;ctx.lineWidth=1.2*k;ctx.strokeStyle='#000';ctx.stroke();
-   ctx.save();ctx.beginPath();ctx.rect(bx-19*k,by-k,38*k*Math.max(0,R),8*k);ctx.clip();ch(19);ctx.fillStyle=R>.35?'#5ce08a':'#ff6a5a';ctx.fill();ctx.restore();
-   ch(19);ctx.lineWidth=.8*k;ctx.strokeStyle='rgba(233,233,240,.55)';ctx.stroke();
-   if(u.side===0){ctx.font=`800 ${9.5*k}px sans-serif`;ctx.textAlign='left';const a='Lv.'+u.lv+' ',b=u.nm,wa=ctx.measureText(a).width,wb=ctx.measureText(b).width,x0=bx-(wa+wb)/2,y0=by-4*k;ctx.lineWidth=2.4*k;ctx.strokeStyle='#14101c';ctx.lineJoin='round';ctx.strokeText(a,x0,y0);ctx.strokeText(b,x0+wa,y0);ctx.fillStyle='#ffd45a';ctx.fillText(a,x0,y0);ctx.fillStyle='#fff';ctx.fillText(b,x0+wa,y0);
-    if(u.gun&&(u.rl>0||u.ammo<u.p.mag)){ctx.font=`800 ${8.5*k}px sans-serif`;ctx.textAlign='center';const t=u.rl>0?'장전 중':u.ammo+'/'+u.p.mag;ctx.lineWidth=2*k;ctx.strokeStyle='#2a1a10';ctx.strokeText(t,bx,by+15*k);ctx.fillStyle='#ffe9a8';ctx.fillText(t,bx,by+15*k);ctx.textAlign='left';}}}}
+   const k=1.134*sz/180,bx=u.x,by=u.y-150*k,R=u.hp/u.mh,ch=(w)=>{ctx.beginPath();const P=[[-20,0],[22,0],[24,2.5],[24,7],[20,7],[-22,7],[-24,4.5],[-24,0]];P.forEach(([x,y],q)=>{const X=bx+x*k,Y=by+y*k;q?ctx.lineTo(X,Y):ctx.moveTo(X,Y);});ctx.closePath();};
+   ctx.lineJoin='miter';ch(24);ctx.globalAlpha=.8;ctx.fillStyle='#0b0b10';ctx.fill();ctx.globalAlpha=1;ctx.lineWidth=1.4*k;ctx.strokeStyle='#000';ctx.stroke();
+   ctx.save();ctx.beginPath();ctx.rect(bx-24*k,by-k,48*k*Math.max(0,R),9*k);ctx.clip();ch(24);ctx.fillStyle=R>.35?'#5ce08a':'#ff6a5a';ctx.fill();ctx.restore();
+   ch(24);ctx.lineJoin='miter';ctx.lineWidth=.9*k;ctx.strokeStyle='rgba(233,233,240,.6)';ctx.stroke();
+   if(u.side===0){ctx.font=`800 ${9.5*k}px sans-serif`;ctx.textAlign='left';const a='Lv.'+u.lv+' ',b=u.nm,wa=ctx.measureText(a).width,wb=ctx.measureText(b).width,x0=bx-(wa+wb)/2,y0=by-4*k;ctx.lineJoin='round';ctx.lineWidth=2.4*k;ctx.strokeStyle='#14101c';ctx.lineJoin='round';ctx.strokeText(a,x0,y0);ctx.strokeText(b,x0+wa,y0);ctx.fillStyle='#ffd45a';ctx.fillText(a,x0,y0);ctx.fillStyle='#fff';ctx.fillText(b,x0+wa,y0);
+    if(u.gun&&(u.rl>0||u.ammo<u.p.mag)){ctx.font=`800 ${8.5*k}px sans-serif`;ctx.textAlign='center';const t=u.rl>0?'장전 중':u.ammo+'/'+u.p.mag;ctx.lineWidth=2*k;ctx.strokeStyle='#2a1a10';ctx.strokeText(t,bx,by+17*k);ctx.fillStyle='#ffe9a8';ctx.fillText(t,bx,by+17*k);ctx.textAlign='left';}}}}
 
  for(const f of B.fx){if(f.k==='tr'){ctx.strokeStyle='rgba(255,220,120,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(f.x2,f.y2);ctx.stroke();}
   else if(f.k==='mz'){const im=bwfImg('bw/effect_shoot.png'),k=3+Math.min(5,Math.floor(f.t/.12*6));if(im.complete)ctx.drawImage(im,(k%3)*256,Math.floor(k/3)*256,256,256,f.x-24,f.y-24,48,48);}
