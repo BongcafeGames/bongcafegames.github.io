@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.108',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.109',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5111,11 +5111,11 @@ const bwAdm=()=>typeof ADMON!=='undefined'&&!!ADMON;
 /* 선이 12/15: 바인우드 입장권도 시간제 — 하루 240장 = 6분에 1장, 최대 240 */
 const BW_TKT_T=360000,BW_TKT_MAX=240;
 function bwTkAcc(){const b=bwS(),it=b.it,now=Date.now();if(!(b.tt>0)||b.tt>now)b.tt=now;if((it.tkt|0)>=BW_TKT_MAX){b.tt=now;return;}const n=Math.floor((now-b.tt)/BW_TKT_T);if(n<=0)return;const add=Math.min(n,BW_TKT_MAX-(it.tkt|0));it.tkt=(it.tkt|0)+add;b.tt=it.tkt>=BW_TKT_MAX?now:b.tt+n*BW_TKT_T;}
-const bwHave=k=>k==='lever'?(bwAdm()?9999:(bwAcc(),bwS().lv)):(k==='tkt'&&bwTkAcc(),bwS().it[k]|0);
+const bwHave=k=>k==='lever'?(bwAcc(),bwS().lv):(k==='tkt'&&bwTkAcc(),bwS().it[k]|0);
 /* 선이 12/15: 입장권 시간 충전은 240까지, 우체통·보상은 그 위로 999까지 쌓이고 넘치면 우편함 */
 const BW_TKT_CAP=999;
 function bwTkMail(n){if(!(n>0))return;if(!Array.isArray(S.mailIn))S.mailIn=[];const got=S.mailGot||{};let m=S.mailIn.find(x=>x&&x.r&&x.r.bwTkt>0&&String(x.id).startsWith('bw-tkt-')&&!got[x.id]);if(m){m.r.bwTkt+=n;return;}S.mailIn.push({id:'bw-tkt-'+Date.now(),to:'all',t:'🎟️ 바인우드 입장권',b:'보관 한도 '+BW_TKT_CAP+'장 초과분',r:{bwTkt:n}});}
-function bwAdd(k,n){if(k==='tkt'){bwTkAcc();const it=bwS().it,c=it.tkt|0;if(n>0&&c+n>BW_TKT_CAP){const keep=Math.max(0,BW_TKT_CAP-c);it.tkt=c+keep;bwTkMail(n-keep);return;}}if(k==='lever'){if(bwAdm()&&n<0)return;bwAcc();bwS().lv=Math.max(0,bwS().lv+n);return;}const it=bwS().it;it[k]=Math.max(0,(it[k]|0)+n);}
+function bwAdd(k,n){if(k==='tkt'){bwTkAcc();const it=bwS().it,c=it.tkt|0;if(n>0&&c+n>BW_TKT_CAP){const keep=Math.max(0,BW_TKT_CAP-c);it.tkt=c+keep;bwTkMail(n-keep);return;}}if(k==='lever'){bwAcc();bwS().lv=Math.max(0,bwS().lv+n);return;}const it=bwS().it;it[k]=Math.max(0,(it[k]|0)+n);}
 /* 선이 12/15: 짭인우드 보상·비용은 회사 레벨·카페 수입과 독립(고정) */const bwInc=()=>5000,BW_BK=2;
 function bwNew(t,g){const b=bwS();b.id++;const e={id:b.id,t,g,u:0};b.g.push(e);return e;}
 const bwById=id=>bwS().g.find(e=>e.id===id);
@@ -5191,7 +5191,7 @@ function bwCrFx(k,ok,col,done){if(typeof FXON!=='undefined'&&!FXON){done();retur
 @keyframes bwcfX{0%,100%{transform:none}50%{transform:translateX(-7px)}}@keyframes bwcsP{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}@keyframes bwcsR{to{transform:rotate(360deg)}}`;document.head.appendChild(st);})();
 /* ---------- 화면 ---------- */
 let bwSel=0,bwFilter='pis';
-const bwTop=()=>`<div class="bwtop">${['lever','black','steel','alu','plas','tkt','bpP','bpT'].map(k=>`<span title="${BW_IT[k][0]}">${bwIm(BW_IT[k][1],'bwi s')}<b>${k==='lever'&&bwAdm()?'∞':K(bwHave(k))}</b></span>`).join('')}</div>`;
+const bwTop=()=>`<div class="bwtop">${['lever','black','steel','alu','plas','tkt','bpP','bpT'].map(k=>`<span title="${BW_IT[k][0]}">${bwIm(BW_IT[k][1],'bwi s')}<b>${K(bwHave(k))}</b></span>`).join('')}</div>`;
 function bwLevTxt(){bwAcc();const b=bwS();if(b.lv>=BW_LEV_MAX)return `쇠지렛대 ${b.lv}/${BW_LEV_MAX} (가득)`;const left=Math.max(0,300000-(Date.now()-b.lt));return `쇠지렛대 ${b.lv}/${BW_LEV_MAX} · 다음 ${Math.floor(left/60000)}분 ${Math.floor(left/1000)%60}초`;}
 GROUP.bw='bw';GROUP.bwm='bw';GROUP.bwf='bw';GROUP.bwv='bw';GROUP.bws='bw';GROUP.bwb='bw';
 SEGS.bw=[['bwm','🗺️ 지도'],['bwb','☕ 봉다방']];
@@ -5205,7 +5205,7 @@ let bwRainR=0;function bwRain(){const cv=document.getElementById('bwRain');if(!c
  g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,0,W,H);g.font=fs+'px monospace';const ch='01ｱｲｳｴｵｶｷｸｹｺｻｼｽ봉짭인우드₩$#';
  cv._c.forEach((y,k)=>{if(Math.random()<.45)return;g.fillStyle=Math.random()<.08?'#d8ffe6':'rgba(60,255,140,.55)';g.fillText(ch[Math.floor(Math.random()*ch.length)],k*fs,y*fs);cv._c[k]=y*fs>H&&Math.random()>.975?0:y+1;});
  bwRainR=setTimeout(()=>requestAnimationFrame(bwRain),55);}
-VIEW.bwm=()=>{const tk=bwHave('tkt'),sub={raid:`${bwIm('item_vinewood','bwi s')}×2~6`,stage:`${bwIm('item_vinewood','bwi s')}×1`,post:`${bwIm(BW_IT.lever[1],'bwi s')}${bwAdm()?'∞':K(bwHave('lever'))}`};
+VIEW.bwm=()=>{const tk=bwHave('tkt'),sub={raid:`${bwIm('item_vinewood','bwi s')}×2~6`,stage:`${bwIm('item_vinewood','bwi s')}×1`,post:`${bwIm(BW_IT.lever[1],'bwi s')}${K(bwHave('lever'))}`};
  const ln=([k,[ax,ay],[bx,by],c])=>{const dx=bx-ax,dy=by-ay,d=Math.min(Math.abs(dx),Math.abs(dy)),mx=ax+Math.sign(dx)*d,my=ay+Math.sign(dy)*d;return `<path d="M${ax},${ay} L${mx},${my} L${bx},${by}" style="stroke:${c}"/><circle cx="${ax}" cy="${ay}" r="9" style="fill:${c}"/><circle cx="${ax}" cy="${ay}" r="18" class="pu" style="stroke:${c}"/>`;};
  const bt=([k,,[bx,by],c,ic,nm])=>{const off=(k==='raid'&&tk<2)||(k==='stage'&&tk<1);return `<button class="bwmb${off?' off':''}" style="left:${bx/16.41}%;top:${by/8.4}%;--c:${c}" data-a="bwMapGo" data-x="${k}"${off?' disabled':''}><span class="ic"><img src="bw/map_${k}.png" alt="" onerror="this.replaceWith(document.createTextNode('${ic}'))"></span><b>${nm}</b>${sub[k]?`<small>${sub[k]}</small>`:''}</button>`;};
  return `<div class="bwmap"><div class="bwbr"><i class="rg"></i><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span><b class="hd">OPERATION BRIEFING <em>· VINEWOOD</em></b><b class="co">34°03′N 118°20′W</b></div><div class="bwmw"><img src="bw/bw_map.webp" alt=""><svg viewBox="0 0 1641 840" preserveAspectRatio="none">${BW_MAP.map(ln).join('')}</svg>${BW_MAP.map(bt).join('')}</div></div>`;};
@@ -6006,8 +6006,8 @@ function bwBoxFx(){const e=$('aq');if(!e)return;clearTimeout(aqT);e.classList.re
 {const _mb=mailBox;mailBox=function(){const r=_mb.apply(this,arguments);const T=(k)=>setTimeout(()=>{const bx=document.getElementById('mBox');if(!bx)return;let hit=0;bx.querySelectorAll('.wcrow').forEach(w=>{if(w.textContent.includes('무기 상자')){w.classList.add('bwtut');hit=1;}});if(!hit&&k<8)T(k+1);},120);T(0);return r;};}
 {const _s2=s2After;s2After=function(){if(bwS().box>0){bwBoxOpen();return true;}return _s2.apply(this,arguments);};}
 function bwBoxOpen(){MFN=[];const n=bwS().box|0;if(n<1)return;modal(`<h2>🧰 무기 상자${n>1?' ×'+n:''}</h2><div class="bwbox"><i>🧰</i></div>`,[['열기',()=>{bwBoxGo();},'pri'],['나중에',()=>{$('mBg').style.display='none';}]]);}
-function bwBoxGo(){const b=bwS();if((b.box|0)<1)return;b.box--;const out=[];for(let i=0;i<5;i++)out.push({g:bwNew('pis',0)});$('mBg').style.display='none';save();R();
- bwShow(out,5);const el=document.getElementById('gx');if(el){const t=el.querySelector('.gxtt');if(t)t.textContent='실버벨 패밀리 무기 상자';const pk=el.querySelector('.gxpack');if(pk)pk.innerHTML='<i>🧰</i><span>무기 상자</span>';el.querySelectorAll('.gxc .bk').forEach(x=>x.textContent='🧰');}}
+function bwBoxGo(){const b=bwS();if((b.box|0)<1)return;b.box--;const out=[];for(let i=0;i<3;i++)out.push({g:bwNew('pis',0)});$('mBg').style.display='none';save();R();
+ bwShow(out,3);const el=document.getElementById('gx');if(el){const t=el.querySelector('.gxtt');if(t)t.textContent='실버벨 패밀리 무기 상자';const pk=el.querySelector('.gxpack');if(pk)pk.innerHTML='<i>🧰</i><span>무기 상자</span>';el.querySelectorAll('.gxc .bk').forEach(x=>x.textContent='🧰');}}
 {const _v=VIEW.bwm;VIEW.bwm=function(){const h=_v.apply(this,arguments);const b=bwS();if(b.intro2)bwLv240();if(!b.intro2&&!bwIntroOn&&!sty){bwIntroOn=1;setTimeout(bwIntro,350);}else if(b.intro2&&(b.box|0)>0&&!bwBoxAsk&&!sty){bwBoxAsk=1;setTimeout(()=>{const m=$('mBg');if(!m||m.style.display!=='flex'&&m.style.display!=='block')bwBoxOpen();},400);}return h;};}
 {const st=document.createElement('style');st.textContent=`
 .wcrow.bwtut{position:relative;box-shadow:0 0 0 2px #ffd27a,0 0 18px rgba(255,210,122,.55);border-radius:10px;animation:bwtutP 1.2s ease-in-out infinite}
@@ -6076,7 +6076,7 @@ addEventListener('visibilitychange',()=>{if(document.hidden&&BWB)BWB.pause();});
 const bwAgF=n=>NPC_BASE+NPC_DEF.findIndex(o=>o.n===n),isBwAg=f=>isNpc(f)&&!!(npcOf(f)||{}).vw;
 /* 사일라 그림(선이 12/15): 프로필·스탠딩, 카드 그림은 아직 없어 스탠딩으로 */
 ['사일라'].forEach(n=>{IMG['_npc_'+n]=IMG['_npc_'+n]||'bw/ag/profile_saila.webp';IMG['_스토리_인물_'+n]=IMG['_스토리_인물_'+n]||'bw/ag/standing_saila.webp';IMG['_npc카드_'+n]=IMG['_npc카드_'+n]||'bw/ag/standing_saila.webp';});
-BW_AG.forEach(([n,,k])=>{IMG['_npc_'+n]=IMG['_npc_'+n]||'bw/ag/profile_'+k+'.webp?v=2';IMG['_스토리_인물_'+n]=IMG['_스토리_인물_'+n]||'bw/ag/standing_'+k+'.webp';IMG['_npc카드_'+n]=IMG['_npc카드_'+n]||'bw/ag/standing_'+k+'.webp';NPC_DEP[n]='X';});
+BW_AG.forEach(([n,,k])=>{IMG['_npc_'+n]=IMG['_npc_'+n]||'bw/ag/profile_'+k+'.webp?v=2';IMG['_스토리_인물_'+n]=IMG['_스토리_인물_'+n]||'bw/ag/standing_'+k+'.webp';IMG['_npc카드_'+n]=IMG['_npc카드_'+n]||'bw/ag/card_'+k+'.webp';NPC_DEP[n]='X';});
 DEP_N.X='⚔️ 작전팀';
 function bwAgGive(){let add=0;for(const n of BW_AGN){const f=bwAgF(n);if(f<NPC_BASE||S.wimg.includes(f))continue;wPush('B','w');S.wimg[S.wimg.length-1]=f;add=1;}if(!add)return;sfCount();
  const t=bwTm();for(const n of BW_AGN){const f=bwAgF(n);if(t.includes(f))continue;const k=t.indexOf(null);if(k<0)break;t[k]=f;const i=S.wimg.indexOf(f);if(i>=0){S.wrole[i]='m';S.wshift[i]=-1;}}save();}
@@ -6125,7 +6125,7 @@ let bwTrWM=-1;
 /* 바인우드 요원: 내보내기·세미나 막음, 직책 이름 */
 {const _f=fireAsk;fireAsk=function(kind,idx){if(kind==='w'&&isBwAg(S.wimg[+idx]))return;return _f.apply(this,arguments);};}
 /* 선이 12/15: 상단바 밑(↩️☕ 옆)에 쇠지렛대 개수/최대 · 다음 쇠지렛대까지 · 입장권 개수 */
-function bwResTxt(){const b=bwS(),adm=bwAdm(),lv=bwHave('lever'),full=!adm&&lv>=BW_LEV_MAX,left=full||adm?0:Math.max(0,300000-((Date.now()-(b.lt||Date.now()))%300000)),m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
+function bwResTxt(){const b=bwS(),adm=false,lv=bwHave('lever'),full=!adm&&lv>=BW_LEV_MAX,left=full||adm?0:Math.max(0,300000-((Date.now()-(b.lt||Date.now()))%300000)),m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
  return `<span class="it">${bwIm(BW_IT.lever[1],'bwi s')}<b>${adm?'∞':F(lv)}</b><i>/${BW_LEV_MAX}</i></span><span class="it tm">⏱<b>${adm?'—':full?'MAX':m+':'+String(s).padStart(2,'0')}</b></span><span class="it">${bwIm(BW_IT.tkt[1],'bwi s')}<b>${F(bwHave('tkt'))}</b></span><span class="it tm">⏱<b>${bwTkLeft()}</b></span><button class="tkp snd" data-a="bwAud" title="소리">${AUD.on?'🔊':'🔇'}</button>`;}
 function bwTkLeft(){const b=bwS();if(bwHave('tkt')>=BW_TKT_MAX)return 'MAX';const l=Math.max(0,BW_TKT_T-(Date.now()-(b.tt||Date.now()))),s=Math.floor(l/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function bwResUp(){try{const q=document.getElementById('bwqs');if(!q)return;let e=document.getElementById('bwrs');if(!e){e=document.createElement('div');e.id='bwrs';q.appendChild(e);}if(document.body.classList.contains('bwm'))e.innerHTML=bwResTxt();}catch(e){}}
