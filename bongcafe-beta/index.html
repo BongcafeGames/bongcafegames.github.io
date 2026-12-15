@@ -868,7 +868,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.25',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.26',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5138,7 +5138,7 @@ ACT.bwFcGear=k=>{bwVsub='gear';bwWho=+k;};
 ACT.bwFcMenu=k=>{k=+k;const t=bwTm(),f=t[k],j=bwFI(f);if(j<0)return 'skip';
  modal(`<h2>${escH(wNm(j)||S.ws[j])} <small>${k?'팀원':'팀장'}</small></h2><div style="text-align:center"><img src="${bwStd(f)}" alt="" style="max-height:220px;max-width:100%;object-fit:contain"></div>`,
  [['🎽 개인장비',()=>{bwVsub='gear';bwWho=k;R();},'pri'],['🔁 교체',()=>ACT.bwFcPick(k)],k?['⬆️ 팀장으로',()=>{const o=t[0];t[0]=f;t[k]=o;save();R();}]:null,['➖ 빼기',()=>{t[k]=null;save();R();}],['닫기',null]].filter(Boolean));return 'skip';};
-VIEW.bwv=()=>{const vs=`<div class="bwtabs">${[['team','👥 작전팀'],['gear','🎽 개인장비'],['arm','🔫 무기고']].map(([k,n])=>`<button class="${bwVsub===k?'on':''}" data-a="bwVs" data-x="${k}">${n}</button>`).join('')}</div>`;if(bwVsub==='team'){bwFix();return bwTop()+vs+bwFormation();}if(bwVsub==='gear')return bwTop()+vs+bwGearView();return bwTop()+vs+bwArm();};
+VIEW.bwv=()=>{const vs=`<div class="bwtabs">${[['team','👥 작전팀'],['gear','🎽 개인장비'],['arm','🔫 무기고']].map(([k,n])=>`<button class="${bwVsub===k?'on':''}" data-a="bwVs" data-x="${k}">${n}</button>`).join('')}</div>`;if(bwVsub==='team'){bwFix();return vs+bwFormation();}if(bwVsub==='gear')return vs+bwGearView();return vs+bwArm();};
 /* 무기고(선이 12/15): FPS식 권총 로드아웃 + 보유 권총 줄 + 종류별 상자(파츠·방어구·치료) + 정렬·일괄 분해·일괄 잠금 */
 const bwWorn=e=>e.w!=null||!!e.on||Object.values(bwS().eq||{}).some(o=>o&&Object.values(o).includes(e.id));
 const BW_TO=['pis','dot','barr','las','mq','me','bv','he','ah','ar'],BW_SO=[['g','등급순'],['t','종류순'],['u','강화순']];
@@ -5265,7 +5265,7 @@ function bwGearView(){const t=bwTm(),mem=t.map((f,k)=>[f,k]).filter(([f])=>f!=nu
  const fr=[...Array(12).keys()].map(n=>CX-n*240).join(';');
  const stage=`<svg class="bwstg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="bwgl2"><stop offset="0" stop-color="#8fd3ff" stop-opacity=".2"/><stop offset="1" stop-color="#8fd3ff" stop-opacity="0"/></radialGradient></defs><ellipse cx="320" cy="200" rx="150" ry="150" fill="url(#bwgl2)"/><ellipse cx="320" cy="${CY+196*CK}" rx="70" ry="12" fill="rgba(0,0,0,.45)"/><clipPath id="bwcc"><rect x="${CX}" y="${CY}" width="240" height="240"/></clipPath><g clip-path="url(#bwcc)"><image href="bw/s/noel_idle.png" x="${CX}" y="${CY}" width="2880" height="240" style="image-rendering:pixelated"><animate attributeName="x" values="${fr}" dur="1.5s" calcMode="discrete" repeatCount="indefinite"/></image></g>${LO.map(sl2).join('')}</svg>`;
  const fps=`<div class="bwfps"><div class="bwfh"><span class="bwtag">OPERATOR</span><b>${escH(wNm(i)||S.ws[i])}</b><span class="bwgr" style="--ec:#ffd45a">Lv.${lvOf(i)}</span><span class="bwos">무력 ${Math.round(trV(f,5))} · 체력 ${Math.round(trV(f,4))} · 지력 ${Math.round(trV(f,3))}</span></div><div class="bwfg bwfg2">${stage}</div></div>`;
- return bwMG(`${tabs}${fps}<div class="hexw bwhx">${hx}</div>${bwPowHtml(f)}${btn}`);}
+ return bwMG(`${fps}<div class="hexw bwhx">${hx}</div>${bwPowHtml(f)}${btn}`);}
 /* 직원 창 버튼(선물·교육·휴가·쉬게 하기·내보내기·카드)을 그대로 가져옴: workerMenu를 모달 없이 돌려 HTML만 받음 */
 /* 짭인우드 화면에서 연 창(전용장비·선물 등)이 돌아갈 때 직원 창 대신 개인장비 화면으로 (선이 12/15) */
 const bwWM0=workerMenu;workerMenu=function(i){if(GROUP[S.tab]==='bw'){const b=document.getElementById('mBg');if(b)b.style.display='none';R();return;}return bwWM0.apply(this,arguments);};
