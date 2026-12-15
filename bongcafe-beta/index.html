@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.99',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.101',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -6124,13 +6124,41 @@ setInterval(bwResUp,1000);{const _r=R;R=function(){const x=_r.apply(this,argumen
 #bwrs .it{display:flex;align-items:center;gap:4px}#bwrs .it b{font-variant-numeric:tabular-nums}#bwrs .it i{font-style:normal;color:#7fa3ab;font-size:12px}#bwrs .tm b{color:#ffd86a}#bwrs .bwi.s{width:20px;height:20px}
 @media(max-width:600px){#bwrs{height:44px;padding:0 10px;gap:7px;font-size:13px}#bwrs .bwi.s{width:17px;height:17px}}`;document.head.appendChild(st);}
 /* 선이 12/15: 조각 상점 캐릭터 검색 */
-let PCQ='';const pcqOk=f=>{const q=PCQ.trim().toLowerCase();if(!q)return true;const n=String(eqWN(+f)||(typeof FIXNM!=='undefined'&&FIXNM[+f])||'').toLowerCase(),o=isNpc(+f)?npcOf(+f):null;return n.includes(q)||!!(o&&((o.en||'').toLowerCase().includes(q)||(o.job||'').toLowerCase().includes(q)));};
+/* 선이 12/15: 조각 상점 분류 탭 = 정식·NPC·어트렉션 NPC(lock, 소속 없음)·어트렉션(lock, 후원 소속 org) */
+let PCK='a';const PCK_L=[['a','전체'],['f','정식'],['n','NPC'],['an','어트렉션 NPC'],['at','어트렉션']];
+const pcKind=f=>{f=+f;if(!isNpc(f))return 'f';const o=npcOf(f)||{};return !o.lock?'n':o.org&&o.org!=='vinewood'?'at':'an';};
+let PCQ='';const pcqOk=f=>{if(PCK!=='a'&&pcKind(f)!==PCK)return false;const q=PCQ.trim().toLowerCase();if(!q)return true;const n=String(eqWN(+f)||(typeof FIXNM!=='undefined'&&FIXNM[+f])||'').toLowerCase(),o=isNpc(+f)?npcOf(+f):null;return n.includes(q)||!!(o&&((o.en||'').toLowerCase().includes(q)||(o.job||'').toLowerCase().includes(q)));};
+function pckSet(k){PCK=k;document.querySelectorAll('#view .pck button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));pcqApply();}
 function pcqApply(){document.querySelectorAll('#view .pcc[data-a="pcQty"],#view .pcc[data-a="pcNew"]').forEach(b=>{b.style.display=pcqOk(b.dataset.x)?'':'none';});const c=document.getElementById('pcqX');if(c)c.style.visibility=PCQ?'visible':'hidden';}
 {const _p=VIEW.pcs;VIEW.pcs=function(){let h=_p.apply(this,arguments);const k=h.indexOf('<div class="pcg">');if(k<0)return h;
- h=h.slice(0,k)+`<div class="pcq"><span>🔍</span><input id="pcqIn" type="search" placeholder="이름" value="${escH(PCQ)}" oninput="PCQ=this.value;pcqApply()" autocomplete="off"><button id="pcqX" type="button" onclick="PCQ='';const i=document.getElementById('pcqIn');if(i){i.value='';i.focus();}pcqApply()" style="visibility:${PCQ?'visible':'hidden'}">✕</button></div>`+h.slice(k);
+ h=h.slice(0,k)+`<div class="pcq"><span>🔍</span><input id="pcqIn" type="search" placeholder="이름" value="${escH(PCQ)}" oninput="PCQ=this.value;pcqApply()" autocomplete="off"><button id="pcqX" type="button" onclick="PCQ='';const i=document.getElementById('pcqIn');if(i){i.value='';i.focus();}pcqApply()" style="visibility:${PCQ?'visible':'hidden'}">✕</button></div><div class="pck">${PCK_L.map(([k,n])=>`<button type="button" data-k="${k}" class="${PCK===k?'on':''}" onclick="pckSet('${k}')">${n}</button>`).join('')}</div>`+h.slice(k);
  return h.replace(/<button class="pcc( no)?" data-a="(pcQty|pcNew)" data-x="(\d+)"/g,(m,a,b,x)=>pcqOk(x)?m:m+' style="display:none"');};}
-{const st=document.createElement('style');st.textContent='.pcq{display:flex;align-items:center;gap:6px;margin:8px 0;padding:0 10px;border-radius:12px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}.pcq input{flex:1;min-width:0;border:0;background:transparent;color:inherit;font:inherit;font-size:16px;padding:10px 0;outline:0}.pcq input::-webkit-search-cancel-button{display:none}.pcq button{border:0;background:transparent;color:inherit;font-size:16px;cursor:pointer;padding:4px}';document.head.appendChild(st);}
+{const st=document.createElement('style');st.textContent='.pcq{display:flex;align-items:center;gap:6px;margin:8px 0;padding:0 10px;border-radius:12px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}.pcq input{flex:1;min-width:0;border:0;background:transparent;color:inherit;font:inherit;font-size:16px;padding:10px 0;outline:0}.pcq input::-webkit-search-cancel-button{display:none}.pcq button{border:0;background:transparent;color:inherit;font-size:16px;cursor:pointer;padding:4px}.pck{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.pck button{border:0;border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.07);color:inherit;font:inherit;font-size:13px;font-weight:700;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}.pck button.on{background:#3fd9c4;color:#08201c;box-shadow:none}';document.head.appendChild(st);}
 
+/* 선이 12/15: 전용장비 조각 = 전체·소속·개인·커플 탭. 소속 조각은 한 통(S.xg.u.pc)이라 공용 카드 하나 + 소속 종류별 카드(가진 벌 수·최고 별), 커플 3종은 커플 탭 */
+let XPK='a';const XPK_L=[['a','전체'],['u','소속'],['p','개인'],['c','커플']];
+function xpkSet(k){XPK=k;document.querySelectorAll('#view .xpk button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));document.querySelectorAll('#view [data-xk]').forEach(b=>{b.style.display=XPK==='a'||b.dataset.xk===XPK?'':'none';});}
+function xuKList(k){const o=S.xu;if(!Array.isArray(o))return;const L=o.filter(c=>xuK(c)===k);if(!L.length)return;S.xu=L;try{xuList();}finally{S.xu=o;}}
+ACT.xuKL=k=>{xuKList(k);return 'skip';};
+{const _p=VIEW.pcs;VIEW.pcs=function(){let h=_p.apply(this,arguments);const k=h.indexOf('<h3>🧩 전용장비 조각');if(k<0)return h;const g0=h.indexOf('<div class="pcg">',k);if(g0<0)return h;
+ const L=xuL(),cards=Object.keys(XU_K).map(kk=>{const my=L.filter(c=>xuK(c)===kk),cp=XU_CP.includes(kk);if(!my.length&&!cp)return '';const st=my.reduce((m,c)=>Math.max(m,c.st),0);
+  return `<button class="pcc${my.length?'':' no'}" data-a="xuKL" data-x="${kk}" data-xk="${cp?'c':'u'}"><span style="font-size:42px;line-height:60px;height:60px${my.length?'':';filter:grayscale(1) brightness(.5)'}">${xuIc({k:kk},56)}</span><b>${XU_K[kk][0]}</b><span class="pcs">${xStars(st,1)}</span><small>${cp?'💞 ':''}${F(my.length)}벌</small></button>`;}).join('');
+ let body=h.slice(g0);const e=body.indexOf('</div></div>');let grid=body.slice(0,e);
+ grid=grid.replace(/<button class="pcc( no)?" data-a="(xpcQty|xpcX|xpcBuy)" data-x="([^"]+)"/g,(m,a,b,x)=>m+` data-xk="${x.split(':')[0]==='u'?'u':'p'}"`)+cards;
+ grid=grid.replace(/(data-x="u(?::0)?" data-xk="u">[\s\S]*?<b>)[^<]*(<\/b>)/,'$1소속 공용 조각$2');
+ const tabs=`<div class="pck xpk">${XPK_L.map(([q,n])=>`<button type="button" data-k="${q}" class="${XPK===q?'on':''}" onclick="xpkSet('${q}')">${n}</button>`).join('')}</div>`;
+ h=h.slice(0,g0)+tabs+grid+body.slice(e);
+ if(XPK!=='a')h=h.replace(/data-xk="(\w)"/g,(m,q)=>q===XPK?m:m+' style="display:none"');return h;};}
+/* 선이 12/15: 스카우트·어트렉션 미리보기도 정식·NPC / 어트렉션 NPC·어트렉션으로 나눠 보이기 */
+const pvSec=(t,L,cell)=>L.length?`<div class="pvh">${t} <small>${L.filter(f=>S.wimg.includes(f)).length} / ${L.length}</small></div><div class="pvg">${L.map(cell).join('')}</div>`:'';
+ACT.scPrev=()=>{const own=new Set(S.wimg),L=POOLF.filter((f,k,a)=>a.indexOf(f)===k),cell=f=>`<span class="pvf ${own.has(f)?'own':''}"><img src="${wface(f)}" alt="">${own.has(f)?'<i>✓</i>':''}<b>${own.has(f)?escH(eqWN(f)):'?'}</b></span>`;
+ modal(`<h2>👀 스카우트 미리보기</h2><div class="gtab">${GORD.filter(g=>SC_P[g]>0).map(g=>`<div><b style="color:${GRADE[g].c}">${g}</b><br>${SC_P[g]}%</div>`).join('')}</div>${pvSec('🧡 정식 직원',L.filter(f=>pcKind(f)==='f'),cell)}${pvSec('🤝 NPC',L.filter(f=>pcKind(f)==='n'),cell)}`,[['닫기',null,'pri']]);return 'skip';};
+ACT.atPrev=()=>{const own=new Set(S.wimg),L=AT_ALL(),cell=f=>`<span class="pvf ${own.has(f)?'own':''}"><img src="${wface(f)}" alt="">${own.has(f)?'<i>✓</i>':''}<b>${escH(npcOf(f).n)}</b><small style="display:block;font-size:10px;color:var(--dim)">${escH(npcOf(f).at||'')}</small></span>`;
+ modal(`<h2>👀 어트렉션 뽑기</h2>${pvSec('✨ 어트렉션 NPC',L.filter(f=>pcKind(f)==='an'),cell)}${pvSec('💎 어트렉션',L.filter(f=>pcKind(f)==='at'),cell)}`,[['닫기',null,'pri']]);return 'skip';};
+{const st=document.createElement('style');st.textContent='.pvh{margin:12px 2px 6px;font-weight:900;font-size:14px}.pvh small{font-weight:700;color:var(--dim);margin-left:4px}';document.head.appendChild(st);}
+/* 선이 12/15: 전용장비 미리보기 칸 사이 여유 */
+{const _m=modal;modal=function(h){if(typeof h==='string'&&h.includes('전용장비 미리보기'))h=h.replace(/class="ivg6/g,'class="ivg6 xpvg');return _m.apply(this,[h,...[].slice.call(arguments,1)]);};}
+{const st=document.createElement('style');st.textContent='.ivg6.xpvg{gap:10px!important}';document.head.appendChild(st);}
 /* 선이 12/15: 입장권 ＋ → 아아멘에게 연락(게임 속 번호 712-7514 · DM) */
 ACT.bwTkPlus=()=>{modal(`<h2>${bwIm(BW_IT.tkt[1],'bwi m')} 바인우드 입장권</h2><p style="text-align:center;font-size:16px;line-height:1.6;margin:10px 0">더 많은 입장권을 원하시면<br><b>아아멘</b>에게 연락 주세요.</p><div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-weight:900;font-size:17px"><span class="tag g" style="font-size:16px;padding:6px 12px">📞 712-7514</span><span class="tag" style="font-size:16px;padding:6px 12px">💬 DM</span></div>`,[['닫기',null,'pri']]);return 'skip';};
 {const st=document.createElement('style');st.textContent='#bwrs .tkp{margin-left:4px;width:24px;height:24px;border:0;border-radius:7px;background:#2ec4d6;color:#06222a;font-weight:900;font-size:16px;line-height:24px;padding:0;cursor:pointer}@media(max-width:600px){#bwrs .tkp{width:21px;height:21px;line-height:21px;font-size:14px}}';document.head.appendChild(st);}
