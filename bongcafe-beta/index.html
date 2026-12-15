@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.113',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.114',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5168,7 +5168,7 @@ try{SEGS.work=SEGS.work.filter(x=>x[0]!=='bt');if(S.tab==='bt')S.tab='work';}cat
 function bwAdOpen(){const a=bwS().ad;BWFN=[];const G=fn=>{BWFN.push(fn);return BWFN.length-1;};modal(`<h2>⚙️ 자동 분해</h2><div class="disg">${BW_G.map((g,k)=>`<button class="disc${a[k]?' on':''}" style="--ec:${BW_C[k]}" onclick="bwGo(${G(()=>{a[k]=!a[k];save();bwAdOpen();})})"><b>${g}</b><small>${a[k]?'자동 분해':'—'}</small></button>`).join('')}</div>`,[['닫기',()=>{save();R();},'pri']]);}
 /* ---------- 제작 ---------- */
 /* 선이 12/15 "제작 자원 대폭 낮춰": 약 1/5 (옛 권총 300·50·30·20·돈×60, 파츠 150·30·20·10·×30) */const BW_CR={pis:{bp:'bpP',black:60,steel:10,alu:6,plas:4,m:120},pt:{bp:'bpT',black:30,steel:6,alu:4,plas:2,m:24}}/* 선이 12/15 돈: 권총 60만·파츠 12만 */;
-const BW_YS=.7,BW_PG=[35,28,20,12,4,1],BW_PTG=[40,30,20,10];
+const BW_YS=.7,BW_PG=[33,28,20,12,4,3],BW_PTG=[40,30,20,10];
 const bwCr=k=>{const c=BW_CR[k];return {black:c.black,steel:c.steel,alu:c.alu,plas:c.plas,money:Math.round(bwInc()*c.m)};};
 function bwCraft(k){const c=BW_CR[k],cost=bwCr(k);if(bwHave(c.bp)<1){toast('설계도가 없어요');return;}if(!bwCan(cost)){toast('재료가 모자라요');return;}if(!bwSpend(cost))return;if(!(k==='pis'&&bwPisN()<5)&&Math.random()>=BW_YS){save();bwCrFx(k,0,'#888',()=>modal(`<h2>🔧 제작 실패</h2><div style="text-align:center;padding:10px 0">재료는 사라졌지만 설계도는 돌려받았어요</div>`,[['확인',()=>R(),'pri']]));return;}bwAdd(c.bp,-1);let e;if(k==='pis'){const w=BW_PG;let q=Math.random()*100,g=0;for(;g<5;g++){q-=w[g];if(q<0)break;}e=bwNew('pis',g);}else{const t=['dot','barr','las','mag'][Math.floor(Math.random()*4)];if(t==='mag')e=bwNew(Math.random()<.5?'mq':'me',3);else{let q=Math.random()*100,g=0;for(;g<3;g++){q-=BW_PTG[g];if(q<0)break;}e=bwNew(t,g);}}
  save();bwCrFx(k,1,BW_C[e.g],()=>modal(`<h2>🔧 제작 성공!</h2><div class="bwcs bwcs2${e.g>=3?' hi':''}" style="--ec:${BW_C[e.g]}"><div class="bwc" style="--ec:${BW_C[e.g]}">${bwIm(bwIc(e))}<b>${bwNm(e)}</b><small>${BW_G[e.g]}</small></div></div>`,[['확인',()=>R(),'pri']]));}
