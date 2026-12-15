@@ -868,7 +868,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.27',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.28',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5120,7 +5120,7 @@ const BW_MAP=[['raid',[690,640],[760,880],'#6ab8ff','🏛️','바인우드 습�
 VIEW.bwm=()=>{const tk=bwHave('tkt'),sub={raid:`${bwIm('item_vinewood','bwi s')}×2`,stage:`${bwIm('item_vinewood','bwi s')}×1`,post:`${bwIm(BW_IT.lever[1],'bwi s')}${bwAdm()?'∞':K(bwHave('lever'))}`};
  const ln=([k,[ax,ay],[bx,by],c])=>{const dx=bx-ax,dy=by-ay,d=Math.min(Math.abs(dx),Math.abs(dy)),mx=ax+Math.sign(dx)*d,my=ay+Math.sign(dy)*d;return `<path d="M${ax},${ay} L${mx},${my} L${bx},${by}" style="stroke:${c}"/><circle cx="${ax}" cy="${ay}" r="9" style="fill:${c}"/><circle cx="${ax}" cy="${ay}" r="18" class="pu" style="stroke:${c}"/>`;};
  const bt=([k,,[bx,by],c,ic,nm])=>{const off=(k==='raid'&&tk<2)||(k==='stage'&&tk<1);return `<button class="bwmb${off?' off':''}" style="left:${bx/16.8}%;top:${by/9.44}%;--c:${c}" data-a="bwMapGo" data-x="${k}"${off?' disabled':''}><span class="ic">${ic}</span><b>${nm}</b>${sub[k]?`<small>${sub[k]}</small>`:''}</button>`;};
- return `<button class="bwmx" data-a="mtab" data-x="work">☕ 봉다방</button><div class="bwmap"><div class="bwmw"><img src="bw/bw_map.webp" alt=""><svg viewBox="0 0 1680 944" preserveAspectRatio="none">${BW_MAP.map(ln).join('')}</svg>${BW_MAP.map(bt).join('')}</div></div>`;};
+ return `<div class="bwmap"><div class="bwmw"><img src="bw/bw_map.webp" alt=""><svg viewBox="0 0 1680 944" preserveAspectRatio="none">${BW_MAP.map(ln).join('')}</svg>${BW_MAP.map(bt).join('')}</div></div>`;};
 ACT.bwMapGo=k=>{if(k==='raid'||k==='stage'){S.tab='bwf';BWF=null;bwfStart(k);return;}if(k==='team'||k==='arm'){S.tab='bwv';bwVsub=k;return;}if(k==='craft'||k==='post'){S.tab='bws';bwSub=k;return;}};
 VIEW.bw=()=>VIEW.bwm();
 const bwCard=(e,x)=>`<button class="bwc${e.on||(e.pt&&Object.keys(e.pt).length&&0)?' on':''}" style="--ec:${BW_C[e.g]}" data-a="bwOpen" data-x="${e.id}">${bwIm(bwIc(e))}<b>${bwNm(e)}</b><small>${BW_G[e.g]}${e.u?' +'+e.u:''}${e.on?' · 장착':''}</small></button>`;
@@ -5288,7 +5288,7 @@ ACT.bwXS=s=>{const f=bwTm()[bwWho];if(f==null)return 'skip';xPick(bwFI(f),s);ret
 ACT.bwWear=k=>{const t=bwTm(),f=t[bwWho];if(f==null)return 'skip';const sl=BW_SL.find(q=>q[0]===k),o=bwEqOf(f),cur=o[k];const L=bwS().g.filter(e=>sl[2](e)&&(e.w==null||e.w===f)).sort((a,b)=>b.g-a.g||b.u-a.u);MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;};
  modal(`<h2>${sl[1]} 장착</h2><div class="bwgrid">${L.map(e=>`<button class="bwc${e.id===cur?' on':''}" style="--ec:${BW_C[e.g]}" onclick="mGo(${G(()=>{bwWear(f,k,e);save();R();})})">${bwIm(bwIc(e))}<b>${bwNm(e)}</b><small>${BW_G[e.g]}${e.u?' +'+e.u:''}<br>${bwStTxt(e)}</small></button>`).join('')||'<div class="bwe">없음</div>'}</div>`,[cur?['벗기',()=>{bwWear(f,k,null);save();R();}]:null,['닫기',null,'pri']].filter(Boolean));return 'skip';};
 /* R 감싸기: 짭인우드 모드에서 위쪽 탭 숨김 + 1분마다 쇠지렛대 갱신 */
-{const R0=R;R=function(){try{const tp=document.getElementById('top');if(tp)document.documentElement.style.setProperty('--bwT',Math.round(tp.getBoundingClientRect().bottom)+'px');}catch(e){}document.body.classList.toggle('bwm',GROUP[S.tab]==='bw');document.body.classList.toggle('bwfull',S.tab==='bwf'&&!!BWF);const r=R0.apply(this,arguments);try{if(S.tab==='bwf')bwfMount();}catch(e){}return r;};}
+{const R0=R;R=function(){try{const tl=document.getElementById('tleft');if(tl&&!document.getElementById('bwqM')){tl.insertAdjacentHTML('beforeend','<button id="bwqM" class="bwq" data-a="tab" data-x="bwm" title="지도">↩️</button><button id="bwqC" class="bwq" data-a="mtab" data-x="work" title="봉다방">☕</button>');}document.body.classList.toggle('bwmapv',S.tab==='bwm');}catch(e){}try{const tp=document.getElementById('top');if(tp)document.documentElement.style.setProperty('--bwT',Math.round(tp.getBoundingClientRect().bottom)+'px');}catch(e){}document.body.classList.toggle('bwm',GROUP[S.tab]==='bw');document.body.classList.toggle('bwfull',S.tab==='bwf'&&!!BWF);const r=R0.apply(this,arguments);try{if(S.tab==='bwf')bwfMount();}catch(e){}return r;};}
 {const a0=ACT.tab;ACT.tab=function(x,ev){if(x==='bwb'){S.tab='work';tabJump=1;return;}return a0.call(this,x,ev);};}
 setInterval(()=>{try{if(GROUP[S.tab]==='bw'&&!document.hidden&&!document.querySelector('#mBg')?.style.display.includes('flex'))R();}catch(e){}},20000);
 {const st=document.createElement('style');st.textContent=`
@@ -5435,7 +5435,9 @@ body.bwfull{overflow:hidden}body.bwfull #alm{display:none}
 .bwmb{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;font:inherit;color:#fff;white-space:nowrap;padding:8px 14px 8px 10px;background:linear-gradient(180deg,rgba(18,24,30,.94),rgba(8,11,14,.94));border:0;border-left:4px solid var(--c);box-shadow:0 4px 12px rgba(0,0,0,.45),inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent);cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
 .bwmb:hover{background:linear-gradient(180deg,rgba(30,40,48,.96),rgba(12,16,20,.96))}.bwmb .ic{font-size:20px}.bwmb b{font-size:15px;font-weight:900;letter-spacing:.3px}.bwmb small{display:flex;align-items:center;gap:2px;font-size:12px;font-weight:800;color:var(--c)}
 .bwmb.off{opacity:.45;cursor:default}
-body.bwm .bwtabs{display:none}
+body.bwm .bwtabs{display:none}body.bwm #segBar{display:none}
+.bwq{display:none;flex:none;width:52px;height:52px;place-items:center;padding:0;border:0;border-radius:14px;background:#1a1f24;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);font-size:26px;cursor:pointer}body.bwm .bwq{display:grid}body.bwmapv #bwqM{display:none}
+@media(max-width:600px){body.bwm #bossB,body.bwm #rankB{display:none!important}.bwq{width:46px;height:46px;font-size:22px}}
 @media(max-width:600px){.bwmb{padding:5px 9px 5px 7px;gap:4px}.bwmb .ic{font-size:15px}.bwmb b{font-size:12px}.bwmb small{font-size:10px}}
 .bwhost{width:100%;margin:6px 0;border-radius:10px;overflow:hidden;background:#1c1f24;min-height:120px}.bwhost canvas{display:block;margin:0 auto}
 .bwban{display:block;width:100%;border-radius:12px;image-rendering:pixelated;margin-bottom:6px}
