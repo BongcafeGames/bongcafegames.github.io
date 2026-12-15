@@ -871,7 +871,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.75',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.76',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5092,7 +5092,7 @@ function bwUneq(e){const b=bwS();if(e.t==='pis'){for(const p of BW_PT){const id=
 function bwDel(e){bwUneq(e);if(e.w!=null){try{const o=bwEqOf(e.w);for(const q in o)if(o[q]===e.id)delete o[q];}catch(x){}delete e.w;}const b=bwS();b.g=b.g.filter(x=>x!==e);}
 function bwGive(e){const d=bwDis(e);bwDel(e);for(const k in d)bwAdd(k,d[k]);return d;}
 /* ---------- 부촌 우체통 ---------- */
-const BW_X=[['black',50],['tkt',25],['bw',15],['bpT',8],['bpP',2]],BW_XT=BW_X.reduce((a,x)=>a+x[1],0),bwXP=p=>+(p/BW_XT*100).toFixed(1);/* 선이 12/15 수치(합 120 → 비율로) *//* 선이 12/15: 봉다방 장비 뺌, 검은돈 비율↑ */
+/* 선이 12/15: 설계도 넘침 → 설계도 확률 반 */const BW_X=[['black',55],['tkt',25],['bw',15],['bpT',4],['bpP',1]],BW_XT=BW_X.reduce((a,x)=>a+x[1],0),bwXP=p=>+(p/BW_XT*100).toFixed(1);/* 선이 12/15 수치(합 120 → 비율로) *//* 선이 12/15: 봉다방 장비 뺌, 검은돈 비율↑ */
 const BW_WA=[40,30,18,9,3],BW_WH=[80,17,3];/* 우체통 장비 등급 확률(옷·모자 / 치료·지속치료) */
 const bwPisN=()=>bwS().g.filter(e=>e.t==='pis').length;/* 선이 12/15: 초반엔 권총 5자루가 빨리 모이게 — 권총(+권총 설계도) 5개 전까지 권총 설계도 확률 ×6, 제작 100% */
 const bwEarly=()=>bwPisN()+bwHave('bpP')<5;
