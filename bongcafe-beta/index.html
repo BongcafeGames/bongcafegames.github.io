@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.111',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.112',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5106,7 +5106,7 @@ const BW_PT=['dot','barr','las','mag'],BW_PTN={dot:'조준경',barr:'총구',las
 const BW_IT={lever:['쇠지렛대','item_lever'],black:['검은돈','item_black_money'],steel:['철주괴','item_steel_bar'],alu:['알루미늄 주괴','item_Al_bar'],plas:['플라스틱','item_ploy'],tkt:['짭인우드 입장권','item_vinewood'],bpP:['권총 설계도','item_pistol_blueprint'],bpT:['파츠 설계도','item_parts_blueprints']};
 const bwIm=(k,c)=>`<img class="${c||'bwi'}" src="bw/${k}.png" alt="">`;
 function bwS(){let b=S.bw;if(!b||typeof b!=='object')b=S.bw={};if(!b.it||typeof b.it!=='object')b.it={};if(!Array.isArray(b.g))b.g=[];if(!b.id)b.id=0;if(b.lv==null){b.lv=3;b.lt=Date.now();}if(!b.ad)b.ad={};if(!b.v)b.v=1;return b;}
-function bwAcc(){const b=bwS(),now=Date.now(),T=300000;if(!(b.lt>0)||b.lt>now)b.lt=now;if(b.lv>=BW_LEV_MAX){b.lt=now;return;}const n=Math.floor((now-b.lt)/T);if(n<=0)return;const add=Math.min(n,BW_LEV_MAX-b.lv);b.lv+=add;b.lt=b.lv>=BW_LEV_MAX?now:b.lt+n*T;}
+function bwAcc(){const b=bwS(),now=Date.now(),T=180000;if(!(b.lt>0)||b.lt>now)b.lt=now;if(b.lv>=BW_LEV_MAX){b.lt=now;return;}const n=Math.floor((now-b.lt)/T);if(n<=0)return;const add=Math.min(n,BW_LEV_MAX-b.lv);b.lv+=add;b.lt=b.lv>=BW_LEV_MAX?now:b.lt+n*T;}
 const bwAdm=()=>typeof ADMON!=='undefined'&&!!ADMON;
 /* 선이 12/15: 바인우드 입장권도 시간제 — 하루 240장 = 6분에 1장, 최대 240 */
 const BW_TKT_T=360000,BW_TKT_MAX=240;
@@ -5192,7 +5192,7 @@ function bwCrFx(k,ok,col,done){if(typeof FXON!=='undefined'&&!FXON){done();retur
 /* ---------- 화면 ---------- */
 let bwSel=0,bwFilter='pis';
 const bwTop=()=>`<div class="bwtop">${['lever','black','steel','alu','plas','tkt','bpP','bpT'].map(k=>`<span title="${BW_IT[k][0]}">${bwIm(BW_IT[k][1],'bwi s')}<b>${K(bwHave(k))}</b></span>`).join('')}</div>`;
-function bwLevTxt(){bwAcc();const b=bwS();if(b.lv>=BW_LEV_MAX)return `쇠지렛대 ${b.lv}/${BW_LEV_MAX} (가득)`;const left=Math.max(0,300000-(Date.now()-b.lt));return `쇠지렛대 ${b.lv}/${BW_LEV_MAX} · 다음 ${Math.floor(left/60000)}분 ${Math.floor(left/1000)%60}초`;}
+function bwLevTxt(){bwAcc();const b=bwS();if(b.lv>=BW_LEV_MAX)return `쇠지렛대 ${b.lv}/${BW_LEV_MAX} (가득)`;const left=Math.max(0,180000-(Date.now()-b.lt));return `쇠지렛대 ${b.lv}/${BW_LEV_MAX} · 다음 ${Math.floor(left/60000)}분 ${Math.floor(left/1000)%60}초`;}
 GROUP.bw='bw';GROUP.bwm='bw';GROUP.bwf='bw';GROUP.bwv='bw';GROUP.bws='bw';GROUP.bwb='bw';
 SEGS.bw=[['bwm','🗺️ 지도'],['bwb','☕ 봉다방']];
 /* 짭인우드 첫 화면 = 지도(선이 12/15): 파랑=전장(습격·스테이지), 초록=아지트(작전팀·무기고·제작대), 빨강=부촌 우체통. 구역에서 꺾인 선 → 버튼 */
@@ -6125,7 +6125,7 @@ let bwTrWM=-1;
 /* 바인우드 요원: 내보내기·세미나 막음, 직책 이름 */
 {const _f=fireAsk;fireAsk=function(kind,idx){if(kind==='w'&&isBwAg(S.wimg[+idx]))return;return _f.apply(this,arguments);};}
 /* 선이 12/15: 상단바 밑(↩️☕ 옆)에 쇠지렛대 개수/최대 · 다음 쇠지렛대까지 · 입장권 개수 */
-function bwResTxt(){const b=bwS(),adm=false,lv=bwHave('lever'),full=!adm&&lv>=BW_LEV_MAX,left=full||adm?0:Math.max(0,300000-((Date.now()-(b.lt||Date.now()))%300000)),m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
+function bwResTxt(){const b=bwS(),adm=false,lv=bwHave('lever'),full=!adm&&lv>=BW_LEV_MAX,left=full||adm?0:Math.max(0,180000-((Date.now()-(b.lt||Date.now()))%180000)),m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
  return `<span class="it">${bwIm(BW_IT.lever[1],'bwi s')}<b>${adm?'∞':F(lv)}</b><i>/${BW_LEV_MAX}</i></span><span class="it tm">⏱<b>${adm?'—':full?'MAX':m+':'+String(s).padStart(2,'0')}</b></span><span class="it">${bwIm(BW_IT.tkt[1],'bwi s')}<b>${F(bwHave('tkt'))}</b></span><span class="it tm">⏱<b>${bwTkLeft()}</b></span><button class="tkp snd" data-a="bwAud" title="소리">${AUD.on?'🔊':'🔇'}</button>`;}
 function bwTkLeft(){const b=bwS();if(bwHave('tkt')>=BW_TKT_MAX)return 'MAX';const l=Math.max(0,BW_TKT_T-(Date.now()-(b.tt||Date.now()))),s=Math.floor(l/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function bwResUp(){try{const q=document.getElementById('bwqs');if(!q)return;let e=document.getElementById('bwrs');if(!e){e=document.createElement('div');e.id='bwrs';q.appendChild(e);}if(document.body.classList.contains('bwm'))e.innerHTML=bwResTxt();}catch(e){}}
