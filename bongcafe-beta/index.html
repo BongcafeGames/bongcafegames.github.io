@@ -812,7 +812,7 @@ body.nofx #gx::before,body.nofx .gxpart{animation:none;display:none}
 </div>
 <div id="fever" data-a="tab" data-x="sell"></div><div id="evBar" data-a="tab" data-x="sell"></div>
 <div id="tabs">
- <button data-a="mtab" data-x="work">카페</button><button data-a="mtab" data-x="staff">직원</button><button data-a="mtab" data-x="co">회사</button><button data-a="mtab" data-x="shop">상점</button>
+ <button data-a="mtab" data-x="work">카페</button><button data-a="mtab" data-x="staff">직원</button><button data-a="mtab" data-x="co">회사</button><button data-a="mtab" data-x="shop">상점</button><button data-a="mtab" data-x="bw">⚔️ 짭인우드</button>
 </div>
 <div id="view"></div>
 <div id="evFx"></div><div id="embers"></div><div id="fv"></div>
@@ -868,7 +868,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.1.8.2',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.0',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5027,6 +5027,129 @@ function fdMark(){try{const on=fdLack();document.querySelectorAll('#tabs [data-x
 #mdt .mdSl1{display:flex;align-items:center;gap:5px;margin:6px 0 2px;min-width:0}#mdt .mdSl1 .sub{white-space:nowrap;font-size:11px}#mdt .mdSl1 input[type=range]{flex:1;min-width:0;width:auto;accent-color:#3FD99A;border:0;padding:0;background:none}#mdt .mdSl1 input[type=number]{width:46px;flex:none;padding:3px 4px}#mdt .mdWarn{background:#4a1820;color:#ffd0d6;border:1px solid #ff4d6d;border-radius:6px;padding:4px 6px;margin:4px 0;font-size:12px}#mdt .mdH{margin:8px 0 4px;font-weight:800;color:#ffb3c0}
 .fdl{position:relative}.fdl::before{content:'직원 공금 부족';position:absolute;top:-2px;left:4px;z-index:6;font-size:9px;font-weight:900;line-height:1;padding:2px 4px;border-radius:5px;background:#ff4d6d;color:#fff;box-shadow:0 0 0 2px #111;pointer-events:none}
 .shcol.gmc.fdl::before{top:4px;left:auto;right:6px}`;document.head.appendChild(st);}
+
+/* ===== 1.2.0 짭인우드(바인우드) 무기·장비 시스템 1차 (선이 2026-12-15) =====
+   5번째 탭 '⚔️ 짭인우드' → 상단바 빼고 전장/창고/상점/봉다방 4칸 UI.
+   데이터는 S.bw 한 칸에만 담음(없으면 처음 열 때 만듦 → 옛 세이브 안전). 그림은 bw/*.png. */
+const BW_G=['D','C','B','A','S','S+'],BW_C=['#9aa3ad','#6fcf7a','#5aa9ff','#c06bff','#ff9a3d','#ff4d6d'],BW_GM=[1,1.5,2.2,3.2,4.5,6];
+const BW_LEV_MIN=5,BW_LEV_MAX=144;
+/* 종류: n 등급별 이름, ic 등급별 그림, gs 가능한 등급 번호 */
+const BW_T={
+ pis:{nm:'권총',e:'🔫',gs:[0,1,2,3,4,5],n:['낡은 SNS 피스톨','중고 SNS 피스톨','SNS 피스톨','SNS 피스톨 MK.II','피스톨','헤비 피스톨'],ic:['eq_pis_D','eq_pis_C','eq_pis_B','eq_pis_A','eq_pis_S','eq_pis_Splus']},
+ dot:{nm:'조준경',e:'🔭',gs:[0,1,2,3],n:['중고 가늠좌','녹슨 레이저 도트','낡은 레이저 도트','레이저 도트'],ic:['parts_dot_D','parts_dot_C','parts_dot_B','parts_dot_A']},
+ barr:{nm:'총구',e:'🔇',gs:[0,1,2,3],n:['녹슨 소음기','낡은 소음기','소음기','최상급 소음기'],ic:['parts_barr_D','parts_barr_C','parts_barr_B','parts_barr_A']},
+ las:{nm:'하부레일',e:'🔦',gs:[0,1,2,3],n:['녹슨 레이저 지시기','낡은 레이저 지시기','레이저 지시기','최상급 레이저 지시기'],ic:['parts_las_D','parts_las_C','parts_las_B','parts_las_A']},
+ mq:{nm:'탄창',e:'🔋',gs:[3],n:[,,,'퀵 드로우 탄창'],ic:[,,,'parts_maga_quick']},
+ me:{nm:'탄창',e:'🔋',gs:[3],n:[,,,'확장 탄창'],ic:[,,,'parts_maga_expan']},
+ bv:{nm:'옷',e:'🦺',gs:[0,1,2,3,4],n:['???','구식 방탄복','민간 방탄복','고급 방탄복','군용 방탄복'],ic:['eq_bv_D','eq_bv_C','eq_bv_B','eq_bv_A','eq_bv_S']},
+ he:{nm:'모자',e:'🪖',gs:[0,1,2,3,4],n:['갱 전투용 천 모자','오토바이 헬멧','구식 헬멧','방탄 헬멧','텍티컬 헬멧'],ic:['eq_he_D','eq_he_C','eq_he_B','eq_he_A','eq_he_S']},
+ ah:{nm:'치료',e:'🩹',gs:[3,4,5],n:[,,,'붕대','구급상자','심박제세동기'],ic:[,,,'eq_as_B','eq_as_A','eq_as_S']},
+ ar:{nm:'지속치료',e:'💉',gs:[3,4,5],n:[,,,'담배','진통제','모르핀'],ic:[,,,'eq_ass_B','eq_ass_A','eq_ass_S']}
+};
+const BW_PT=['dot','barr','las','mag'],BW_PTN={dot:'조준경',barr:'총구',las:'하부레일',mag:'탄창'};
+const BW_IT={lever:['쇠지렛대','item_lever'],black:['검은돈','item_black_money'],steel:['철주괴','item_steel_bar'],alu:['알루미늄 주괴','item_Al_bar'],plas:['플라스틱','item_ploy'],tkt:['짭인우드 입장권','item_vinewood'],bpP:['권총 설계도','item_pistol_blueprint'],bpT:['파츠 설계도','item_parts_blueprints']};
+const bwIm=(k,c)=>`<img class="${c||'bwi'}" src="bw/${k}.png" alt="">`;
+function bwS(){let b=S.bw;if(!b||typeof b!=='object')b=S.bw={};if(!b.it||typeof b.it!=='object')b.it={};if(!Array.isArray(b.g))b.g=[];if(!b.id)b.id=0;if(b.lv==null){b.lv=3;b.lt=Date.now();}if(!b.ad)b.ad={};if(!b.v)b.v=1;return b;}
+function bwAcc(){const b=bwS(),now=Date.now(),T=300000;if(!(b.lt>0)||b.lt>now)b.lt=now;if(b.lv>=BW_LEV_MAX){b.lt=now;return;}const n=Math.floor((now-b.lt)/T);if(n<=0)return;const add=Math.min(n,BW_LEV_MAX-b.lv);b.lv+=add;b.lt=b.lv>=BW_LEV_MAX?now:b.lt+n*T;}
+const bwHave=k=>k==='lever'?(bwAcc(),bwS().lv):bwS().it[k]|0;
+function bwAdd(k,n){if(k==='lever'){bwAcc();bwS().lv=Math.max(0,bwS().lv+n);return;}const it=bwS().it;it[k]=Math.max(0,(it[k]|0)+n);}
+const bwInc=()=>Math.max(+S.rkRA||0,5000);
+function bwNew(t,g){const b=bwS();b.id++;const e={id:b.id,t,g,u:0};b.g.push(e);return e;}
+const bwById=id=>bwS().g.find(e=>e.id===id);
+const bwNm=e=>BW_T[e.t].n[e.g],bwIc=e=>BW_T[e.t].ic[e.g];
+/* 능력치 [라벨, 값] — 전투 연동은 2차 */
+function bwStat(e){const u=e.u|0,k=1+.1*u,g=e.g,r=(a,x)=>Math.round(x*100)/100,d1=x=>Math.round(x*10)/10;switch(e.t){
+ case 'pis':return [['공격력',Math.round([10,16,25,38,56,84][g]*k)],['치명타 피해',`+${Math.round(([.10,.12,.15,.18,.22,.28][g]+.02*u)*100)}%`]];
+ case 'dot':return [['명중',`+${d1([3,5,8,12][g]+u*.5)}%`],['치명타 피해',`+${Math.round(([.05,.08,.12,.16][g]+.01*u)*100)}%`]];
+ case 'barr':return [['명중',`+${d1([2,4,6,9][g]+u*.4)}%`],['공격력',`+${Math.round([2,4,7,11][g]*k)}`]];
+ case 'las':return [['명중',`+${d1([2,3,5,8][g]+u*.3)}%`],['치명타율',`+${d1([1,2,3,5][g]+u*.3)}%`]];
+ case 'mq':return [['장전 속도',`+${20+u*2}%`]];
+ case 'me':return [['탄창',`+${2+Math.floor(u/3)}발`]];
+ case 'bv':return [['체력',`+${Math.round([30,60,100,160,250][g]*k)}`],['방어력',`+${Math.round([2,4,7,11,16][g]*k)}`]];
+ case 'he':return [['방어력',`+${Math.round([1,3,5,8,12][g]*k)}`],['회피율',`+${r(0,[.5,1,1.5,2,3][g]*k)}%`]];
+ case 'ah':return [['10초마다 회복',`${r(0,[0,0,0,3,6,10][g]*k)}%`],['범위','주변 2칸']];
+ case 'ar':return [['지속 회복',`초당 ${r(0,[0,0,0,.4,.8,1.4][g]*k)}%`],['범위','주변 2칸']];}return [];}
+const bwStTxt=e=>bwStat(e).map(([a,b])=>`${a} ${b}`).join(' · ');
+/* 강화(+0→+10, 확률 없음) */
+const bwUpC=e=>{const n=e.u+1,gm=BW_GM[e.g];return {black:Math.ceil(20*n*gm),steel:Math.ceil(8*n*gm),alu:Math.ceil(4*n*gm),plas:Math.ceil(3*n*gm),money:Math.round(bwInc()*5*n*gm)};};
+const bwDis=e=>{const gm=BW_GM[e.g],r=1+(e.u|0)*.5;return {steel:Math.round(3*gm*r),alu:Math.round(2*gm*r),plas:Math.round(1*gm*r)};};
+const bwCostTxt=c=>[['black','검은돈'],['steel','철주괴'],['alu','알루미늄'],['plas','플라스틱']].filter(([k])=>c[k]).map(([k])=>`${bwIm(BW_IT[k][1],'bwi s')}${c[k]}`).join(' ')+(c.money?` 💰${F(c.money)}`:'');
+const bwCan=c=>['black','steel','alu','plas'].every(k=>!c[k]||bwHave(k)>=c[k]);
+function bwSpend(c){if(!bwCan(c))return false;if(c.money&&S.money<c.money){toast('돈이 '+F(c.money-S.money)+' 모자랍니다');return false;}if(c.money)S.money-=c.money;for(const k of ['black','steel','alu','plas'])if(c[k])bwAdd(k,-c[k]);return true;}
+function bwUneq(e){const b=bwS();if(e.t==='pis'){for(const p of BW_PT){const id=e.pt&&e.pt[p];const q=id&&bwById(id);if(q)delete q.on;}delete e.pt;}else if(e.on){const p=bwById(e.on);if(p&&p.pt)for(const k of BW_PT)if(p.pt[k]===e.id)delete p.pt[k];delete e.on;}}
+function bwDel(e){bwUneq(e);const b=bwS();b.g=b.g.filter(x=>x!==e);}
+function bwGive(e){const d=bwDis(e);bwDel(e);for(const k in d)bwAdd(k,d[k]);return d;}
+/* ---------- 부촌 우체통 ---------- */
+const BW_X=[['black',30],['tkt',25],['eq',15],['bw',12],['bpT',10],['bpP',8]];
+function bwRoll(auto,out){const r=Math.random()*100;let a=0,pick='black';for(const [k,p] of BW_X){a+=p;if(r<a){pick=k;break;}}
+ if(pick==='black'){const n=(1+Math.floor(Math.random()*5))*Math.max(1,S.co||1);bwAdd('black',n);out.push({k:'black',n});}
+ else if(pick==='tkt'){bwAdd('tkt',1);out.push({k:'tkt',n:1});}
+ else if(pick==='bpT'||pick==='bpP'){bwAdd(pick,1);out.push({k:pick,n:1});}
+ else if(pick==='eq'){const gp=EQG_P,tt=gp.reduce((x,y)=>x+y,0);let q=Math.random()*tt,g=0;for(;g<gp.length-1;g++){q-=gp[g];if(q<0)break;}const e=eqNew(g);out.push({eq:e});}
+ else{const t=['bv','he','ah','ar'][Math.floor(Math.random()*4)],gs=(t==='ah'||t==='ar')?[3]:[0,1,2,3],w=t==='ah'||t==='ar'?[1]:[40,30,20,10];let q=Math.random()*w.reduce((x,y)=>x+y,0),i=0;for(;i<w.length-1;i++){q-=w[i];if(q<0)break;}const g=gs[i];const e=bwNew(t,g);if(auto[g]){const d=bwGive(e);out.push({dis:e,d});}else out.push({g:e});}}
+function bwPull(n){const b=bwS();if(bwHave('lever')<n){toast('쇠지렛대가 모자라요');return;}bwAdd('lever',-n);const out=[];for(let i=0;i<n;i++)bwRoll(b.ad,out);save();bwShow(out,n);}
+function bwShow(out,n){const sum={},cards=[];let dis=0;const d={steel:0,alu:0,plas:0};for(const o of out){if(o.k){sum[o.k]=(sum[o.k]||0)+o.n;}else if(o.eq){cards.push(`<div class="bwc" style="--ec:${EQ_C[o.eq.g]}"><small>기존 장비</small>${eqIc(o.eq)}<b>${EQ_G[o.eq.g]}</b></div>`);}else if(o.g){cards.push(`<div class="bwc" style="--ec:${BW_C[o.g.g]}">${bwIm(bwIc(o.g))}<b>${bwNm(o.g)}</b><small>${BW_G[o.g.g]}</small></div>`);}else if(o.dis){dis++;for(const k in o.d)d[k]+=o.d[k];}}
+ const row=Object.keys(sum).map(k=>`<span class="bwr">${bwIm(BW_IT[k][1],'bwi s')}${BW_IT[k][0]} ×${sum[k]}</span>`).join('');
+ const dr=dis?`<div class="bwr">🔨 자동 분해 ${dis}개 → ${[['steel','철주괴'],['alu','알루미늄'],['plas','플라스틱']].filter(([k])=>d[k]).map(([k,nm])=>nm+' +'+d[k]).join(' · ')}</div>`:'';
+ modal(`<h2>📮 부촌 우체통 ×${n}</h2><div class="bwcs">${cards.join('')}</div><div class="bwrs">${row}${dr}</div>`,[['확인',()=>{R();},'pri']]);}
+function bwAdOpen(){const a=bwS().ad;MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;};modal(`<h2>⚙️ 자동 분해</h2><div class="disg">${BW_G.map((g,k)=>`<button class="disc${a[k]?' on':''}" style="--ec:${BW_C[k]}" onclick="mGo(${G(()=>{a[k]=!a[k];save();bwAdOpen();})})"><b>${g}</b><small>${a[k]?'자동 분해':'—'}</small></button>`).join('')}</div>`,[['닫기',()=>{save();R();},'pri']]);}
+/* ---------- 제작 ---------- */
+const BW_CR={pis:{bp:'bpP',black:300,steel:50,alu:30,plas:20,m:60},pt:{bp:'bpT',black:150,steel:30,alu:20,plas:10,m:30}};
+const BW_YS=.7,BW_PG=[35,28,20,12,4,1],BW_PTG=[40,30,20,10];
+const bwCr=k=>{const c=BW_CR[k];return {black:c.black,steel:c.steel,alu:c.alu,plas:c.plas,money:Math.round(bwInc()*c.m)};};
+function bwCraft(k){const c=BW_CR[k],cost=bwCr(k);if(bwHave(c.bp)<1){toast('설계도가 없어요');return;}if(!bwCan(cost)){toast('재료가 모자라요');return;}if(!bwSpend(cost))return;if(Math.random()>=BW_YS){save();modal(`<h2>🔧 제작 실패</h2><div style="text-align:center;padding:10px 0">재료는 사라졌지만 설계도는 돌려받았어요</div>`,[['확인',()=>R(),'pri']]);return;}bwAdd(c.bp,-1);let e;if(k==='pis'){const w=BW_PG;let q=Math.random()*100,g=0;for(;g<5;g++){q-=w[g];if(q<0)break;}e=bwNew('pis',g);}else{const t=['dot','barr','las','mag'][Math.floor(Math.random()*4)];if(t==='mag')e=bwNew(Math.random()<.5?'mq':'me',3);else{let q=Math.random()*100,g=0;for(;g<3;g++){q-=BW_PTG[g];if(q<0)break;}e=bwNew(t,g);}}
+ save();modal(`<h2>🔧 제작 성공!</h2><div class="bwcs"><div class="bwc" style="--ec:${BW_C[e.g]}">${bwIm(bwIc(e))}<b>${bwNm(e)}</b><small>${BW_G[e.g]}</small></div></div>`,[['확인',()=>R(),'pri']]);}
+/* ---------- 화면 ---------- */
+let bwSel=0,bwFilter='pis';
+const bwTop=()=>`<div class="bwtop">${['lever','black','steel','alu','plas','tkt','bpP','bpT'].map(k=>`<span title="${BW_IT[k][0]}">${bwIm(BW_IT[k][1],'bwi s')}<b>${K(bwHave(k))}</b></span>`).join('')}</div>`;
+function bwLevTxt(){bwAcc();const b=bwS();if(b.lv>=BW_LEV_MAX)return `쇠지렛대 ${b.lv}/${BW_LEV_MAX} (가득)`;const left=Math.max(0,300000-(Date.now()-b.lt));return `쇠지렛대 ${b.lv}/${BW_LEV_MAX} · 다음 ${Math.floor(left/60000)}분 ${Math.floor(left/1000)%60}초`;}
+GROUP.bw='bw';GROUP.bwf='bw';GROUP.bwv='bw';GROUP.bws='bw';GROUP.bwb='bw';
+SEGS.bw=[['bwf','⚔️ 전장'],['bwv','🎒 창고'],['bws','📮 상점'],['bwb','☕ 봉다방']];
+VIEW.bw=()=>VIEW.bwf();
+VIEW.bwf=()=>`${bwTop()}<div class="bwp"><div class="bwh">⚔️ 전장</div><div style="opacity:.8">입장권 ${bwHave('tkt')}장</div><div style="margin-top:10px"><button class="btn" data-a="bwOld">🧪 체험판 전투(임시)</button></div></div>`;
+const bwCard=(e,x)=>`<button class="bwc${e.on||(e.pt&&Object.keys(e.pt).length&&0)?' on':''}" style="--ec:${BW_C[e.g]}" data-a="bwOpen" data-x="${e.id}">${bwIm(bwIc(e))}<b>${bwNm(e)}</b><small>${BW_G[e.g]}${e.u?' +'+e.u:''}${e.on?' · 장착':''}</small></button>`;
+const BW_TABS=[['pis','권총'],['dot','조준경'],['barr','총구'],['las','하부레일'],['mag','탄창'],['bv','옷'],['he','모자'],['ah','치료'],['ar','지속치료']];
+const bwOfTab=k=>bwS().g.filter(e=>k==='mag'?(e.t==='mq'||e.t==='me'):e.t===k).sort((a,b)=>b.g-a.g||b.u-a.u||a.id-b.id);
+VIEW.bwv=()=>{const L=bwOfTab(bwFilter),b=bwS();const gun=bwById(b.sel)&&bwById(b.sel).t==='pis'?bwById(b.sel):null;
+ const hub=gun?`<div class="bwhub"><div class="bwg">${bwIm(bwIc(gun),'bwi l')}<b style="color:${BW_C[gun.g]}">${bwNm(gun)}${gun.u?' +'+gun.u:''}</b></div>${BW_PT.map((p,i)=>{const id=gun.pt&&gun.pt[p],q=id&&bwById(id);return `<button class="bwsl s${i}" data-a="bwSlot" data-x="${p}">${q?bwIm(bwIc(q),'bwi m')+`<small style="color:${BW_C[q.g]}">${BW_G[q.g]}${q.u?'+'+q.u:''}</small>`:`<span>${BW_PTN[p]}</span>`}</button>`;}).join('')}</div>`:'';
+ return `${bwTop()}${hub}<div class="bwtabs">${BW_TABS.map(([k,n])=>`<button class="${bwFilter===k?'on':''}" data-a="bwFt" data-x="${k}">${n}</button>`).join('')}</div><div class="bwgrid">${L.map(e=>bwCard(e)).join('')||'<div class="bwe">없음</div>'}</div>`;};
+VIEW.bws=()=>{const b=bwS(),a=Object.keys(b.ad).filter(k=>b.ad[k]).map(k=>BW_G[k]);
+ const cr=k=>{const c=BW_CR[k],cost=bwCr(k);return `<button class="btn${bwHave(c.bp)>0&&bwCan(cost)?' pri':''}" data-a="bwCraft" data-x="${k}">${k==='pis'?'🔫 권총':'🧩 파츠'} 제작<br><small>${bwIm(BW_IT[c.bp][1],'bwi s')}1 ${bwCostTxt(cost)}</small></button>`;};
+ return `${bwTop()}<div class="bwp"><div class="bwh">📮 부촌 우체통</div><div class="bwlv">${bwLevTxt()}</div><div class="bwbt"><button class="btn pri" data-a="bwPull" data-x="1">1회 <small>${bwIm('item_lever','bwi s')}1</small></button><button class="btn pri" data-a="bwPull" data-x="10">10회 <small>${bwIm('item_lever','bwi s')}10</small></button><button class="btn pri" data-a="bwPull" data-x="100">100회 <small>${bwIm('item_lever','bwi s')}100</small></button><button class="btn${a.length?' pri':''}" data-a="bwAd">⚙️ 자동분해${a.length?' <small>'+a.join('·')+'</small>':''}</button></div></div>
+ <div class="bwp"><div class="bwh">🔧 제작대</div><div class="bwbt">${cr('pis')}${cr('pt')}</div><div class="bwlv">성공 ${Math.round(BW_YS*100)}% · 실패하면 재료만 사라지고 설계도는 돌려받아요</div></div>`;};
+VIEW.bwb=()=>VIEW.work();
+const bwStrip=()=>{};
+/* ---------- 동작 ---------- */
+ACT.bwOld=()=>{S.tab='bt';tabJump=1;};
+ACT.bwFt=x=>{bwFilter=x;};
+ACT.bwPull=x=>{bwPull(+x);return 'skip';};
+ACT.bwAd=()=>{bwAdOpen();return 'skip';};
+ACT.bwCraft=x=>{bwCraft(x);return 'skip';};
+ACT.bwSlot=p=>{const b=bwS(),gun=bwById(b.sel);if(!gun)return 'skip';const L=bwS().g.filter(e=>e.t!=='pis'&&(p==='mag'?(e.t==='mq'||e.t==='me'):e.t===p)&&(!e.on||e.on===gun.id)).sort((a,c)=>c.g-a.g||c.u-a.u);MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;};const cur=gun.pt&&gun.pt[p];
+ modal(`<h2>${BW_PTN[p]} 장착</h2><div class="bwgrid">${L.map(e=>`<button class="bwc${e.id===cur?' on':''}" style="--ec:${BW_C[e.g]}" onclick="mGo(${G(()=>{bwEq(gun,p,e);save();R();})})">${bwIm(bwIc(e))}<b>${bwNm(e)}</b><small>${BW_G[e.g]}${e.u?' +'+e.u:''}<br>${bwStTxt(e)}</small></button>`).join('')||'<div class="bwe">없음</div>'}</div>`,[cur?['떼기',()=>{const q=bwById(cur);if(q)delete q.on;delete gun.pt[p];save();R();}]:null,['닫기',null,'pri']].filter(Boolean));return 'skip';};
+function bwEq(gun,p,e){if(!gun.pt)gun.pt={};const old=gun.pt[p]&&bwById(gun.pt[p]);if(old)delete old.on;gun.pt[p]=e.id;e.on=gun.id;}
+ACT.bwOpen=x=>{const e=bwById(+x);if(!e)return 'skip';const b=bwS();if(e.t==='pis')b.sel=e.id;bwDetail(e);return e.t==='pis'?undefined:'skip';};
+function bwDetail(e){const maxed=e.u>=10,c=bwUpC(e),d=bwDis(e);MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;};
+ modal(`<h2 style="color:${BW_C[e.g]}">${bwNm(e)} <small>${BW_G[e.g]}${e.u?' +'+e.u:''}</small></h2><div style="text-align:center">${bwIm(bwIc(e),'bwi l')}</div><div class="bwst">${bwStat(e).map(([a,v])=>`<div><span>${a}</span><b>${v}</b></div>`).join('')}</div>${maxed?'<div class="bwlv">최대 강화(+10)</div>':`<div class="bwlv">+${e.u+1} 강화: ${bwCostTxt(c)}</div>`}`,
+ [maxed?null:['⬆️ 강화',()=>{if(!bwSpend(c)){return;}e.u++;save();R();bwDetail(e);}, 'pri'],['🔨 분해 ('+[['steel','철'],['alu','알'],['plas','플']].map(([k,n])=>n+d[k]).join(' ')+')',()=>{bwGive(e);save();R();}],['닫기',null]].filter(Boolean));}
+/* R 감싸기: 짭인우드 모드에서 위쪽 탭 숨김 + 1분마다 쇠지렛대 갱신 */
+{const R0=R;R=function(){document.body.classList.toggle('bwm',GROUP[S.tab]==='bw');return R0.apply(this,arguments);};}
+{const a0=ACT.tab;ACT.tab=function(x,ev){if(x==='bwb'){S.tab='work';tabJump=1;return;}return a0.call(this,x,ev);};}
+setInterval(()=>{try{if(GROUP[S.tab]==='bw'&&!document.hidden&&!document.querySelector('#mBg')?.style.display.includes('flex'))R();}catch(e){}},20000);
+{const st=document.createElement('style');st.textContent=`
+body.bwm #tabs{display:none}
+.bwtop{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;background:var(--tile);border:1px solid var(--tileB);border-radius:10px;padding:7px 8px;margin-bottom:10px;font-size:13px}.bwtop span{display:flex;align-items:center;gap:3px}
+.bwi{width:48px;height:48px;object-fit:contain;image-rendering:auto}.bwi.s{width:20px;height:20px}.bwi.m{width:42px;height:42px}.bwi.l{width:96px;height:96px}
+.bwp{background:var(--tile);border:1px solid var(--tileB);border-radius:10px;padding:10px;margin-bottom:10px;text-align:center}.bwh{font-weight:800;font-size:15px;margin-bottom:6px}.bwlv{font-size:12.5px;opacity:.8;margin:4px 0}
+.bwbt{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}.bwbt .btn{flex:1 1 90px}
+.bwtabs{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.bwtabs button{flex:1 1 60px;border:0;padding:7px 2px;font-weight:700;font-size:12.5px;color:var(--dim);background:var(--tile);box-shadow:inset 0 0 0 1px var(--tileB)}.bwtabs button.on{color:var(--acc);background:var(--accT);box-shadow:inset 0 0 0 1px var(--acc)}
+.bwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.bwc{border:1.5px solid var(--ec,#888);border-radius:8px;background:var(--tile);color:inherit;padding:6px 3px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;text-align:center}.bwc.on{background:var(--accT)}.bwc b{font-size:12px}.bwc small{opacity:.8;font-size:11px}
+.bwcs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.bwcs .bwc{width:104px}.bwrs{margin-top:8px;text-align:center}.bwr{display:inline-flex;align-items:center;gap:3px;margin:3px 6px;font-size:13px}
+.bwe{grid-column:1/-1;text-align:center;opacity:.6;padding:14px}
+.bwhub{position:relative;height:250px;margin:4px 0 8px;background:var(--tile);border:1px solid var(--tileB);border-radius:10px}.bwg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
+.bwsl{position:absolute;width:84px;height:84px;border:1.5px dashed var(--tileB);border-radius:10px;background:transparent;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px}
+.bwsl.s0{left:50%;top:6px;transform:translateX(-50%)}.bwsl.s1{right:8px;top:50%;transform:translateY(-50%)}.bwsl.s2{left:50%;bottom:6px;transform:translateX(-50%)}.bwsl.s3{left:8px;top:50%;transform:translateY(-50%)}
+.bwst{margin:8px 0}.bwst div{display:flex;justify-content:space-between;padding:3px 10px;border-bottom:1px solid var(--tileB)}`;document.head.appendChild(st);}
 
 /* ===== 시작 ===== */
 $('ver').textContent=APPV;
