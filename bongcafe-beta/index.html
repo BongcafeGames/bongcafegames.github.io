@@ -868,7 +868,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.23',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.24',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5403,7 +5403,7 @@ body.bwfull{overflow:hidden}body.bwfull #alm{display:none}
 .bwfc .hd{display:flex;justify-content:space-between;align-items:center;padding:3px 5px;background:#0a0e11;font-size:11px;font-weight:900}
 .bwfc .wt{display:flex;align-items:center;gap:2px;color:#0b0d10;background:#8fd3ff;padding:0 6px 0 3px;clip-path:polygon(0 0,100% 0,calc(100% - 5px) 100%,0 100%);letter-spacing:1px}.bwfc .wt img{width:18px;height:14px;object-fit:contain}
 .bwfc .gr{color:var(--gc)}
-.bwfc .art{position:relative;display:block;width:100%;aspect-ratio:3/4.4;border:0;padding:0;cursor:pointer;background:#111 center top/cover no-repeat;box-shadow:inset 0 -40px 30px -10px #0d1115}
+.bwfc .art{position:relative;display:block;width:100%;aspect-ratio:3/5.2;border:0;padding:0;cursor:pointer;background:#111 center 22px/100% auto no-repeat;box-shadow:inset 0 -40px 30px -10px #0d1115}
 .bwfc .tg{position:absolute;left:0;top:4px;font-style:normal;font-size:9px;font-weight:900;letter-spacing:1.5px;color:#fff;background:rgba(0,0,0,.65);padding:1px 6px 1px 4px}.bwfc.ld .tg{background:#ffd45a;color:#0b0d10}
 .bwfc .lv{position:absolute;right:5px;bottom:2px;font-size:22px;font-weight:900;font-style:italic;color:#fff;text-shadow:0 0 4px #000,0 2px 0 #000;line-height:1}.bwfc .lv small{font-size:10px;color:#ffd45a;margin-right:1px}
 .bwfc .nf{padding:4px 6px 5px}.bwfc .nf b{display:block;text-align:center;font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
