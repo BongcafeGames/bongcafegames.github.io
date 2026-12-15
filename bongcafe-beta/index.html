@@ -868,7 +868,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.48',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.49',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5581,8 +5581,8 @@ function bwfStep(dt){const B=BWF;if(!B||B.over)return;if(B.prep){if(B.clang>0)B.
    if(!u.gun){u.cd=Math.max(0,u.cd-dt);continue;}/* 권총 없으면 총 못 쏨, 근접만 (선이 12/15) */
    if(u.rl>0){u.rl-=dt;if(u.rl<=0){u.ammo=p.mag;u.an='idle';u.at=0;}continue;}
    u.cd-=dt;if(u.cd>0)continue;let best=null,bd=1e9;for(const e of E){if(e.x>860)continue;const d=bwfPD(u,e);if(d<bd){bd=d;best=e;}}if(!best||bd>3.5){u.cd=.1;continue;}
-   if(u.ammo<=0){u.rl=1.6/p.rl;u.an='reload';u.at=0;continue;}
-   u.ammo--;u.cd=1;u.an='shoot';u.at=0;const hit=Math.random()<Math.max(.3,Math.min(.98,p.acc-best.ev));B.fx.push({k:'tr',x:u.x+30,y:u.y-95,x2:best.x,y2:best.y-80,t:0});B.fx.push({k:'mz',x:u.x+40,y:u.y-95,t:0});
+   if(u.ammo<=0){u.rl=1.6/p.rl;u.an='reload';u.at=0;bwSfx('rl');continue;}
+   u.ammo--;u.cd=1;u.an='shoot';u.at=0;const hit=Math.random()<Math.max(.3,Math.min(.98,p.acc-best.ev));B.fx.push({k:'tr',x:u.x+30,y:u.y-95,x2:best.x,y2:best.y-80,t:0});B.fx.push({k:'mz',x:u.x+40,y:u.y-95,t:0});bwSfx('shot');
    if(hit){const cr=Math.random()<p.cr,dm=p.atk*(cr?p.cd:1)*(.9+Math.random()*.2);bwfHit(u,best,dm,cr);}else B.fx.push({k:'miss',x:best.x,y:best.y-110,t:0});}
   else{u.cd-=dt;let best=null,bd=1e9;for(const a of A){const d=bwfPD(u,a);if(d<bd){bd=d;best=a;}}if(!best)continue;
    const tx=best.x+62,ty=best.y,dx=tx-u.x,dy=ty-u.y,dd=Math.hypot(dx,dy);
@@ -5750,6 +5750,95 @@ function bwRwBox(o){const c=(ic,nm,v)=>`<div class="ncrc">${ic}<b>${v}</b><small
  return `<div class="ncrwh"><span>CLEAR REWARD</span></div><div class="ncrcs">${c('<span class="ncrm">💰</span>','돈',F(o.money))}${['black','steel','alu','plas'].map(k=>c(bwIm(BW_IT[k][1],'bwi m'),BW_IT[k][0],'×'+F(o[k]))).join('')}${o.bpT!=null?c(bwIm(BW_IT.bpT[1],'bwi m'),BW_IT.bpT[0],pc(o.bpT))+c(bwIm(BW_IT.bpP[1],'bwi m'),BW_IT.bpP[0],pc(o.bpP)):''}</div>`;}
 let bwRdS='';function bwRdScroll(){const key=bwRS+'';if(key===bwRdS)return;setTimeout(()=>{const r=document.getElementById('ncRoad'),o=r&&r.querySelector('.nchx.on');if(!r||!o)return;const n=o.closest('.ncnd')||o;r.scrollLeft=Math.max(0,n.offsetLeft-r.clientWidth/2+n.offsetWidth/2);bwRdS=key;},30);}
 {const _t=ACT.tab;if(_t)ACT.tab=function(x){if(x==='bwr')bwRdS='';return _t.apply(this,arguments);};const _g=ACT.bwMapGo;if(_g)ACT.bwMapGo=function(x){bwRdS='';return _g.apply(this,arguments);};}
+
+/* ===== 선이 12/15: 짭인우드 첫 접속 스토리(노엘·루디·사일라) → 무기 상자 연출 → 우편함 받기 → 열면 D급 권총 5 ===== */
+STORY.BW=[["title","짭인우드\n실버벨 패밀리의 의뢰"],["bg","black",""],
+ ["n","크리스마스를 앞둔 밤. 카페 문을 닫으려던 참이었다."],["bg","bwalley","dim"],
+ ["s","루디","…여기 맞죠? 봉다방. 두목, 차 대 놨어요.",["루디"]],
+ ["s","노엘","사장님, 오랜만이야. 우리 꾸러미는 잘 받았지?",["노엘","루디"]],
+ ["s","사일라","두목, 인사는 짧게요. 시간이 없습니다.",["노엘","루디","사일라"]],
+ ["s","노엘","그래, 본론. 언덕 위 부촌… 다들 '짭인우드'라고 부르는 동네 알지?",["노엘","루디","사일라"]],
+ ["s","사일라","거길 요즘 마피아 놈들이 통째로 먹었습니다. 동네 우체통까지 털어 가면서요.",["노엘","루디","사일라"]],
+ ["s","루디","검은돈이 전부 그쪽으로 빨려 들어가요. 썰매 기름값도 안 나온다니까요.",["노엘","루디","사일라"]],
+ ["s","노엘","그래서 말인데, 사장님네 직원들 좀 빌려줘. 손 빠르고 겁 없는 애들로 다섯.",["노엘","루디","사일라"]],
+ ["n","…카페 직원을요?"],
+ ["s","노엘","커피 내리는 손이면 방아쇠도 당겨. 작전팀 하나 꾸려 보자고.",["노엘","루디","사일라"]],
+ ["s","사일라","쇠지렛대로 부촌 우체통을 따면 재료랑 설계도가 나옵니다. 장비는 아지트 제작대에서 만들면 되고요.",["노엘","루디","사일라"]],
+ ["s","사일라","입장권 한 장이면 골목, 두 장이면 저택 습격. 지도는 아지트에 붙여 뒀습니다.",["노엘","루디","사일라"]],
+ ["s","루디","운전은 제가 할게요. 도주로는 제 구역이니까.",["노엘","루디","사일라"]],
+ ["s","노엘","아, 빈손으로 보내진 않아. 우리 식구 된 기념 선물.",["노엘","루디","사일라"]],
+ ["s","노엘","무기 상자 하나 보냈어. 우편함 확인해 봐, 사장님.",["노엘","루디","사일라"]],
+ ["n","실버벨 패밀리와 손을 잡았다.\n짭인우드 작전이 시작된다."]];
+IMG['_스토리_배경_bwalley']=IMG['_스토리_배경_bwalley']||'bw/bg_stage.png';
+const BW_BOXM='bw-intro-box';
+MAIL_R.bwBox=['🧰','무기 상자',v=>F(v)+'개'];
+let bwIntroOn=0,bwBoxAsk=0;
+function bwIntro(){if(bwS().intro||sty){bwIntroOn=0;return;}if(typeof styRun!=='function'){bwIntroDone();return;}styRun([['BW']],bwIntroDone);}
+function bwIntroDone(){const b=bwS();bwIntroOn=0;if(b.intro)return;b.intro=Date.now();if(!Array.isArray(S.mailIn))S.mailIn=[];if(!(S.mailGot&&S.mailGot[BW_BOXM])&&!S.mailIn.some(m=>m&&m.id===BW_BOXM))S.mailIn.push({id:BW_BOXM,to:'all',t:'🧰 실버벨 패밀리 무기 상자',b:'노엘이 보낸 선물',r:{bwBox:1}});save();try{R();}catch(e){}bwBoxFx();setTimeout(()=>{bwBoxAsk=1;mailBox();},2300);}
+function bwBoxFx(){const e=$('aq');if(!e)return;clearTimeout(aqT);e.classList.remove('on','gold');e.classList.add('gold','bwok');e.style.zIndex=9500;let h='<div class="ring"></div><div class="ring r2"></div>';for(let i=0;i<20;i++){const a=Math.PI*2*i/20+Math.random()*.3,d=150+Math.random()*190;h+=`<span class="sp" style="--dx:${Math.round(Math.cos(a)*d)}px;--dy:${Math.round(Math.sin(a)*d)}px;animation-delay:${(Math.random()*.25).toFixed(2)}s">${['🔫','✨','💥','⭐'][i%4]}</span>`;}
+ e.innerHTML=h+`<div class="gem" style="font-size:110px">🧰</div><div class="txt" style="color:#ffd27a">🧰 무기 상자!<small>📮 우편함</small></div>`;void e.offsetWidth;e.classList.add('on');aqT=setTimeout(()=>{e.classList.remove('on','gold','bwok');e.innerHTML='';e.style.zIndex='';},2250);}
+{const _mt=mailTake;mailTake=function(m){if(m&&mailOk(m)&&m.r&&+m.r.bwBox>0){const b=bwS();b.box=(b.box|0)+(+m.r.bwBox);}return _mt.apply(this,arguments);};}
+{const _mb=mailBox;mailBox=function(){const r=_mb.apply(this,arguments);const T=(k)=>setTimeout(()=>{const bx=document.getElementById('mBox');if(!bx)return;let hit=0;bx.querySelectorAll('.wcrow').forEach(w=>{if(w.textContent.includes('무기 상자')){w.classList.add('bwtut');hit=1;}});if(!hit&&k<8)T(k+1);},120);T(0);return r;};}
+{const _s2=s2After;s2After=function(){if(bwS().box>0){bwBoxOpen();return true;}return _s2.apply(this,arguments);};}
+function bwBoxOpen(){MFN=[];const n=bwS().box|0;if(n<1)return;modal(`<h2>🧰 무기 상자${n>1?' ×'+n:''}</h2><div class="bwbox"><i>🧰</i></div>`,[['열기',()=>{bwBoxGo();},'pri'],['나중에',()=>{$('mBg').style.display='none';}]]);}
+function bwBoxGo(){const b=bwS();if((b.box|0)<1)return;b.box--;const out=[];for(let i=0;i<5;i++)out.push({g:bwNew('pis',0)});$('mBg').style.display='none';save();R();
+ bwShow(out,5);const el=document.getElementById('gx');if(el){const t=el.querySelector('.gxtt');if(t)t.textContent='실버벨 패밀리 무기 상자';const pk=el.querySelector('.gxpack');if(pk)pk.innerHTML='<i>🧰</i><span>무기 상자</span>';el.querySelectorAll('.gxc .bk').forEach(x=>x.textContent='🧰');}}
+{const _v=VIEW.bwm;VIEW.bwm=function(){const h=_v.apply(this,arguments);const b=bwS();if(!b.intro&&!bwIntroOn&&!sty){bwIntroOn=1;setTimeout(bwIntro,350);}else if(b.intro&&(b.box|0)>0&&!bwBoxAsk&&!sty){bwBoxAsk=1;setTimeout(()=>{const m=$('mBg');if(!m||m.style.display!=='flex'&&m.style.display!=='block')bwBoxOpen();},400);}return h;};}
+{const st=document.createElement('style');st.textContent=`
+.wcrow.bwtut{position:relative;box-shadow:0 0 0 2px #ffd27a,0 0 18px rgba(255,210,122,.55);border-radius:10px;animation:bwtutP 1.2s ease-in-out infinite}
+.wcrow.bwtut .btn.pri{animation:bwtutB 1s ease-in-out infinite}
+@keyframes bwtutP{50%{box-shadow:0 0 0 3px #ffd27a,0 0 28px rgba(255,210,122,.85)}}
+@keyframes bwtutB{50%{transform:scale(1.08)}}
+.bwbox{display:flex;justify-content:center;padding:18px 0 8px}.bwbox i{font-style:normal;font-size:96px;filter:drop-shadow(0 0 22px rgba(255,190,90,.7));animation:bwboxS 1.6s ease-in-out infinite}
+@keyframes bwboxS{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-8deg)}80%{transform:rotate(7deg)}85%{transform:rotate(-5deg)}90%{transform:rotate(3deg)}}
+/* 선이 12/15: 좁은(세로) 화면 스토리 = 눕히지 않고 세로 무대, 말하는 사람 하나만 */
+#styS.por .chs{height:auto;top:0;bottom:0}
+#styS.por .ch{display:none;position:absolute;left:50%;bottom:var(--pb,330px);width:680px;height:calc(100% - var(--pb,330px) - 70px);margin-left:-340px;transform:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+#styS.por .ch.sp,#styS.por .chs:not(:has(.sp)) .ch:first-child{display:block}
+#styS.por .box{left:22px;right:22px;bottom:40px;height:270px;padding:30px 30px}
+#styS.por .nm{font-size:30px;top:-28px}
+#styS.por .tx{font-size:34px}
+#styS.por .ttl{font-size:64px}
+#styS.por .ctl{top:18px}
+#styS.por .ctl button{font-size:24px;padding:10px 18px}
+#styS.por .wti{max-width:680px;max-height:calc(100% - 120px);min-height:0}
+#styS.por .crp{left:0;right:0;width:auto;top:40px;height:46%}
+#styS.por .pol{left:50%;top:60px;margin-left:-330px}
+#styS.por .pol img{width:632px;height:356px}
+#styS.por .crt{left:0;right:0;width:auto;top:50%;bottom:0}
+#styS.por .crs{right:0}
+#styS.por .rv .fig{right:0;left:0;width:100%;height:72%;object-position:center bottom}
+#styS.por .rv .rn{bottom:340px}
+#styS.por .rv .rb{height:300px;padding:90px 40px 0}
+/* MDT 세로 화면: 한 줄로 쌓고 스크롤 */
+#mdt .mdS.por{width:440px;display:flex;flex-direction:column;overflow-y:auto;gap:8px}
+#mdt .mdS.por>.tbl{flex:none;overflow:visible;max-height:none}
+#mdt .mdS.por .mdTabs{flex-direction:row;flex-wrap:wrap;align-items:center}
+#mdt .mdS.por .mdTabs .grow{display:none}#mdt .mdS.por .mdLogo{width:100%;margin:0}
+`;document.head.appendChild(st);}
+styFit=function(){const st=document.getElementById('styS');if(!st)return;const w=innerWidth,h=innerHeight,por=h>w*1.15;st.classList.toggle('por',por);
+ if(por){const H=Math.max(1000,Math.round(720*h/w)),k=Math.min(w/720,h/H);st.style.width='720px';st.style.height=H+'px';st.style.transform='translate(-50%,-50%) scale('+k+')';}
+ else{st.style.width='';st.style.height='';const k=Math.min(w/1280,h/720);st.style.transform='translate(-50%,-50%) scale('+k+')';}};
+addEventListener('resize',()=>styFit());
+mdtFit=function(){const st=document.querySelector('#mdt .mdS');if(!st)return;const W0=innerWidth,H0=innerHeight,por=H0>W0*1.1;st.classList.toggle('por',por);
+ if(por){const k=W0/440,H=Math.round(H0/k)-16;st.style.height=H+'px';st.style.transform='translate(-50%,-50%) scale('+k.toFixed(3)+')';}
+ else{st.style.height='';const k=Math.min(W0/900,H0/560);st.style.transform='translate(-50%,-50%) scale('+k.toFixed(3)+')';}};
+
+/* 선이 12/15: 총 효과음(단발·장전) + 짭인우드 배경음악 2곡(지도·메뉴 = bgm1, 전투 = bgm2). 오디오 켜짐·전체 음량 따름 */
+const BW_SFX={shot:['bw/a/shot.mp3',.5,6],rl:['bw/a/reload.mp3',.55,3]},bwSfxP={};
+function bwSfx(k){try{if(!AUD.on||document.hidden)return;const d=BW_SFX[k];if(!d)return;const P=bwSfxP[k]||(bwSfxP[k]={i:0,L:[]});if(P.L.length<d[2]){const a=new Audio(d[0]);a.preload='auto';P.L.push(a);}const a=P.L[P.i++%P.L.length];a.volume=Math.max(0,Math.min(1,AUD.vol/100*d[1]));a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}}
+let BWB=null,BWB_K='';
+const bwInMode=()=>document.body.classList.contains('bwm');
+function bwBgm(){try{if(!bwInMode()||!AUD.on||document.hidden){if(BWB&&!BWB.paused)BWB.pause();return;}bgmStop();const k=S.tab==='bwf'?'bgm2':'bgm1';if(!BWB){BWB=new Audio();BWB.loop=true;BWB.preload='auto';}if(BWB_K!==k){BWB_K=k;BWB.src='bw/a/'+k+'.mp3';}BWB.volume=Math.max(0,Math.min(1,AUD.vol/100*.6));if(BWB.paused){const p=BWB.play();if(p&&p.catch)p.catch(()=>{});}}catch(e){}}
+{const _bp=bgmPlay;bgmPlay=function(){if(bwInMode()){bwBgm();return;}if(BWB&&!BWB.paused)BWB.pause();return _bp.apply(this,arguments);};}
+{const _ao=audOn;audOn=function(){const r=_ao.apply(this,arguments);if(!AUD.on&&BWB)BWB.pause();else if(bwInMode())bwBgm();return r;};}
+{const _av=audVol;audVol=function(){const r=_av.apply(this,arguments);if(BWB)BWB.volume=Math.max(0,Math.min(1,AUD.vol/100*.6));return r;};}
+let bwWasM=false;setInterval(()=>{const m=bwInMode();if(m)bwBgm();else if(bwWasM){if(BWB)BWB.pause();try{bgmPlay();}catch(e){}}bwWasM=m;},700);
+addEventListener('visibilitychange',()=>{if(document.hidden&&BWB)BWB.pause();});
+/* 선이 12/15: 짭인우드 화면에선 봉다방 이벤트 창·이펙트·자동 스토리·후원 광고 안 뜸(돌아오면 이벤트 창은 차례로) */
+{const _sb=styBusy;styBusy=function(){if(bwInMode())return true;return _sb.apply(this,arguments);};}
+{const _es=evShow;evShow=function(h){if(bwInMode()){if(typeof EVQ!=='undefined'&&EVQ.length<4)EVQ.push(h);return;}return _es.apply(this,arguments);};}
+{const st=document.createElement('style');st.textContent='body.bwm #aq:not(.bwok),body.bwm #evFx,body.bwm #embers,body.bwm #fv,body.bwm #fever,body.bwm #evBar,body.bwm #adBg{display:none!important}body.bwm.shake{animation:none!important}';document.head.appendChild(st);}
 
 /* ===== 시작 ===== */
 $('ver').textContent=APPV;
