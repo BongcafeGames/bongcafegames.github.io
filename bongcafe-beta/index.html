@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.120',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.121',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5885,11 +5885,11 @@ const BWF_PX=40,BWF_PY=70;let bwfDrag=null;
 /* 화면 크기에 맞춰 전장 전체가 들어가게 (선이 12/15 전체 화면) */
 function bwfTf(W,H){const WW=BWF_COLS*BWF_TW+BWF_TW/2+2*BWF_PX,WH=WW*.5+BWF_RS*(BWF_ROWS-4),sc=Math.min(W/WW,H/WH);return {sc,ox:(W-WW*sc)/2+BWF_PX*sc,oy:(H-WH*sc)/2+BWF_PY*sc};}
 function bwfW(ev){const cv=bwfCv,r=cv.getBoundingClientRect(),T=bwfTf(cv.width,cv.height),k=cv.width/r.width;return [((ev.clientX-r.left)*k-T.ox)/T.sc,((ev.clientY-r.top)*k-T.oy)/T.sc];}
-function bwfCell(x,y){let b=null,bd=1e9;for(let r=BWF_R0;r<=BWF_R1;r++)for(let c=0;c<BWF_AZ;c++){const [X,Y]=bwfXY(c,r),d=Math.hypot(x-X,(y-Y)*1.4);if(d<bd){bd=d;b=[c,r];}}return bd<120?b:null;}
+/* 선이 12/16: 전투 중엔 전장 어디로든 옮길 수 있음(배치 때만 3x3) */function bwfCell(x,y){const all=BWF&&!BWF.prep;let b=null,bd=1e9;for(let r=all?0:BWF_R0;r<=(all?BWF_ROWS-1:BWF_R1);r++)for(let c=0;c<(all?BWF_COLS:BWF_AZ);c++){if(all&&(BWF.ob||[]).some(o=>o.c===c&&o.r===r))continue;const [X,Y]=bwfXY(c,r),d=Math.hypot(x-X,(y-Y)*1.4);if(d<bd){bd=d;b=[c,r];}}return bd<120?b:null;}
 function bwfHook(cv){if(cv._bwd)return;cv._bwd=1;cv.style.touchAction='none';
  cv.addEventListener('pointerdown',ev=>{if(!BWF||BWF.over||BWF.clang>0)return;const [x,y]=bwfW(ev);let b=null,bd=1e9;for(const u of BWF.u){if(u.side||u.dead||u.hp<=0)continue;const d=Math.hypot(x-u.x,(y-(u.y-70))*.7);if(d<bd){bd=d;b=u;}}if(b&&bd<90){bwfDrag={u:b,x,y};cv.setPointerCapture(ev.pointerId);ev.preventDefault();}});
  cv.addEventListener('pointermove',ev=>{if(!bwfDrag)return;const [x,y]=bwfW(ev);bwfDrag.x=x;bwfDrag.y=y;bwfDrag.cell=bwfCell(x,y);});
- const up=ev=>{if(!bwfDrag)return;const d=bwfDrag;bwfDrag=null;const t=d.cell;if(!t||!BWF)return;const o=BWF.u.find(v=>v!==d.u&&v.side===0&&v.hp>0&&v.c===t[0]&&v.r===t[1]);if(o){o.c=d.u.c;o.r=d.u.r;o.mvc=2.5;}d.u.c=t[0];d.u.r=t[1];d.u.mvc=2.5;/* 진영 편집 저장(스쿼드 자리 기억) */const b=bwS();b.pos=b.pos||{};for(const v of BWF.u)if(v.side===0&&v.k!=null)b.pos[v.k]=[v.c,v.r];save();};
+ const up=ev=>{if(!bwfDrag)return;const d=bwfDrag;bwfDrag=null;const t=d.cell;if(!t||!BWF)return;const o=BWF.u.find(v=>v!==d.u&&v.side===0&&v.hp>0&&v.c===t[0]&&v.r===t[1]);if(o){o.c=d.u.c;o.r=d.u.r;o.mvc=2.5;}d.u.c=t[0];d.u.r=t[1];d.u.mvc=2.5;/* 진영 편집 저장(스쿼드 자리 기억) */const b=bwS();b.pos=b.pos||{};for(const v of BWF.u)if(v.side===0&&v.k!=null&&v.c<BWF_AZ&&v.r>=BWF_R0&&v.r<=BWF_R1)b.pos[v.k]=[v.c,v.r];save();};
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{bwfDrag=null;});}
 
 /* ===== 1.2.0 출격 흐름(선이 12/15): 지도 → 로드맵(습격 4곳 / 스테이지 단계) → 스쿼드 선택 → 진영 편집(배치) → 시작 → 전투. 꾸밈은 밝은 홀로그램 패널+육각 노드 ===== */
