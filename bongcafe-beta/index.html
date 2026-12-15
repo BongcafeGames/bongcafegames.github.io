@@ -868,7 +868,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.13',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.14',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5082,20 +5082,21 @@ function bwDel(e){bwUneq(e);if(e.w!=null){try{const o=bwEqOf(e.w);for(const q in
 function bwGive(e){const d=bwDis(e);bwDel(e);for(const k in d)bwAdd(k,d[k]);return d;}
 /* ---------- 부촌 우체통 ---------- */
 const BW_X=[['black',30],['tkt',25],['eq',15],['bw',12],['bpT',10],['bpP',8]];
+const BW_WA=[40,30,18,9,3],BW_WH=[80,17,3];/* 우체통 장비 등급 확률(옷·모자 / 치료·지속치료) */
 function bwRoll(auto,out){const r=Math.random()*100;let a=0,pick='black';for(const [k,p] of BW_X){a+=p;if(r<a){pick=k;break;}}
  if(pick==='black'){const n=(1+Math.floor(Math.random()*5))*Math.max(1,S.co||1);bwAdd('black',n);out.push({k:'black',n});}
  else if(pick==='tkt'){bwAdd('tkt',1);out.push({k:'tkt',n:1});}
  else if(pick==='bpT'||pick==='bpP'){bwAdd(pick,1);out.push({k:pick,n:1});}
  else if(pick==='eq'){const gp=EQG_P,tt=gp.reduce((x,y)=>x+y,0);let q=Math.random()*tt,g=0;for(;g<gp.length-1;g++){q-=gp[g];if(q<0)break;}const e=eqNew(g);out.push({eq:e});}
- else{const t=['bv','he','ah','ar'][Math.floor(Math.random()*4)],gs=(t==='ah'||t==='ar')?[3]:[0,1,2,3],w=t==='ah'||t==='ar'?[1]:[40,30,20,10];let q=Math.random()*w.reduce((x,y)=>x+y,0),i=0;for(;i<w.length-1;i++){q-=w[i];if(q<0)break;}const g=gs[i];const e=bwNew(t,g);if(auto[g]){const d=bwGive(e);out.push({dis:e,d});}else out.push({g:e});}}
+ else{const t=['bv','he','ah','ar'][Math.floor(Math.random()*4)],gs=(t==='ah'||t==='ar')?[3,4,5]:[0,1,2,3,4],w=t==='ah'||t==='ar'?BW_WH:BW_WA;let q=Math.random()*w.reduce((x,y)=>x+y,0),i=0;for(;i<w.length-1;i++){q-=w[i];if(q<0)break;}const g=gs[i];const e=bwNew(t,g);if(auto[g]){const d=bwGive(e);out.push({dis:e,d});}else out.push({g:e});}}
 function bwPull(n){const b=bwS();if(bwHave('lever')<n){toast('쇠지렛대가 모자라요');return;}bwAdd('lever',-n);const out=[];for(let i=0;i<n;i++)bwRoll(b.ad,out);save();bwShow(out,n);}
 /* 선이 12/15: 기존 뽑기 연출(scoutShow) 그대로, 제목·상자만 우체통으로 */
 function bwShow(out,n){const im=k=>`<img src="bw/${k}.png" alt="" style="width:1em;height:1em;object-fit:contain">`,L=out.map(o=>o.k?{eq:1,g:'D',c:'#9aa3ad',ic:im(BW_IT[o.k][1]),nm:BW_IT[o.k][0]+' ×'+F(o.n)}:o.eq?{eq:1,g:EQ_G[o.eq.g],c:EQ_C[o.eq.g],ic:eqIc(o.eq),nm:eqNm(o.eq)}:o.g?{eq:1,g:BW_G[o.g.g],c:BW_C[o.g.g],ic:im(bwIc(o.g)),nm:bwNm(o.g)}:{eq:1,g:BW_G[o.dis.g],c:'#5a6461',ic:im(bwIc(o.dis)),nm:'🔨 '+Object.entries(o.d).filter(([,v])=>v).map(([k,v])=>BW_IT[k][0]+'+'+v).join(' ')});
  try{scoutShow(L,n,'eq');const el=document.getElementById('gx');if(el){const t=el.querySelector('.gxtt');if(t)t.textContent='부촌 우체통';const pk=el.querySelector('.gxpack');if(pk)pk.innerHTML='<i>📮</i><span>우편물</span>';el.querySelectorAll('.gxc .bk').forEach(b=>b.textContent='📮');el.querySelectorAll('.gxc').forEach((c,i)=>{if(out[i]&&out[i].k){const g=c.querySelector('.gr');if(g)g.remove();}});}}
  catch(e){modal(`<h2>📮 부촌 우체통 ×${n}</h2><div class="bwcs">${L.map(o=>`<div class="bwc" style="--ec:${o.c}">${o.ic}<b>${o.nm}</b></div>`).join('')}</div>`,[['확인',()=>R(),'pri']]);}}
 ACT.bwPrev=()=>{const nm={black:'검은돈',tkt:'바인우드 입장권',eq:'봉다방 장비',bw:'짭인우드 장비',bpT:'파츠 설계도',bpP:'권총 설계도'},ic={black:'item_black_money',tkt:'item_vinewood',eq:'',bw:'eq_bv_A',bpT:'item_parts_blueprint',bpP:'item_pistol_blueprint'};
- const it=k=>BW_IT[k]?BW_IT[k][1]:ic[k],row=t=>`<div class="pvr"><b class="pvl">${BW_T[t].e} ${BW_T[t].nm}</b><div class="pvc">${(t==='ah'||t==='ar'?[3]:[0,1,2,3]).map(g=>`<span style="--ec:${BW_C[g]}"><em>${BW_G[g]}</em><img class="eqim" src="bw/${BW_T[t].ic[g]}.png" alt="" style="width:40px;height:40px;object-fit:contain"><b>${BW_T[t].n[g]}</b></span>`).join('')}</div></div>`;
- modal(`<h2>👀 부촌 우체통 미리보기</h2><div class="gtab">${BW_X.map(([k,p])=>`<div>${it(k)?`<img src="bw/${it(k)}.png" alt="" style="width:28px;height:28px;object-fit:contain">`:'🛡️'}<br><b>${BW_IT[k]?BW_IT[k][0]:nm[k]}</b><br>${p}%</div>`).join('')}</div><div class="pvq">${['bv','he'].map(row).join('')}<div class="pvs">옷·모자 D 40% · C 30% · B 20% · A 10%</div>${['ah','ar'].map(row).join('')}</div>`,[['닫기',null,'pri']]);return 'skip';};
+ const it=k=>BW_IT[k]?BW_IT[k][1]:ic[k],row=(t,P)=>`<div class="pvr"><b class="pvl">${BW_T[t].e} ${BW_T[t].nm}</b><div class="pvc">${BW_T[t].gs.map((g,q)=>`<span style="--ec:${BW_C[g]}"><em>${BW_G[g]}</em><img class="eqim" src="bw/${BW_T[t].ic[g]}.png" alt="" style="width:40px;height:40px;object-fit:contain"><b>${BW_T[t].n[g]}</b>${P?`<small>${P[q]}%</small>`:''}</span>`).join('')}</div></div>`;
+ modal(`<h2>👀 부촌 우체통 미리보기</h2><div class="gtab">${BW_X.map(([k,p])=>`<div>${it(k)?`<img src="bw/${it(k)}.png" alt="" style="width:28px;height:28px;object-fit:contain">`:'🛡️'}<br><b>${BW_IT[k]?BW_IT[k][0]:nm[k]}</b><br>${p}%</div>`).join('')}</div><div class="pvq"><div class="pvs">📮 우체통에서 나오는 짭인우드 장비</div>${row('bv',BW_WA)}${row('he',BW_WA)}${row('ah',BW_WH)}${row('ar',BW_WH)}<div class="pvs">🔧 제작대(설계도)로 만드는 장비</div>${['pis','dot','barr','las','mq','me'].map(t=>row(t)).join('')}</div>`,[['닫기',null,'pri']]);return 'skip';};
 /* 1.1.4 체험판 카페 › ⚔️ 짭인우드 탭 삭제(선이 12/15) — 세이브 S.bt는 그대로 둠 */
 try{SEGS.work=SEGS.work.filter(x=>x[0]!=='bt');if(S.tab==='bt')S.tab='work';}catch(e){}
 function bwAdOpen(){const a=bwS().ad;MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;};modal(`<h2>⚙️ 자동 분해</h2><div class="disg">${BW_G.map((g,k)=>`<button class="disc${a[k]?' on':''}" style="--ec:${BW_C[k]}" onclick="mGo(${G(()=>{a[k]=!a[k];save();bwAdOpen();})})"><b>${g}</b><small>${a[k]?'자동 분해':'—'}</small></button>`).join('')}</div>`,[['닫기',()=>{save();R();},'pri']]);}
@@ -5129,8 +5130,9 @@ let bwSub='post';
 const bwBanner=()=>`<div class="gban bwp"><i class="ray"></i>${[['eq_pis_S','#ff9a3d'],['item_pistol_blueprint','#5aa9ff'],['item_black_money','#ff4d6d'],['item_lever','#9aa3ad'],['item_vinewood','#ffd84a']].map(([k,c],i)=>`<span class="bq" style="--i:${i-2};--ec:${c}"><img src="bw/${k}.png" alt=""></span>`).join('')}<div class="gbt"><b>부촌 우체통</b></div><i class="sp a">✦</i><i class="sp b">✦</i><i class="sp c">✧</i></div>`;
 VIEW.bws=()=>{const b=bwS(),a=Object.keys(b.ad).filter(k=>b.ad[k]).map(k=>BW_G[k]);
  const sub=`<div class="bwtabs"><button class="${bwSub==='post'?'on':''}" data-a="bwSub" data-x="post">📮 부촌</button><button class="${bwSub==='craft'?'on':''}" data-a="bwSub" data-x="craft">🔧 제작대</button></div>`;
- const cr=k=>{const c=BW_CR[k],cost=bwCr(k);return `<button class="btn${bwHave(c.bp)>0&&bwCan(cost)?' pri':''}" data-a="bwCraft" data-x="${k}">${k==='pis'?'🔫 권총':'🧩 파츠'} 제작<br><small>${bwIm(BW_IT[c.bp][1],'bwi s')}1 ${bwCostTxt(cost)}</small></button>`;};
- if(bwSub==='craft')return `${bwTop()}${sub}<div class="bwp"><img class="bwban" src="bw/craft_bench.png" alt=""><div class="bwbt">${cr('pis')}${cr('pt')}</div><div class="bwlv">성공 ${Math.round(BW_YS*100)}%</div></div>`;
+ const cr=k=>{const c=BW_CR[k],cost=bwCr(k),ok=bwHave(c.bp)>0&&bwCan(cost),ch=(ic,h,n,lb)=>`<span class="${h>=n?'ok':'no'}">${ic}<b>${lb||F(h)}</b><i>/${lb?'':F(n)}</i></span>`;
+  return `<div class="bwcrc"><div class="bwcrh">${bwIm(k==='pis'?'eq_pis_B':'parts_dot_B','bwi m')}<b>${k==='pis'?'권총':'파츠'} 제작</b></div><div class="bwmat">${ch(bwIm(BW_IT[c.bp][1],'bwi s'),bwHave(c.bp),1)}${['black','steel','alu','plas'].map(q=>ch(bwIm(BW_IT[q][1],'bwi s'),bwHave(q),cost[q])).join('')}<span class="${S.money>=cost.money?'ok':'no'} wide">💰<b>${W(cost.money)}</b></span></div><button class="btn${ok?' pri':''}" data-a="bwCraft" data-x="${k}">🔧 제작하기</button></div>`;};
+ if(bwSub==='craft')return `${bwTop()}${sub}<div class="bwp"><img class="bwban" src="bw/craft_bench.png" alt=""><div class="bwcr2">${cr('pis')}${cr('pt')}</div><div class="bwbt"><button class="btn" data-a="bwCrPrev">👀 미리보기</button></div></div>`;
  return `${bwTop()}${sub}<div class="bwp">${bwBanner()}<div class="bwlv">${bwLevTxt()}</div><div class="bwbt"><button class="btn pri" data-a="bwPull" data-x="1">1회 <small>${bwIm('item_lever','bwi s')}1</small></button><button class="btn pri" data-a="bwPull" data-x="10">10회 <small>${bwIm('item_lever','bwi s')}10</small></button><button class="btn" data-a="bwPrev">👀 미리보기</button><button class="btn${a.length?' pri':''}" data-a="bwAd">⚙️ 자동분해${a.length?' <small>'+a.join('·')+'</small>':''}</button></div></div>`;};
 VIEW.bwb=()=>VIEW.work();
 const bwStrip=()=>{};
@@ -5140,6 +5142,8 @@ ACT.bwFt=x=>{bwFilter=x;};
 ACT.bwSub=x=>{bwSub=x;};
 ACT.bwPull=x=>{bwPull(+x);return 'skip';};
 ACT.bwAd=()=>{bwAdOpen();return 'skip';};
+ACT.bwCrPrev=()=>{const row=(t,P,nm)=>`<div class="pvr"><b class="pvl">${BW_T[t].e} ${nm||BW_T[t].nm}</b><div class="pvc">${BW_T[t].gs.map((g,q)=>`<span style="--ec:${BW_C[g]}"><em>${BW_G[g]}</em><img class="eqim" src="bw/${BW_T[t].ic[g]}.png" alt="" style="width:40px;height:40px;object-fit:contain"><b>${BW_T[t].n[g]}</b>${P?`<small>${P[q]}%</small>`:''}</span>`).join('')}</div></div>`;
+ modal(`<h2>👀 제작대 미리보기</h2><div class="gtab"><div>✅<br><b>성공</b><br>${Math.round(BW_YS*100)}%</div><div>📜<br><b>실패</b><br>설계도 돌려받음</div></div><div class="pvq"><div class="pvs">🔫 권총 제작 (권총 설계도)</div>${row('pis',BW_PG)}<div class="pvs">🧩 파츠 제작 (파츠 설계도) · 조준경·총구·하부레일·탄창 중 하나 (각 25%)</div>${row('dot',BW_PTG)}${row('barr',BW_PTG)}${row('las',BW_PTG)}${row('mq',null,'탄창 (퀵·확장 각 50%)')}${row('me',null,'탄창')}</div>`,[['닫기',null,'pri']]);return 'skip';};
 ACT.bwCraft=x=>{bwCraft(x);return 'skip';};
 ACT.bwSlot=p=>{const b=bwS(),gun=bwById(b.sel);if(!gun)return 'skip';const L=bwS().g.filter(e=>e.t!=='pis'&&(p==='mag'?(e.t==='mq'||e.t==='me'):e.t===p)&&(!e.on||e.on===gun.id)).sort((a,c)=>c.g-a.g||c.u-a.u);MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;};const cur=gun.pt&&gun.pt[p];
  modal(`<h2>${BW_PTN[p]} 장착</h2><div class="bwgrid">${L.map(e=>`<button class="bwc${e.id===cur?' on':''}" style="--ec:${BW_C[e.g]}" onclick="mGo(${G(()=>{bwEq(gun,p,e);save();R();})})">${bwIm(bwIc(e))}<b>${bwNm(e)}</b><small>${BW_G[e.g]}${e.u?' +'+e.u:''}<br>${bwStTxt(e)}</small></button>`).join('')||'<div class="bwe">없음</div>'}</div>`,[cur?['떼기',()=>{const q=bwById(cur);if(q)delete q.on;delete gun.pt[p];save();R();}]:null,['닫기',null,'pri']].filter(Boolean));return 'skip';};
@@ -5179,10 +5183,10 @@ function bwEqOf(f){const b=bwS();if(!b.eq||typeof b.eq!=='object')b.eq={};const 
 function bwWear(f,k,e){const o=bwEqOf(f),old=o[k]&&bwById(o[k]);if(old)delete old.w;if(e){if(e.w!=null&&e.w!==f){const oo=bwEqOf(e.w);for(const q in oo)if(oo[q]===e.id)delete oo[q];}e.w=f;o[k]=e.id;}else delete o[k];}
 /* 능력치: 무력=공격·치명타율, 체력=체력, 지력=방어·회피 (상한 치명 30%·회피 30%, 치명 피해 최대 250%) */
 function bwPow(f){const j=S.wimg.indexOf(f),lv=j>=0?lvOf(j):1,mu=trV(f,5),hp0=trV(f,4),it=trV(f,3),o=bwEqOf(f),L=x=>x?bwById(x):null,gun=L(o.pis);
- let atk=10+mu*.5,cr=.03+mu/120*.10,cd=1.5,acc=.9,hp=100+hp0*2,df=it*.2,ev=it/120*.10,mag=6,rl=1,heal=0,regen=0;const lk=1+.02*(lv-1);
- const add=e=>{if(!e)return;const u=e.u|0,k=1+.1*u,g=e.g;switch(e.t){case 'pis':atk+=[10,16,25,38,56,84][g]*k;cd+=[.10,.12,.15,.18,.22,.28][g]+.02*u;break;case 'dot':acc+=([3,5,8,12][g]+u*.5)/100;cd+=[.05,.08,.12,.16][g]+.01*u;break;case 'barr':acc+=([2,4,6,9][g]+u*.4)/100;atk+=[2,4,7,11][g]*k;break;case 'las':acc+=([2,3,5,8][g]+u*.3)/100;cr+=([1,2,3,5][g]+u*.3)/100;break;case 'mq':rl+=.2+u*.02;break;case 'me':mag+=2+Math.floor(u/3);break;case 'bv':hp+=[30,60,100,160,250][g]*k;df+=[2,4,7,11,16][g]*k;break;case 'he':df+=[1,3,5,8,12][g]*k;ev+=[.5,1,1.5,2,3][g]*k/100;break;case 'ah':heal=[0,0,0,3,6,10][g]*k/100;break;case 'ar':regen=[0,0,0,.4,.8,1.4][g]*k/100;break;}};
- add(gun);if(gun&&gun.pt)for(const p of BW_PT)add(L(gun.pt[p]));add(L(o.bv));add(L(o.he));add(L(o.acc));
- return {lv,atk:Math.round(atk*lk),cr:Math.min(.3,cr),cd:Math.min(2.5,cd),acc:Math.min(1.2,acc),hp:Math.round(hp*lk),df:Math.round(df),ev:Math.min(.3,ev),mag,rl,heal,regen};}
+ let atk=0,cr=.03+mu/120*.10,cd=1.5,acc=.9,hp=100+hp0*2,df=it*.2,ev=it/120*.10,mag=6,rl=1,heal=0,regen=0;const lk=1+.02*(lv-1);
+ const add=e=>{if(!e)return;const u=e.u|0,k=1+.1*u,g=e.g;switch(e.t){case 'pis':atk+=[25,35,50,70,100,140][g]*k;cd+=[.10,.12,.15,.18,.22,.28][g]+.02*u;break;case 'dot':acc+=([3,5,8,12][g]+u*.5)/100;cd+=[.05,.08,.12,.16][g]+.01*u;break;case 'barr':acc+=([2,4,6,9][g]+u*.4)/100;atk+=[2,4,7,11][g]*k;break;case 'las':acc+=([2,3,5,8][g]+u*.3)/100;cr+=([1,2,3,5][g]+u*.3)/100;break;case 'mq':rl+=.2+u*.02;break;case 'me':mag+=2+Math.floor(u/3);break;case 'bv':hp+=[30,60,100,160,250][g]*k;df+=[2,4,7,11,16][g]*k;break;case 'he':df+=[1,3,5,8,12][g]*k;ev+=[.5,1,1.5,2,3][g]*k/100;break;case 'ah':heal=[0,0,0,3,6,10][g]*k/100;break;case 'ar':regen=[0,0,0,.4,.8,1.4][g]*k/100;break;}};
+ if(!gun)atk+=15;/* 선이 12/15: 공격력≠무력. 공격력=무기(맨손 15), 무력은 %로 키움 */add(gun);if(gun&&gun.pt)for(const p of BW_PT)add(L(gun.pt[p]));add(L(o.bv));add(L(o.he));add(L(o.acc));
+ return {lv,atk:Math.round(atk*(1+mu/100)*lk),cr:Math.min(.3,cr),cd:Math.min(2.5,cd),acc:Math.min(1.2,acc),hp:Math.round(hp*lk),df:Math.round(df),ev:Math.min(.3,ev),mag,rl,heal,regen};}
 let bwVsub='team',bwWho=0;
 function bwPowHtml(f){const p=bwPow(f),pc=x=>Math.round(x*1000)/10+'%';return `<div class="bwst">${[['공격력',p.atk],['치명타율',pc(p.cr)],['치명타 피해',pc(p.cd)],['명중',pc(p.acc)],['체력',p.hp],['방어력',p.df],['회피율',pc(p.ev)],['탄창',p.mag+'발'],['장전 속도','×'+Math.round(p.rl*100)/100]].concat(p.heal?[['10초마다 회복',pc(p.heal)]]:[]).concat(p.regen?[['지속 회복','초당 '+pc(p.regen)]]:[]).map(([a,v])=>`<div><span>${a}</span><b>${v}</b></div>`).join('')}</div>`;}
 function bwGearView(){const t=bwTm(),mem=t.map((f,k)=>[f,k]).filter(([f])=>f!=null);if(!mem.length)return `<div class="bwe">작전팀이 비어 있어요</div>`;if(t[bwWho]==null)bwWho=mem[0][1];const f=t[bwWho],i=bwFI(f),o=bwEqOf(f);
@@ -5224,6 +5228,15 @@ setInterval(()=>{try{if(GROUP[S.tab]==='bw'&&!document.hidden&&!document.querySe
 .bwgb .plus,.bwh2 .plus{font-size:20px;opacity:.6}
 .bwh2 .eqsl,.bwgb .eqsl{width:66px;height:66px;flex:none}
 .bwiv .bwi.m{width:70%;height:70%}
+.bwcr2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0}
+@media(max-width:520px){.bwcr2{grid-template-columns:1fr}}
+.bwcrc{background:var(--tile);border:1px solid var(--tileB);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.bwcrh{display:flex;align-items:center;gap:8px;font-size:15px}
+.bwmat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.bwmat span{display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,.25);border-radius:8px;padding:4px 2px;font-size:12px;line-height:1.15}
+.bwmat span i{font-style:normal;font-size:10px;opacity:.7}.bwmat span.no b{color:#ff6a5a}.bwmat span.ok b{color:#5ce08a}
+.bwmat span.wide{grid-column:1/-1;flex-direction:row;justify-content:center;gap:6px}
+.bwcrc .btn{width:100%}
 body.bwm #tabs{display:none}
 .bwtop{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;background:var(--tile);border:1px solid var(--tileB);border-radius:10px;padding:7px 8px;margin-bottom:10px;font-size:13px}.bwtop span{display:flex;align-items:center;gap:3px}
 .bwi{width:48px;height:48px;object-fit:contain;image-rendering:auto}.bwi.s{width:20px;height:20px}.bwi.m{width:42px;height:42px}.bwi.l{width:96px;height:96px}
