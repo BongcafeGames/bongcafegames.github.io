@@ -868,7 +868,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.40',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.41',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5537,7 +5537,7 @@ function bwfStep(dt){const B=BWF;if(!B||B.over)return;if(B.prep){if(B.clang>0)B.
  if(!A.length){bwfEnd(false);return;}
  if(!E.length&&!(B.q&&B.q.length)){const s=B.st+(B.off|0),dm=B.raid?BW_DIF[B.dif|0][2]:1,inc=bwInc()*dm;B.got.money+=Math.round(inc*(1+s*.5));B.got.steel+=2+Math.floor(s/2);B.got.alu+=1+Math.floor(s/3);B.got.plas+=1+Math.floor(s/3);B.got.black+=Math.round(s*Math.max(1,S.co||1)*dm);
   if(!B.raid&&s>(bwS().best|0)){bwS().best=s;}
-  if(B.st>=B.maxSt){if(Math.random()<Math.min(1,.3*dm))B.got.bpP++;if(Math.random()<Math.min(1,.5*dm))B.got.bpT++;if(B.raid&&(B.dif|0)>=(bwS().rd|0))bwS().rd=Math.min(4,(B.dif|0)+1);bwfEnd(true);return;}
+  if(B.st>=B.maxSt){if(Math.random()<Math.min(1,.3*dm))B.got.bpP++;if(Math.random()<Math.min(1,.5*dm))B.got.bpT++;if(B.raid&&(B.dif|0)>=(bwS().rd|0))bwS().rd=Math.min(4,(B.dif|0)+1);if(B.raid){const rt=bwS().rt||(bwS().rt=[]),dv=B.dif|0,tm=Math.round(B.t*10)/10;B.tm=tm;if(!(rt[dv]>0)||tm<rt[dv]){rt[dv]=tm;B.nr=1;}}bwfEnd(true);return;}
   B.st++;B.clang=1.1;B.map=bwfMap(B.raid?bwfPh(B.st)[0]:'stage');B.u=B.u.filter(u=>u.side===0&&u.hp>0);for(const u of B.u){u.ammo=u.p.mag;u.rl=0;u.an='idle';}bwfWave();if(!bwS().auto){B.prep=1;setTimeout(()=>{try{R();}catch(e){}},0);}return;}
  for(const u of B.u){u.at+=dt;if(u.fi!=null&&u.fi<1)u.fi=Math.min(1,u.fi+dt*3);if(u.side===0&&!u.dead&&u.x!=null){const xy=bwfXY(u.c,u.r),dx=xy[0]-u.x,dy=xy[1]-u.y,dd=Math.hypot(dx,dy);if(dd>2){const k=Math.min(1,230*dt/dd);u.x+=dx*k;u.y+=dy*k;if(u.an!=='run'){u.an='run';u.at=0;}continue;}else if(u.an==='run'){u.x=xy[0];u.y=xy[1];u.an='idle';u.at=0;}}if(u.dead){u.dead+=dt;continue;}
   if(u.side===0){const p=u.p;if(p.regen)u.hp=Math.min(u.mh,u.hp+u.mh*p.regen*dt);if(p.heal){u.hc-=dt;if(u.hc<=0){u.hc=10;for(const v of A)if(bwfDist(u,v)<=2)v.hp=Math.min(v.mh,v.hp+v.mh*p.heal);B.fx.push({k:'heal',x:u.x,y:u.y-60,t:0});}}
@@ -5617,7 +5617,7 @@ VIEW.bwf=()=>{const b=bwS(),B=BWF;
  if(B.prep&&B.fm&&!B.res)return bwFmView(B);
  const A=B.u.filter(u=>u.side===0&&u.k!=null).sort((a,c)=>a.k-c.k),spd=b.spd||1;
  const cards=A.map(u=>{const j=bwFI(u.f);return `<div class="bwuc${u.ld?' ld':''}" id="bwu${u.k}">${j>=0&&wsrc(j)?`<img src="${wsrc(j)}" alt="">`:'<span>👷</span>'}<div class="in"><b>${escH(u.nm)}</b><div class="hp"><i></i></div><small class="am"></small></div></div>`;}).join('');
- const res=B.res?`<div class="bwres ${B.res.win?'win':'lose'}"><div class="bwrp"><i>${B.res.win?'VICTORY':B.raid?'DEFEAT':'RESULT'}</i><b>${B.raid?'습격':'STAGE '+B.st}</b><div class="bwrk"><span>KILL <b>${B.kills}</b></span><span>BEST <b>${b.best|0}</b></span><span>EXP <b>+${F(B.got.xp||0)}</b></span></div><div class="bwrs">${B.res.row||'—'}</div><div class="bwrb"><button class="btn" data-a="bwfAgain">↻ 다시</button><button class="btn pri" data-a="bwfOk">확인</button></div></div></div>`:'';
+ const res=B.res?`<div class="bwres ${B.res.win?'win':'lose'}"><div class="bwrp"><i>${B.res.win?'VICTORY':B.raid?'DEFEAT':'RESULT'}</i><b>${B.raid?'습격':'STAGE '+B.st}</b><div class="bwrk"><span>KILL <b>${B.kills}</b></span>${B.raid?'':`<span>BEST <b>${b.best|0}</b></span>`}<span>EXP <b>+${F(B.got.xp||0)}</b></span>${B.raid&&B.tm?`<span>TIME <b>${bwTmF(B.tm)}</b>${B.nr?' <b style="color:#f5a623">NEW</b>':''}</span>`:''}</div><div class="bwrs">${B.res.row||'—'}</div><div class="bwrb"><button class="btn" data-a="bwfAgain">↻ 다시</button><button class="btn pri" data-a="bwfOk">확인</button></div></div></div>`:'';
  const prep=B.prep&&!B.res?`<div class="bwprep"><div class="bwbn"><i>FORMATION</i><b>${B.raid?bwfPh(B.st)[1]+' · '+BW_DIF[B.dif|0][0]:'STAGE '+B.st}</b></div><button class="bwgo" data-a="bwfRun">전투 시작</button></div>`:'';
  return `<div id="bwArena" class="bwar"><div class="bwht"><div class="bwchip"><i id="bwhP"></i><b id="bwhS"></b>${B.raid?`<div class="bwrt" id="bwhR">${BWF_RAID.map(()=>'<s></s>').join('')}</div>`:''}</div>
  <div class="bwen"><span>ENEMY</span><div class="bar"><i id="bwhEb"></i></div><b id="bwhE"></b></div>
@@ -5690,6 +5690,21 @@ ACT.bwFmX=()=>{const B=BWF;if(B&&B.prep&&B.fm&&!B.over)bwAdd('tkt',B.raid?2:1);B
 document.addEventListener('pointerdown',ev=>{const el=ev.target.closest&&ev.target.closest('[data-fc]');if(!el||!BWF||!BWF.prep)return;const [c,r]=el.dataset.fc.split(',').map(Number),u=BWF.u.find(v=>v.side===0&&v.k!=null&&v.c===c&&v.r===r);if(!u)return;bwFmD={u,el};el.classList.add('dg');});
 document.addEventListener('pointermove',ev=>{if(!bwFmD)return;document.querySelectorAll('.ncfc.tg').forEach(e=>e.classList.remove('tg'));const t=document.elementFromPoint(ev.clientX,ev.clientY),el=t&&t.closest&&t.closest('[data-fc]');if(el&&el!==bwFmD.el)el.classList.add('tg');});
 document.addEventListener('pointerup',ev=>{const d=bwFmD;bwFmD=null;if(!d)return;d.el.classList.remove('dg');document.querySelectorAll('.ncfc.tg').forEach(e=>e.classList.remove('tg'));const t=document.elementFromPoint(ev.clientX,ev.clientY),el=t&&t.closest&&t.closest('[data-fc]');if(!el||el===d.el)return;const [c,r]=el.dataset.fc.split(',').map(Number);bwFmPut(d.u,c,r);bwFmS=null;try{save();R();}catch(e){}});
+
+/* 선이 12/15: 습격 난이도별 스피드런 랭킹(rs0~rs4 = 초, 낮을수록 위) + 부서대결에 🔫 작전팀(스쿼드 전투력) */
+const bwTmF=t=>{t=+t||0;const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1);};
+RK.push(['rr','🏁','습격 스피드런']);RK_B.push(['bw','🔫','작전팀']);RK_BK.push('bw');
+{const _d=rkDept;rkDept=function(){const o=_d.apply(this,arguments);try{o.bw=bwSqCP();}catch(e){}return o;};
+ const _m=rkMine;rkMine=function(){const o=_m.apply(this,arguments);try{const rt=bwS().rt||[];for(let k=0;k<5;k++)if(rt[k]>0)o['rs'+k]=rt[k];}catch(e){}return o;};
+ const _v=rkVal;rkVal=function(c,o){if(/^rs[0-4]$/.test(c))return '🏁 '+bwTmF(o[c]);if(c==='bw')return '🔫 '+F(Math.round(+o.bw||0));return _v(c,o);};
+ const _l=rkList;rkList=function(c){if(/^rs[0-4]$/.test(c))return Object.entries(rkData||{}).filter(([p,o])=>o&&o.n&&!o.adm&&!RK_BAN.includes(o.n)&&!(S.admUsed&&p===pidOf())&&+o[c]>0).sort((a,b)=>a[1][c]-b[1][c]);return _l(c);};
+ const _o=rkOld;rkOld=function(c,o){return /^rs[0-4]$/.test(c)?false:_o(c,o);};
+ const _c=ACT.rkCat;ACT.rkCat=x=>{if(x==='rr'){S.rkC='rs'+(S.rkRs|0);return;}return _c(x);};
+ ACT.rkRs=x=>{S.rkRs=Math.max(0,Math.min(4,+x|0));S.rkC='rs'+S.rkRs;};
+ const _r=VIEW.rank;VIEW.rank=function(){let h=_r.apply(this,arguments);const rt=(()=>{try{return bwS().rt||[];}catch(e){return [];}})();
+  h=h.replace(/<span class="tag">🏁 [^<]*<\/span>/,`<span class="tag">🏁 ${BW_DIF.map((x,k)=>rt[k]>0?x[0]+' '+bwTmF(rt[k]):'').filter(Boolean).join(' · ')||'—'}</span>`);
+  if(/^rs[0-4]$/.test(S.rkC||'')){const k=+S.rkC[2];h=h.replace('class="btn " data-a="rkCat" data-x="rr"','class="btn pri" data-a="rkCat" data-x="rr"').replace('data-x="rr">🏁 습격 스피드런</button></div>',`data-x="rr">🏁 습격 스피드런</button></div><div class="row" style="margin:6px 0 0">${BW_DIF.map((x,q)=>`<button class="btn ${q===k?'pri':''}" data-a="rkRs" data-x="${q}">${x[0]}</button>`).join('')}</div>`);}
+  return h;};}
 
 /* ===== 시작 ===== */
 $('ver').textContent=APPV;
