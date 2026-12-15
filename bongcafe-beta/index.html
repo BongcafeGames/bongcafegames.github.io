@@ -870,7 +870,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.58',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.59',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5231,7 +5231,7 @@ function bwDetail(e){setTimeout(()=>{bwShort='';},0);const maxed=e.u>=10,c=bwUpC
  [maxed?null:['⬆️ 강화',()=>bwUpGo(e), 'pri'],[e.lk?'🔓 잠금 풀기':'🔒 잠금',()=>{e.lk=e.lk?0:1;save();R();bwDetail(e);}],e.lk||bwWorn(e)?null:['🔨 분해 ('+[['steel','철'],['alu','알'],['plas','플']].map(([k,n])=>n+d[k]).join(' ')+')',()=>{bwGive(e);save();R();}],['닫기',null]].filter(Boolean));}
 
 /* ---------- 2차: 작전팀 · 개인장비 · 능력치 ---------- */
-const BW_NAMED=['이일원','사고요','여린','최휘','김몽키','김바리'];
+const BW_NAMED=['이일원','사고요','여린','김몽키','김바리'];/* 선이 12/15: 최휘는 작전팀 X */
 const bwOkF=f=>{if(isNpc(f)){const o=npcOf(f);return !!(o&&o.lock&&!o.ac);}const j=S.wimg.indexOf(f);return j>=0&&BW_NAMED.includes(wNm(j));};
 const bwOkNames=()=>NPC_DEF.filter(o=>o.lock&&!o.ac).map(o=>o.n).concat(BW_NAMED);
 function bwTm(){const b=bwS();if(!Array.isArray(b.tm))b.tm=[null,null,null,null,null];for(let k=0;k<5;k++){const f=b.tm[k];if(f!=null&&(S.wimg.indexOf(f)<0||!bwOkF(f)))b.tm[k]=null;}return b.tm;}
