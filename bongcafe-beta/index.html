@@ -870,7 +870,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.52',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.54',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5148,8 +5148,8 @@ function bwFormation(){const t=bwTm();let tot=0;
   <div class="ft"><span class="cp">${cp}</span><button class="zm" data-a="bwFcGear" data-x="${k}">🔍</button></div></div>`;};
  const cs=[0,1,2,3,4].map(card).join('');
  return `<div class="bwfm"><div class="bwlh"><span class="bwtag">SQUAD</span><b>작전팀</b><button class="btn mini" data-a="bwTmQ">?</button><span class="bwos">⚔ ${tot}</span></div><div class="bwfcs">${cs}</div>${[2,3].map(q=>`<div class="bwlsq"><div class="bwlsh"><span>SQUAD 0${q}</span><b>🔒</b></div><div class="bwfcs">${'<div class="bwlsc"></div>'.repeat(5)}</div></div>`).join('')}</div>`;}
-const bwFcCan=f=>{const i=bwFI(f);return i>=0&&!isBoss(i)&&!isDead(i)&&!isSF(i)&&!isVac(i)&&!isLup(i)&&!isGov(i);};
-function bwFcPut(k,f){const t=bwTm(),i=bwFI(f);if(i<0)return;const was=t.indexOf(f);if(was<0&&S.wshift[i]>=0){S.wshift[i]=-1;}if(!bwFcCan(f)&&was<0)return;const o=t[k];t[k]=f;if(was>=0&&was!==k)t[was]=o;save();R();}
+/* 선이 12/15: 다른 부서에서 일하는 직원도 작전팀으로 부를 수 있음(넣으면 그 부서에서 빠져 대기 → 작전팀). 사장·쓰러짐·휴가만 안 됨 */const bwFcCan=f=>{const i=bwFI(f);return i>=0&&!isBoss(i)&&!isDead(i)&&!isVac(i);};
+function bwFcPut(k,f){const t=bwTm(),i=bwFI(f);if(i<0)return;const was=t.indexOf(f);if(!bwFcCan(f)&&was<0)return;if(was<0&&(S.wshift[i]>=0||isSF(i)||isLup(i)||isGov(i))){try{dropTo(i,'-1');}catch(e){}if(S.wshift[i]>=0||isSF(i))S.wshift[i]=-1;}const o=t[k];t[k]=f;if(was>=0&&was!==k)t[was]=o;save();R();}
 ACT.bwFcPick=k=>{k=+k;const t=bwTm();MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;};
  const L=BW_FACES().filter(([n,f])=>bwFI(f)>=0&&t[k]!==f);
  modal(`<h2>${k?'⚔️ 팀원':'⚔️ 팀장'}</h2><div class="bwpick">${L.map(([n,f])=>{const j=bwFI(f),ok=bwFcCan(f)||t.indexOf(f)>=0,u=wface(f),inT=t.indexOf(f)>=0;return `<button class="bwfs on${ok?'':' off'}" style="--gc:${GRADE[S.ws[j]].c}${ok?'':';opacity:.35'}" ${ok?`onclick="mGo(${G(()=>bwFcPut(k,f))})"`:'disabled'}>${u?`<img src="${u}" alt="">`:'👷'}<small>${escH(n)}</small>${inT?`<i>${t.indexOf(f)?'팀원':'팀장'}</i>`:''}</button>`;}).join('')||'—'}</div>`,[['닫기',null]]);return 'skip';};
@@ -5908,6 +5908,13 @@ setInterval(bwResUp,1000);{const _r=R;R=function(){const x=_r.apply(this,argumen
 {const st=document.createElement('style');st.textContent=`#bwrs{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;border-radius:14px;background:rgba(10,16,22,.82);box-shadow:inset 0 0 0 1px rgba(46,196,214,.45);color:#e8f6f8;font-weight:800;font-size:15px;white-space:nowrap}
 #bwrs .it{display:flex;align-items:center;gap:4px}#bwrs .it b{font-variant-numeric:tabular-nums}#bwrs .it i{font-style:normal;color:#7fa3ab;font-size:12px}#bwrs .tm b{color:#ffd86a}#bwrs .bwi.s{width:20px;height:20px}
 @media(max-width:600px){#bwrs{height:44px;padding:0 10px;gap:7px;font-size:13px}#bwrs .bwi.s{width:17px;height:17px}}`;document.head.appendChild(st);}
+/* 선이 12/15: 조각 상점 캐릭터 검색 */
+let PCQ='';const pcqOk=f=>{const q=PCQ.trim().toLowerCase();if(!q)return true;const n=String(eqWN(+f)||(typeof FIXNM!=='undefined'&&FIXNM[+f])||'').toLowerCase(),o=isNpc(+f)?npcOf(+f):null;return n.includes(q)||!!(o&&((o.en||'').toLowerCase().includes(q)||(o.job||'').toLowerCase().includes(q)));};
+function pcqApply(){document.querySelectorAll('#view .pcc[data-a="pcQty"],#view .pcc[data-a="pcNew"]').forEach(b=>{b.style.display=pcqOk(b.dataset.x)?'':'none';});const c=document.getElementById('pcqX');if(c)c.style.visibility=PCQ?'visible':'hidden';}
+{const _p=VIEW.pcs;VIEW.pcs=function(){let h=_p.apply(this,arguments);const k=h.indexOf('<div class="pcg">');if(k<0)return h;
+ h=h.slice(0,k)+`<div class="pcq"><span>🔍</span><input id="pcqIn" type="search" placeholder="이름" value="${escH(PCQ)}" oninput="PCQ=this.value;pcqApply()" autocomplete="off"><button id="pcqX" type="button" onclick="PCQ='';const i=document.getElementById('pcqIn');if(i){i.value='';i.focus();}pcqApply()" style="visibility:${PCQ?'visible':'hidden'}">✕</button></div>`+h.slice(k);
+ return h.replace(/<button class="pcc( no)?" data-a="(pcQty|pcNew)" data-x="(\d+)"/g,(m,a,b,x)=>pcqOk(x)?m:m+' style="display:none"');};}
+{const st=document.createElement('style');st.textContent='.pcq{display:flex;align-items:center;gap:6px;margin:8px 0;padding:0 10px;border-radius:12px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}.pcq input{flex:1;min-width:0;border:0;background:transparent;color:inherit;font:inherit;font-size:16px;padding:10px 0;outline:0}.pcq input::-webkit-search-cancel-button{display:none}.pcq button{border:0;background:transparent;color:inherit;font-size:16px;cursor:pointer;padding:4px}';document.head.appendChild(st);}
 
 /* ===== 시작 ===== */
 $('ver').textContent=APPV;
