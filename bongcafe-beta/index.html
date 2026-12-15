@@ -868,7 +868,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.21',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.22',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5367,7 +5367,7 @@ body.bwfull{overflow:hidden}body.bwfull #alm{display:none}
 .bwmd.rd{border-color:#6a4a2a;background:linear-gradient(135deg,rgba(48,30,16,.92),rgba(14,10,8,.92))}.bwmd.rd i{color:#ffb020}
 .bwmd .co{position:absolute;right:12px;top:10px;display:flex;align-items:center;gap:2px;font-size:13px;font-weight:800}
 .bwmd .rt{display:flex;align-items:center;flex-wrap:wrap;gap:2px;font-size:20px}.bwmd .rt em{width:14px;height:2px;background:#ffb020;opacity:.6}.bwmd .rt sup{font-size:11px}
-.bwtm{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.bwsq{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .bwtc{font:inherit;color:#e6edf2;position:relative;display:flex;flex-direction:column;align-items:center;padding:0 0 6px;background:rgba(12,18,22,.92);border:1px solid #2c3a44;border-bottom:3px solid var(--gc,#3d4a52);cursor:pointer;overflow:hidden;min-height:130px}
 .bwtc.ld{border-color:#ffd45a}.bwtc>img:first-child{width:100%;aspect-ratio:1;object-fit:cover}.bwtc i{position:absolute;left:0;top:0;font-style:normal;font-size:10px;font-weight:900;padding:1px 5px;background:rgba(0,0,0,.7)}.bwtc.ld i{background:#ffd45a;color:#0b0d10}
 .bwtc .lv{position:absolute;right:3px;top:2px;font-size:10px;font-weight:900;color:#ffd45a;text-shadow:0 0 3px #000}
@@ -5491,7 +5491,7 @@ VIEW.bwf=()=>{const b=bwS(),B=BWF;
   <div class="bwlh"><span class="bwtag">SORTIE</span><b>출격</b><span class="bwos">🎫 ${K(tk)}</span></div>
   <div class="bwmc"><button class="bwmd" data-a="bwfGo" data-x="stage"${tk<1?' disabled':''}><i>STAGE</i><b>스테이지</b><small>BEST ${best}</small><span class="co">${bwIm('item_vinewood','bwi s')}×1</span></button>
   <button class="bwmd rd" data-a="bwfGo" data-x="raid"${tk<2?' disabled':''}><i>RAID</i><b>바인우드 습격</b><div class="rt">${BWF_RAID.map((r,k)=>`<span>${r[1].split(' ')[0]}${k===BWF_RAID.length-1?'<sup>☠</sup>':''}</span>`).join('<em></em>')}</div><span class="co">${bwIm('item_vinewood','bwi s')}×2</span></button></div>
-  <div class="bwlh2"><span>SQUAD</span><b>⚔ __TOT__</b></div><div class="bwtm">${cards}</div></div>`.replace('__TOT__',tot);}
+  <div class="bwlh2"><span>SQUAD</span><b>⚔ __TOT__</b></div><div class="bwsq">${cards}</div></div>`.replace('__TOT__',tot);}
  const A=B.u.filter(u=>u.side===0&&u.k!=null).sort((a,c)=>a.k-c.k),spd=b.spd||1;
  const cards=A.map(u=>{const j=bwFI(u.f);return `<div class="bwuc${u.ld?' ld':''}" id="bwu${u.k}">${j>=0&&wsrc(j)?`<img src="${wsrc(j)}" alt="">`:'<span>👷</span>'}<div class="in"><b>${escH(u.nm)}</b><div class="hp"><i></i></div><small class="am"></small></div></div>`;}).join('');
  const res=B.res?`<div class="bwres ${B.res.win?'win':'lose'}"><div class="bwrp"><i>${B.res.win?'VICTORY':B.raid?'DEFEAT':'RESULT'}</i><b>${B.raid?'바인우드 습격':'STAGE '+B.st}</b><div class="bwrk"><span>KILL <b>${B.kills}</b></span><span>BEST <b>${b.best|0}</b></span></div><div class="bwrs">${B.res.row||'—'}</div><div class="bwrb"><button class="btn" data-a="bwfAgain">↻ 다시</button><button class="btn pri" data-a="bwfOk">확인</button></div></div></div>`:'';
