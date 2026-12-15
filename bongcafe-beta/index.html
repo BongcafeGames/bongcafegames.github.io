@@ -871,7 +871,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.69',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.70',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5596,7 +5596,7 @@ function bwfObs(){const n=Math.floor(Math.random()*4),cells=[];for(let c=BWF_AZ;
  return cells.slice(0,n).map(([c,r])=>{const d=BWF_OB[Math.floor(Math.random()*BWF_OB.length)],[x,y]=bwfXY(c,r);return {ob:1,k:d.k,cov:d.cov|0,c,r,x,y:y+12,d:BWF_OBD[Math.floor(Math.random()*BWF_OBD.length)]};});}
 function bwfObPush(u,dt,tx,ty){for(const o of BWF.ob||[]){const ox=u.x-o.x,oy=(u.y-o.y)*1.6,od=Math.hypot(ox,oy)||1;if(od<BWF_OBR){u.x=o.x+ox/od*BWF_OBR;u.y=o.y+oy/od*BWF_OBR/1.6;const s=(ty!=null?(ty>=o.y?1:-1):(oy>=0?1:-1));u.y+=s*u.sp*.8*dt;}}}
 function bwfBlk(a,e){for(const o of BWF.ob||[]){if(!o.cov)continue;const x1=a.x,y1=(a.y-20)*1.6,x2=e.x,y2=(e.y-20)*1.6,px=o.x,py=(o.y-20)*1.6,dx=x2-x1,dy=y2-y1,L=dx*dx+dy*dy||1;let t=((px-x1)*dx+(py-y1)*dy)/L;if(t<=0||t>=1)continue;const qx=x1+t*dx-px,qy=y1+t*dy-py;if(Math.hypot(qx,qy)<38)return true;}return false;}
-function bwfObDraw(ctx,o){const im=bwfImg('bw/ob/'+o.k+'/'+o.d+'.png'),s=2.6;ctx.save();ctx.globalAlpha=.35;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(o.x,o.y,40,13,0,0,Math.PI*2);ctx.fill();ctx.restore();if(im.complete&&im.naturalWidth){const w=im.naturalWidth*s,h=im.naturalHeight*s;ctx.drawImage(im,o.x-w/2,o.y-45*s,w,h);}}
+function bwfObDraw(ctx,o){const im=bwfImg('bw/ob/'+o.k+'/'+o.d+'.png'),s=2.6;/* 선이: 그림자 빼기(떠 보임) */if(im.complete&&im.naturalWidth){const w=im.naturalWidth*s,h=im.naturalHeight*s;ctx.drawImage(im,o.x-w/2,o.y-45*s,w,h);}}
 function bwfWave(){const B=BWF,s=B.st+(B.off|0),n=Math.min(9,3+Math.floor(s/3)),hp=Math.round(150*Math.pow(1.16,s-1)),atk=Math.round(10*Math.pow(1.12,s-1)),boss=B.raid&&B.st===B.maxSt;
  B.q=[];B.qt=.3;const rows=[...Array(BWF_ROWS).keys()],mk=(k,o)=>{const r=rows[k%BWF_ROWS],[x,y]=bwfXY(BWF_COLS-1,r);B.q.push(Object.assign({side:1,x:x+20,y:y+(Math.random()*10-5),fi:0,hp,mh:hp,atk,ev:Math.min(.25,.04+s*.004),sp:BWF_ZSP*(.9+Math.random()*.2),cd:.6,an:'walk',at:Math.random(),lv:s},o||{}));};
  rows.sort(()=>Math.random()-.5);for(let k=0;k<(boss?n-1:n);k++)mk(k);if(boss)mk(n-1,{hp:hp*6,mh:hp*6,atk:atk*2,ev:.08,sp:BWF_ZSP*.75,boss:1});B.wn=B.q.length;
