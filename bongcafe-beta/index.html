@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.98',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.99',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5274,7 +5274,9 @@ function ivSortF(){const m=S.ivSo||'g',T=e=>e.set?9:['h','c','t','a'].indexOf(e.
  /* 선이 12/15: 등급순 = ① 낀 장비 먼저(같은 직원 것끼리) ② 세트끼리(같은 세트 → 머리·옷·도구·액세서리) ③ 등급 */
  const W=new Map();for(const f in (S.weq||{})){const o=S.weq[f],k=S.wimg.indexOf(+f);if(!o||k<0)continue;for(const v of Object.values(o))if(typeof v==='number'&&!W.has(v))W.set(v,k);}
  const wr=e=>W.has(e.id)?W.get(e.id):1e9;
- return m==='t'?(a,b)=>T(a)-T(b)||b.g-a.g||b.p-a.p||a.id-b.id:m==='p'?(a,b)=>b.p-a.p||b.g-a.g||T(a)-T(b)||a.id-b.id:(a,b)=>wr(a)-wr(b)||(b.set?1:0)-(a.set?1:0)||(a.set&&b.set?String(a.set).localeCompare(String(b.set)):0)||(a.set&&b.set?SO(a)-SO(b):0)||b.g-a.g||T(a)-T(b)||b.p-a.p||a.id-b.id;}
+ /* 같은 세트가 여러 벌이면 한 벌씩(머리·옷·도구·액세서리 → 다음 벌) */
+ const NI=new Map(),cnt={};eqInv().filter(e=>e.set).sort((a,b)=>b.g-a.g||b.p-a.p||a.id-b.id).forEach(e=>{const k=(e.sk||'luck')+'|'+e.s;cnt[k]=(cnt[k]||0);NI.set(e.id,cnt[k]++);});const ni=e=>NI.get(e.id)||0;
+ return m==='t'?(a,b)=>T(a)-T(b)||b.g-a.g||b.p-a.p||a.id-b.id:m==='p'?(a,b)=>b.p-a.p||b.g-a.g||T(a)-T(b)||a.id-b.id:(a,b)=>wr(a)-wr(b)||(b.set?1:0)-(a.set?1:0)||(a.set&&b.set?String(a.sk||'luck').localeCompare(String(b.sk||'luck')):0)||(a.set&&b.set?ni(a)-ni(b)||SO(a)-SO(b):0)||b.g-a.g||T(a)-T(b)||b.p-a.p||a.id-b.id;}
 const ivSortBtn=()=>`<button class="btn" data-a="ivSo">↕️ ${IV_SO.find(x=>x[0]===(S.ivSo||'g'))[1]}</button>`;
 ACT.ivSo=()=>{const k=IV_SO.findIndex(x=>x[0]===(S.ivSo||'g'));S.ivSo=IV_SO[(k+1)%IV_SO.length][0];};
 ACT.bwGunPick=()=>{const b=bwS(),L=b.g.filter(e=>e.t==='pis').sort((a,c)=>c.g-a.g||c.u-a.u);BWFN=[];const G=fn=>{BWFN.push(fn);return BWFN.length-1;};
