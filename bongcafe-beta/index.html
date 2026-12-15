@@ -870,7 +870,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.60',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.61',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5034,7 +5034,7 @@ function fdMark(){try{const on=fdLack();document.querySelectorAll('#tabs [data-x
    5번째 탭 '⚔️ 짭인우드' → 상단바 빼고 전장/창고/상점/봉다방 4칸 UI.
    데이터는 S.bw 한 칸에만 담음(없으면 처음 열 때 만듦 → 옛 세이브 안전). 그림은 bw/*.png. */
 const BW_G=['D','C','B','A','S','S+'],BW_C=['#9aa3ad','#6fcf7a','#5aa9ff','#c06bff','#ff9a3d','#ff4d6d'],BW_GM=[1,1.5,2.2,3.2,4.5,6];
-const BW_LEV_MIN=5,BW_LEV_MAX=144;
+const BW_LEV_MIN=5,BW_LEV_MAX=480;
 let BWFN=[];function bwGo(i){const f=BWFN[i];$('mBg').style.display='none';if(f)f();}
 /* 종류: n 등급별 이름, ic 등급별 그림, gs 가능한 등급 번호 */
 const BW_T={
@@ -5059,7 +5059,10 @@ const bwAdm=()=>typeof ADMON!=='undefined'&&!!ADMON;
 const BW_TKT_T=360000,BW_TKT_MAX=240;
 function bwTkAcc(){const b=bwS(),it=b.it,now=Date.now();if(!(b.tt>0)||b.tt>now)b.tt=now;if((it.tkt|0)>=BW_TKT_MAX){b.tt=now;return;}const n=Math.floor((now-b.tt)/BW_TKT_T);if(n<=0)return;const add=Math.min(n,BW_TKT_MAX-(it.tkt|0));it.tkt=(it.tkt|0)+add;b.tt=it.tkt>=BW_TKT_MAX?now:b.tt+n*BW_TKT_T;}
 const bwHave=k=>k==='lever'?(bwAdm()?9999:(bwAcc(),bwS().lv)):(k==='tkt'&&bwTkAcc(),bwS().it[k]|0);
-function bwAdd(k,n){if(k==='tkt')bwTkAcc();if(k==='lever'){if(bwAdm()&&n<0)return;bwAcc();bwS().lv=Math.max(0,bwS().lv+n);return;}const it=bwS().it;it[k]=Math.max(0,(it[k]|0)+n);}
+/* 선이 12/15: 입장권 시간 충전은 240까지, 우체통·보상은 그 위로 999까지 쌓이고 넘치면 우편함 */
+const BW_TKT_CAP=999;
+function bwTkMail(n){if(!(n>0))return;if(!Array.isArray(S.mailIn))S.mailIn=[];const got=S.mailGot||{};let m=S.mailIn.find(x=>x&&x.r&&x.r.bwTkt>0&&String(x.id).startsWith('bw-tkt-')&&!got[x.id]);if(m){m.r.bwTkt+=n;return;}S.mailIn.push({id:'bw-tkt-'+Date.now(),to:'all',t:'🎟️ 바인우드 입장권',b:'보관 한도 '+BW_TKT_CAP+'장 초과분',r:{bwTkt:n}});}
+function bwAdd(k,n){if(k==='tkt'){bwTkAcc();const it=bwS().it,c=it.tkt|0;if(n>0&&c+n>BW_TKT_CAP){const keep=Math.max(0,BW_TKT_CAP-c);it.tkt=c+keep;bwTkMail(n-keep);return;}}if(k==='lever'){if(bwAdm()&&n<0)return;bwAcc();bwS().lv=Math.max(0,bwS().lv+n);return;}const it=bwS().it;it[k]=Math.max(0,(it[k]|0)+n);}
 /* 선이 12/15: 짭인우드 보상·비용은 회사 레벨·카페 수입과 독립(고정) */const bwInc=()=>5000,BW_BK=2;
 function bwNew(t,g){const b=bwS();b.id++;const e={id:b.id,t,g,u:0};b.g.push(e);return e;}
 const bwById=id=>bwS().g.find(e=>e.id===id);
@@ -5786,6 +5789,8 @@ STORY.BW=(()=>{const [M,W]=BW_AGN,A=[M,W],I=['이일원'],IA=['이일원',M,W],S
 IMG['_스토리_배경_bwalley']=IMG['_스토리_배경_bwalley']||'bw/bg_stage.png';
 const BW_BOXM='bw-intro-box';
 MAIL_R.bwBox=['🧰','무기 상자',v=>F(v)+'개'];
+MAIL_R.bwTkt=['🎟️','바인우드 입장권',v=>F(v)+'장'];
+{const _mt=mailTake;mailTake=function(m){const ok=m&&mailOk(m)&&m.r&&+m.r.bwTkt>0,n=ok?+m.r.bwTkt:0;const r=_mt.apply(this,arguments);if(ok&&S.mailGot&&S.mailGot[m.id])bwAdd('tkt',n);return r;};}
 let bwIntroOn=0,bwBoxAsk=0;
 function bwIntro(){if(bwS().intro2||sty){bwIntroOn=0;return;}if(typeof styRun!=='function'){bwIntroDone();return;}styRun([['BW']],bwIntroDone);}
 function bwLv240(){const b=bwS();if(b.lv240)return;b.lv240=1;b.lv=(b.lv|0)+240;save();}
