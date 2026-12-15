@@ -863,14 +863,14 @@ const NPC_DEF=[
  {n:'김현자',en:'KIM HYUNJA',job:'경찰',sp:'인간 · 남',e:'🚓',img:'_npc_김현자',card:'_npc카드_김현자',home:'m',cap:5,bg:'#1f2a44',lock:1,at:'경찰',ac:1,org:'police'},
  {n:'설호갱',en:'SNOWHOGANG',job:'봉슐랭',sp:'인간 · 남',e:'🍽️',img:'_npc_설호갱',card:'_npc카드_설호갱',home:'m',cap:5,bg:'#3a5a78',lock:1,at:'봉슐랭',ac:1,org:'bongchelin'},
  {n:'안가연',en:'AHN GAYEON',job:'교정공',sp:'인간 · 여',e:'🔧',img:'_npc_안가연',card:'_npc카드_안가연',home:'m',cap:5,bg:'#24525a',lock:1,at:'교정공',ac:1,org:'correction'},
- {n:'레온',en:'LEON',job:'바인우드 요원',sp:'인간 · 남',e:'🕶️',img:'_npc_레온',card:'_npc카드_레온',home:'m',cap:5,bg:'#1c2430',lock:1,org:'vinewood',vw:1},
+ {n:'케인',en:'KANE',job:'바인우드 요원',sp:'인간 · 남',e:'🕶️',img:'_npc_케인',card:'_npc카드_케인',home:'m',cap:5,bg:'#1c2430',lock:1,org:'vinewood',vw:1},
  {n:'세라',en:'SERA',job:'바인우드 요원',sp:'인간 · 여',e:'🎧',img:'_npc_세라',card:'_npc카드_세라',home:'m',cap:5,bg:'#1c2430',lock:1,org:'vinewood',vw:1}];
 /* NPC 카드 뒷면 한마디 */
 const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니다~ 어디로 모실까요?',한모카:'어서 오세요! 오늘도 맛있는 하루 되세요~',냥초코:'냥… 아니, 주문하시겠어요?',도우진:'케이크는 기다림이 반이에요',백구:'불 조절은 저한테 맡기세요!',서장부:'장부는 1원도 틀리지 않아요',토비안:'일정 정리는 끝났습니다, 사장님',
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.54',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.55',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5755,8 +5755,8 @@ let bwRdS='';function bwRdScroll(){const key=bwRS+'';if(key===bwRdS)return;setTi
 {const _t=ACT.tab;if(_t)ACT.tab=function(x){if(x==='bwr')bwRdS='';return _t.apply(this,arguments);};const _g=ACT.bwMapGo;if(_g)ACT.bwMapGo=function(x){bwRdS='';return _g.apply(this,arguments);};}
 
 /* ===== 선이 12/15: 짭인우드 첫 접속 스토리(노엘·루디·사일라) → 무기 상자 연출 → 우편함 받기 → 열면 D급 권총 5 ===== */
-/* 선이 12/15 2차: 이일원 사장 + 바인우드 요원 2명(BW_AG) 위주 → 실버벨 패밀리 등장. 요원 이름은 임시(선이 확정 대기) */
-const BW_AG=[['레온','LEON','m','인간 · 남','🕶️'],['세라','SERA','f','인간 · 여','🎧']],BW_AGN=BW_AG.map(x=>x[0]);
+/* 선이 12/15 2차: 이일원 사장 + 바인우드 요원 2명(BW_AG) 위주 → 실버벨 패밀리 등장. 남자 요원 = 케인(선이 확정), 여자 세라는 임시 */
+const BW_AG=[['케인','KANE','m','인간 · 남','🕶️'],['세라','SERA','f','인간 · 여','🎧']],BW_AGN=BW_AG.map(x=>x[0]);
 STORY.BW=(()=>{const [M,W]=BW_AGN,A=[M,W],I=['이일원'],IA=['이일원',M,W],SB=["노엘","루디","사일라"];return [["title","짭인우드\n바인우드에서 온 손님"],["bg","black",""],
  ["n","마감 직전의 봉다방. 검은 세단 한 대가 가게 앞에 조용히 멈춰 섰다."],["bg","inside","dim"],
  ["s",M,"봉다방 사장님 되십니까. 바인우드 경호팀 소속, "+M+"입니다.",[M]],
