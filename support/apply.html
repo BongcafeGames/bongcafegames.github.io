@@ -21,7 +21,7 @@ label.f{display:block;font-size:13px;color:var(--dim);margin:10px 0 4px}
 input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:11px 13px;background:var(--tile);border:1px solid var(--tileB);color:var(--text);outline:none}
 input[type=text]:focus,textarea:focus{border-color:var(--gold)}
 textarea{min-height:70px;resize:vertical}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.seg.r3{grid-template-columns:1fr}
 .seg label,.it{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;background:var(--tile);border:1px solid var(--tileB);cursor:pointer}
 .seg label:has(input:checked),.it:has(input:checked){border-color:var(--gold);background:rgba(242,193,78,.1)}
 .seg input,.it input{margin-top:4px;accent-color:#f2c14e;width:18px;height:18px;flex:none}
@@ -51,33 +51,37 @@ textarea{min-height:70px;resize:vertical}
 <div class="wrap">
 <a class="back" href="./">← 후원 안내</a>
 <h1>후원 신청서 <span class="b">BETA</span></h1>
-<p class="lead">고르도 광산 타이쿤 · 내 캐릭터를 게임에 넣어 보세요.</p>
+<p class="lead">게임과 항목을 고르면 금액과 보낼 사진을 알려 드려요.</p>
 
-<div class="sec cut"><b><i>1</i>이름</b>
+<div class="sec cut"><b><i>1</i>어느 게임인가요</b>
+<div class="seg" id="gm">
+ <label><input type="radio" name="gm" value="mine" checked><div>⛏️ 고르도 광산 타이쿤<small>등록 50 · 카드 +80 · 모션 3종 +90</small></div></label>
+ <label><input type="radio" name="gm" value="cafe"><div>☕ 봉다방 타이쿤<small>등록 50 · 카드+스탠딩 +90 · 모션 +90</small></div></label>
+</div>
+</div>
+
+<div class="sec cut"><b><i>2</i>이름</b>
 <input type="text" id="nm" placeholder="게임 속(RP) 이름" maxlength="20">
 </div>
 
-<div class="sec cut"><b><i>2</i>등록 여부</b>
-<div class="seg">
- <label><input type="radio" name="reg" value="new" checked><div>처음 등록해요<small>캐릭터 추가 50만원 포함</small></div></label>
- <label><input type="radio" name="reg" value="old"><div>이미 등록돼 있어요<small>추가 항목만 신청</small></div></label>
-</div>
+<div class="sec cut"><b><i>3</i>등록 여부</b>
+<div class="seg" id="regs"></div>
 </div>
 
-<div class="sec cut"><b><i>3</i>후원 항목</b>
+<div class="sec cut"><b><i>4</i>후원 항목</b>
 <div class="items" id="items"></div>
 <div class="sum" id="sum"></div>
-<div class="pkg">처음 등록하면서 8가지를 모두 고르면 풀패키지 <b>250만원</b>(20만원 할인)이 돼요.</div>
+<div class="pkg" id="pkg"></div>
 </div>
 
-<div class="sec cut prof" id="prof"><b><i>4</i>카드·뱃지에 들어갈 정보</b>
+<div class="sec cut prof" id="prof"><b><i>5</i>카드에 들어갈 정보</b>
 <label class="f">소속</label><input type="text" id="aff" placeholder="예: 교통정비공사" maxlength="30">
 <label class="f">직급</label><input type="text" id="rank" placeholder="예: 부원장" maxlength="30">
 <label class="f">성격</label><textarea id="per" placeholder="예: 느긋하지만 일할 땐 진지함" maxlength="200"></textarea>
 <label class="f">특징</label><textarea id="feat" placeholder="예: 늘 선글라스, 노란 목도리, 말끝마다 '~했음'" maxlength="200"></textarea>
 </div>
 
-<div class="sec cut"><b><i>5</i>보낼 사진 (RP 실물 사진)</b>
+<div class="sec cut"><b><i>6</i>보낼 사진 (RP 실물 사진)</b>
 <div class="ph" id="ph"></div>
 </div>
 
@@ -91,39 +95,60 @@ textarea{min-height:70px;resize:vertical}
 </div>
 <div class="toast" id="toast">복사했어요! 문자나 DM에 붙여 넣어 주세요</div>
 <script>
-const IT=[
- {k:'name',n:'이름 지정',p:20,d:'직원 이름이 내 이름으로 고정돼요',ph:null},
- {k:'form',n:'프로필 2모습',p:40,d:'프로필을 누르면 두 번째 모습으로 바뀌어요',ph:['🤳','2모습 셀카 2장','서로 다른 모습(옷·표정)으로 2장']},
- {k:'mine',n:'광산 모션',p:30,d:'광산에서 내 모습으로 곡괭이질',ph:'body'},
- {k:'sell',n:'판매 모션',p:30,d:'판매 칸에서 내 모습으로 일해요',ph:'body'},
- {k:'forge',n:'가공 모션',p:30,d:'가공 칸에서 내 모습으로 망치질',ph:'body'},
- {k:'card',n:'캐릭터 카드',p:30,d:'직원 창에서 보는 수집 카드 · 조건: 등록 + 이름',ph:['🧍','카드용 전신 사진','머리부터 발끝까지 나오게 1장'],prof:1},
- {k:'badge',n:'캐릭터 뱃지',p:40,d:'카드 뒷면의 원형 뱃지 · 조건: 등록 + 이름 + 카드',ph:['🤳','뱃지용 셀카','얼굴이 잘 보이게 1장'],prof:1}];
+const G={
+ mine:{t:'고르도 광산 타이쿤',
+  reg:[{k:'new',n:'처음 등록해요',d:'캐릭터 등록 50만원 (이름 지정 포함)',p:50},{k:'old',n:'이미 등록돼 있어요',d:'추가 항목만 신청',p:0}],
+  it:[{k:'card',n:'수집 카드',p:80,d:'등급 따라 테두리가 바뀌는 내 카드',ph:['🧍','카드용 전신 사진','머리부터 발끝까지 나오게 1장'],prof:1},
+      {k:'motion',n:'모션 3종 (광산·판매·가공)',p:90,d:'세 칸에서 내 모습으로 일해요 · 카드 그림이 나온 뒤 만들어요',ph:'body'}],
+  full:{reg:'new',price:200,sv:20,txt:'처음 등록하면서 카드와 모션을 모두 고르면 풀패키지 <b>200만원</b>(20만원 할인)이 돼요.'}},
+ cafe:{t:'봉다방 타이쿤',
+  reg:[{k:'new',n:'새 캐릭터예요',d:'어트랙션 캐릭터 50만원 (이름 지정 포함)',p:50},{k:'gordo',n:'고르도에 있는 캐릭터예요',d:'봉다방 등록 20만원',p:20},{k:'gfull',n:'고르도 풀패키지를 했어요',d:'봉다방 풀패키지 130만원',p:0,fix:130},{k:'old',n:'봉다방에 이미 있어요',d:'추가 항목만 신청',p:0}],
+  it:[{k:'card',n:'카드 + 스탠딩',p:90,d:'카드에 이야기 속 전신 스탠딩까지',ph:['🧍','카드용 전신 사진','머리부터 발끝까지 나오게 1장'],prof:1},
+      {k:'motion',n:'봉다방 모션 (판매·요리)',p:90,d:'두 칸에서 내 모습으로 일해요 · 카드 그림이 나온 뒤 만들어요',ph:'body'}],
+  full:{reg:'new',price:210,sv:20,txt:'새 캐릭터로 두 항목을 모두 고르면 풀패키지 <b>210만원</b>(20만원 할인)이 돼요. 고르도 풀패키지 후원자는 <b>130만원</b>이에요.'}}};
 const $=id=>document.getElementById(id);
-$('items').innerHTML=`<label class="it" id="baseIt"><input type="checkbox" checked disabled><div class="t"><b>캐릭터 추가</b><small>기본 항목 · 내 프로필 그림이 직원으로 들어가요</small></div><span class="p">50만원</span></label>`+IT.map(i=>`<label class="it"><input type="checkbox" value="${i.k}"><div class="t"><b>${i.n}</b><small>${i.d}</small></div><span class="p">+${i.p}만원</span></label>`).join('');
-const regNew=()=>document.querySelector('input[name=reg]:checked').value==='new';
-function sel(){return IT.filter(i=>document.querySelector(`#items input[value=${i.k}]`).checked)}
-function total(){const s=sel();let t=s.reduce((a,i)=>a+i.p,0),full=0;if(regNew()){t+=50;if(s.length===IT.length){full=1}}return{s,t,full}}
-function draw(){
- $('baseIt').style.display=regNew()?'':'none';
- const {s,t,full}=total();
- $('sum').innerHTML=full?`<span>합계</span><s>${t}만원</s><span class="v">250만원</span><span class="dc">풀패키지 20만원 할인</span>`:`<span>합계</span><span class="v">${t}만원</span>`;
- $('prof').hidden=!s.some(i=>i.prof);
- const ph=[];if(regNew())ph.push(['🤳','캐릭터 등록용 셀카','얼굴이 잘 보이게 1장']);
- s.forEach(i=>{if(i.ph==='body'){if(!ph.some(p=>p[1]==='모션용 전신 사진'))ph.push(['🧍','모션용 전신 사진','옷차림이 다 보이게 1장 (모션 여러 개여도 1장)'])}else if(i.ph)ph.push(i.ph)});
- $('ph').innerHTML=ph.length?ph.map(p=>`<div><em>${p[0]}</em><div><b>${p[1]}<span class="rp">RP</span></b><span>${p[2]}</span></div></div>`).join(''):'<p class="empty">항목을 고르면 필요한 사진이 여기에 나와요.</p>';
- $('go').disabled=!(regNew()||s.length);
+const gk=()=>document.querySelector('input[name=gm]:checked').value;
+const g=()=>G[gk()];
+const rk=()=>{const r=document.querySelector('input[name=reg]:checked');return r?r.value:g().reg[0].k};
+const R=()=>g().reg.find(x=>x.k===rk());
+function build(){
+ const x=g();
+ $('regs').className='seg'+(x.reg.length>2?' r3':'');
+ $('regs').innerHTML=x.reg.map((r,i)=>`<label><input type="radio" name="reg" value="${r.k}"${i?'':' checked'}><div>${r.n}<small>${r.d}</small></div></label>`).join('');
+ $('items').innerHTML=`<label class="it" id="baseIt"><input type="checkbox" checked disabled><div class="t"><b id="baseN"></b><small id="baseD"></small></div><span class="p" id="baseP"></span></label>`+x.it.map(i=>`<label class="it"><input type="checkbox" value="${i.k}"><div class="t"><b>${i.n}</b><small>${i.d}</small></div><span class="p">+${i.p}만원</span></label>`).join('');
+ $('pkg').innerHTML=x.full.txt;
+ draw();
 }
-const NEED={card:['name'],badge:['name','card']};
-document.addEventListener('change',e=>{const t=e.target;if(t.closest&&t.closest('#items')&&t.value){const ck=v=>document.querySelector('#items input[value='+v+']');
- if(t.checked&&NEED[t.value])NEED[t.value].forEach(v=>ck(v).checked=true);
- if(!t.checked)for(const k in NEED)if(NEED[k].includes(t.value))ck(k).checked=false;}draw()});draw();
+function sel(){return g().it.filter(i=>document.querySelector(`#items input[value=${i.k}]`).checked)}
+function total(){const x=g(),r=R(),s=sel();
+ if(r.fix)return{s,t:r.fix,full:'gfull'};
+ let t=r.p+s.reduce((a,i)=>a+i.p,0);
+ if(r.k===x.full.reg&&s.length===x.it.length)return{s,t:x.full.price,orig:t,full:'full'};
+ return{s,t}}
+function draw(){
+ const x=g(),r=R();
+ const lock=!!r.fix;
+ document.querySelectorAll('#items input[value]').forEach(c=>{if(lock)c.checked=true;c.disabled=lock;c.closest('.it').classList.toggle('dis',false)});
+ $('baseIt').style.display=r.p?'':'none';
+ $('baseN').textContent=gk()==='mine'?'캐릭터 등록':(r.k==='gordo'?'봉다방 등록 (고르도 캐릭터)':'어트랙션 캐릭터');
+ $('baseD').textContent='기본 항목 · 이름 지정 포함';$('baseP').textContent=r.p+'만원';
+ const {s,t,orig,full}=total();
+ $('sum').innerHTML=full==='full'?`<span>합계</span><s>${orig}만원</s><span class="v">${t}만원</span><span class="dc">풀패키지 ${x.full.sv}만원 할인</span>`:full==='gfull'?`<span>합계</span><span class="v">${t}만원</span><span class="dc">고르도 풀패키지 후원자 특별가</span>`:`<span>합계</span><span class="v">${t}만원</span>`;
+ $('prof').hidden=!s.some(i=>i.prof);
+ const ph=[];if(r.k==='new')ph.push(['🤳','캐릭터 등록용 셀카','얼굴이 잘 보이게 1장']);
+ if(!r.fix)s.forEach(i=>{if(i.ph==='body'){if(!ph.some(p=>p[1]==='모션용 전신 사진'))ph.push(['🧍','모션용 전신 사진','옷차림이 다 보이게 1장'])}else if(i.ph)ph.push(i.ph)});
+ $('ph').innerHTML=ph.length?ph.map(p=>`<div><em>${p[0]}</em><div><b>${p[1]}<span class="rp">RP</span></b><span>${p[2]}</span></div></div>`).join(''):'<p class="empty">이미 있는 그림으로 만들어요. 따로 보낼 사진이 없어요.</p>';
+ $('go').disabled=!(r.p||r.fix||s.length);
+}
+document.addEventListener('change',e=>{const t=e.target;if(t.name==='gm'){build();return}draw()});
+build();
 $('go').onclick=()=>{
  const nm=$('nm').value.trim();if(!nm){$('err').textContent='이름을 적어 주세요.';$('nm').focus();return}$('err').textContent='';
- const {s,t,full}=total();
- let L=['[고르도 광산 타이쿤 후원 신청]','이름: '+nm,'등록 여부: '+(regNew()?'처음 등록':'이미 등록됨(추가 항목)'),'신청 항목: '+[...(regNew()?['캐릭터 추가']:[]),...s.map(i=>i.n)].join(', '),'합계: '+(full?'250만원(풀패키지)':t+'만원')];
+ const x=g(),r=R(),{s,t,full}=total();
+ const its=[...(r.p?[$('baseN').textContent]:[]),...s.map(i=>i.n)];
+ let L=['['+x.t+' 후원 신청]','이름: '+nm,'등록 여부: '+r.n,'신청 항목: '+(its.join(', ')||'-'),'합계: '+t+'만원'+(full==='full'?' (풀패키지)':full==='gfull'?' (고르도 풀패키지 후원자 봉다방 풀패키지)':'')];
  if(s.some(i=>i.prof))L.push('소속: '+$('aff').value.trim(),'직급: '+$('rank').value.trim(),'성격: '+$('per').value.trim(),'특징: '+$('feat').value.trim());
- L.push('보낼 사진: '+[...$('ph').querySelectorAll('b')].map(b=>b.firstChild.textContent).join(', '));
+ const pb=[...$('ph').querySelectorAll('b')].map(b=>b.firstChild.textContent);L.push('보낼 사진: '+(pb.join(', ')||'없음'));
  const txt=L.join('\n');$('out').textContent=txt;$('out').hidden=false;
  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),2200)}).catch(()=>{const r=document.createRange();r.selectNodeContents($('out'));const g=getSelection();g.removeAllRanges();g.addRange(r)});
 };
