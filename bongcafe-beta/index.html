@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.102',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.103',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5162,7 +5162,7 @@ ACT.bwPrev=()=>{const nm={black:'검은돈',tkt:'바인우드 입장권',eq:'봉
 try{SEGS.work=SEGS.work.filter(x=>x[0]!=='bt');if(S.tab==='bt')S.tab='work';}catch(e){}
 function bwAdOpen(){const a=bwS().ad;BWFN=[];const G=fn=>{BWFN.push(fn);return BWFN.length-1;};modal(`<h2>⚙️ 자동 분해</h2><div class="disg">${BW_G.map((g,k)=>`<button class="disc${a[k]?' on':''}" style="--ec:${BW_C[k]}" onclick="bwGo(${G(()=>{a[k]=!a[k];save();bwAdOpen();})})"><b>${g}</b><small>${a[k]?'자동 분해':'—'}</small></button>`).join('')}</div>`,[['닫기',()=>{save();R();},'pri']]);}
 /* ---------- 제작 ---------- */
-/* 선이 12/15 "제작 자원 대폭 낮춰": 약 1/5 (옛 권총 300·50·30·20·돈×60, 파츠 150·30·20·10·×30) */const BW_CR={pis:{bp:'bpP',black:60,steel:10,alu:6,plas:4,m:12},pt:{bp:'bpT',black:30,steel:6,alu:4,plas:2,m:6}};
+/* 선이 12/15 "제작 자원 대폭 낮춰": 약 1/5 (옛 권총 300·50·30·20·돈×60, 파츠 150·30·20·10·×30) */const BW_CR={pis:{bp:'bpP',black:60,steel:10,alu:6,plas:4,m:120},pt:{bp:'bpT',black:30,steel:6,alu:4,plas:2,m:24}}/* 선이 12/15 돈: 권총 60만·파츠 12만 */;
 const BW_YS=.7,BW_PG=[35,28,20,12,4,1],BW_PTG=[40,30,20,10];
 const bwCr=k=>{const c=BW_CR[k];return {black:c.black,steel:c.steel,alu:c.alu,plas:c.plas,money:Math.round(bwInc()*c.m)};};
 function bwCraft(k){const c=BW_CR[k],cost=bwCr(k);if(bwHave(c.bp)<1){toast('설계도가 없어요');return;}if(!bwCan(cost)){toast('재료가 모자라요');return;}if(!bwSpend(cost))return;if(!(k==='pis'&&bwPisN()<5)&&Math.random()>=BW_YS){save();bwCrFx(k,0,'#888',()=>modal(`<h2>🔧 제작 실패</h2><div style="text-align:center;padding:10px 0">재료는 사라졌지만 설계도는 돌려받았어요</div>`,[['확인',()=>R(),'pri']]));return;}bwAdd(c.bp,-1);let e;if(k==='pis'){const w=BW_PG;let q=Math.random()*100,g=0;for(;g<5;g++){q-=w[g];if(q<0)break;}e=bwNew('pis',g);}else{const t=['dot','barr','las','mag'][Math.floor(Math.random()*4)];if(t==='mag')e=bwNew(Math.random()<.5?'mq':'me',3);else{let q=Math.random()*100,g=0;for(;g<3;g++){q-=BW_PTG[g];if(q<0)break;}e=bwNew(t,g);}}
@@ -5200,7 +5200,7 @@ let bwRainR=0;function bwRain(){const cv=document.getElementById('bwRain');if(!c
  g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,0,W,H);g.font=fs+'px monospace';const ch='01ｱｲｳｴｵｶｷｸｹｺｻｼｽ봉짭인우드₩$#';
  cv._c.forEach((y,k)=>{if(Math.random()<.45)return;g.fillStyle=Math.random()<.08?'#d8ffe6':'rgba(60,255,140,.55)';g.fillText(ch[Math.floor(Math.random()*ch.length)],k*fs,y*fs);cv._c[k]=y*fs>H&&Math.random()>.975?0:y+1;});
  bwRainR=setTimeout(()=>requestAnimationFrame(bwRain),55);}
-VIEW.bwm=()=>{const tk=bwHave('tkt'),sub={raid:`${bwIm('item_vinewood','bwi s')}×2`,stage:`${bwIm('item_vinewood','bwi s')}×1`,post:`${bwIm(BW_IT.lever[1],'bwi s')}${bwAdm()?'∞':K(bwHave('lever'))}`};
+VIEW.bwm=()=>{const tk=bwHave('tkt'),sub={raid:`${bwIm('item_vinewood','bwi s')}×2~6`,stage:`${bwIm('item_vinewood','bwi s')}×1`,post:`${bwIm(BW_IT.lever[1],'bwi s')}${bwAdm()?'∞':K(bwHave('lever'))}`};
  const ln=([k,[ax,ay],[bx,by],c])=>{const dx=bx-ax,dy=by-ay,d=Math.min(Math.abs(dx),Math.abs(dy)),mx=ax+Math.sign(dx)*d,my=ay+Math.sign(dy)*d;return `<path d="M${ax},${ay} L${mx},${my} L${bx},${by}" style="stroke:${c}"/><circle cx="${ax}" cy="${ay}" r="9" style="fill:${c}"/><circle cx="${ax}" cy="${ay}" r="18" class="pu" style="stroke:${c}"/>`;};
  const bt=([k,,[bx,by],c,ic,nm])=>{const off=(k==='raid'&&tk<2)||(k==='stage'&&tk<1);return `<button class="bwmb${off?' off':''}" style="left:${bx/16.41}%;top:${by/8.4}%;--c:${c}" data-a="bwMapGo" data-x="${k}"${off?' disabled':''}><span class="ic"><img src="bw/map_${k}.png" alt="" onerror="this.replaceWith(document.createTextNode('${ic}'))"></span><b>${nm}</b>${sub[k]?`<small>${sub[k]}</small>`:''}</button>`;};
  return `<div class="bwmap"><div class="bwbr"><i class="rg"></i><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span><b class="hd">OPERATION BRIEFING <em>· VINEWOOD</em></b><b class="co">34°03′N 118°20′W</b></div><div class="bwmw"><img src="bw/bw_map.webp" alt=""><svg viewBox="0 0 1641 840" preserveAspectRatio="none">${BW_MAP.map(ln).join('')}</svg>${BW_MAP.map(bt).join('')}</div></div>`;};
@@ -5652,7 +5652,9 @@ function bwfMap(th){const P=BWF_TH[th]||BWF_TH.stage,base=P[Math.floor(Math.rand
 const bwfFace=f=>{const i=S.wimg.indexOf(f);return i>=0?(wNm(i)||S.ws[i]):'?';};
 /* 선이 12/15 "습격 설계도 확률 너무 높음": 보스 처치 [권총, 파츠] (옛 50/50 확정) · 습격 클리어 보너스 ×난이도 배율 (옛 30%/50%) */const BW_BPB=[.06,.25],BW_BPC=[.03,.1];
 const BW_DIF=[['하',0,1],['중',4,1.3],['상',9,1.7],['최상',15,2.2],['극악',22,3]];/* 선이 12/15 습격 보상 낮춤(옛 ×1/1.5/2.2/3.2/5) */let bwRD=-1;
-function bwfStart(mode,st0,dif){const t=bwTm().filter(f=>f!=null);if(!t.length){toast('⚔️ 작전팀이 비어 있어요');return false;}const need=mode==='stage'?1:2;if(bwHave('tkt')<need){toast('🎫 입장권이 모자라요');return false;}bwAdd('tkt',-need);
+/* 선이 12/15: 습격 입장권 = 난이도별 하2·중3·상4·최상5·극악6, 스테이지 1 */
+const bwTkN=(raid,dv)=>raid?2+Math.max(0,Math.min(4,dv|0)):1;
+function bwfStart(mode,st0,dif){const t=bwTm().filter(f=>f!=null);if(!t.length){toast('⚔️ 작전팀이 비어 있어요');return false;}const need=bwTkN(mode==='raid',dif);if(bwHave('tkt')<need){toast('🎫 입장권이 모자라요');return false;}bwAdd('tkt',-need);
  const raid=mode==='raid';const dv=raid?Math.max(0,Math.min(4,dif|0)):0;BWF={mode,raid,fm:1,st0:st0|0,dif:dv,off:raid?BW_DIF[dv][1]:0,st:raid?1:Math.max(1,st0|0||1),maxSt:raid?BWF_RPS*BWF_RAID.length:1e9,map:null,ob:[],u:[],fx:[],t:0,clang:0,got:{black:0,steel:0,alu:0,plas:0,money:0,bpP:0,bpT:0},over:0,kills:0};
  const pos=[[1,2],[0,1],[0,3],[1,1],[1,3]],sp=bwS().pos||{};bwTm().forEach((f,k)=>{if(f==null)return;const p=bwfPow(f),[c,r]=Array.isArray(sp[k])&&sp[k][0]<BWF_AZ&&sp[k][1]>=BWF_R0&&sp[k][1]<=BWF_R1?sp[k]:pos[k];BWF.u.push({side:0,f,gun:(()=>{try{const id=bwEqOf(f).pis;return !!(id&&bwById(id));}catch(e){return false;}})(),nm:bwfFace(f),lv:p.lv,c,r,hp:p.hp,mh:p.hp,p,ammo:p.mag,cd:Math.random()*.4,rl:0,an:'idle',at:0,hc:10,ld:k===0,k});});
  BWF.map=bwfMap(bwfBgK(BWF));BWF.ob=bwfObs(bwfBgK(BWF));bwfWave();BWF.prep=1;bwfPre();save();return true;}
@@ -5890,7 +5892,7 @@ const bwRDf=()=>{const u=Math.min(4,bwS().rd|0);if(bwRD<0||bwRD>u)bwRD=u;return 
 const bwSqCP=()=>bwTm().reduce((a,f)=>a+(bwFI(f)>=0?bwCP(bwPow(f)):0),0);
 const bwRecBox=()=>{const r=bwRecOf(),m=bwSqCP();return `<div class="ncrec${m<r?' lo':''}"><span>추천 전투력</span><b>⚔ ${K(r)}</b><span>내 스쿼드</span><b class="me">⚔ ${K(m)}</b></div>`;};
 const bwHex=(cls,inner,act,x)=>`<button class="nchx ${cls}" ${act?`data-a="${act}" data-x="${x}"`:'disabled'}><span>${inner}</span></button>`;
-VIEW.bwr=()=>{const b=bwS(),best=b.best|0,raid=bwRM==='raid',tk=bwHave('tkt'),need=raid?2:1;
+VIEW.bwr=()=>{const b=bwS(),best=b.best|0,raid=bwRM==='raid',tk=bwHave('tkt'),need=bwTkN(raid,raid?bwRDf():0);
  const rw=k=>`<span class="ncrw">${bwIm(BW_IT[k][1],'bwi s')}<b>${BW_IT[k][0]}</b></span>`;
  let road,info;
  if(raid){const dv=bwRDf(),u=Math.min(4,bwS().rd|0),off=BW_DIF[dv][1];road=`<div class="ncdfs">${BW_DIF.map((x,q)=>`<button class="ncdf d${q}${q===dv?' on':''}" ${q<=u?`data-a="bwRdif" data-x="${q}"`:'disabled'}><b>${x[0]}</b><em>${q<=u?'×'+x[2]:'🔒'}</em></button>`).join('')}</div><div class="ncrd">${BWF_RAID.map((r,k)=>`${k?'<i class="ncln"></i>':''}<div class="ncnd">${bwHex(k===BWF_RAID.length-1?'bs':'',`<b>0${k+1}</b><em>${bwRIc(r[0],r[1].split(' ')[0])}</em>`)}<small>${r[1].split(' ').slice(1).join(' ')}</small></div>`).join('')}</div>`;
@@ -5903,7 +5905,7 @@ VIEW.bwr=()=>{const b=bwS(),best=b.best|0,raid=bwRM==='raid',tk=bwHave('tkt'),ne
 ACT.bwRsel=s=>{bwRS=+s;};
 ACT.bwRdif=x=>{bwRD=+x;};
 ACT.bwToSq=()=>{S.tab='bwsq';};
-VIEW.bwsq=()=>{const t=bwTm(),raid=bwRM==='raid',tk=bwHave('tkt'),need=raid?2:1;let tot=0;
+VIEW.bwsq=()=>{const t=bwTm(),raid=bwRM==='raid',tk=bwHave('tkt'),need=bwTkN(raid,raid?bwRDf():0);let tot=0;
  const mem=t.map((f,k)=>{const j=bwFI(f);if(j<0)return `<div class="ncm em"><span>＋</span></div>`;const cp=bwCP(bwPow(f));tot+=cp;return `<div class="ncm${k?'':' ld'}" style="--gc:${GRADE[S.ws[j]].c}"><i style="background-image:url(${bwStd(f)})"></i><b>${escH(wNm(j)||S.ws[j])}</b><em>Lv.${lvOf(j)}</em></div>`;}).join('');
  const n=t.filter(f=>bwFI(f)>=0).length;
  const sq=`<button class="ncsq on" data-a="bwSqSel" data-x="0"><div class="ncsh"><span class="nctg">SQUAD 01</span><b>작전팀</b><span class="nccp">⚔ ${tot}</span></div><div class="ncms">${mem}</div></button>`;
@@ -6182,7 +6184,7 @@ xuPick=function(i){const f=S.wimg[i],o=eqOf(f),cur=o.x,d=xgD('u');
 .xupr .tg{padding:3px 8px;border-radius:999px;font-weight:800}.xupr .tg.nw{background:#1f4d33;color:#7dffb0}.xupr .tg.on{background:#5a4a10;color:#ffd84a}`;document.head.appendChild(st);})();
 
 /* 선이 12/15: 이미 깬 습격 난이도는 횟수 정해서 반복(이긴 판마다 1.6초 뒤 같은 자리로 다시, 입장권 2장씩, 지거나 입장권이 모자라면 멈춤) */
-let bwRP=1;const bwRepOk=dv=>(bwS().rd|0)>dv,bwRepMax=()=>Math.max(1,Math.floor(bwHave('tkt')/2));
+let bwRP=1;const bwRepOk=dv=>(bwS().rd|0)>dv,bwRepMax=()=>Math.max(1,Math.floor(bwHave('tkt')/bwTkN(1,bwRDf())));
 function bwRepBox(dv,tk){if(!bwRepOk(dv))return '';const mx=bwRepMax();bwRP=Math.max(1,Math.min(bwRP,mx));const b=(x,t)=>`<button class="ncrpb" data-a="bwRepN" data-x="${x}">${t}</button>`;return `<div class="ncrp"><span class="nctg">REPEAT</span><div class="ncrpc">${b(-10,'−10')}${b(-1,'−')}<b>${bwRP}회</b>${b(1,'＋')}${b(10,'＋10')}${b('max','MAX')}</div></div>`;}
 ACT.bwRepN=x=>{const mx=bwRepMax();bwRP=x==='max'?mx:Math.max(1,Math.min(mx,bwRP+(+x)));};
 ACT.bwfRepStop=()=>{const B=BWF;if(B&&B.rep){B.rep.go=0;B.rep.done=1;}};
