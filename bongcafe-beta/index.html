@@ -871,7 +871,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.77',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.78',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5267,8 +5267,9 @@ function bwDetail(e){setTimeout(()=>{bwShort='';},0);const maxed=e.u>=10,c=bwUpC
 
 /* ---------- 2차: 작전팀 · 개인장비 · 능력치 ---------- */
 const BW_NAMED=['이일원','사고요','여린','김몽키','김바리'];/* 선이 12/15: 최휘는 작전팀 X */
-const bwOkF=f=>{if(isNpc(f)){const o=npcOf(f);return !!(o&&o.lock&&!o.ac);}const j=S.wimg.indexOf(f);return j>=0&&BW_NAMED.includes(wNm(j));};
-const bwOkNames=()=>NPC_DEF.filter(o=>o.lock&&!o.ac).map(o=>o.n).concat(BW_NAMED);
+/* 선이 12/15: 작전팀은 전투 애니메이션 있는 10명만 */const BW_TEN=['여린','사고요','김바리','김몽키','이일원','케인','세라','노엘','루디','사일라'];
+const bwOkF=f=>{if(isNpc(f)){const o=npcOf(f);return !!(o&&BW_TEN.includes(o.n));}const j=S.wimg.indexOf(f);return j>=0&&BW_NAMED.includes(wNm(j));};
+const bwOkNames=()=>NPC_DEF.filter(o=>BW_TEN.includes(o.n)).map(o=>o.n).concat(BW_NAMED);
 function bwTm(){const b=bwS();if(!Array.isArray(b.tm))b.tm=[null,null,null,null,null];for(let k=0;k<5;k++){const f=b.tm[k];if(f!=null&&(S.wimg.indexOf(f)<0||!bwOkF(f)))b.tm[k]=null;}return b.tm;}
 const bwFI=f=>f==null?-1:S.wimg.indexOf(f);
 function bwFace(f,act,x,lab){const i=bwFI(f);if(i<0)return `<button class="bwfs" data-a="${act}" data-x="${x}"><span>${lab}</span></button>`;const g=S.ws[i],src=wsrc(i);return `<button class="bwfs on" style="--gc:${GRADE[g].c}" data-a="${act}" data-x="${x}">${src?`<img src="${src}" alt="">`:'👷'}<small>${escH(wNm(i)||g)}</small><i>${lab}</i></button>`;}
@@ -5278,7 +5279,7 @@ const bwTile=i=>bwOne?bwOne(S.ws[i],i,'fireW'):`<span class="wk" style="--gc:${G
 const bwTeamBox=()=>{const t=bwTm(),ld=bwFI(t[0]),mm=[1,2,3,4].map(k=>bwFI(t[k])).filter(i=>i>=0);return `<div class="bwtrow"><div class="shcol bwtm bwl" data-x="bwt0"><h4>⚔️ 작전팀장 <button class="btn mini" data-a="bwTmQ">?</button></h4><div class="crew">${ld>=0?bwTile(ld):'<em class="emp">비어 있음</em>'}</div></div><div class="shcol bwtm" data-x="bwt"><h4>⚔️ 짭인우드 작전팀 <small>${mm.length} / 4명</small></h4><div class="crew">${mm.map(bwTile).join('')||'<em class="emp">비어 있음</em>'}</div></div></div>`;};
 const bwTeamRow=bwTeamBox;
 function bwFix(){for(let i=0;i<S.ws.length;i++){const v=S.wshift[i];if(!isSF(i)&&(v==null||!Number.isFinite(+v)))S.wshift[i]=-1;}const t=bwTm();for(let k=0;k<5;k++){const i=bwFI(t[k]);if(i>=0&&(isBoss(i)||isSF(i)||S.wshift[i]>=0||isVac(i)||isLup(i)||isGov(i)))t[k]=null;}}
-const BW_FACES=()=>NPC_DEF.map((o,k)=>o.lock&&!o.ac?[o.n,NPC_BASE+k]:null).filter(Boolean).concat(BW_NAMED.map(n=>[n,CREW_F(n)]).filter(x=>x[1]>=0));
+const BW_FACES=()=>NPC_DEF.map((o,k)=>BW_TEN.includes(o.n)?[o.n,NPC_BASE+k]:null).filter(Boolean).concat(BW_NAMED.map(n=>[n,CREW_F(n)]).filter(x=>x[1]>=0));
 ACT.bwTmQ=()=>{modal(`<h2>⚔️ 작전팀</h2><div class="bwpick">${BW_FACES().map(([n,f])=>{const u=wface(f);return `<span class="bwfs on" style="--gc:var(--tileB)">${u?`<img src="${u}" alt="">`:'👷'}<small>${escH(n)}</small></span>`;}).join('')}</div>`,[['닫기',null,'pri']]);return 'skip';};
 {const d0=dropTo;dropTo=function(i,x){const f=S.wimg[i],t=bwTm(),k=t.indexOf(f);
  if(x==='bwt0'||x==='bwt'){const clr=()=>setTimeout(()=>document.querySelectorAll('.dragsrc').forEach(e=>e.classList.remove('dragsrc')),0);if(!bwOkF(f)){clr();return;}if(isBoss(i)||isDead(i)){clr();return;}
