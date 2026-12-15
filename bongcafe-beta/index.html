@@ -868,7 +868,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.39',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.40',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -1957,7 +1957,7 @@ const stars=(n,big,cap)=>`<span class="stars${big?' big':''}">${'★'.repeat(n)}
 const coK=()=>Math.pow(1.8,(S.co||1)-1),scoutCost=()=>Math.round(300000*coK()/10000)*10000,dCost=()=>Math.round(15000*coK()/1000)*1000, SC10=9;
 function useD(){toast('🎟️ 직원은 이제 ⭐ 스카우트 뽑기로만 얻어요');S.tab='gacha';R();return false;}
 function starUp(f){const o=fst(f);if(o.s>=starCap(f)||o.pc<STAR_PC[o.s])return false;o.pc-=STAR_PC[o.s];o.s++;S.starN=(S.starN||0)+1;return true;}
-const LV_MAX=60,TR_MAX=120,/* 1.1.8.1: 레벨 상한 120→60(120은 짭인우드 정식 때) */TR_MIN=30,LV_MS=10,LV_MC=2,XP_OFF=.5;
+const LV_MAX=120,TR_MAX=120,/* 1.1.8.1: 레벨 상한 120→60(120은 짭인우드 정식 때) */TR_MIN=30,LV_MS=10,LV_MC=2,XP_OFF=.5;
 const lvNeed=n=>Math.round(13*Math.pow(n,1.5));           /* 월현 카드는 손기술 자리를 '리더쉽'으로 받음(효과는 손기술과 같음) */
 function trMig(){if(S.trV2)return;S.trV2=1;for(const f in (S.lvd||{})){const o=S.lvd[f];if(o&&Array.isArray(o.t)&&!o.v){o.v=2;o.t=o.t.map(v=>Math.min(TR_MAX,(v|0)+TR_MIN));}}}
 function lvO(f){if(!S.lvd)S.lvd={};let o=S.lvd[f];if(!o||!Array.isArray(o.t)){const j=S.wimg.indexOf(f),g=j>=0?S.ws[j]:'D',b=Math.max(0,GORD.length-1-GORD.indexOf(g));o=S.lvd[f]={v:4,l:1,x:0,g:[0,0,0,0,0,0],t:TR_N.map(()=>TR_MIN),pt:0,am:'M'};}return o;}/* 1.1.6: 포인트 배분 기본 = ✋ 직접 *//* 1.1.6: 특성 기본 30(등급 보너스·랜덤 삭제) */
@@ -5114,7 +5114,7 @@ function bwLevTxt(){bwAcc();const b=bwS();if(b.lv>=BW_LEV_MAX)return `쇠지렛�
 GROUP.bw='bw';GROUP.bwm='bw';GROUP.bwf='bw';GROUP.bwv='bw';GROUP.bws='bw';GROUP.bwb='bw';
 SEGS.bw=[['bwm','🗺️ 지도'],['bwb','☕ 봉다방']];
 /* 짭인우드 첫 화면 = 지도(선이 12/15): 파랑=전장(습격·스테이지), 초록=아지트(작전팀·무기고·제작대), 빨강=부촌 우체통. 구역에서 꺾인 선 → 버튼 */
-const BW_MAP=[['raid',[666,617],[736,857],'#6ab8ff','🏛️','바인우드 습격'],['stage',[416,677],[276,857],'#6ab8ff','⚔️','스테이지'],
+const BW_MAP=[['raid',[666,617],[736,857],'#6ab8ff','🏛️','습격'],['stage',[416,677],[276,857],'#6ab8ff','⚔️','스테이지'],
  ['team',[1416,407],[1446,147],'#5ce08a','👥','작전팀'],['arm',[1396,627],[1456,857],'#5ce08a','🔫','무기고'],['craft',[1156,577],[1136,857],'#5ce08a','🔧','제작대'],
  ['post',[576,227],[216,67],'#ff7a6a','📮','부촌 우체통']];
 
@@ -5280,7 +5280,8 @@ function bwGearView(){const t=bwTm(),mem=t.map((f,k)=>[f,k]).filter(([f])=>f!=nu
  const fr=[...Array(12).keys()].map(n=>CX-n*240).join(';');
  const stage=`<svg class="bwstg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="bwgl2"><stop offset="0" stop-color="#8fd3ff" stop-opacity=".2"/><stop offset="1" stop-color="#8fd3ff" stop-opacity="0"/></radialGradient></defs><ellipse cx="320" cy="200" rx="150" ry="150" fill="url(#bwgl2)"/><ellipse cx="320" cy="${CY+196*CK}" rx="70" ry="12" fill="rgba(0,0,0,.45)"/><clipPath id="bwcc"><rect x="${CX}" y="${CY}" width="240" height="240"/></clipPath><g clip-path="url(#bwcc)"><image href="bw/s/noel_idle.png" x="${CX}" y="${CY}" width="2880" height="240" style="image-rendering:pixelated"><animate attributeName="x" values="${fr}" dur="1.5s" calcMode="discrete" repeatCount="indefinite"/></image></g>${LO.map(sl2).join('')}</svg>`;
  const fps=`<div class="bwfps"><div class="bwfh"><span class="bwtag">OPERATOR</span><b>${escH(wNm(i)||S.ws[i])}</b><span class="bwgr" style="--ec:#ffd45a">Lv.${lvOf(i)}</span><span class="bwos">무력 ${Math.round(trV(f,5))} · 체력 ${Math.round(trV(f,4))} · 지력 ${Math.round(trV(f,3))}</span></div><div class="bwfg bwfg2">${stage}</div></div>`;
- return bwMG(`${fps}<div class="hexw bwhx">${hx}</div>${bwPowHtml(f)}${btn}`);}
+ const tp=(()=>{try{return trPtUI(i);}catch(e){return '';}})();
+ return bwMG(`${fps}<div class="hexw bwhx">${hx}</div>${tp}${bwPowHtml(f)}${btn}`);}
 /* 직원 창 버튼(선물·교육·휴가·쉬게 하기·내보내기·카드)을 그대로 가져옴: workerMenu를 모달 없이 돌려 HTML만 받음 */
 /* 짭인우드 화면에서 연 창(전용장비·선물 등)이 돌아갈 때 직원 창 대신 개인장비 화면으로 (선이 12/15) */
 const bwWM0=workerMenu;workerMenu=function(i){if(GROUP[S.tab]==='bw'){const b=document.getElementById('mBg');if(b)b.style.display='none';R();return;}return bwWM0.apply(this,arguments);};
@@ -5525,7 +5526,9 @@ function bwfWave(){const B=BWF,s=B.st+(B.off|0),n=Math.min(9,3+Math.floor(s/3)),
 const BWF_ZSP=85;/* 예전 전투 좀비 걸음(1.15칸/초)을 이 화면 폭에 맞춤 */
 const bwfPD=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*1.55)/128;/* 칸 단위 거리(화면 기준) */
 const bwfAlive=s=>BWF.u.filter(u=>u.side===s&&u.hp>0);
-function bwfHit(a,b,dmg,cr){b.hp-=dmg;const [x,y]=[b.x,b.y-110];BWF.fx.push({k:'num',x,y,t:0,v:Math.round(dmg),cr});if(b.side===0&&b.hp>0&&b.an!=='melee'&&b.an!=='reload'){b.an='hit';b.at=0;}if(b.hp<=0){b.hp=0;b.an=b.side?'walk':'down';b.at=0;b.dead=0.001;if(b.side===1){BWF.kills++;bwfDrop(b);}}}
+function bwfHit(a,b,dmg,cr){b.hp-=dmg;const [x,y]=[b.x,b.y-110];BWF.fx.push({k:'num',x,y,t:0,v:Math.round(dmg),cr});if(b.side===0&&b.hp>0&&b.an!=='melee'&&b.an!=='reload'){b.an='hit';b.at=0;}if(b.hp<=0){b.hp=0;b.an=b.side?'walk':'down';b.at=0;b.dead=0.001;if(b.side===1){BWF.kills++;bwfDrop(b);bwfXp(b);}}}
+/* 선이 12/15: 적 처치마다 살아 있는 아군 전원 경험치 */
+function bwfXp(b){const B=BWF,v=Math.round((5*(b.lv||1)+10)*(b.boss?10:1));for(const u of B.u){if(u.side||u.hp<=0||u.dead)continue;const j=bwFI(u.f);if(j<0)continue;const o=lvO(u.f);if(o.l>=LV_MAX)continue;o.x+=v;while(o.l<LV_MAX&&o.x>=lvNeed(o.l)){o.x-=lvNeed(o.l);lvUp(u.f,o,S.wrole[j]);B.fx.push({k:'lvup',x:u.x,y:u.y-170,t:0});u.lv=o.l;}}B.got.xp=(B.got.xp||0)+v;B.fx.push({k:'xp',x:b.x,y:b.y-140,t:0,v});}
 function bwfDrop(b){const g=BWF.got,co=Math.max(1,S.co||1),R=Math.random;if(R()<.35)g.black+=(1+Math.floor(R()*3))*co;if(R()<.22)g.steel+=1+Math.floor(R()*3);if(R()<.16)g.alu+=1+Math.floor(R()*2);if(R()<.16)g.plas+=1+Math.floor(R()*2);if(b.boss){g.black+=20*co;if(R()<.5)g.bpP++;else g.bpT++;}}
 function bwfStep(dt){const B=BWF;if(!B||B.over)return;if(B.prep){if(B.clang>0)B.clang=Math.max(0,B.clang-dt);for(const u of B.u){u.at+=dt;if(u.side===0&&!u.dead){const xy=bwfXY(u.c,u.r);u.x=xy[0];u.y=xy[1];if(u.an==='run'){u.an='idle';u.at=0;}}}return;}B.t+=dt;
  if(B.clang>0){B.clang-=dt;if(B.clang<=0)B.clang=0;return;}
@@ -5554,7 +5557,7 @@ function bwfStep(dt){const B=BWF;if(!B||B.over)return;if(B.prep){if(B.clang>0)B.
    else{if(u.an==='attack'&&u.at<.9)continue;if(u.an!=='walk'){u.an='walk';u.at=0;}let mx=dx/dd*u.sp*dt,my=dy/dd*u.sp*dt;if(Math.abs(mx)>Math.abs(dx))mx=dx;if(Math.abs(my)>Math.abs(dy))my=dy;
     for(const o of E){if(o===u)continue;const ox=u.x-o.x,oy=(u.y-o.y)*1.6,od=Math.hypot(ox,oy);if(od<40&&od>0){mx+=ox/od*20*dt;my+=oy/od*12*dt;}}u.x+=mx;u.y+=my;const y0=bwfXY(0,0)[1],y1=bwfXY(0,BWF_ROWS-1)[1];u.y=Math.max(y0-6,Math.min(y1+6,u.y));u.x=Math.max(20,Math.min(BWF_COLS*BWF_TW+BWF_TW/2-20,u.x));}}}
  for(const u of B.u)if(u.side===0&&!u.dead&&(u.an==='hit'||u.an==='shoot')&&u.at>.6){u.an='idle';u.at=0;}
- B.u=B.u.filter(u=>!(u.side===1&&u.dead>.6));B.fx=B.fx.filter(f=>(f.t+=dt)<(f.k==='num'?.9:f.k==='tr'?.08:f.k==='mz'?.12:.6));}
+ B.u=B.u.filter(u=>!(u.side===1&&u.dead>.6));B.fx=B.fx.filter(f=>(f.t+=dt)<(f.k==='num'?.9:f.k==='tr'?.08:f.k==='mz'?.12:f.k==='xp'?.9:f.k==='lvup'?1.4:.6));}
 function bwfEnd(win){const B=BWF;B.over=1;const g=B.got,b=bwS();for(const k of ['black','steel','alu','plas','bpP','bpT'])if(g[k])bwAdd(k,g[k]);if(g.money)S.money+=g.money;save();
  const row=[['black','검은돈'],['steel','철주괴'],['alu','알루미늄'],['plas','플라스틱'],['bpP','권총 설계도'],['bpT','파츠 설계도']].filter(([k])=>g[k]).map(([k,n])=>`<span class="bwr">${bwIm(BW_IT[k][1],'bwi s')}${n} +${g[k]}</span>`).join('')+(g.money?`<span class="bwr">💰 ${F(g.money)}</span>`:'');
  B.res={win,row};setTimeout(()=>{try{R();}catch(e){}},0);}
@@ -5584,6 +5587,8 @@ function bwfDraw(){const cv=bwfCv;if(!cv||!cv.isConnected)return;const B=BWF,ctx
   else if(f.k==='mz'){const im=bwfImg('bw/effect_shoot.png'),k=3+Math.min(5,Math.floor(f.t/.12*6));if(im.complete)ctx.drawImage(im,(k%3)*256,Math.floor(k/3)*256,256,256,f.x-24,f.y-24,48,48);}
   else if(f.k==='num'){ctx.font=`bold ${f.cr?30:24}px sans-serif`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#3a1a00';ctx.fillStyle=f.cr?'#ff5d3d':'#ffd84a';const y=f.y-f.t*40;ctx.strokeText(f.v,f.x,y);ctx.fillText(f.v,f.x,y);ctx.textAlign='left';}
   else if(f.k==='miss'){ctx.font='bold 18px sans-serif';ctx.fillStyle='#cfd6dd';ctx.textAlign='center';ctx.fillText('MISS',f.x,f.y-f.t*30);ctx.textAlign='left';}
+  else if(f.k==='xp'){ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#0b1a20';const y=f.y-f.t*36;ctx.strokeText('EXP +'+f.v,f.x,y);ctx.fillStyle='#2ec4d6';ctx.fillText('EXP +'+f.v,f.x,y);ctx.textAlign='left';}
+  else if(f.k==='lvup'){ctx.font='900 22px sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#3a2600';const y=f.y-f.t*40;ctx.strokeText('LEVEL UP',f.x,y);ctx.fillStyle='#ffd45a';ctx.fillText('LEVEL UP',f.x,y);ctx.textAlign='left';}
   else if(f.k==='heal'){ctx.font='bold 22px sans-serif';ctx.textAlign='center';ctx.fillStyle='#3fd99a';ctx.fillText('+',f.x,f.y-f.t*30);ctx.textAlign='left';}}
  ctx.setTransform(1,0,0,1,0,0);
  if(B.clang>0){const k=B.clang>.55?(1.1-B.clang)/.55:B.clang/.55,h=H/2*Math.min(1,k*1.15);ctx.fillStyle='#2b2f36';ctx.fillRect(0,0,W,h);ctx.fillRect(0,H-h,W,h);ctx.fillStyle='#4a515b';for(let y=6;y<h;y+=14){ctx.fillRect(0,y,W,3);ctx.fillRect(0,H-y-3,W,3);}ctx.fillStyle='#ffb020';ctx.fillRect(0,h-6,W,6);ctx.fillRect(0,H-h,W,6);if(k>.95){ctx.font='bold 34px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText((B.raid?bwfPh(B.st)[1]+'  ':'')+'STAGE '+B.st,W/2,H/2+12);ctx.textAlign='left';}}}
@@ -5607,12 +5612,12 @@ VIEW.bwf=()=>{const b=bwS(),B=BWF;
   return `${bwTop()}<div class="bwlob"><div class="bwlbg" style="background-image:url(bw/bg_stage.png)"></div>
   <div class="bwlh"><span class="bwtag">SORTIE</span><b>출격</b><span class="bwos">🎫 ${K(tk)}</span></div>
   <div class="bwmc"><button class="bwmd" data-a="bwfGo" data-x="stage"${tk<1?' disabled':''}><i>STAGE</i><b>스테이지</b><small>BEST ${best}</small><span class="co">${bwIm('item_vinewood','bwi s')}×1</span></button>
-  <button class="bwmd rd" data-a="bwfGo" data-x="raid"${tk<2?' disabled':''}><i>RAID</i><b>바인우드 습격</b><div class="rt">${BWF_RAID.map((r,k)=>`<span>${r[1].split(' ')[0]}${k===BWF_RAID.length-1?'<sup>☠</sup>':''}</span>`).join('<em></em>')}</div><span class="co">${bwIm('item_vinewood','bwi s')}×2</span></button></div>
+  <button class="bwmd rd" data-a="bwfGo" data-x="raid"${tk<2?' disabled':''}><i>RAID</i><b>습격</b><div class="rt">${BWF_RAID.map((r,k)=>`<span>${r[1].split(' ')[0]}${k===BWF_RAID.length-1?'<sup>☠</sup>':''}</span>`).join('<em></em>')}</div><span class="co">${bwIm('item_vinewood','bwi s')}×2</span></button></div>
   <div class="bwlh2"><span>SQUAD</span><b>⚔ __TOT__</b></div><div class="bwsq">${cards}</div></div>`.replace('__TOT__',tot);}
  if(B.prep&&B.fm&&!B.res)return bwFmView(B);
  const A=B.u.filter(u=>u.side===0&&u.k!=null).sort((a,c)=>a.k-c.k),spd=b.spd||1;
  const cards=A.map(u=>{const j=bwFI(u.f);return `<div class="bwuc${u.ld?' ld':''}" id="bwu${u.k}">${j>=0&&wsrc(j)?`<img src="${wsrc(j)}" alt="">`:'<span>👷</span>'}<div class="in"><b>${escH(u.nm)}</b><div class="hp"><i></i></div><small class="am"></small></div></div>`;}).join('');
- const res=B.res?`<div class="bwres ${B.res.win?'win':'lose'}"><div class="bwrp"><i>${B.res.win?'VICTORY':B.raid?'DEFEAT':'RESULT'}</i><b>${B.raid?'바인우드 습격':'STAGE '+B.st}</b><div class="bwrk"><span>KILL <b>${B.kills}</b></span><span>BEST <b>${b.best|0}</b></span></div><div class="bwrs">${B.res.row||'—'}</div><div class="bwrb"><button class="btn" data-a="bwfAgain">↻ 다시</button><button class="btn pri" data-a="bwfOk">확인</button></div></div></div>`:'';
+ const res=B.res?`<div class="bwres ${B.res.win?'win':'lose'}"><div class="bwrp"><i>${B.res.win?'VICTORY':B.raid?'DEFEAT':'RESULT'}</i><b>${B.raid?'습격':'STAGE '+B.st}</b><div class="bwrk"><span>KILL <b>${B.kills}</b></span><span>BEST <b>${b.best|0}</b></span><span>EXP <b>+${F(B.got.xp||0)}</b></span></div><div class="bwrs">${B.res.row||'—'}</div><div class="bwrb"><button class="btn" data-a="bwfAgain">↻ 다시</button><button class="btn pri" data-a="bwfOk">확인</button></div></div></div>`:'';
  const prep=B.prep&&!B.res?`<div class="bwprep"><div class="bwbn"><i>FORMATION</i><b>${B.raid?bwfPh(B.st)[1]+' · '+BW_DIF[B.dif|0][0]:'STAGE '+B.st}</b></div><button class="bwgo" data-a="bwfRun">전투 시작</button></div>`:'';
  return `<div id="bwArena" class="bwar"><div class="bwht"><div class="bwchip"><i id="bwhP"></i><b id="bwhS"></b>${B.raid?`<div class="bwrt" id="bwhR">${BWF_RAID.map(()=>'<s></s>').join('')}</div>`:''}</div>
  <div class="bwen"><span>ENEMY</span><div class="bar"><i id="bwhEb"></i></div><b id="bwhE"></b></div>
@@ -5650,11 +5655,11 @@ VIEW.bwr=()=>{const b=bwS(),best=b.best|0,raid=bwRM==='raid',tk=bwHave('tkt'),ne
  const rw=k=>`<span class="ncrw">${bwIm(BW_IT[k][1],'bwi s')}<b>${BW_IT[k][0]}</b></span>`;
  let road,info;
  if(raid){const dv=bwRDf(),u=Math.min(4,bwS().rd|0),off=BW_DIF[dv][1];road=`<div class="ncdfs">${BW_DIF.map((x,q)=>`<button class="ncdf d${q}${q===dv?' on':''}" ${q<=u?`data-a="bwRdif" data-x="${q}"`:'disabled'}><b>${x[0]}</b><em>${q<=u?'×'+x[2]:'🔒'}</em></button>`).join('')}</div><div class="ncrd">${BWF_RAID.map((r,k)=>`${k?'<i class="ncln"></i>':''}<div class="ncnd">${bwHex(k===BWF_RAID.length-1?'bs':'',`<b>0${k+1}</b><em>${r[1].split(' ')[0]}</em>`)}<small>${r[1].split(' ').slice(1).join(' ')}</small></div>`).join('')}</div>`;
-  const w=bwWave(BWF_RAID.length+off);info=`<div class="ncif"><div class="ncih"><span class="nctg">RAID</span><b>바인우드 습격 · ${BW_DIF[dv][0]}</b></div>${bwRecBox()}<div class="ncst"><div><span>구역</span><b>${BWF_RAID.length}</b></div><div><span>보스</span><b>☠ ${BWF_RAID[BWF_RAID.length-1][1].split(' ').slice(1).join(' ')}</b></div><div><span>적 체력</span><b>${bwWave(1+off).hp} → ${w.hp*6}</b></div></div><div class="ncrws">${['black','steel','alu','plas','bpT','bpP'].map(rw).join('')}</div></div>`;}
+  const w=bwWave(BWF_RAID.length+off);info=`<div class="ncif"><div class="ncih"><span class="nctg">RAID</span><b>습격 · ${BW_DIF[dv][0]}</b></div>${bwRecBox()}<div class="ncst"><div><span>구역</span><b>${BWF_RAID.length}</b></div><div><span>보스</span><b>☠ ${BWF_RAID[BWF_RAID.length-1][1].split(' ').slice(1).join(' ')}</b></div><div><span>적 체력</span><b>${bwWave(1+off).hp} → ${w.hp*6}</b></div></div><div class="ncrws">${['black','steel','alu','plas','bpT','bpP'].map(rw).join('')}</div></div>`;}
  else{const top=Math.max(best+3,8),cur=Math.min(Math.max(1,bwRS),best+1);bwRS=cur;
   road=`<div class="ncrd sc" id="ncRoad">${Array.from({length:top},(_,q)=>{const s=q+1,cl=s<=best?'ok':s===best+1?'nx':'lk',on=s===cur?' on':'';return `${q?`<i class="ncln ${s<=best+1?'ok':''}"></i>`:''}<div class="ncnd">${bwHex(cl+on,`<b>${s}</b>${s<=best?'<em>✓</em>':s===best+1?'<em>▶</em>':'<em>🔒</em>'}`,s<=best+1?'bwRsel':'',s)}</div>`;}).join('')}</div>`;
   const w=bwWave(cur);info=`<div class="ncif"><div class="ncih"><span class="nctg">STAGE</span><b>STAGE ${cur}</b><span class="ncbest">BEST ${best}</span></div>${bwRecBox()}<div class="ncst"><div><span>적 수</span><b>${w.n}</b></div><div><span>적 체력</span><b>${w.hp}</b></div><div><span>적 공격력</span><b>${w.atk}</b></div></div><div class="ncrws">${['black','steel','alu','plas'].map(rw).join('')}<span class="ncrw">💰<b>돈</b></span></div></div>`;}
- return `<div class="ncw"><div class="nchd"><span class="nctg">${raid?'RAID':'STAGE'} ROADMAP</span><b>${raid?'바인우드 습격':'스테이지'}</b><span class="nctk">${bwIm('item_vinewood','bwi s')}${K(tk)}</span></div>${road}${info}<div class="ncft"><span class="nccost">${bwIm('item_vinewood','bwi s')}×${need}</span><button class="ncgo" data-a="bwToSq"${tk<need?' disabled':''}>스쿼드 선택 ›</button></div></div>`;};
+ return `<div class="ncw"><div class="nchd"><span class="nctg">${raid?'RAID':'STAGE'} ROADMAP</span><b>${raid?'습격':'스테이지'}</b><span class="nctk">${bwIm('item_vinewood','bwi s')}${K(tk)}</span></div>${road}${info}<div class="ncft"><span class="nccost">${bwIm('item_vinewood','bwi s')}×${need}</span><button class="ncgo" data-a="bwToSq"${tk<need?' disabled':''}>스쿼드 선택 ›</button></div></div>`;};
 ACT.bwRsel=s=>{bwRS=+s;};
 ACT.bwRdif=x=>{bwRD=+x;};
 ACT.bwToSq=()=>{S.tab='bwsq';};
@@ -5663,7 +5668,7 @@ VIEW.bwsq=()=>{const t=bwTm(),raid=bwRM==='raid',tk=bwHave('tkt'),need=raid?2:1;
  const n=t.filter(f=>bwFI(f)>=0).length;
  const sq=`<button class="ncsq on" data-a="bwSqSel" data-x="0"><div class="ncsh"><span class="nctg">SQUAD 01</span><b>작전팀</b><span class="nccp">⚔ ${tot}</span></div><div class="ncms">${mem}</div></button>`;
  const lk=[2,3].map(q=>`<div class="ncsq lk"><div class="ncsh"><span class="nctg">SQUAD 0${q}</span><b>🔒</b></div><div class="ncms">${'<div class="ncm em"></div>'.repeat(5)}</div></div>`).join('');
- return `<div class="ncw"><div class="nchd"><button class="ncbk" data-a="tab" data-x="bwr">‹</button><span class="nctg">SQUAD SELECT</span><b>${raid?'바인우드 습격 · '+BW_DIF[bwRDf()][0]:'STAGE '+bwRS}</b><span class="nctk">${bwIm('item_vinewood','bwi s')}${K(tk)}</span></div>${bwRecBox()}<div class="ncsqs">${sq}${lk}</div><div class="ncft"><span class="nccost">${bwIm('item_vinewood','bwi s')}×${need}</span><button class="ncgo" data-a="bwSqGo"${!n||tk<need?' disabled':''}>진영 편집 ›</button></div></div>`;};
+ return `<div class="ncw"><div class="nchd"><button class="ncbk" data-a="tab" data-x="bwr">‹</button><span class="nctg">SQUAD SELECT</span><b>${raid?'습격 · '+BW_DIF[bwRDf()][0]:'STAGE '+bwRS}</b><span class="nctk">${bwIm('item_vinewood','bwi s')}${K(tk)}</span></div>${bwRecBox()}<div class="ncsqs">${sq}${lk}</div><div class="ncft"><span class="nccost">${bwIm('item_vinewood','bwi s')}×${need}</span><button class="ncgo" data-a="bwSqGo"${!n||tk<need?' disabled':''}>진영 편집 ›</button></div></div>`;};
 ACT.bwSqSel=x=>{bwSQ=+x;};
 ACT.bwSqGo=()=>{BWF=null;if(bwfStart(bwRM,bwRM==='stage'?bwRS:1,bwRM==='raid'?bwRDf():0))S.tab='bwf';};
 
@@ -5674,7 +5679,7 @@ function bwFmView(B){const A=B.u.filter(u=>u.side===0&&u.k!=null).sort((a,c)=>a.
   return `<button class="ncfc${u?' u':''}${u&&u.ld?' ld':''}${on?' on':''}" style="left:${x/GW*100}%;top:${y/GH*100}%" data-a="bwFmT" data-x="${c},${r}" data-fc="${c},${r}"><span>${u?`<i style="background-image:url(${bwStd(u.f)})"></i><b>${escH(u.nm)}</b><em>Lv.${u.lv}</em>`:''}</span></button>`;};
  let cs='';for(let r=0;r<BWF_ROWS;r++)for(let c=0;c<BWF_AZ;c++)cs+=cell(c,r);
  const list=A.map(u=>{const j=bwFI(u.f);return `<div class="ncfl${u.ld?' ld':''}${u.k===bwFmS?' on':''}">${j>=0&&wsrc(j)?`<img src="${wsrc(j)}" alt="">`:'<span>👷</span>'}<b>${escH(u.nm)}</b><em>Lv.${u.lv}</em><small>${u.gun?'HG':'CQC'}</small><strong>⚔ ${bwCP(u.p)}</strong></div>`;}).join('');
- const nm=B.raid?'바인우드 습격 · '+BW_DIF[B.dif|0][0]:'STAGE '+B.st;
+ const nm=B.raid?'습격 · '+BW_DIF[B.dif|0][0]:'STAGE '+B.st;
  return `<div class="ncw ncfm"><div class="nchd"><button class="ncbk" data-a="bwFmX">‹</button><span class="nctg">FORMATION</span><b>${nm}</b></div>
  <div class="ncfb"><div class="ncfg"><div class="ncfgi" id="ncFm">${cs}</div><div class="ncfe"><span>ENEMY</span><i>▶</i></div></div>
  <div class="ncfs">${bwRecBox()}<div class="ncfls">${list}</div></div></div>
