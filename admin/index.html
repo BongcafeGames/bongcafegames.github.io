@@ -49,6 +49,7 @@ th:first-child,td:first-child{text-align:left}
 td .pb{display:inline-block;height:8px;border-radius:0 4px 4px 0;vertical-align:middle;margin-right:8px}
 #load{color:var(--dim);font-size:13px}
 .hid{display:none!important}
+#rkT th,#rkT td{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -172,16 +173,17 @@ async function fetchGame(g){
     if(typeof o.t==='string')o.t=Date.parse(o.t)||+o.t||0;o.t=+o.t||0;o.bad=bad;out.push(o);done++;if(done%5===0||done===ids.length)$('load').textContent=`${done}/${ids.length}`;};
   let i=0;await Promise.all(Array.from({length:Math.min(8,ids.length)},async()=>{while(i<ids.length)await one(ids[i++]);}));
   $('load').textContent='';
+  try{const r2=await fetch(DB+GAMES[g].base+'/r.json'+q1);if(r2.ok){const R2=await r2.json()||{};out.forEach(o=>{if(o.pid&&R2[o.pid]&&typeof R2[o.pid]==='object')o.r2=R2[o.pid];});}}catch(e){}
   return out;
 }
 function fakeRows(g){ // 시험용 가짜 데이터
   let s=g==='cafe'?7:11;const rnd=()=>(s=(s*16807)%2147483647)/2147483647,now=Date.now(),out=[];
-  const vers=g==='cafe'?['1.0.1','1.0.0','0.21.0','0.20.0']:['2.1.0','2.0.1','2.0.0'];
+  const vers=g==='cafe'?['1.1.8','1.1.7','1.1.6','1.1.5']:['2.1.0','2.0.1','2.0.0'];
   const N=g==='cafe'?420:260;
   for(let k=0;k<N;k++){const age=Math.pow(rnd(),2.2)*16*864e5,t=now-age,new_=age<3*864e5;
     const v=new_?vers[rnd()<.75?0:1]:vers[Math.min(vers.length-1,Math.floor(rnd()*vers.length))];
     const co=Math.max(1,Math.min(10,Math.round(1+rnd()*rnd()*9))),w=Math.round(co*1.6+rnd()*6);
-    out.push({id:'F'+k,t,v,co,w,n:rnd()<.55?'닉'+k:'',pid:String(1000+k)+'-'+String(5000+k*7).slice(-4),rk:{c:Math.round(co*120+rnd()*300),r:Math.round(co*co*9e4*rnd()),w:Math.round(w*3+rnd()*20),d:Math.round(rnd()*90),m:Math.round(rnd()*co),a:rnd()<.05?1:0},q:k%60===0?[{t,m:'문의 예시 '+k+'\n<b>둘째 줄</b>'}]:undefined});}
+    out.push({id:'F'+k,t,v,co,w,n:rnd()<.55?'닉'+k:'',pid:String(1000+k)+'-'+String(5000+k*7).slice(-4),rk:{r:Math.round(co*co*9e4*rnd()),d:Math.round(rnd()*90),m:Math.round(rnd()*co/2),mt:Math.round(rnd()*3e5),a:rnd()<.05?1:0},r2:g==='cafe'?{bm:+(co*3+rnd()*9).toFixed(2),bs:+(co*2+rnd()*6).toFixed(2),bp:+(rnd()*co).toFixed(2),bd:+(rnd()*co).toFixed(2),st:Math.round(rnd()*co*4)}:{c:+(co*40+rnd()*90).toFixed(1),w:Math.round(w*3+rnd()*20)},q:k%60===0?[{t,m:'문의 예시 '+k+'\n<b>둘째 줄</b>'}]:undefined});}
   return out;
 }
 
@@ -264,7 +266,17 @@ function render(){
   renderRank();
 }
 
-const RKC=[['c','요리력'],['r','분당 수익'],['w','직원복지'],['d','업적'],['m','마스터'],['co','회사 Lv'],['t','마지막 접속']];
+/* 랭킹 부문 = 게임 랭킹과 같게. 봉다방 1.1.6~: 요리력·직원복지 삭제, 부서대결(bm·bs·bp·bd)·스테이지(st) 추가. 고르도2 2.1.0: 채굴력·분당 수익·직원복지·업적왕·마스터 */
+const RKCS={cafe:[['r','💰 분당 수익'],['d','💎 업적왕'],['m','👑 마스터'],['bm','🍳 요리팀'],['bs','🎀 판매팀'],['bp','🧺 수급팀'],['bd','🛵 배달팀'],['st','⚔️ 스테이지'],['co','회사 Lv'],['t','마지막 접속']],
+  g2:[['c','⛏️ 채굴력'],['r','💰 분당 수익'],['w','💝 직원복지'],['d','💎 업적왕'],['m','👑 마스터'],['co','회사 Lv'],['t','마지막 접속']]};
+let RKC=RKCS.cafe;
+const RKF=new Set(['bm','bs','bp','bd','c']); // 소수 둘째 자리 값
+/* 랭킹 값: 서버 저장(/s rk) 위에 공개 랭킹(/r, 개인번호)으로 덮음 — /r 이 최신 부문을 다 가짐 */
+const rkOf=o=>{const a=o.rk&&typeof o.rk==='object'?o.rk:null,b=o.r2&&typeof o.r2==='object'?o.r2:null;if(!a&&!b)return null;const r=Object.assign({},a||{},b||{});if(a&&a.a)r.a=1;return r;};
+const hrs=sec=>{sec=+sec||0;if(!sec)return '';const h=sec/3600;return h>=100?Math.round(h)+'h':h>=1?(Math.round(h*10)/10)+'h':Math.max(1,Math.round(sec/60))+'m';};
+function rkCell(c,o,r){if(c==='t')return o.t?fmtT(o.t,0):'-';if(c==='co')return o.co||1;if(!r)return '-';const v=+r[c]||0;
+  if(c==='m')return v?`★${v}${r.mt?` <span style="color:var(--dim);font-size:12px">${hrs(r.mt)}</span>`:''}`:'0';
+  if(RKF.has(c))return v?fmtN(Math.round(v*100)/100):'0';return fmtN(v);}
 function renderQ(){
   const all=(ST.game==='cafe'?ROWS[ST.game]:null)||[],L=[];
   all.forEach(o=>{const q=o.q;const a=Array.isArray(q)?q:q&&typeof q==='object'?Object.values(q):[];a.forEach(x=>{if(x&&x.m)L.push({t:+x.t||0,m:String(x.m).slice(0,400),n:o.n,pid:o.pid});});});
@@ -278,13 +290,14 @@ function renderRank(){
   $('mailP').classList.toggle('hid',ST.game!=='cafe');$('grP').classList.toggle('hid',ST.game!=='cafe');if(!$('grSeg').children.length)grSeg();if(ST._grG!==ST.game){ST._grG=ST.game;GRD=null;grDraw();}
   const all=ROWS[ST.game]||[];$('rkP').classList.toggle('hid',!all.length);if(!all.length)return;
   const q=(ST.rkQ||'').trim().toLowerCase().replace(/^#/,'');
-  const rk=o=>o.rk&&typeof o.rk==='object'?o.rk:null;
-  const k=ST.rkS||'c',val=o=>k==='co'?+o.co||1:k==='t'?+o.t||0:rk(o)?+rk(o)[k]||0:-1;
+  RKC=RKCS[ST.game]||RKCS.cafe;const rk=rkOf;
+  if(!RKC.some(x=>x[0]===ST.rkS))ST.rkS='r';
+  const k=ST.rkS,val=o=>k==='co'?+o.co||1:k==='t'?+o.t||0:rk(o)?(+rk(o)[k]||0)+(k==='m'&&rk(o).mt?1-Math.min(.999,rk(o).mt/1e7):0):-1;
   const rows=all.filter(o=>!q||(o.n||'').toLowerCase().includes(q)||(o.pid||'').includes(q)).sort((a,b)=>val(b)-val(a));
-  const nm=o=>o.n?o.n:(o.pid?'#'+o.pid:'(닉네임 없음)'),tm=ms=>ms?fmtT(ms,0):'-';
+  const nm=o=>o.n?o.n:(o.r2&&o.r2.n?o.r2.n:(o.pid?'#'+o.pid:'(닉네임 없음)'));
   $('rkN').textContent=`${fmtN(rows.length)}명`;
   $('rkT').innerHTML=`<tr><th>#</th><th style="text-align:left">닉네임 / 개인번호</th>${RKC.map(([c,n])=>`<th data-s="${c}" class="${c===k?'on':''}">${n}${c===k?' ▼':''}</th>`).join('')}<th></th></tr>`+
-    rows.map((o,i)=>{const r=rk(o);return `<tr class="${r&&r.a?'adm':''}"><td>${i+1}</td><td style="text-align:left">${nm(o)}${r&&r.a?' 🔑':''}</td>${RKC.map(([c])=>`<td>${c==='t'?tm(o.t):c==='co'?(o.co||1):r?fmtN(+r[c]||0):'-'}</td>`).join('')}<td>${ST.game==='cafe'?`<button class="btn" data-view="${all.indexOf(o)}">👁</button>`:''}</td></tr>`;}).join('');
+    rows.map((o,i)=>{const r=rk(o);return `<tr class="${r&&r.a?'adm':''}"><td>${i+1}</td><td style="text-align:left">${nm(o)}${r&&r.a?' 🔑':''}</td>${RKC.map(([c])=>`<td>${rkCell(c,o,r)}</td>`).join('')}<td>${ST.game==='cafe'?`<button class="btn" data-view="${all.indexOf(o)}">👁</button>`:''}</td></tr>`;}).join('');
   $('rkT').querySelectorAll('[data-s]').forEach(h=>h.onclick=()=>{ST.rkS=h.dataset.s;renderRank();});
   $('rkT').querySelectorAll('[data-view]').forEach(bt=>bt.onclick=()=>openView(all[+bt.dataset.view],bt));
 }
@@ -295,16 +308,19 @@ async function openView(o,bt){
   catch(e){if(w)w.close();bt.textContent='⚠️';}
 }
 /* ===== 🎁 보상 보내기: /m/<세이브ID> 에 push. 세이브 ID는 입력만, 화면에 다시 안 보임 ===== */
-const XQ=[['u','카페 정장'],['이일원','이일원 테일게이터 핸들'],['김몽키','김몽키 원숭이 탈'],['황동만','황동만 주크박스'],['박대갈','박대갈 강아지 탈'],['광순덕','광순덕 눈사람'],['아아멘','아아멘 독수리 탈'],['갠차나','갠차나 하이에나 탈'],['배나온','배나온 털 모자'],['이개모','이개모 스노우 고글'],['고만해','고만해 여우 탈'],['나졸려','나졸려 거북이 탈']];
+/* 전용장비 = 게임 XG(1.1.8 기준). 새 개인 전용장비가 생기면 여기에 한 줄 */
+const XQ=[['u','카페 정장 (소속)'],['이일원','이일원 테일게이터 핸들'],['김몽키','김몽키 원숭이 탈'],['황동만','황동만 주크박스'],['박대갈','박대갈 강아지 탈'],['광순덕','광순덕 눈사람'],['아아멘','아아멘 독수리 탈'],['갠차나','갠차나 하이에나 탈'],['배나온','배나온 털 모자'],['이개모','이개모 스노우 고글'],['고만해','고만해 여우 탈'],['나졸려','나졸려 라벤더 수면 안대'],
+  ['여린','여린 피스톨 설계도'],['김바리','김바리 말 탈'],['사고요','사고요 곡괭이'],['최휘','최휘 사각 안경'],['이에르','이에르 VIP 마스터키'],['노엘','노엘 산타 도둑 자루 (크리스마스)'],['루디','루디 썰매 차 키 (크리스마스)']];
 const GR=['D','C','B','A','S'];
-const REW=[ // 봉다방 우편 보상 키(게임 1.0.3 01e906a 기준)
+const REW=[ // 봉다방 우편 보상 키(게임 1.1.8 기준)
  {k:'tk',nm:'📇 명함',kind:'num',def:30},{k:'money',nm:'💰 돈(원)',kind:'num',def:10000000},{k:'xtk',nm:'💠 전용 티켓',kind:'num',def:1},
  {k:'eq',nm:'🛡️ 장비',kind:'eq'},{k:'xq',nm:'🎽 전용장비',kind:'xq'},
  {k:'atk',nm:'✨ 어트렉션 명함',kind:'num',def:1},{k:'stone',nm:'💎 강화석',kind:'num',def:10},
  {k:'spB',nm:'🏗️ 건설 가속권',kind:'num',def:1},{k:'spR',nm:'🔬 연구 가속권',kind:'num',def:1},
- {k:'lvR',nm:'🔄 레벨 초기화권',kind:'num',def:1},{k:'trR',nm:'🔄 특성 초기화권',kind:'num',def:1},
+ {k:'lvR',nm:'🔄 스텟 초기화권',kind:'num',def:1},
  {k:'selSp',nm:'🎟️ S+ 3성 직원 선택권',kind:'num',def:1},{k:'eqS5',nm:'🛡️ S급 +5 장비(무작위)',kind:'num',def:1},{k:'setS5',nm:'🧩 세트 +5 장비',kind:'num',def:1},
- {k:'bean',nm:'원두',kind:'num',def:100},{k:'wheat',nm:'밀',kind:'num',def:100},{k:'rice',nm:'쌀',kind:'num',def:100},{k:'cacao',nm:'카카오',kind:'num',def:100},{k:'cane',nm:'사탕수수',kind:'num',def:100},{k:'butter',nm:'버터',kind:'num',def:100},{k:'vanilla',nm:'바닐라',kind:'num',def:100}];
+ {k:'bean',nm:'🫘 커피콩',kind:'num',def:100},{k:'wheat',nm:'밀',kind:'num',def:100},{k:'rice',nm:'쌀',kind:'num',def:100},{k:'cacao',nm:'카카오',kind:'num',def:100},{k:'cane',nm:'사탕수수',kind:'num',def:100},{k:'butter',nm:'버터',kind:'num',def:100},{k:'vanilla',nm:'바닐라',kind:'num',def:100},
+ {k:'drillP',nm:'🔩 드릴 부품',kind:'num',def:10},{k:'lgBean',nm:'🌟 전설의 원두',kind:'num',def:1}];
 const NI=(w,v,mn,mx)=>`<input type="number" min="${mn}" ${mx?`max="${mx}"`:''} value="${v}" style="width:${w}px">`;
 let mCur=null;
 const clNorm=v=>{const t=String(v||'').toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/I/g,'1');return t.length===12?t.match(/.{4}/g).join('-'):null;};
@@ -322,7 +338,7 @@ function mReward(){const r={};let bad=0;
     else if(R.kind==='eq'){const n=Math.min(100,Math.floor(+f[2]));if(!(n>0)){bad=1;return;}(r.eq=r.eq||[]).push({g:+f[0],p:Math.max(0,Math.floor(+f[1])||0),n});}
     else{const n=Math.min(20,Math.floor(+f[2]));if(!(n>0)){bad=1;return;}(r.xq=r.xq||[]).push({k:f[0],s:Math.max(1,Math.min(5,Math.floor(+f[1])||1)),n});}});
   return bad||!Object.keys(r).length?null:r;}
-const rwTxt=r=>Object.entries(r||{}).map(([k,v])=>{const R=REW.find(x=>x.k===k),nm=R?R.nm:k;
+const rwTxt=r=>Object.entries(r||{}).map(([k,v])=>{const R=REW.find(x=>x.k===k),nm=R?R.nm:k==='trR'?'🔄 스텟 초기화권':k;
   if(k==='eq'&&Array.isArray(v))return v.map(o=>`🛡️ ${GR[o.g]||'?'}급 +${o.p||0}${o.n>1?' ×'+o.n:''}`).join(', ');
   if(k==='xq'&&Array.isArray(v))return v.map(o=>`🎽 ${(XQ.find(x=>x[0]===o.k)||[0,o.k])[1]} ★${o.s}${o.n>1?' ×'+o.n:''}`).join(', ');
   return nm+' '+fmtN(+v);}).join(' · ');
@@ -399,7 +415,8 @@ $('rkQ').oninput=e=>{ST.rkQ=e.target.value;renderRank();};
 $('csv').onclick=()=>{const all=(ROWS[ST.game]||[]).filter(o=>o.t&&o.t>=ST.from&&o.t<=ST.to).sort((a,b)=>a.t-b.t);
   const q=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
   const dt=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;};
-  const lines=[['마지막 저장','버전','회사 레벨','직원 수','닉네임','개인번호','요리력','분당 수익','직원복지','업적','마스터','관리자 사용'].join(',')].concat(all.map(o=>[dt(o.t),o.v||'',o.co||1,o.w||0,o.n||'',o.pid||'',...(o.rk?[o.rk.c,o.rk.r,o.rk.w,o.rk.d,o.rk.m,o.rk.a?1:0]:['','','','','',''])].map(q).join(',')));
+  const RC=(RKCS[ST.game]||RKCS.cafe).filter(x=>x[0]!=='co'&&x[0]!=='t');
+  const lines=[['마지막 저장','버전','회사 레벨','직원 수','닉네임','개인번호',...RC.map(x=>x[1].replace(/^\S+ /,'')),'마스터 달성(시간)','관리자 사용'].join(',')].concat(all.map(o=>{const r=rkOf(o);return [dt(o.t),o.v||'',o.co||1,o.w||0,o.n||'',o.pid||'',...RC.map(x=>r&&r[x[0]]!=null?r[x[0]]:''),r&&r.mt?Math.round(r.mt/36)/100:'',r&&r.a?1:0].map(q).join(',');}));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
   const f=ms=>toLocal(ms).replace('T','_').replace(':','');a.download=`${ST.game==='cafe'?'bongcafe':'gordo2'}_stats_${f(ST.from)}_${f(ST.to)}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);};
 $('reload').onclick=()=>{delete ROWS[ST.game];load();};
