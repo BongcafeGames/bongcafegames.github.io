@@ -868,7 +868,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.44',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.45',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5082,9 +5082,9 @@ function bwUneq(e){const b=bwS();if(e.t==='pis'){for(const p of BW_PT){const id=
 function bwDel(e){bwUneq(e);if(e.w!=null){try{const o=bwEqOf(e.w);for(const q in o)if(o[q]===e.id)delete o[q];}catch(x){}delete e.w;}const b=bwS();b.g=b.g.filter(x=>x!==e);}
 function bwGive(e){const d=bwDis(e);bwDel(e);for(const k in d)bwAdd(k,d[k]);return d;}
 /* ---------- 부촌 우체통 ---------- */
-const BW_X=[['black',45],['tkt',25],['bw',12],['bpT',10],['bpP',8]];/* 선이 12/15: 봉다방 장비 뺌, 검은돈 비율↑ */
+const BW_X=[['black',60],['tkt',30],['bw',20],['bpT',8],['bpP',2]],BW_XT=BW_X.reduce((a,x)=>a+x[1],0),bwXP=p=>+(p/BW_XT*100).toFixed(1);/* 선이 12/15 수치(합 120 → 비율로) *//* 선이 12/15: 봉다방 장비 뺌, 검은돈 비율↑ */
 const BW_WA=[40,30,18,9,3],BW_WH=[80,17,3];/* 우체통 장비 등급 확률(옷·모자 / 치료·지속치료) */
-function bwRoll(auto,out){const r=Math.random()*100;let a=0,pick='black';for(const [k,p] of BW_X){a+=p;if(r<a){pick=k;break;}}
+function bwRoll(auto,out){const r=Math.random()*BW_XT;let a=0,pick='black';for(const [k,p] of BW_X){a+=p;if(r<a){pick=k;break;}}
  if(pick==='black'){const n=1+Math.floor(Math.random()*2);/* 선이 12/15: 한 번에 최대 2개 */bwAdd('black',n);out.push({k:'black',n});}
  else if(pick==='tkt'){bwAdd('tkt',1);out.push({k:'tkt',n:1});}
  else if(pick==='bpT'||pick==='bpP'){bwAdd(pick,1);out.push({k:pick,n:1});}
@@ -5097,7 +5097,7 @@ function bwShow(out,n){const im=k=>`<img src="bw/${k}.png" alt="" style="width:1
  catch(e){modal(`<h2>📮 부촌 우체통 ×${n}</h2><div class="bwcs">${L.map(o=>`<div class="bwc" style="--ec:${o.c}">${o.ic}<b>${o.nm}</b></div>`).join('')}</div>`,[['확인',()=>R(),'pri']]);}}
 ACT.bwPrev=()=>{const nm={black:'검은돈',tkt:'바인우드 입장권',eq:'봉다방 장비',bw:'짭인우드 장비',bpT:'파츠 설계도',bpP:'권총 설계도'},ic={black:'item_black_money',tkt:'item_vinewood',eq:'',bw:'eq_bv_A',bpT:'item_parts_blueprint',bpP:'item_pistol_blueprint'};
  const it=k=>BW_IT[k]?BW_IT[k][1]:ic[k],row=(t,P)=>`<div class="pvr"><b class="pvl">${BW_T[t].e} ${BW_T[t].nm}</b><div class="pvc">${BW_T[t].gs.map((g,q)=>`<span style="--ec:${BW_C[g]}"><em>${BW_G[g]}</em><img class="eqim" src="bw/${BW_T[t].ic[g]}.png" alt="" style="width:40px;height:40px;object-fit:contain"><b>${BW_T[t].n[g]}</b>${P?`<small>${P[q]}%</small>`:''}</span>`).join('')}</div></div>`;
- modal(`<h2>👀 부촌 우체통 미리보기</h2><div class="gtab">${BW_X.map(([k,p])=>`<div>${it(k)?`<img src="bw/${it(k)}.png" alt="" style="width:28px;height:28px;object-fit:contain">`:'🛡️'}<br><b>${BW_IT[k]?BW_IT[k][0]:nm[k]}</b><br>${p}%</div>`).join('')}</div><div class="pvq"><div class="pvs">📮 우체통에서 나오는 짭인우드 장비</div>${row('bv',BW_WA)}${row('he',BW_WA)}${row('ah',BW_WH)}${row('ar',BW_WH)}</div>`,[['닫기',null,'pri']]);return 'skip';};
+ modal(`<h2>👀 부촌 우체통 미리보기</h2><div class="gtab">${BW_X.map(([k,p])=>`<div>${it(k)?`<img src="bw/${it(k)}.png" alt="" style="width:28px;height:28px;object-fit:contain">`:'🛡️'}<br><b>${BW_IT[k]?BW_IT[k][0]:nm[k]}</b><br>${bwXP(p)}%</div>`).join('')}</div><div class="pvq"><div class="pvs">📮 우체통에서 나오는 짭인우드 장비</div>${row('bv',BW_WA)}${row('he',BW_WA)}${row('ah',BW_WH)}${row('ar',BW_WH)}</div>`,[['닫기',null,'pri']]);return 'skip';};
 /* 1.1.4 체험판 카페 › ⚔️ 짭인우드 탭 삭제(선이 12/15) — 세이브 S.bt는 그대로 둠 */
 try{SEGS.work=SEGS.work.filter(x=>x[0]!=='bt');if(S.tab==='bt')S.tab='work';}catch(e){}
 function bwAdOpen(){const a=bwS().ad;MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;};modal(`<h2>⚙️ 자동 분해</h2><div class="disg">${BW_G.map((g,k)=>`<button class="disc${a[k]?' on':''}" style="--ec:${BW_C[k]}" onclick="mGo(${G(()=>{a[k]=!a[k];save();bwAdOpen();})})"><b>${g}</b><small>${a[k]?'자동 분해':'—'}</small></button>`).join('')}</div>`,[['닫기',()=>{save();R();},'pri']]);}
