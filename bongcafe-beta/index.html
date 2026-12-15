@@ -868,7 +868,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.22',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.23',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5116,7 +5116,28 @@ VIEW.bw=()=>VIEW.bwf();
 const bwCard=(e,x)=>`<button class="bwc${e.on||(e.pt&&Object.keys(e.pt).length&&0)?' on':''}" style="--ec:${BW_C[e.g]}" data-a="bwOpen" data-x="${e.id}">${bwIm(bwIc(e))}<b>${bwNm(e)}</b><small>${BW_G[e.g]}${e.u?' +'+e.u:''}${e.on?' · 장착':''}</small></button>`;
 const BW_TABS=[['pis','권총'],['dot','조준경'],['barr','총구'],['las','하부레일'],['mag','탄창'],['bv','옷'],['he','모자'],['ah','치료'],['ar','지속치료']];
 const bwOfTab=k=>bwS().g.filter(e=>k==='mag'?(e.t==='mq'||e.t==='me'):e.t===k).sort((a,b)=>b.g-a.g||b.u-a.u||a.id-b.id);
-VIEW.bwv=()=>{const vs=`<div class="bwtabs">${[['team','👥 작전팀'],['gear','🎽 개인장비'],['arm','🔫 무기고']].map(([k,n])=>`<button class="${bwVsub===k?'on':''}" data-a="bwVs" data-x="${k}">${n}</button>`).join('')}</div>`;if(bwVsub==='team'){bwFix();return bwTop()+vs+`<div class="shgrid">${bwTeamBox()}</div>`;}if(bwVsub==='gear')return bwTop()+vs+bwGearView();return bwTop()+vs+bwArm();};
+
+/* 작전팀 편성(선이 12/15 "이런 식으로"): 세로로 긴 카드 5장 — 위 무기 꼬리표·등급, 전신 그림, Lv·이름·체력, 능력 3칸 막대, 아래 전투력 + 🔍 장비 */
+const bwStd=f=>{const j=bwFI(f),n=isNpc(f)?(npcOf(f)||{}).n:(j>=0?wNm(j):'');return (n&&IMG['_스토리_인물_'+n])||(j>=0?wsrc(j):'');};
+function bwFormation(){const t=bwTm();let tot=0;
+ const card=k=>{const f=t[k],j=bwFI(f);if(j<0)return `<button class="bwfc em" data-a="bwFcPick" data-x="${k}"><i class="tg">${k?'MEMBER':'LEADER'}</i><span class="pl">＋</span></button>`;
+  const p=bwPow(f),cp=bwCP(p);tot+=cp;const o=bwEqOf(f),g=o.pis&&bwById(o.pis),gc=GRADE[S.ws[j]].c,st=[[5,'#ff7a5a'],[4,'#5ce08a'],[3,'#6ab8ff']].map(([q,c])=>`<i style="--c:${c};--w:${Math.max(4,Math.min(100,Math.round(trV(f,q))))}%"></i>`).join('');
+  return `<div class="bwfc${k?'':' ld'}" style="--gc:${gc}"><div class="hd"><span class="wt">${g?`<img src="bw/${bwIc(g)}.png" alt="">HG`:'CQC'}</span><span class="gr">${escH(S.ws[j])}</span></div>
+  <button class="art" data-a="bwFcMenu" data-x="${k}" style="background-image:url(${bwStd(f)})"><i class="tg">${k?'MEMBER':'LEADER'}</i><span class="lv"><small>Lv</small>${lvOf(j)}</span></button>
+  <div class="nf"><b>${escH(wNm(j)||S.ws[j])}</b><div class="hpl"><span>체력</span><em>${p.hp}/${p.hp}</em></div><div class="hpb"><i></i></div><div class="sb">${st}</div></div>
+  <div class="ft"><span class="cp">${cp}</span><button class="zm" data-a="bwFcGear" data-x="${k}">🔍</button></div></div>`;};
+ const cs=[0,1,2,3,4].map(card).join('');
+ return `<div class="bwfm"><div class="bwlh"><span class="bwtag">SQUAD</span><b>작전팀</b><button class="btn mini" data-a="bwTmQ">?</button><span class="bwos">⚔ ${tot}</span></div><div class="bwfcs">${cs}</div></div>`;}
+const bwFcCan=f=>{const i=bwFI(f);return i>=0&&!isBoss(i)&&!isDead(i)&&!isSF(i)&&!isVac(i)&&!isLup(i)&&!isGov(i);};
+function bwFcPut(k,f){const t=bwTm(),i=bwFI(f);if(i<0)return;const was=t.indexOf(f);if(was<0&&S.wshift[i]>=0){S.wshift[i]=-1;}if(!bwFcCan(f)&&was<0)return;const o=t[k];t[k]=f;if(was>=0&&was!==k)t[was]=o;save();R();}
+ACT.bwFcPick=k=>{k=+k;const t=bwTm();MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;};
+ const L=BW_FACES().filter(([n,f])=>bwFI(f)>=0&&t[k]!==f);
+ modal(`<h2>${k?'⚔️ 팀원':'⚔️ 팀장'}</h2><div class="bwpick">${L.map(([n,f])=>{const j=bwFI(f),ok=bwFcCan(f)||t.indexOf(f)>=0,u=wface(f),inT=t.indexOf(f)>=0;return `<button class="bwfs on${ok?'':' off'}" style="--gc:${GRADE[S.ws[j]].c}${ok?'':';opacity:.35'}" ${ok?`onclick="mGo(${G(()=>bwFcPut(k,f))})"`:'disabled'}>${u?`<img src="${u}" alt="">`:'👷'}<small>${escH(n)}</small>${inT?`<i>${t.indexOf(f)?'팀원':'팀장'}</i>`:''}</button>`;}).join('')||'—'}</div>`,[['닫기',null]]);return 'skip';};
+ACT.bwFcGear=k=>{bwVsub='gear';bwWho=+k;};
+ACT.bwFcMenu=k=>{k=+k;const t=bwTm(),f=t[k],j=bwFI(f);if(j<0)return 'skip';
+ modal(`<h2>${escH(wNm(j)||S.ws[j])} <small>${k?'팀원':'팀장'}</small></h2><div style="text-align:center"><img src="${bwStd(f)}" alt="" style="max-height:220px;max-width:100%;object-fit:contain"></div>`,
+ [['🎽 개인장비',()=>{bwVsub='gear';bwWho=k;R();},'pri'],['🔁 교체',()=>ACT.bwFcPick(k)],k?['⬆️ 팀장으로',()=>{const o=t[0];t[0]=f;t[k]=o;save();R();}]:null,['➖ 빼기',()=>{t[k]=null;save();R();}],['닫기',null]].filter(Boolean));return 'skip';};
+VIEW.bwv=()=>{const vs=`<div class="bwtabs">${[['team','👥 작전팀'],['gear','🎽 개인장비'],['arm','🔫 무기고']].map(([k,n])=>`<button class="${bwVsub===k?'on':''}" data-a="bwVs" data-x="${k}">${n}</button>`).join('')}</div>`;if(bwVsub==='team'){bwFix();return bwTop()+vs+bwFormation();}if(bwVsub==='gear')return bwTop()+vs+bwGearView();return bwTop()+vs+bwArm();};
 /* 무기고(선이 12/15): FPS식 권총 로드아웃 + 보유 권총 줄 + 종류별 상자(파츠·방어구·치료) + 정렬·일괄 분해·일괄 잠금 */
 const bwWorn=e=>e.w!=null||!!e.on||Object.values(bwS().eq||{}).some(o=>o&&Object.values(o).includes(e.id));
 const BW_TO=['pis','dot','barr','las','mq','me','bv','he','ah','ar'],BW_SO=[['g','등급순'],['t','종류순'],['u','강화순']];
@@ -5375,6 +5396,24 @@ body.bwfull{overflow:hidden}body.bwfull #alm{display:none}
 .bwtc .gw{position:absolute;right:2px;bottom:36px;width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 0 2px #000)}
 .bwtc.em{justify-content:center;border-style:dashed}.bwtc .pl{font-size:28px;opacity:.5;margin:auto}
 @media(max-width:560px){.bwmc{grid-template-columns:1fr}.bwmd{min-height:96px}.bwtc{min-height:110px}.bwuc{flex-basis:110px}.bwuc img{width:30px;height:30px}.bwht{flex-wrap:wrap}.bwen{order:3;flex-basis:100%;max-width:none;margin:0}}
+.bwfm{margin:4px 0 10px}.bwfm .bwlh{margin-bottom:8px}
+.bwfcs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.bwfc{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,#1a2128,#0d1115);border:1px solid #2e3b44;border-top:3px solid var(--gc,#3d4a52);min-width:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+.bwfc.ld{border-color:#ffd45a #2e3b44 #2e3b44}
+.bwfc .hd{display:flex;justify-content:space-between;align-items:center;padding:3px 5px;background:#0a0e11;font-size:11px;font-weight:900}
+.bwfc .wt{display:flex;align-items:center;gap:2px;color:#0b0d10;background:#8fd3ff;padding:0 6px 0 3px;clip-path:polygon(0 0,100% 0,calc(100% - 5px) 100%,0 100%);letter-spacing:1px}.bwfc .wt img{width:18px;height:14px;object-fit:contain}
+.bwfc .gr{color:var(--gc)}
+.bwfc .art{position:relative;display:block;width:100%;aspect-ratio:3/4.4;border:0;padding:0;cursor:pointer;background:#111 center top/cover no-repeat;box-shadow:inset 0 -40px 30px -10px #0d1115}
+.bwfc .tg{position:absolute;left:0;top:4px;font-style:normal;font-size:9px;font-weight:900;letter-spacing:1.5px;color:#fff;background:rgba(0,0,0,.65);padding:1px 6px 1px 4px}.bwfc.ld .tg{background:#ffd45a;color:#0b0d10}
+.bwfc .lv{position:absolute;right:5px;bottom:2px;font-size:22px;font-weight:900;font-style:italic;color:#fff;text-shadow:0 0 4px #000,0 2px 0 #000;line-height:1}.bwfc .lv small{font-size:10px;color:#ffd45a;margin-right:1px}
+.bwfc .nf{padding:4px 6px 5px}.bwfc .nf b{display:block;text-align:center;font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bwfc .hpl{display:flex;justify-content:space-between;font-size:10px;color:#8fa4b0;margin-top:2px}.bwfc .hpl em{font-style:normal;color:#ffd45a;font-weight:800}
+.bwfc .hpb{height:4px;background:#0b0b10;margin:2px 0 4px}.bwfc .hpb i{display:block;height:100%;width:100%;background:#ffd45a}
+.bwfc .sb{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}.bwfc .sb i{height:4px;background:linear-gradient(90deg,var(--c) var(--w),#2a333a var(--w))}
+.bwfc .ft{display:flex;align-items:stretch;margin-top:auto;border-top:1px solid #222c33}.bwfc .cp{flex:1;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#e6edf2;background:#0a0e11;letter-spacing:.5px}
+.bwfc .zm{flex:none;width:38%;border:0;font-size:18px;cursor:pointer;background:linear-gradient(180deg,#ffe07a,#ffb020);clip-path:polygon(8px 0,100% 0,100% 100%,0 100%,0 8px)}
+.bwfc.em{align-items:center;justify-content:center;min-height:240px;border-style:dashed;border-top-width:1px;background:rgba(13,17,21,.7);cursor:pointer;font:inherit;color:#8fa4b0}.bwfc.em .pl{font-size:34px;opacity:.5}
+@media(max-width:560px){.bwfcs{gap:3px}.bwfc .nf b{font-size:11px}.bwfc .lv{font-size:16px}.bwfc .cp{font-size:11px}.bwfc .zm{font-size:13px}.bwfc .hpl span{display:none}.bwfc .hpl{justify-content:center}.bwfc .hpl em{font-size:9px}.bwfc .hd{font-size:9px;padding:2px 3px}.bwfc .wt{padding:0 4px 0 2px}.bwfc .wt img{display:none}.bwfc.em{min-height:180px}}
 .bwhost{width:100%;margin:6px 0;border-radius:10px;overflow:hidden;background:#1c1f24;min-height:120px}.bwhost canvas{display:block;margin:0 auto}
 .bwban{display:block;width:100%;border-radius:12px;image-rendering:pixelated;margin-bottom:6px}
 .bwe{grid-column:1/-1;text-align:center;opacity:.6;padding:14px}
