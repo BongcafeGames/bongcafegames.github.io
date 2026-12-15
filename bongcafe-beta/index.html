@@ -871,7 +871,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.76',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.77',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5657,7 +5657,7 @@ function bwfDraw(){const cv=bwfCv;if(!cv||!cv.isConnected)return;const B=BWF,ctx
  {ctx.save();for(let r=0;r<BWF_ROWS;r++)for(let c=0;c<BWF_AZ;c++){const [tx,ty]=bwfXY(c,r);ctx.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k+Math.PI/6;ctx.lineTo(tx+58*Math.cos(a),ty+12+36*Math.sin(a));}ctx.closePath();ctx.fillStyle=B.prep?'rgba(46,196,214,.16)':'rgba(46,196,214,.05)';ctx.fill();ctx.strokeStyle=B.prep?'rgba(46,196,214,.7)':'rgba(46,196,214,.25)';ctx.lineWidth=2;ctx.stroke();}ctx.restore();}
  if(bwfDrag&&bwfDrag.cell){const [tx,ty]=bwfXY(...bwfDrag.cell),u=bwfDrag.u;ctx.save();ctx.globalAlpha=.45;ctx.fillStyle='#3fd99a';ctx.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k+Math.PI/6;ctx.lineTo(tx+60*Math.cos(a),ty+12+38*Math.sin(a));}ctx.fill();ctx.globalAlpha=.9;ctx.strokeStyle='#3fd99a';ctx.lineWidth=4;ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(u.x,u.y);ctx.lineTo(tx,ty);ctx.stroke();ctx.restore();}
  const L=B.u.slice().concat(B.ob||[]).sort((a,b)=>a.y-b.y);
- for(const u of L){if(u.ob){bwfObDraw(ctx,u);continue;}const an=u.side===0?u.an:(u.an==='attack'?'attack':'walk'),n=BWF_AN[an]||1,im=bwfImg('bw/s/'+(u.side===0?'noel_':'zombie_')+an+'.png');const fps=an==='melee'?13:an==='idle'?8:an==='walk'?8:10;let fr=Math.floor(u.at*fps);fr=(an==='down'||an==='hit'||an==='shoot'||an==='reload'||an==='attack'||an==='melee')?Math.min(n-1,fr):fr%n;const sz=u.boss?230:180;ctx.save();if(u.fi!=null&&u.fi<1)ctx.globalAlpha=u.fi;if(u.dead)ctx.globalAlpha=Math.max(0,1-u.dead/.6);
+ for(const u of L){if(u.ob){bwfObDraw(ctx,u);continue;}const an=u.side===0?u.an:(u.an==='attack'?'attack':'walk');let n=BWF_AN[an]||1,im=bwfImg('bw/s/'+(u.side===0?'noel_':'zombie_')+an+'.png');if(u.side===0){const ck=BW_CK[u.nm],ca=an==='run'?'idle':an;if(ck){const ci=bwfImg('bw/c/'+ck+'_'+ca+'.webp');if(ci.complete&&ci.naturalWidth){im=ci;n=9;}}}const fps=an==='melee'?13:an==='idle'?8:an==='walk'?8:10;let fr=Math.floor(u.at*fps);fr=(an==='down'||an==='hit'||an==='shoot'||an==='reload'||an==='attack'||an==='melee')?Math.min(n-1,fr):fr%n;const sz=u.boss?230:180;ctx.save();if(u.fi!=null&&u.fi<1)ctx.globalAlpha=u.fi;if(u.dead)ctx.globalAlpha=Math.max(0,1-u.dead/.6);
   if(im.complete&&im.naturalWidth){/* 선이 12/15: 좀비 시트는 원래 왼쪽을 봄 → 뒤집지 않음(뒷걸음 버그). 아군이 왼쪽(뒤)으로 달릴 땐 몸을 돌림 */if(u.side===0&&u.fl&&an==='run'){ctx.translate(u.x,0);ctx.scale(-1,1);ctx.translate(-u.x,0);}ctx.drawImage(im,fr*256,0,256,256,u.x-sz/2,u.y-sz*.96+8,sz,sz);}
   ctx.restore();if(u.dead)continue;/* 죽으면 이름·체력바 숨김 */
   {/* 기존 짭인우드 전투 표시 그대로: 모따기 체력바(38x6) + 'Lv.n 이름' (선이 12/15) */
@@ -6063,6 +6063,9 @@ function bwAudSfx(on){bwAu().sfx=!!on;audSave();bwAudShow();}
   if(S.tab==='bwf'&&BWF&&!BWF.over&&!BWF.prep)return;/* 전투 중엔 무시 */
   if(S.tab==='bwf'&&BWF&&BWF.prep&&BWF.fm){ACT.bwFmX();R();bkPop=true;return;}/* 진영 편집 → 취소(입장권 돌려줌) */
   let p=bkSt.pop();while(p!=null&&p===S.tab)p=bkSt.pop();if(p==null)return;if(p==='bwf'){p=bkSt.pop()||'bwm';}bkPop=true;if(S.tab==='bwf'&&BWF&&BWF.over)BWF=null;S.tab=p;R();}catch(e){}});}
+
+/* 선이 12/15: 캐릭터별 PixelLab 전투 애니메이션(9프레임). 달리기는 아직 없어 대기로, 없는 캐릭터는 노엘 그림 */
+const BW_CK={'여린':'yerin','사고요':'sagoyo','김바리':'kimbari','김몽키':'kimmonkey','이일원':'ilwon','케인':'kane','세라':'sera','노엘':'noel','루디':'rudi','사일라':'saila'};
 
 /* ===== 시작 ===== */
 $('ver').textContent=APPV;
