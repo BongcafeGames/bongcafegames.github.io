@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.115',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.116',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5198,16 +5198,16 @@ SEGS.bw=[['bwm','🗺️ 지도'],['bwb','☕ 봉다방']];
 /* 짭인우드 첫 화면 = 지도(선이 12/15): 파랑=전장(습격·스테이지), 초록=아지트(작전팀·무기고·제작대), 빨강=부촌 우체통. 구역에서 꺾인 선 → 버튼 */
 const BW_MAP=[['raid',[666,617],[736,857],'#6ab8ff','🏛️','습격'],['stage',[416,677],[276,857],'#6ab8ff','⚔️','스테이지'],
  ['team',[1416,407],[1446,147],'#5ce08a','👥','작전팀'],['arm',[1396,627],[1456,857],'#5ce08a','🔫','무기고'],['craft',[1156,577],[1136,857],'#5ce08a','🔧','제작대'],
- ['post',[576,227],[216,67],'#ff7a6a','📮','부촌 우체통'],['under',[846,297],[846,57],'#ff7a6a','🕳️','언더그라운드']];
+ ['post',[576,227],[216,67],'#ff7a6a','📮','부촌 우체통'],['under',[846,297],[846,57],'#ff7a6a','🕳️','언더그라운드'],  /* 선이 12/16: 전쟁(유저 간 3스쿼드·30명 전장) — 지금은 잠금 */['war',[547,486],[246,447],'#ffb02e','🎖️','전쟁']];
 
 /* 지도 바탕: 검정 속 초록 글자 비(선이 12/15 "매트릭스처럼 인터넷 속 검정에 초록 공간") — 지도 화면에서만 돎 */
 let bwRainR=0;function bwRain(){const cv=document.getElementById('bwRain');if(!cv){bwRainR=0;return;}const W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;cv._c=null;}const g=cv.getContext('2d'),fs=16,n=Math.ceil(W/fs);if(!cv._c||cv._c.length!==n)cv._c=Array.from({length:n},()=>Math.random()*H/fs);
  g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,0,W,H);g.font=fs+'px monospace';const ch='01ｱｲｳｴｵｶｷｸｹｺｻｼｽ봉짭인우드₩$#';
  cv._c.forEach((y,k)=>{if(Math.random()<.45)return;g.fillStyle=Math.random()<.08?'#d8ffe6':'rgba(60,255,140,.55)';g.fillText(ch[Math.floor(Math.random()*ch.length)],k*fs,y*fs);cv._c[k]=y*fs>H&&Math.random()>.975?0:y+1;});
  bwRainR=setTimeout(()=>requestAnimationFrame(bwRain),55);}
-VIEW.bwm=()=>{const tk=bwHave('tkt'),sub={raid:`${bwIm('item_vinewood','bwi s')}×2~6`,stage:`${bwIm('item_vinewood','bwi s')}×1`,post:`${bwIm(BW_IT.lever[1],'bwi s')}${K(bwHave('lever'))}`};
+VIEW.bwm=()=>{const tk=bwHave('tkt'),sub={raid:`${bwIm('item_vinewood','bwi s')}×2~6`,stage:`${bwIm('item_vinewood','bwi s')}×1`,post:`${bwIm(BW_IT.lever[1],'bwi s')}${K(bwHave('lever'))}`,war:'🔒 준비 중'};
  const ln=([k,[ax,ay],[bx,by],c])=>{const dx=bx-ax,dy=by-ay,d=Math.min(Math.abs(dx),Math.abs(dy)),mx=ax+Math.sign(dx)*d,my=ay+Math.sign(dy)*d;return `<path d="M${ax},${ay} L${mx},${my} L${bx},${by}" style="stroke:${c}"/><circle cx="${ax}" cy="${ay}" r="9" style="fill:${c}"/><circle cx="${ax}" cy="${ay}" r="18" class="pu" style="stroke:${c}"/>`;};
- const bt=([k,,[bx,by],c,ic,nm])=>{const off=(k==='raid'&&tk<2)||(k==='stage'&&tk<1);return `<button class="bwmb${off?' off':''}" style="left:${bx/16.41}%;top:${by/8.4}%;--c:${c}" data-a="bwMapGo" data-x="${k}"${off?' disabled':''}><span class="ic"><img src="bw/map_${k}.png" alt="" onerror="this.replaceWith(document.createTextNode('${ic}'))"></span><b>${nm}</b>${sub[k]?`<small>${sub[k]}</small>`:''}</button>`;};
+ const bt=([k,,[bx,by],c,ic,nm])=>{const off=(k==='raid'&&tk<2)||(k==='stage'&&tk<1)||k==='war';return `<button class="bwmb${off?' off':''}" style="left:${bx/16.41}%;top:${by/8.4}%;--c:${c}" data-a="bwMapGo" data-x="${k}"${off?' disabled':''}><span class="ic"><img src="bw/map_${k}.png" alt="" onerror="this.replaceWith(document.createTextNode('${ic}'))"></span><b>${nm}</b>${sub[k]?`<small>${sub[k]}</small>`:''}</button>`;};
  return `<div class="bwmap"><div class="bwbr"><i class="rg"></i><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span><b class="hd">OPERATION BRIEFING <em>· VINEWOOD</em></b><b class="co">34°03′N 118°20′W</b></div><div class="bwmw"><img src="bw/bw_map.webp" alt=""><svg viewBox="0 0 1641 840" preserveAspectRatio="none">${BW_MAP.map(ln).join('')}</svg>${BW_MAP.map(bt).join('')}</div></div>`;};
 ACT.bwMapGo=k=>{if(k==='raid'||k==='stage'){bwRM=k;bwRS=(bwS().best|0)+1;S.tab='bwr';return;}if(k==='team'||k==='arm'){S.tab='bwv';bwVsub=k;return;}if(k==='craft'||k==='post'){S.tab='bws';bwSub=k;return;}if(k==='under'){S.tab='bwug';return;}};
 VIEW.bw=()=>VIEW.bwm();
