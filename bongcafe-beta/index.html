@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.89',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.90',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5612,6 +5612,11 @@ function bwMv119(){try{if(!/beta/.test(SAVEKEY)||!S||S.mv119)return;S.mv119=1;co
  const rk=o=>{if(!o||typeof o!=='object'||Array.isArray(o))return;const ks=Object.keys(o).filter(k=>M[k]!=null);const tmp={};for(const k of ks){tmp[M[k]]=o[k];delete o[k];}Object.assign(o,tmp);};
  S.wimg=S.wimg.map(m);for(const k in S)rk(S[k]);const b=S.bw;if(b){if(Array.isArray(b.tm))b.tm=b.tm.map(x=>x==null?x:m(x));rk(b.eq);for(const k in b)if(Array.isArray(b[k]))for(const e of b[k])if(e&&typeof e==='object'&&e.w!=null)e.w=m(e.w);}save();}catch(e){}}
 {const _ld=load;load=function(){const r=_ld.apply(this,arguments);bwMv119();return r;};}
+/* 선이 12/15: 짭인우드에 있을 땐 카페 이벤트(소나기 등) 창·번쩍임 안 뜸 — 효과는 그대로, 안내 창은 카페로 돌아오면 (EVQ) */
+startEvent=function(k){const E=EVENTS[k];S.ev={k,t:E.t};S.evN[k]=(S.evN[k]||0)+1;const im=IMG[E.img],h=`<h2>${E.e} ${E.n}</h2><div class="hiw">${im?`<img src="${im}" alt="">`:''}</div><div class="say">“${E.say}”</div><p class="sub" style="margin:10px 0 0">${E.d} ${E.t}초 동안 이어집니다.</p>`;
+ if(bwInMode()){if(EVQ.length<4)EVQ.push(h);R();return;}const fx=$('evFx');
+ fx.className=k;fx.innerHTML=`${im?`<img src="${im}" alt="">`:`<div style="font-size:120px">${E.e}</div>`}<b>${E.e} ${E.n}!</b><small>☕ ×${E.x} · ${E.t}초</small>`;void fx.offsetWidth;fx.classList.add('on');document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),460);
+ setTimeout(()=>{fx.classList.remove('on');fx.innerHTML='';if(bwInMode()){if(EVQ.length<4)EVQ.push(h);return;}if($('mBg').style.display!=='flex')modal(h,[['알겠어',null,'pri']],5);},2600);R();};
 
 const BWF_CLW=.5,BWF_CLG=1.7+BWF_CLW,BWF_CW=1.3,BWF_AIMT=.45,BWF_RST=.5;/* 달리기 시작(손 내림→달리는 자세) 한 번 → 달리기 반복 (선이 12/15) */
 /* 선이 12/15 조정: 재료 획득 ×1/2(BW_MK), 처치 경험치 ×1/2(BW_XPK), 스테이지 클리어마다 BW_EQD 확률로 짭인우드 장비(D~S+) */const BW_MK=.5,BW_XPK=.5,BW_EQD=.08;
