@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.106',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.107',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -1458,10 +1458,12 @@ function buyPlan(load){const w={};let tot=0;for(const it of RAWS){const n=Math.m
 const pendRaw=it=>Object.values(S.dl||{}).reduce((a,d)=>a+(d.k==='buy'&&d.b?d.b[it]||0:0),0);
 const pSite=i=>{const r=(S.dRole||{})[S.wimg[i]];return r==='f'?'farm':'vine';};
 function tripGo(i,d){const best=fCarOf(i);if(best<0){if(d.k!=='buy')return false;const st=SITES[d.s];Object.assign(d,{c:-2,ph:1,t:0,T:st.m/(fSpd(-2)*SPK)/drvX(i)});return true;}const c=S.fleet[best],st=SITES[d.s],m=d.k==='ship'?d.m:st.m,fu=fFuel(c,m);if(S.money<fu){return false;}S.money-=fu;S.fuelPaid=(S.fuelPaid||0)+fu;if(best>=0)flWear(best,m);Object.assign(d,{c:best,ph:1,t:0,T:m/(fSpd(c)*SPK)/drvX(i)});return true;}
+/* 1.1.9.5: 운행이 사라졌는데 담당(o.w)이 남은 배달 주문 풀기 + 빼 둔 메뉴 돌려주기 */
+function shipHeal(){try{const L=new Set();for(const f in S.dl||{}){const d=S.dl[f];if(d&&d.k==='ship'&&(d.ph===1||d.ph===2)){L.add(d.sh);if(d.ex)for(const x of d.ex)L.add(x);}}for(const o of S.ship||[])if(o.w&&!L.has(o.id)){if(o.q>0)S.inv[o.it]=have(o.it)+o.q;o.w=0;o.age=0;}}catch(e){}}
 function shipStep(dt){if(!S.ship)S.ship=[];if(!hasTeam('d'))return;S.shipT=(S.shipT||0)+dt;const mx=Math.round(Math.max(2,sfIdx('d').length*2)*shipB());
  if(S.shipT>=ORD_GAP/Math.max(1,Math.sqrt(sfIdx('d').length))/shipB()&&S.ship.length<mx&&GMAP){S.shipT=0;const Z=GMAP.zones.filter(z=>z.m&&z.m<9000),z=Z[Math.floor(Math.random()*Z.length)],M=MENU_K.filter(menuOpen),it=M[Math.floor(Math.random()*M.length)];
   if(z&&it){const q=Math.round((5+Math.random()*25)*Math.sqrt(dlvK()));S.shipId=(S.shipId||0)+1;S.ship.push({id:S.shipId,it,q,z:z.n,m:z.m,age:0,w:0});}}
- for(const o of S.ship)if(!o.w)o.age+=dt;S.ship=S.ship.filter(o=>o.w||o.age<SHIP_AGE);
+ shipHeal();for(const o of S.ship)if(!o.w)o.age+=dt;S.ship=S.ship.filter(o=>o.w||o.age<SHIP_AGE);
  for(const i of teamIdle('d')){const o=S.ship.find(o=>!o.w&&have(o.it)>=o.q);if(!o)break;const f=S.wimg[i],d={k:'ship',s:'vine',sh:o.id,it:o.it,q:o.q,z:o.z,m:o.m};if(!tripGo(i,d))continue;S.inv[o.it]-=o.q;o.w=f;S.dl[f]=d;shipMore(d,f,i);dlDid=1;}}
 const shipPay=(o,c,i)=>Math.round(ITEM[o.it].npc*o.q*SHIP_X*vFee(c)*regX()*(i==null?1:1+.05*Math.max(0,tmP(i)-1)));/* 1.1.6: 배달비 × (1 + 5%×(실력−1)) */
 function dlStep(dt){if(!S.dl)S.dl={};if(S.jail)for(const f in S.jail){S.jail[f]-=dt;if(S.jail[f]<=0){delete S.jail[f];dlDid=1;}}
