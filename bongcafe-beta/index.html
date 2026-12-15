@@ -868,7 +868,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.0',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.2',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5113,15 +5113,19 @@ const bwOfTab=k=>bwS().g.filter(e=>k==='mag'?(e.t==='mq'||e.t==='me'):e.t===k).s
 VIEW.bwv=()=>{const L=bwOfTab(bwFilter),b=bwS();const gun=bwById(b.sel)&&bwById(b.sel).t==='pis'?bwById(b.sel):null;
  const hub=gun?`<div class="bwhub"><div class="bwg">${bwIm(bwIc(gun),'bwi l')}<b style="color:${BW_C[gun.g]}">${bwNm(gun)}${gun.u?' +'+gun.u:''}</b></div>${BW_PT.map((p,i)=>{const id=gun.pt&&gun.pt[p],q=id&&bwById(id);return `<button class="bwsl s${i}" data-a="bwSlot" data-x="${p}">${q?bwIm(bwIc(q),'bwi m')+`<small style="color:${BW_C[q.g]}">${BW_G[q.g]}${q.u?'+'+q.u:''}</small>`:`<span>${BW_PTN[p]}</span>`}</button>`;}).join('')}</div>`:'';
  return `${bwTop()}${hub}<div class="bwtabs">${BW_TABS.map(([k,n])=>`<button class="${bwFilter===k?'on':''}" data-a="bwFt" data-x="${k}">${n}</button>`).join('')}</div><div class="bwgrid">${L.map(e=>bwCard(e)).join('')||'<div class="bwe">없음</div>'}</div>`;};
+let bwSub='post';
+const bwBanner=()=>`<div class="gban bwp"><i class="ray"></i>${[['eq_pis_S','#ff9a3d'],['item_pistol_blueprint','#5aa9ff'],['item_black_money','#ff4d6d'],['item_lever','#9aa3ad'],['item_vinewood','#ffd84a']].map(([k,c],i)=>`<span class="bq" style="--i:${i-2};--ec:${c}"><img src="bw/${k}.png" alt=""></span>`).join('')}<div class="gbt"><b>부촌 우체통</b></div><i class="sp a">✦</i><i class="sp b">✦</i><i class="sp c">✧</i></div>`;
 VIEW.bws=()=>{const b=bwS(),a=Object.keys(b.ad).filter(k=>b.ad[k]).map(k=>BW_G[k]);
+ const sub=`<div class="bwtabs"><button class="${bwSub==='post'?'on':''}" data-a="bwSub" data-x="post">📮 부촌</button><button class="${bwSub==='craft'?'on':''}" data-a="bwSub" data-x="craft">🔧 제작대</button></div>`;
  const cr=k=>{const c=BW_CR[k],cost=bwCr(k);return `<button class="btn${bwHave(c.bp)>0&&bwCan(cost)?' pri':''}" data-a="bwCraft" data-x="${k}">${k==='pis'?'🔫 권총':'🧩 파츠'} 제작<br><small>${bwIm(BW_IT[c.bp][1],'bwi s')}1 ${bwCostTxt(cost)}</small></button>`;};
- return `${bwTop()}<div class="bwp"><div class="bwh">📮 부촌 우체통</div><div class="bwlv">${bwLevTxt()}</div><div class="bwbt"><button class="btn pri" data-a="bwPull" data-x="1">1회 <small>${bwIm('item_lever','bwi s')}1</small></button><button class="btn pri" data-a="bwPull" data-x="10">10회 <small>${bwIm('item_lever','bwi s')}10</small></button><button class="btn${a.length?' pri':''}" data-a="bwAd">⚙️ 자동분해${a.length?' <small>'+a.join('·')+'</small>':''}</button></div></div>
- <div class="bwp"><div class="bwh">🔧 제작대</div><div class="bwbt">${cr('pis')}${cr('pt')}</div><div class="bwlv">성공 ${Math.round(BW_YS*100)}% · 실패하면 재료만 사라지고 설계도는 돌려받아요</div></div>`;};
+ if(bwSub==='craft')return `${bwTop()}${sub}<div class="bwp"><div class="bwbt">${cr('pis')}${cr('pt')}</div><div class="bwlv">성공 ${Math.round(BW_YS*100)}%</div></div>`;
+ return `${bwTop()}${sub}<div class="bwp">${bwBanner()}<div class="bwlv">${bwLevTxt()}</div><div class="bwbt"><button class="btn pri" data-a="bwPull" data-x="1">1회 <small>${bwIm('item_lever','bwi s')}1</small></button><button class="btn pri" data-a="bwPull" data-x="10">10회 <small>${bwIm('item_lever','bwi s')}10</small></button><button class="btn${a.length?' pri':''}" data-a="bwAd">⚙️ 자동분해${a.length?' <small>'+a.join('·')+'</small>':''}</button></div></div>`;};
 VIEW.bwb=()=>VIEW.work();
 const bwStrip=()=>{};
 /* ---------- 동작 ---------- */
 ACT.bwOld=()=>{S.tab='bt';tabJump=1;};
 ACT.bwFt=x=>{bwFilter=x;};
+ACT.bwSub=x=>{bwSub=x;};
 ACT.bwPull=x=>{bwPull(+x);return 'skip';};
 ACT.bwAd=()=>{bwAdOpen();return 'skip';};
 ACT.bwCraft=x=>{bwCraft(x);return 'skip';};
@@ -5145,6 +5149,7 @@ body.bwm #tabs{display:none}
 .bwtabs{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.bwtabs button{flex:1 1 60px;border:0;padding:7px 2px;font-weight:700;font-size:12.5px;color:var(--dim);background:var(--tile);box-shadow:inset 0 0 0 1px var(--tileB)}.bwtabs button.on{color:var(--acc);background:var(--accT);box-shadow:inset 0 0 0 1px var(--acc)}
 .bwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.bwc{border:1.5px solid var(--ec,#888);border-radius:8px;background:var(--tile);color:inherit;padding:6px 3px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;text-align:center}.bwc.on{background:var(--accT)}.bwc b{font-size:12px}.bwc small{opacity:.8;font-size:11px}
 .bwcs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.bwcs .bwc{width:104px}.bwrs{margin-top:8px;text-align:center}.bwr{display:inline-flex;align-items:center;gap:3px;margin:3px 6px;font-size:13px}
+.gban.bwp{background:radial-gradient(ellipse at 50% 125%,#ffd9a0 0,#b8742a 34%,#3a2a4a 74%,#120c1c)}.gban.bwp .bq img{width:46px;height:46px;object-fit:contain}
 .bwe{grid-column:1/-1;text-align:center;opacity:.6;padding:14px}
 .bwhub{position:relative;height:250px;margin:4px 0 8px;background:var(--tile);border:1px solid var(--tileB);border-radius:10px}.bwg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
 .bwsl{position:absolute;width:84px;height:84px;border:1.5px dashed var(--tileB);border-radius:10px;background:transparent;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px}
