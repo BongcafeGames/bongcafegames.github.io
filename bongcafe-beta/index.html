@@ -868,7 +868,7 @@ const NPC_Q={김현자:'질서는 내가 지킨다!',안가연:'택시 왔습니
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.33',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.34',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';try{const _c1=localStorage.getItem('bongcafe-tycoon-c1'),_b=localStorage.getItem(SAVEKEY);if(!localStorage.getItem('bongcafe-beta-fix1')){localStorage.setItem('bongcafe-beta-fix1','1');if(_b&&_c1){const o=JSON.parse(_b),c=JSON.parse(_c1);if((o.wimg||[]).length<(c.wimg||[]).length&&(o.co||1)<=(c.co||1))localStorage.removeItem(SAVEKEY);}}}catch(e){}try{if(localStorage.getItem(SAVEKEY)==null&&localStorage.getItem('bongcafe-tycoon-c1')!=null)localStorage.setItem(SAVEKEY,localStorage.getItem('bongcafe-tycoon-c1'));}catch(e){}
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5455,37 +5455,37 @@ body.bwm #view{padding-top:76px}
 @media(max-width:600px){.bwq{width:44px;height:44px;font-size:21px}body.bwm #view{padding-top:66px}}
 @media(max-width:600px){.bwmb{padding:5px 9px 5px 7px;gap:4px}.bwmb .ic{font-size:15px}.bwmb b{font-size:12px}.bwmb small{font-size:10px}}
 /* 출격 흐름 화면: 밝은 홀로그램 패널 + 육각 노드 */
-.ncw{position:fixed;left:0;right:0;bottom:0;top:var(--bwT,64px);z-index:50;overflow:auto;padding:70px 18px 18px;color:#1d2a33;background:linear-gradient(160deg,#f3f6f8 0%,#dfe7ec 55%,#cfd9e0 100%);display:flex;flex-direction:column;gap:14px}
-.ncw:before{content:'';position:fixed;left:0;right:0;bottom:0;top:var(--bwT,64px);pointer-events:none;background:repeating-linear-gradient(0deg,rgba(40,80,100,.06) 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,rgba(40,80,100,.06) 0 1px,transparent 1px 28px),radial-gradient(circle at 85% 20%,rgba(46,196,214,.18),transparent 40%),radial-gradient(circle at 10% 90%,rgba(245,166,35,.14),transparent 40%)}
+.ncw{position:fixed;left:0;right:0;bottom:0;top:var(--bwT,64px);z-index:50;overflow:auto;padding:70px 18px 18px;color:#dce8ee;background:linear-gradient(160deg,#16252d 0%,#0d171d 55%,#070d11 100%);display:flex;flex-direction:column;gap:14px}
+.ncw:before{content:'';position:fixed;left:0;right:0;bottom:0;top:var(--bwT,64px);pointer-events:none;background:repeating-linear-gradient(0deg,rgba(46,196,214,.07) 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,rgba(46,196,214,.07) 0 1px,transparent 1px 28px),radial-gradient(circle at 85% 20%,rgba(46,196,214,.16),transparent 42%),radial-gradient(circle at 10% 90%,rgba(245,166,35,.14),transparent 40%)}
 .ncw>*{position:relative;max-width:980px;width:100%;margin:0 auto}
-.nchd{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:2px solid #1d2a33}.nchd b{font-size:22px;font-weight:900;letter-spacing:.5px}
-.nctg{font-size:10px;font-weight:900;letter-spacing:2.5px;color:#fff;background:#1d2a33;padding:3px 10px 3px 8px;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+.nchd{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:2px solid rgba(46,196,214,.55)}.nchd b{font-size:22px;font-weight:900;letter-spacing:.5px}
+.nctg{font-size:10px;font-weight:900;letter-spacing:2.5px;color:#071015;background:#2ec4d6;padding:3px 10px 3px 8px;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)}
 .nctk,.nccost{margin-left:auto;display:flex;align-items:center;gap:3px;font-weight:900;font-size:14px}
-.ncrd{display:flex;align-items:center;justify-content:center;gap:0;padding:18px 6px;background:rgba(255,255,255,.55);border:1px solid rgba(29,42,51,.15);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+.ncrd{display:flex;align-items:center;justify-content:center;gap:0;padding:18px 6px;background:rgba(16,30,38,.78);border:1px solid rgba(46,196,214,.25);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
 .ncrd.sc{justify-content:flex-start;overflow-x:auto}
-.ncnd{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}.ncnd small{font-size:12px;font-weight:800;color:#3a4b56;white-space:nowrap}
-.ncln{flex:1 1 30px;min-width:22px;height:3px;background:repeating-linear-gradient(90deg,#9fb1bc 0 6px,transparent 6px 10px)}.ncln.ok{background:#2ec4d6}
-.nchx{width:78px;height:88px;border:0;padding:0;font:inherit;cursor:pointer;background:#1d2a33;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center;transition:transform .15s}
-.nchx>span{width:calc(100% - 6px);height:calc(100% - 6px);display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#fff,#e3eaee);clip-path:inherit;color:#1d2a33}
+.ncnd{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}.ncnd small{font-size:12px;font-weight:800;color:#9fb6c2;white-space:nowrap}
+.ncln{flex:1 1 30px;min-width:22px;height:3px;background:repeating-linear-gradient(90deg,#3e5664 0 6px,transparent 6px 10px)}.ncln.ok{background:#2ec4d6}
+.nchx{width:78px;height:88px;border:0;padding:0;font:inherit;cursor:pointer;background:#3e5664;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center;transition:transform .15s}
+.nchx>span{width:calc(100% - 6px);height:calc(100% - 6px);display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#1c2e38,#0e1a21);clip-path:inherit;color:#dce8ee}
 .nchx b{font-size:22px;font-weight:900;line-height:1}.nchx em{font-style:normal;font-size:18px}
-.nchx.ok{background:#2ec4d6}.nchx.ok>span{background:linear-gradient(160deg,#e6fbfd,#c9eef3)}
-.nchx.nx{background:#f5a623}.nchx.lk{opacity:.45;cursor:default}.nchx.bs{background:#d8433a}.nchx.bs>span{background:linear-gradient(160deg,#fff1ef,#f6d6d2)}
-.nchx.on{transform:scale(1.14);background:#f5a623;filter:drop-shadow(0 0 8px rgba(245,166,35,.8))}.nchx.on>span{background:linear-gradient(160deg,#fff7e6,#ffe2ae)}
-.ncif{padding:14px 16px;background:rgba(255,255,255,.75);border-left:4px solid #f5a623;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.nchx.ok{background:#2ec4d6}.nchx.ok>span{background:linear-gradient(160deg,#123a42,#0b252b)}
+.nchx.nx{background:#f5a623}.nchx.lk{opacity:.45;cursor:default}.nchx.bs{background:#d8433a}.nchx.bs>span{background:linear-gradient(160deg,#3d1a18,#24100f)}
+.nchx.on{transform:scale(1.14);background:#f5a623;filter:drop-shadow(0 0 8px rgba(245,166,35,.8))}.nchx.on>span{background:linear-gradient(160deg,#3f2d0c,#241a07)}
+.ncif{padding:14px 16px;background:rgba(16,30,38,.85);border-left:4px solid #f5a623;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
 .ncih{display:flex;align-items:center;gap:10px}.ncih b{font-size:20px;font-weight:900}.ncbest{margin-left:auto;font-size:12px;font-weight:900;color:#2ec4d6;letter-spacing:1px}
-.ncst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.ncst div{background:#1d2a33;color:#fff;padding:6px 10px;display:flex;flex-direction:column}.ncst span{font-size:10px;letter-spacing:1px;color:#9fd8e0}.ncst b{font-size:17px}
-.ncrws{display:flex;flex-wrap:wrap;gap:6px}.ncrw{display:flex;align-items:center;gap:3px;padding:3px 8px;background:#fff;border:1px solid #c9d5dc;font-size:12px}.ncrw b{font-weight:800}
+.ncst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.ncst div{background:rgba(46,196,214,.08);border:1px solid rgba(46,196,214,.22);color:#fff;padding:6px 10px;display:flex;flex-direction:column}.ncst span{font-size:10px;letter-spacing:1px;color:#9fd8e0}.ncst b{font-size:17px}
+.ncrws{display:flex;flex-wrap:wrap;gap:6px}.ncrw{display:flex;align-items:center;gap:3px;padding:3px 8px;background:rgba(255,255,255,.06);border:1px solid rgba(159,182,194,.25);font-size:12px}.ncrw b{font-weight:800}
 .ncft{display:flex;align-items:center;gap:10px;margin-top:auto}
-.ncgo{font:inherit;font-size:17px;font-weight:900;letter-spacing:1px;color:#1d2a33;background:linear-gradient(180deg,#ffd27a,#f5a623);border:0;padding:12px 34px;cursor:pointer;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}.ncgo:disabled{filter:grayscale(1);opacity:.5;cursor:default}
-.ncbk{font:inherit;font-size:18px;font-weight:900;color:#1d2a33;background:#fff;border:1px solid #9fb1bc;padding:2px 12px;cursor:pointer}
+.ncgo{font:inherit;font-size:17px;font-weight:900;letter-spacing:1px;color:#1a1204;background:linear-gradient(180deg,#ffd27a,#f5a623);border:0;padding:12px 34px;cursor:pointer;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}.ncgo:disabled{filter:grayscale(1);opacity:.5;cursor:default}
+.ncbk{font:inherit;font-size:18px;font-weight:900;color:#dce8ee;background:rgba(255,255,255,.06);border:1px solid rgba(46,196,214,.4);padding:2px 12px;cursor:pointer}
 .ncsqs{display:flex;flex-direction:column;gap:10px}
-.ncsq{font:inherit;color:inherit;text-align:left;padding:10px 12px;background:rgba(255,255,255,.75);border:2px solid transparent;cursor:pointer;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}.ncsq.on{border-color:#f5a623;box-shadow:inset 0 0 0 1px #f5a623}.ncsq.lk{opacity:.45;cursor:default}
-.ncsh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.ncsh b{font-size:16px;font-weight:900}.nccp{margin-left:auto;font-weight:900;color:#d98a00}
+.ncsq{font:inherit;color:inherit;text-align:left;padding:10px 12px;background:rgba(16,30,38,.85);border:2px solid rgba(46,196,214,.15);cursor:pointer;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}.ncsq.on{border-color:#f5a623;box-shadow:inset 0 0 0 1px #f5a623}.ncsq.lk{opacity:.45;cursor:default}
+.ncsh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.ncsh b{font-size:16px;font-weight:900}.nccp{margin-left:auto;font-weight:900;color:#f5a623}
 .ncms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.ncm{position:relative;display:flex;flex-direction:column;background:#1d2a33;border-bottom:3px solid var(--gc,#9fb1bc);overflow:hidden;min-height:90px}.ncm.ld{border-top:3px solid #f5a623}
-.ncm i{display:block;aspect-ratio:1;background:#2a3a44 center 8%/130% auto no-repeat}.ncm b{font-size:12px;color:#fff;text-align:center;padding:2px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ncm em{font-style:normal;font-size:10px;color:#ffd45a;text-align:center;padding-bottom:3px}
-.ncm.em{background:rgba(29,42,51,.12);border:1px dashed #9fb1bc;align-items:center;justify-content:center;color:#9fb1bc;font-size:22px}
-@media(max-width:560px){.nchx{width:56px;height:64px}.nchx b{font-size:16px}.nchx em{font-size:13px}.ncst b{font-size:14px}.ncw{padding:64px 10px 12px}.nchd b{font-size:17px}.ncgo{padding:11px 20px;font-size:15px}}
+.ncm{position:relative;display:flex;flex-direction:column;background:#0b151a;border-bottom:3px solid var(--gc,#9fb1bc);overflow:hidden;min-height:90px}.ncm.ld{border-top:3px solid #f5a623}
+.ncm i{display:block;aspect-ratio:1;background:#16252d center 8%/130% auto no-repeat}.ncm b{font-size:12px;color:#fff;text-align:center;padding:2px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ncm em{font-style:normal;font-size:10px;color:#ffd45a;text-align:center;padding-bottom:3px}
+.ncm.em{background:rgba(255,255,255,.03);border:1px dashed #3e5664;align-items:center;justify-content:center;color:#9fb1bc;font-size:22px}
+.ncdfs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.ncdf{font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:7px 4px;color:#dce8ee;background:rgba(16,30,38,.85);border:1px solid rgba(159,182,194,.25);border-bottom:3px solid var(--dc);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}.ncdf b{font-size:16px;font-weight:900;color:var(--dc)}.ncdf em{font-style:normal;font-size:11px;color:#9fb6c2}.ncdf.on{background:var(--dc);color:#0a1015}.ncdf.on b,.ncdf.on em{color:#0a1015}.ncdf:disabled{opacity:.4;cursor:default}.ncdf.d0{--dc:#5fd38a}.ncdf.d1{--dc:#2ec4d6}.ncdf.d2{--dc:#f5a623}.ncdf.d3{--dc:#ff6a3d}.ncdf.d4{--dc:#c64bff}.ncrec{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:6px 10px;background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.35)}.ncrec span{font-size:10px;letter-spacing:1px;color:#9fb6c2}.ncrec b{font-size:16px;font-weight:900;color:#f5a623;margin-right:8px}.ncrec b.me{color:#5fd38a}.ncrec.lo b.me{color:#ff5a4e}@media(max-width:560px){.nchx{width:56px;height:64px}.nchx b{font-size:16px}.nchx em{font-size:13px}.ncst b{font-size:14px}.ncw{padding:64px 10px 12px}.nchd b{font-size:17px}.ncgo{padding:11px 20px;font-size:15px}}
 .bwhost{width:100%;margin:6px 0;border-radius:10px;overflow:hidden;background:#1c1f24;min-height:120px}.bwhost canvas{display:block;margin:0 auto}
 .bwban{display:block;width:100%;border-radius:12px;image-rendering:pixelated;margin-bottom:6px}
 .bwe{grid-column:1/-1;text-align:center;opacity:.6;padding:14px}
@@ -5512,12 +5512,13 @@ const bwfDist=(a,b)=>{const p=bwfCube(a.c,a.r),q=bwfCube(b.c,b.r);return Math.ma
 const bwfNb=(c,r)=>{const d=r&1?[[1,0],[-1,0],[0,-1],[1,-1],[0,1],[1,1]]:[[1,0],[-1,0],[-1,-1],[0,-1],[-1,1],[0,1]];return d.map(([dc,dr])=>[c+dc,r+dr]).filter(([x,y])=>x>=0&&y>=0&&x<BWF_COLS&&y<BWF_ROWS);};
 function bwfMap(th){const P=BWF_TH[th]||BWF_TH.stage,base=P[Math.floor(Math.random()*P.length)],alt=P[Math.floor(Math.random()*P.length)],m=[];for(let r=0;r<BWF_ROWS;r++){m[r]=[];for(let c=0;c<BWF_COLS;c++){const L=Math.random()<.22?alt:base;m[r][c]=L[Math.floor(Math.random()*L.length)];}}return m;}
 const bwfFace=f=>{const i=S.wimg.indexOf(f);return i>=0?(wNm(i)||S.ws[i]):'?';};
-function bwfStart(mode,st0){const t=bwTm().filter(f=>f!=null);if(!t.length){toast('⚔️ 작전팀이 비어 있어요');return false;}const need=mode==='stage'?1:2;if(bwHave('tkt')<need){toast('🎫 입장권이 모자라요');return false;}bwAdd('tkt',-need);
- const raid=mode==='raid';BWF={mode,raid,st:raid?1:Math.max(1,st0|0||1),maxSt:raid?BWF_RPS*BWF_RAID.length:1e9,map:bwfMap(raid?bwfPh(1)[0]:'stage'),u:[],fx:[],t:0,clang:0,got:{black:0,steel:0,alu:0,plas:0,money:0,bpP:0,bpT:0},over:0,kills:0};
+const BW_DIF=[['하',0,1],['중',4,1.5],['상',9,2.2],['최상',15,3.2],['극악',22,5]];let bwRD=-1;
+function bwfStart(mode,st0,dif){const t=bwTm().filter(f=>f!=null);if(!t.length){toast('⚔️ 작전팀이 비어 있어요');return false;}const need=mode==='stage'?1:2;if(bwHave('tkt')<need){toast('🎫 입장권이 모자라요');return false;}bwAdd('tkt',-need);
+ const raid=mode==='raid';const dv=raid?Math.max(0,Math.min(4,dif|0)):0;BWF={mode,raid,dif:dv,off:raid?BW_DIF[dv][1]:0,st:raid?1:Math.max(1,st0|0||1),maxSt:raid?BWF_RPS*BWF_RAID.length:1e9,map:bwfMap(raid?bwfPh(1)[0]:'stage'),u:[],fx:[],t:0,clang:0,got:{black:0,steel:0,alu:0,plas:0,money:0,bpP:0,bpT:0},over:0,kills:0};
  const pos=[[1,1],[0,0],[0,2],[1,3],[0,3]],sp=bwS().pos||{};bwTm().forEach((f,k)=>{if(f==null)return;const p=bwfPow(f),[c,r]=Array.isArray(sp[k])?sp[k]:pos[k];BWF.u.push({side:0,f,gun:(()=>{try{const id=bwEqOf(f).pis;return !!(id&&bwById(id));}catch(e){return false;}})(),nm:bwfFace(f),lv:p.lv,c,r,hp:p.hp,mh:p.hp,p,ammo:p.mag,cd:Math.random()*.4,rl:0,an:'idle',at:0,hc:10,ld:k===0,k});});
  bwfWave();BWF.prep=1;save();return true;}
 const bwfPow=f=>bwPow(f);
-function bwfWave(){const B=BWF,s=B.st,n=Math.min(9,3+Math.floor(s/3)),hp=Math.round(150*Math.pow(1.16,s-1)),atk=Math.round(10*Math.pow(1.12,s-1)),boss=B.raid&&s===B.maxSt;
+function bwfWave(){const B=BWF,s=B.st+(B.off|0),n=Math.min(9,3+Math.floor(s/3)),hp=Math.round(150*Math.pow(1.16,s-1)),atk=Math.round(10*Math.pow(1.12,s-1)),boss=B.raid&&B.st===B.maxSt;
  B.q=[];B.qt=.3;const rows=[...Array(BWF_ROWS).keys()],mk=(k,o)=>{const r=rows[k%BWF_ROWS],[x,y]=bwfXY(BWF_COLS-1,r);B.q.push(Object.assign({side:1,x:x+20,y:y+(Math.random()*10-5),fi:0,hp,mh:hp,atk,ev:Math.min(.25,.04+s*.004),sp:BWF_ZSP*(.9+Math.random()*.2),cd:.6,an:'walk',at:Math.random(),lv:s},o||{}));};
  rows.sort(()=>Math.random()-.5);for(let k=0;k<(boss?n-1:n);k++)mk(k);if(boss)mk(n-1,{hp:hp*6,mh:hp*6,atk:atk*2,ev:.08,sp:BWF_ZSP*.75,boss:1});B.wn=B.q.length;
  for(const u of B.u)if(u.side===0)[u.x,u.y]=bwfXY(u.c,u.r);}
@@ -5531,9 +5532,9 @@ function bwfStep(dt){const B=BWF;if(!B||B.over)return;if(B.prep){if(B.clang>0)B.
  if(B.q&&B.q.length){B.qt-=dt;if(B.qt<=0){B.qt=.8;B.u.push(B.q.shift());}}/* 적은 타일 오른쪽 끝 칸에서 하나씩 나옴 (선이 12/15) */
  const A=bwfAlive(0),E=bwfAlive(1);
  if(!A.length){bwfEnd(false);return;}
- if(!E.length&&!(B.q&&B.q.length)){const s=B.st,inc=bwInc();B.got.money+=Math.round(inc*(1+s*.5));B.got.steel+=2+Math.floor(s/2);B.got.alu+=1+Math.floor(s/3);B.got.plas+=1+Math.floor(s/3);B.got.black+=s*Math.max(1,S.co||1);
+ if(!E.length&&!(B.q&&B.q.length)){const s=B.st+(B.off|0),dm=B.raid?BW_DIF[B.dif|0][2]:1,inc=bwInc()*dm;B.got.money+=Math.round(inc*(1+s*.5));B.got.steel+=2+Math.floor(s/2);B.got.alu+=1+Math.floor(s/3);B.got.plas+=1+Math.floor(s/3);B.got.black+=Math.round(s*Math.max(1,S.co||1)*dm);
   if(!B.raid&&s>(bwS().best|0)){bwS().best=s;}
-  if(B.st>=B.maxSt){if(Math.random()<.3)B.got.bpP++;if(Math.random()<.5)B.got.bpT++;bwfEnd(true);return;}
+  if(B.st>=B.maxSt){if(Math.random()<Math.min(1,.3*dm))B.got.bpP++;if(Math.random()<Math.min(1,.5*dm))B.got.bpT++;if(B.raid&&(B.dif|0)>=(bwS().rd|0))bwS().rd=Math.min(4,(B.dif|0)+1);bwfEnd(true);return;}
   B.st++;B.clang=1.1;B.map=bwfMap(B.raid?bwfPh(B.st)[0]:'stage');B.u=B.u.filter(u=>u.side===0&&u.hp>0);for(const u of B.u){u.ammo=u.p.mag;u.rl=0;u.an='idle';}bwfWave();if(!bwS().auto){B.prep=1;setTimeout(()=>{try{R();}catch(e){}},0);}return;}
  for(const u of B.u){u.at+=dt;if(u.fi!=null&&u.fi<1)u.fi=Math.min(1,u.fi+dt*3);if(u.side===0&&!u.dead&&u.x!=null){const xy=bwfXY(u.c,u.r),dx=xy[0]-u.x,dy=xy[1]-u.y,dd=Math.hypot(dx,dy);if(dd>2){const k=Math.min(1,230*dt/dd);u.x+=dx*k;u.y+=dy*k;if(u.an!=='run'){u.an='run';u.at=0;}continue;}else if(u.an==='run'){u.x=xy[0];u.y=xy[1];u.an='idle';u.at=0;}}if(u.dead){u.dead+=dt;continue;}
   if(u.side===0){const p=u.p;if(p.regen)u.hp=Math.min(u.mh,u.hp+u.mh*p.regen*dt);if(p.heal){u.hc-=dt;if(u.hc<=0){u.hc=10;for(const v of A)if(bwfDist(u,v)<=2)v.hp=Math.min(v.mh,v.hp+v.mh*p.heal);B.fx.push({k:'heal',x:u.x,y:u.y-60,t:0});}}
@@ -5607,7 +5608,7 @@ VIEW.bwf=()=>{const b=bwS(),B=BWF;
  const A=B.u.filter(u=>u.side===0&&u.k!=null).sort((a,c)=>a.k-c.k),spd=b.spd||1;
  const cards=A.map(u=>{const j=bwFI(u.f);return `<div class="bwuc${u.ld?' ld':''}" id="bwu${u.k}">${j>=0&&wsrc(j)?`<img src="${wsrc(j)}" alt="">`:'<span>👷</span>'}<div class="in"><b>${escH(u.nm)}</b><div class="hp"><i></i></div><small class="am"></small></div></div>`;}).join('');
  const res=B.res?`<div class="bwres ${B.res.win?'win':'lose'}"><div class="bwrp"><i>${B.res.win?'VICTORY':B.raid?'DEFEAT':'RESULT'}</i><b>${B.raid?'바인우드 습격':'STAGE '+B.st}</b><div class="bwrk"><span>KILL <b>${B.kills}</b></span><span>BEST <b>${b.best|0}</b></span></div><div class="bwrs">${B.res.row||'—'}</div><div class="bwrb"><button class="btn" data-a="bwfAgain">↻ 다시</button><button class="btn pri" data-a="bwfOk">확인</button></div></div></div>`:'';
- const prep=B.prep&&!B.res?`<div class="bwprep"><div class="bwbn"><i>FORMATION</i><b>${B.raid?bwfPh(B.st)[1]:'STAGE '+B.st}</b></div><button class="bwgo" data-a="bwfRun">전투 시작</button></div>`:'';
+ const prep=B.prep&&!B.res?`<div class="bwprep"><div class="bwbn"><i>FORMATION</i><b>${B.raid?bwfPh(B.st)[1]+' · '+BW_DIF[B.dif|0][0]:'STAGE '+B.st}</b></div><button class="bwgo" data-a="bwfRun">전투 시작</button></div>`:'';
  return `<div id="bwArena" class="bwar"><div class="bwht"><div class="bwchip"><i id="bwhP"></i><b id="bwhS"></b>${B.raid?`<div class="bwrt" id="bwhR">${BWF_RAID.map(()=>'<s></s>').join('')}</div>`:''}</div>
  <div class="bwen"><span>ENEMY</span><div class="bar"><i id="bwhEb"></i></div><b id="bwhE"></b></div>
  <div class="bwhb"><button class="${b.auto?'on':''}" data-a="bwfAuto">AUTO</button><button class="${spd>1?'on':''}" data-a="bwfSpd">${spd}×</button><button class="x" data-a="bwfQuit">✕</button></div></div>
@@ -5633,26 +5634,33 @@ function bwfHook(cv){if(cv._bwd)return;cv._bwd=1;cv.style.touchAction='none';
 /* ===== 1.2.0 출격 흐름(선이 12/15): 지도 → 로드맵(습격 4곳 / 스테이지 단계) → 스쿼드 선택 → 진영 편집(배치) → 시작 → 전투. 꾸밈은 밝은 홀로그램 패널+육각 노드 ===== */
 let bwRM='stage',bwRS=1,bwSQ=0;GROUP.bwr='bw';GROUP.bwsq='bw';
 const bwWave=s=>({n:Math.min(9,3+Math.floor(s/3)),hp:Math.round(150*Math.pow(1.16,s-1)),atk:Math.round(10*Math.pow(1.12,s-1))});
+const bwWt=(s,bs)=>{const w=bwWave(s);return (bs?w.n-1+Math.sqrt(12):w.n)*Math.sqrt(w.hp*w.atk);};
+const bwRec=(s,bs)=>Math.round(875*bwWt(s,bs)/bwWt(5)/10)*10;
+const bwRecOf=()=>bwRM==='raid'?bwRec(BWF_RAID.length+BW_DIF[bwRDf()][1],1):bwRec(bwRS);
+const bwRDf=()=>{const u=Math.min(4,bwS().rd|0);if(bwRD<0||bwRD>u)bwRD=u;return bwRD;};
+const bwSqCP=()=>bwTm().reduce((a,f)=>a+(bwFI(f)>=0?bwCP(bwPow(f)):0),0);
+const bwRecBox=()=>{const r=bwRecOf(),m=bwSqCP();return `<div class="ncrec${m<r?' lo':''}"><span>추천 전투력</span><b>⚔ ${K(r)}</b><span>내 스쿼드</span><b class="me">⚔ ${K(m)}</b></div>`;};
 const bwHex=(cls,inner,act,x)=>`<button class="nchx ${cls}" ${act?`data-a="${act}" data-x="${x}"`:'disabled'}><span>${inner}</span></button>`;
 VIEW.bwr=()=>{const b=bwS(),best=b.best|0,raid=bwRM==='raid',tk=bwHave('tkt'),need=raid?2:1;
  const rw=k=>`<span class="ncrw">${bwIm(BW_IT[k][1],'bwi s')}<b>${BW_IT[k][0]}</b></span>`;
  let road,info;
- if(raid){road=`<div class="ncrd">${BWF_RAID.map((r,k)=>`${k?'<i class="ncln"></i>':''}<div class="ncnd">${bwHex(k===BWF_RAID.length-1?'bs':'',`<b>0${k+1}</b><em>${r[1].split(' ')[0]}</em>`)}<small>${r[1].split(' ').slice(1).join(' ')}</small></div>`).join('')}</div>`;
-  const w=bwWave(BWF_RAID.length);info=`<div class="ncif"><div class="ncih"><span class="nctg">RAID</span><b>바인우드 습격</b></div><div class="ncst"><div><span>구역</span><b>${BWF_RAID.length}</b></div><div><span>보스</span><b>☠ ${BWF_RAID[BWF_RAID.length-1][1].split(' ').slice(1).join(' ')}</b></div><div><span>적 체력</span><b>${bwWave(1).hp} → ${w.hp*6}</b></div></div><div class="ncrws">${['black','steel','alu','plas','bpT','bpP'].map(rw).join('')}</div></div>`;}
+ if(raid){const dv=bwRDf(),u=Math.min(4,bwS().rd|0),off=BW_DIF[dv][1];road=`<div class="ncdfs">${BW_DIF.map((x,q)=>`<button class="ncdf d${q}${q===dv?' on':''}" ${q<=u?`data-a="bwRdif" data-x="${q}"`:'disabled'}><b>${x[0]}</b><em>${q<=u?'×'+x[2]:'🔒'}</em></button>`).join('')}</div><div class="ncrd">${BWF_RAID.map((r,k)=>`${k?'<i class="ncln"></i>':''}<div class="ncnd">${bwHex(k===BWF_RAID.length-1?'bs':'',`<b>0${k+1}</b><em>${r[1].split(' ')[0]}</em>`)}<small>${r[1].split(' ').slice(1).join(' ')}</small></div>`).join('')}</div>`;
+  const w=bwWave(BWF_RAID.length+off);info=`<div class="ncif"><div class="ncih"><span class="nctg">RAID</span><b>바인우드 습격 · ${BW_DIF[dv][0]}</b></div>${bwRecBox()}<div class="ncst"><div><span>구역</span><b>${BWF_RAID.length}</b></div><div><span>보스</span><b>☠ ${BWF_RAID[BWF_RAID.length-1][1].split(' ').slice(1).join(' ')}</b></div><div><span>적 체력</span><b>${bwWave(1+off).hp} → ${w.hp*6}</b></div></div><div class="ncrws">${['black','steel','alu','plas','bpT','bpP'].map(rw).join('')}</div></div>`;}
  else{const top=Math.max(best+3,8),cur=Math.min(Math.max(1,bwRS),best+1);bwRS=cur;
   road=`<div class="ncrd sc" id="ncRoad">${Array.from({length:top},(_,q)=>{const s=q+1,cl=s<=best?'ok':s===best+1?'nx':'lk',on=s===cur?' on':'';return `${q?`<i class="ncln ${s<=best+1?'ok':''}"></i>`:''}<div class="ncnd">${bwHex(cl+on,`<b>${s}</b>${s<=best?'<em>✓</em>':s===best+1?'<em>▶</em>':'<em>🔒</em>'}`,s<=best+1?'bwRsel':'',s)}</div>`;}).join('')}</div>`;
-  const w=bwWave(cur);info=`<div class="ncif"><div class="ncih"><span class="nctg">STAGE</span><b>STAGE ${cur}</b><span class="ncbest">BEST ${best}</span></div><div class="ncst"><div><span>적 수</span><b>${w.n}</b></div><div><span>적 체력</span><b>${w.hp}</b></div><div><span>적 공격력</span><b>${w.atk}</b></div></div><div class="ncrws">${['black','steel','alu','plas'].map(rw).join('')}<span class="ncrw">💰<b>돈</b></span></div></div>`;}
+  const w=bwWave(cur);info=`<div class="ncif"><div class="ncih"><span class="nctg">STAGE</span><b>STAGE ${cur}</b><span class="ncbest">BEST ${best}</span></div>${bwRecBox()}<div class="ncst"><div><span>적 수</span><b>${w.n}</b></div><div><span>적 체력</span><b>${w.hp}</b></div><div><span>적 공격력</span><b>${w.atk}</b></div></div><div class="ncrws">${['black','steel','alu','plas'].map(rw).join('')}<span class="ncrw">💰<b>돈</b></span></div></div>`;}
  return `<div class="ncw"><div class="nchd"><span class="nctg">${raid?'RAID':'STAGE'} ROADMAP</span><b>${raid?'바인우드 습격':'스테이지'}</b><span class="nctk">${bwIm('item_vinewood','bwi s')}${K(tk)}</span></div>${road}${info}<div class="ncft"><span class="nccost">${bwIm('item_vinewood','bwi s')}×${need}</span><button class="ncgo" data-a="bwToSq"${tk<need?' disabled':''}>스쿼드 선택 ›</button></div></div>`;};
 ACT.bwRsel=s=>{bwRS=+s;};
+ACT.bwRdif=x=>{bwRD=+x;};
 ACT.bwToSq=()=>{S.tab='bwsq';};
 VIEW.bwsq=()=>{const t=bwTm(),raid=bwRM==='raid',tk=bwHave('tkt'),need=raid?2:1;let tot=0;
  const mem=t.map((f,k)=>{const j=bwFI(f);if(j<0)return `<div class="ncm em"><span>＋</span></div>`;const cp=bwCP(bwPow(f));tot+=cp;return `<div class="ncm${k?'':' ld'}" style="--gc:${GRADE[S.ws[j]].c}"><i style="background-image:url(${bwStd(f)})"></i><b>${escH(wNm(j)||S.ws[j])}</b><em>Lv.${lvOf(j)}</em></div>`;}).join('');
  const n=t.filter(f=>bwFI(f)>=0).length;
  const sq=`<button class="ncsq on" data-a="bwSqSel" data-x="0"><div class="ncsh"><span class="nctg">SQUAD 01</span><b>작전팀</b><span class="nccp">⚔ ${tot}</span></div><div class="ncms">${mem}</div></button>`;
  const lk=[2,3].map(q=>`<div class="ncsq lk"><div class="ncsh"><span class="nctg">SQUAD 0${q}</span><b>🔒</b></div><div class="ncms">${'<div class="ncm em"></div>'.repeat(5)}</div></div>`).join('');
- return `<div class="ncw"><div class="nchd"><button class="ncbk" data-a="tab" data-x="bwr">‹</button><span class="nctg">SQUAD SELECT</span><b>${raid?'바인우드 습격':'STAGE '+bwRS}</b><span class="nctk">${bwIm('item_vinewood','bwi s')}${K(tk)}</span></div><div class="ncsqs">${sq}${lk}</div><div class="ncft"><span class="nccost">${bwIm('item_vinewood','bwi s')}×${need}</span><button class="ncgo" data-a="bwSqGo"${!n||tk<need?' disabled':''}>진영 편집 ›</button></div></div>`;};
+ return `<div class="ncw"><div class="nchd"><button class="ncbk" data-a="tab" data-x="bwr">‹</button><span class="nctg">SQUAD SELECT</span><b>${raid?'바인우드 습격 · '+BW_DIF[bwRDf()][0]:'STAGE '+bwRS}</b><span class="nctk">${bwIm('item_vinewood','bwi s')}${K(tk)}</span></div>${bwRecBox()}<div class="ncsqs">${sq}${lk}</div><div class="ncft"><span class="nccost">${bwIm('item_vinewood','bwi s')}×${need}</span><button class="ncgo" data-a="bwSqGo"${!n||tk<need?' disabled':''}>진영 편집 ›</button></div></div>`;};
 ACT.bwSqSel=x=>{bwSQ=+x;};
-ACT.bwSqGo=()=>{BWF=null;if(bwfStart(bwRM,bwRM==='stage'?bwRS:1))S.tab='bwf';};
+ACT.bwSqGo=()=>{BWF=null;if(bwfStart(bwRM,bwRM==='stage'?bwRS:1,bwRM==='raid'?bwRDf():0))S.tab='bwf';};
 
 /* ===== 시작 ===== */
 $('ver').textContent=APPV;
