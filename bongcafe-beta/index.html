@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.1.2',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.1.3',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5325,7 +5325,7 @@ function bwDetail(e){setTimeout(()=>{bwShort='';},0);const maxed=e.u>=10,c=bwUpC
 
 /* ---------- 2차: 작전팀 · 개인장비 · 능력치 ---------- */
 const BW_NAMED=['이일원','사고요','여린','김몽키','김바리'];/* 선이 12/15: 최휘는 작전팀 X */
-/* 선이 12/15: 작전팀은 전투 애니메이션 있는 10명만 */const BW_TEN=['여린','사고요','김바리','김몽키','이일원','케인','세라','노엘','루디','사일라','설호갱'];/* 선이 12/16: 1.2.1 설호갱 작전팀 */
+/* 선이 12/15: 작전팀은 전투 애니메이션 있는 10명만 */const BW_TEN=['여린','사고요','김바리','김몽키','이일원','케인','세라','노엘','루디','사일라','설호갱','나늘보'];/* 선이 12/16: 1.2.1 설호갱·나늘보 작전팀 */
 const bwOkF=f=>{if(isNpc(f)){const o=npcOf(f);return !!(o&&BW_TEN.includes(o.n));}const j=S.wimg.indexOf(f);return j>=0&&BW_NAMED.includes(wNm(j));};
 const bwOkNames=()=>NPC_DEF.filter(o=>BW_TEN.includes(o.n)).map(o=>o.n).concat(BW_NAMED);
 function bwTm(){const b=bwS();if(!Array.isArray(b.tm))b.tm=[null,null,null,null,null];for(let k=0;k<5;k++){const f=b.tm[k];if(f!=null&&(S.wimg.indexOf(f)<0||!bwOkF(f)))b.tm[k]=null;}return b.tm;}
@@ -6249,7 +6249,7 @@ function bwAudSfx(on){bwAu().sfx=!!on;audSave();bwAudShow();}
   let p=bkSt.pop();while(p!=null&&p===S.tab)p=bkSt.pop();if(p==null)return;if(p==='bwf'){p=bkSt.pop()||'bwm';}bkPop=true;if(S.tab==='bwf'&&BWF&&BWF.over)BWF=null;S.tab=p;R();}catch(e){}});}
 
 /* 선이 12/15: 캐릭터별 PixelLab 전투 애니메이션(9프레임). 달리기는 아직 없어 대기로, 없는 캐릭터는 노엘 그림 */
-const BW_CK={'여린':'yerin','사고요':'sagoyo','김바리':'kimbari','김몽키':'kimmonkey','이일원':'ilwon','케인':'kane','세라':'sera','노엘':'noel','루디':'rudi','사일라':'saila','설호갱':'seolhg'};
+const BW_CK={'여린':'yerin','사고요':'sagoyo','김바리':'kimbari','김몽키':'kimmonkey','이일원':'ilwon','케인':'kane','세라':'sera','노엘':'noel','루디':'rudi','사일라':'saila','설호갱':'seolhg','나늘보':'nanulbo'};
 
 /* 선이 12/15: 게임 안 💰 = 전투 돈 그림(bw/fx/money.png). 태그 밖 글자만 바꿈(속성 안 💰는 그대로) */
 const MNY_IMG='<img class="mny" src="bw/fx/money.png" alt="💰">';
@@ -6265,22 +6265,65 @@ let bwMapC='';{const _r=R;R=function(){const r=_r.apply(this,arguments);try{if(S
 
 {const st=document.createElement('style');st.textContent='.bwzq{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:rgba(4,10,14,.55)}.bwzqp{min-width:260px;padding:18px 22px;text-align:center;color:#e9fbff;background:linear-gradient(180deg,#14232b,#0a1419);border:1px solid #2ec4d6;box-shadow:0 0 24px rgba(46,196,214,.35);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}.bwzqp i{display:block;font-style:normal;font-weight:900;letter-spacing:4px;color:#2ec4d6;font-size:13px}.bwzqp b{display:block;font-size:22px;margin:6px 0 2px}.bwzqp small{display:block;color:#9fb6c0}.bwzqb{display:flex;gap:10px;justify-content:center;margin:14px 0 8px}.bwzqb .btn{min-width:96px}.bwzqp em{font-style:normal;font-size:12px;color:#9fb6c0}';document.head.appendChild(st);}
 
-/* ===== 1.2.1 💎 캐시상점: 금액 없음, 문의 712-7514 · DM, 지급은 개인번호 우편(mail.json to) ===== */
-const CS_PK=[
- ['nb','🐣','초보 패키지','#7ad36b',[['👥','D급 정식 직원 지정','3명'],['📇','명함','30장'],['🏗️','건설 가속권','5장'],['🔬','연구 가속권','5장'],['💎','강화석','20개'],['🛡️','B급 장비','2개']]],
- ['bd','☕','봉다방 컬렉션','#c98a4b',[['👥','정식 직원 지정','6명'],['📇','명함','100장']]],
- ['at','🎡','어트렉션 컬렉션','#e2649a',[['🎡','어트렉션 직원 지정','1명'],['🎫','어트렉션 명함','30장'],['🎟️','전용장비 티켓','10장']]],
- ['pk','🎯','지정 컬렉션','#ffb02e',[['👤','고른 캐릭터','1명'],['🌟','S+ 3성 선택권','1장']]]];
-function csView(){const pid=pidOf();
- return `<div class="cswr"><div class="cshd"><b>💎 캐시상점</b><span class="cspid">🆔 ${pid}<button class="btn" onclick="pidCopy()">📋</button></span></div>
- <div class="csgd">${CS_PK.map(([k,ic,nm,c,L])=>`<div class="cscd" style="--cc:${c}"><div class="cstt"><span class="csic">${ic}</span><b>${nm}</b></div><div class="csls">${L.map(([a,b,n])=>`<div><span>${a} ${b}</span><em>${n}</em></div>`).join('')}</div><button class="btn pri csbt" onclick="csAsk('${k}')">📞 구매 문의</button></div>`).join('')}</div></div>`;}
-function csAsk(k){const p=CS_PK.find(x=>x[0]===k);if(!p)return;const pid=pidOf();
- modal(`<h2>${p[1]} ${p[2]}</h2><div class="csask"><div class="csnum">📞 712-7514</div><div class="csdm">💬 DM</div><div class="cspid2">🆔 ${pid}</div></div>`,[['📋 개인번호 복사',()=>pidCopy(),'pri'],['닫기']]);}
-VIEW.cash=csView;GROUP.cash='shop';SEGS.shop.push(['cash','💎 캐시상점']);
-{const st=document.createElement('style');st.textContent=`.cswr{padding:4px 2px 18px}.cshd{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px}.cshd b{font-size:18px}.cspid{display:flex;align-items:center;gap:6px;font-size:13px;opacity:.9}.cspid .btn{padding:2px 8px;min-height:0}
+/* ===== 💎 캐시상점(선이 12/16 2차): 커플 에디션 30 · 캐릭터 추가 50 · 풀패키지 210 · 짭인우드 캐릭터 추가 180.
+ 구매하기 → 경고 창 → 구매 = 📮 문의함(S.qs → 서버 /s/<ID>/q)으로 신청 들어감. 결제·지급은 712-7514 · DM 뒤 관리자 🎁 보상.
+ 선택권(관리자 보상): r.atSel 어트렉션 지정 · r.cpSel 커플룩 지정 · r.anySel 전 직원 지정(스카우트·어트렉션 상관없이) → 캐시상점 '내 선택권'에서 씀 ===== */
+(function(){
+ MAIL_R.atSel=['🎯','어트렉션 지정 선택권',v=>F(v)+'장'];MAIL_R.cpSel=['💞','커플룩 지정 선택권',v=>F(v)+'장'];MAIL_R.anySel=['👥','직원 지정 선택권',v=>F(v)+'장'];MAIL_R.nick=['🪪','닉네임 변경',v=>'→ '+escH(String(v))];
+ const _mt=mailTake;mailTake=function(m){try{if(mailOk(m)&&m.r){for(const k of ['atSel','cpSel','anySel'])if(+m.r[k]>0)S[k]=(S[k]||0)+(+m.r[k]|0);if(typeof m.r.nick==='string'&&nickOk(m.r.nick)){S.nick=m.r.nick;S.nkOwn=1;S.nickAt=Date.now();setTimeout(()=>{try{rkSend(1);}catch(e){}},500);}}}catch(e){}return _mt.apply(this,arguments);};
+ const POOL={atSel:()=>AT_IDS().concat(AT_CREW()),anySel:()=>{const a=POOLF.slice();for(const f of AT_IDS().concat(AT_CREW()))if(!a.includes(f))a.push(f);return a;}};
+ const TNM={atSel:'🎯 어트렉션 지정 선택권',anySel:'👥 직원 지정 선택권',cpSel:'💞 커플룩 지정 선택권'};
+ window.csSelPick=function(k){if(!((S[k]||0)>0))return;MFN=[];
+  if(k==='cpSel'){const it=XU_CP.map(c=>{MFN.push(()=>csCpGet(c));const o={k:c,st:1,p:0};return `<button class="btn" onclick="mGo(${MFN.length-1})" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;min-width:0"><span class="ivc" style="--ec:${XQ_COL[1]}"><span class="ivi">${xuIc(o)}</span></span><span style="font-size:12px">${XU_K[c][1]} ${XU_K[c][0]}</span></button>`;}).join('');
+   modal(`<h2>${TNM[k]} <span class="tag g">${S[k]}장</span></h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">${it}</div>`,[['나중에']]);return;}
+  const room=scRoom();
+  const it=POOL[k]().map(f=>{const j=S.wimg.indexOf(f),own=j>=0,nm=own?(wNm(j)||S.ws[j]+'등급'):(isNpc(f)&&npcOf(f)?npcOf(f).n:(FIXNM[f]||'새 얼굴')),dis=!own&&!room;MFN.push(()=>csSelGet(k,f));
+   return `<button class="btn ${dis?'no':''}" ${dis?'':`onclick="mGo(${MFN.length-1})"`} style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;min-width:0"><img src="${wface(f)}" style="width:54px;height:54px;border-radius:8px;object-fit:cover" alt=""><span style="font-size:11px;line-height:1.2">${escH(nm)}</span><small style="font-size:10px;color:${own?'#9fd0ff':'var(--gold)'}">${own?'조각 +'+CEIL_PC:dis?'자리 없음':'D급 입사'}</small></button>`;}).join('');
+  modal(`<h2>${TNM[k]} <span class="tag g">${S[k]}장</span></h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin-top:10px;max-height:52vh;overflow:auto">${it}</div>`,[['나중에']]);};
+ window.csSelGet=function(k,f){if(!((S[k]||0)>0)||!POOL[k]||!POOL[k]().includes(f))return;const j=S.wimg.indexOf(f);
+  if(j<0){const room=scRoom();if(!room)return;S[k]--;S.rcN=(S.rcN||0)+1;if(!staff()){S.payT=0;S.strike=0;}wPush('D',room);S.wimg[S.wimg.length-1]=f;sfCount();$('mBg').style.display='none';save();R();scoutShow([{f,g:'D',nw:1,r:room}],1);}
+  else{S[k]--;fst(f).pc+=CEIL_PC;$('mBg').style.display='none';save();R();}};
+ window.csCpGet=function(c){if(!((S.cpSel||0)>0)||!XU_CP.includes(c))return;S.cpSel--;const a=xuNew();a.k=c;xuSync();$('mBg').style.display='none';save();R();try{scoutShow([{eq:1,g:'S',c:XQ_COL[a.st],ic:xuIc(a),nm:xuNm(a),set:'💞'}],1,'eq');}catch(e){}};
+ /* 옛 이름(1.2.0.127) */window.atSelPick=()=>csSelPick('atSel');window.cpSelPick=()=>csSelPick('cpSel');
+ const CS_SEC=[
+  ['🎁 인게임 아이템',[
+   ['cp','💞','커플 에디션','30만원','#e2649a',[['👥','직원 지정 (스카우트·어트렉션)','2명'],['💞','커플 장비 지정','1개']],'스카우트·어트렉션 상관없이 원하는 직원 2명을 골라 데려오고(이미 있는 직원은 캐릭터 조각으로), 커플 장비(달빛 잠옷·단짝 후드·주말 산책룩) 1벌을 골라 받아요. 선택권은 우편으로 오고 캐시상점 › 내 선택권에서 써요.',0],
+   ['nk','🪪','닉네임 변경권','10만원','#9fd0ff',[['🪪','닉네임 변경','1회']],'랭킹에 보이는 닉네임을 원하는 이름으로 바꿔 드려요. 구매할 때 원하는 닉네임을 적어 주세요(이미 쓰는 닉네임은 안 돼요).',2]]],
+  ['🎨 인게임 캐릭터 추가',[
+   ['ch','🎨','봉다방 캐릭터 추가','50만원','#c98a4b',[['🧑','내 캐릭터 어트렉션 직원 등록','1명']],'내 RP 캐릭터가 봉다방 어트렉션 직원으로 모든 플레이어의 게임에 들어가요. 어트렉션 뽑기로 만날 수 있고, 카페에서 함께 일해요.',1],
+   ['fp','👑','캐릭터 추가 풀패키지','210만원','#ffb02e',[['🧑','내 캐릭터 어트렉션 직원 등록','1명'],['🃏','수집형 카드 · 스탠딩 일러스트','✔'],['🎬','카페 모션 (판매·요리)','2종']],'캐릭터 등록에 수집형 카드·스탠딩 일러스트와 카페에서 일하는 모션 2종까지 모두 들어간 묶음이에요.',1],
+   ['fpc','💞','풀패키지 커플 세트','200만원','#e2649a',[['🧑','내 캐릭터 어트렉션 직원 등록','1명'],['🃏','수집형 카드 · 스탠딩 일러스트','✔'],['🎬','카페 모션 (판매·요리)','2종'],['👥','직원 지정 (스카우트·어트렉션)','2명'],['💞','커플 장비 지정','1개']],'캐릭터 추가 풀패키지에 원하는 직원 2명 지정과 커플 장비 1벌 지정까지 더한 세트예요. 이미 있는 직원을 고르면 그 직원의 캐릭터 조각으로 받아요.',1]]],
+  ['🔫 짭인우드 캐릭터 추가',[
+   ['bc','🔫','짭인우드 캐릭터 추가','180만원','#7ad36b',[['🔫','도트 전투 캐릭터','1명'],['🎞️','전투 모션 (대기·사격·장전 등)','9종'],['👥','작전팀 합류','✔']],'봉다방에 캐릭터가 먼저 등록되어 있어야 구매할 수 있어요. 내 캐릭터가 도트 전투 캐릭터로 짭인우드 작전팀에 합류해 함께 출격해요.',1],
+   ['bcc','💞','짭인우드 커플 세트','160만원','#e2649a',[['🔫','도트 전투 캐릭터','1명'],['🎞️','전투 모션 (대기·사격·장전 등)','9종'],['👥','작전팀 합류','✔'],['👥','직원 지정 (스카우트·어트렉션)','2명'],['💞','커플 장비 지정','1개']],'봉다방에 캐릭터가 먼저 등록되어 있어야 구매할 수 있어요. 짭인우드 캐릭터 추가에 원하는 직원 2명 지정과 커플 장비 1벌 지정까지 더한 세트예요. 이미 있는 직원을 고르면 그 직원의 캐릭터 조각으로 받아요.',1]]]];
+ const CS_PK=[].concat(...CS_SEC.map(x=>x[1]));
+ const card=([k,ic,nm,pr,c,L,ds])=>`<div class="cscd" style="--cc:${c}"><div class="cstt"><span class="csic">${ic}</span><b>${nm}</b><span class="csprc">${pr}</span></div><div class="csds">${ds}</div><div class="csls">${L.map(([a,b,n])=>`<div><span>${a} ${b}</span><em>${n}</em></div>`).join('')}</div><button class="btn pri csbt" onclick="csBuy('${k}')">💳 구매하기</button></div>`;
+ window.csView=function(){const pid=pidOf(),T=['anySel','atSel','cpSel'].filter(k=>(S[k]||0)>0);
+  return `<div class="cswr"><div class="cshd"><b>💎 캐시상점</b><span class="cspid">🆔 ${pid}<button class="btn" onclick="pidCopy()">📋</button></span></div>
+  ${T.length?`<div class="cssec">🎟️ 내 선택권</div><div class="cstkg">${T.map(k=>`<button class="btn pri cstk" onclick="csSelPick('${k}')">${TNM[k]} <b>${S[k]}장</b></button>`).join('')}</div>`:''}
+  <div class="csct">📞 712-7514 · 💬 DM</div>
+  ${CS_SEC.map(([t,L])=>`<div class="cssec">${t}</div><div class="csgd">${L.map(card).join('')}</div>`).join('')}</div>`;};
+ const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ window.csBuy=function(k,bad){const p=CS_PK.find(x=>x[0]===k);if(!p)return;const rp=p[7],v=window._csIn||{};
+  const fm=rp===1?`<div class="csin"><label>RP 이름<input id="csRp" maxlength="20" value="${esc(v.rp||'')}"></label><label>전화번호<input id="csPh" maxlength="20" inputmode="tel" value="${esc(v.ph||'')}"></label>${bad?`<div class="csbad">${bad===1?'RP 이름과 전화번호를 넣어 주세요':bad}</div>`:''}<div class="csnt">구매 확인 후 연락드릴게요</div></div>`
+   :rp===2?`<div class="csin">${S.nick?`<div class="csnt">지금: ${escH(S.nick)}</div>`:''}<label>원하는 닉네임<input id="csNk" maxlength="10" autocomplete="off" placeholder="2~10자" value="${esc(v.nk||'')}"></label>${bad?`<div class="csbad">${bad}</div>`:''}</div>`:'';
+  modal(`<h2>⚠️ ${p[1]} ${p[2]}</h2><div class="cswn"><div class="csprc2">${p[3]}</div>${fm}<div>정말 구매할까요?</div><div class="csnum">📞 712-7514 · 💬 DM</div><div class="cspid2">🆔 ${pidOf()}</div></div>`,[['취소'],['구매',()=>{
+   if(rp===1){const r=(($('csRp')||{}).value||'').trim(),h=(($('csPh')||{}).value||'').trim();window._csIn=Object.assign(window._csIn||{},{rp:r,ph:h});if(!r||!h){csBuy(k,1);return;}csReq(k);return;}
+   if(rp===2){const n=(($('csNk')||{}).value||'').trim();window._csIn=Object.assign(window._csIn||{},{nk:n});if(!nickOk(n)){csBuy(k,'한글·영어·숫자 2~10자');return;}if(n===S.nick){csBuy(k,'지금 닉네임과 같아요');return;}if(nkTaken(n)){csBuy(k,'이미 쓰는 닉네임이에요');return;}
+    if(!RANK_DB){csReq(k);return;}fetch(RANK_DB+'/n/'+encodeURIComponent(n)+'.json').then(r=>r.ok?r.json():null).then(o=>{if(o&&o!==pidOf())csBuy(k,'이미 쓰는 닉네임이에요');else csReq(k);}).catch(()=>csBuy(k,'서버에 연결하지 못했어요'));return;}
+   csReq(k);},'pri']]);};
+ window.csReq=function(k){const p=CS_PK.find(x=>x[0]===k);if(!p)return;const nk=(typeof S.nick==='string'&&S.nick)||'',v=window._csIn||{};
+  const m=`💳 구매 신청: ${p[2]} (${p[3]})${p[7]===1?` · RP ${String(v.rp||'').slice(0,20)} · ☎ ${String(v.ph||'').slice(0,20)}`:p[7]===2?` · 희망 닉네임 ${String(v.nk||'').slice(0,10)}`:''}${nk?' · '+nk:''} · #${pidOf()}`;
+  S.qs=(S.qs||[]).concat([{t:Date.now(),m}]).slice(-20);S.qsT=Date.now();save();
+  if(!IS_BETA){try{clPut(1,ok=>{if(!ok)qPush();});}catch(e){}setTimeout(()=>{try{qPush();}catch(e){}},6000);}
+  modal(`<h2>📮 구매 신청</h2><div class="cswn"><div>${p[1]} <b>${p[2]}</b></div>${p[7]===1?'<div class="csnt">구매 확인 후 연락드릴게요</div>':''}<div class="csnum">📞 712-7514 · 💬 DM</div><div class="cspid2">🆔 ${pidOf()}</div></div>`,[['📋 개인번호 복사',()=>pidCopy()],['확인',null,'pri']]);};
+ VIEW.cash=()=>csView();GROUP.cash='shop';if(!SEGS.shop.some(x=>x[0]==='cash'))SEGS.shop.push(['cash','💎 캐시상점']);
+ {const st=document.createElement('style');st.textContent=`.cswr{padding:4px 2px 18px}.cshd{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px}.cshd b{font-size:18px}.cspid{display:flex;align-items:center;gap:6px;font-size:13px;opacity:.9}.cspid .btn{padding:2px 8px;min-height:0}
+.cssec{font-weight:800;margin:2px 2px 6px}.cstkg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.cstk{flex:1 1 200px}.csct{text-align:center;font-weight:800;font-size:15px;margin:0 0 10px;padding:7px;border-radius:9px;background:rgba(255,255,255,.06)}
 .csgd{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.cscd{border:2px solid var(--cc);border-radius:12px;padding:12px;background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 22%,transparent),rgba(0,0,0,.25));display:flex;flex-direction:column;gap:8px}
-.cstt{display:flex;align-items:center;gap:8px}.csic{font-size:30px}.cstt b{font-size:17px}.csls{display:flex;flex-direction:column;gap:4px;flex:1}.csls div{display:flex;justify-content:space-between;background:rgba(0,0,0,.25);border-radius:7px;padding:5px 8px;font-size:13px}.csls em{font-style:normal;font-weight:700;color:var(--cc)}.csbt{width:100%}
-.csask{text-align:center;display:flex;flex-direction:column;gap:8px;margin:6px 0}.csnum{font-size:26px;font-weight:800}.csdm{font-size:18px}.cspid2{font-size:15px;opacity:.85}`;document.head.appendChild(st);}
+.cstt{display:flex;align-items:center;gap:8px}.csic{font-size:30px}.cstt b{font-size:17px}.csprc{margin-left:auto;font-weight:900;font-size:17px;color:var(--cc)}.csls{display:flex;flex-direction:column;gap:4px;flex:1}.csls div{display:flex;justify-content:space-between;background:rgba(0,0,0,.25);border-radius:7px;padding:5px 8px;font-size:13px}.csls em{font-style:normal;font-weight:700;color:var(--cc)}.csbt{width:100%}.csds{font-size:12.5px;line-height:1.45;opacity:.85}.cssec{margin-top:8px}.csin{display:flex;flex-direction:column;gap:6px;text-align:left}.csin label{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:700}.csin input{font:inherit;font-size:15px;padding:8px 10px;border-radius:8px;border:2px solid #3a4a48;background:#0f1514;color:#fff}.csbad{color:#ff6b6b;font-size:13px;font-weight:700}.csnt{font-size:13px;opacity:.85}
+.cswn{text-align:center;display:flex;flex-direction:column;gap:8px;margin:6px 0}.csprc2{font-size:26px;font-weight:900;color:#ffb02e}.csnum{font-size:18px;font-weight:800}.cspid2{font-size:14px;opacity:.85}`;document.head.appendChild(st);}
+})();
 
 /* ===== 시작 ===== */
 $('ver').textContent=APPV;
