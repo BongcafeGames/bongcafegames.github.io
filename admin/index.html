@@ -318,27 +318,29 @@ const REW=[ // 봉다방 우편 보상 키(게임 1.1.8 기준)
  {k:'atk',nm:'✨ 어트렉션 명함',kind:'num',def:1},{k:'stone',nm:'💎 강화석',kind:'num',def:10},
  {k:'spB',nm:'🏗️ 건설 가속권',kind:'num',def:1},{k:'spR',nm:'🔬 연구 가속권',kind:'num',def:1},
  {k:'lvR',nm:'🔄 스텟 초기화권',kind:'num',def:1},
- {k:'selSp',nm:'🎟️ S+ 3성 직원 선택권',kind:'num',def:1},{k:'anySel',nm:'👥 직원 지정 선택권(스카우트·어트렉션)',kind:'num',def:1},{k:'atSel',nm:'🎯 어트렉션 지정 선택권',kind:'num',def:1},{k:'cpSel',nm:'💞 커플룩 지정 선택권',kind:'num',def:1},{k:'eqS5',nm:'🛡️ S급 +5 장비(무작위)',kind:'num',def:1},{k:'setS5',nm:'🧩 세트 +5 장비',kind:'num',def:1},
+ {k:'selSp',nm:'🎟️ S+ 3성 직원 선택권',kind:'num',def:1},{k:'anySel',nm:'👥 직원 지정 선택권(스카우트·어트렉션)',kind:'num',def:1},{k:'atSel',nm:'🎯 어트렉션 지정 선택권',kind:'num',def:1},{k:'cpSel',nm:'💞 커플룩 지정 선택권',kind:'num',def:1},{k:'nick',nm:'🪪 닉네임 변경',kind:'nick'},{k:'eqS5',nm:'🛡️ S급 +5 장비(무작위)',kind:'num',def:1},{k:'setS5',nm:'🧩 세트 +5 장비',kind:'num',def:1},
  {k:'bean',nm:'🫘 커피콩',kind:'num',def:100},{k:'wheat',nm:'밀',kind:'num',def:100},{k:'rice',nm:'쌀',kind:'num',def:100},{k:'cacao',nm:'카카오',kind:'num',def:100},{k:'cane',nm:'사탕수수',kind:'num',def:100},{k:'butter',nm:'버터',kind:'num',def:100},{k:'vanilla',nm:'바닐라',kind:'num',def:100},
  {k:'drillP',nm:'🔩 드릴 부품',kind:'num',def:10},{k:'lgBean',nm:'🌟 전설의 원두',kind:'num',def:1}];
 const NI=(w,v,mn,mx)=>`<input type="number" min="${mn}" ${mx?`max="${mx}"`:''} value="${v}" style="width:${w}px">`;
-let mCur=null;
+let mCur=null,mPid=null;
 const clNorm=v=>{const t=String(v||'').toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/I/g,'1');return t.length===12?t.match(/.{4}/g).join('-'):null;};
 const authQ=(c)=>TOKEN?(c||'?')+'auth='+TOKEN:'';
 function mRow(){const d=document.createElement('div');d.className='bar';
   d.innerHTML=`<select class="rk">${REW.map((r,i)=>`<option value="${i}">${r.nm}</option>`).join('')}</select><span class="rv"></span><button class="btn rx">✕</button>`;
   const sel=d.querySelector('.rk'),rv=d.querySelector('.rv');
-  const draw=()=>{const r=REW[+sel.value];rv.innerHTML=r.kind==='num'?NI(140,r.def||1,1):
+  const draw=()=>{const r=REW[+sel.value];rv.innerHTML=r.kind==='nick'?`<input type="text" maxlength="10" placeholder="새 닉네임 2~10자" style="width:160px">`:r.kind==='num'?NI(140,r.def||1,1):
     r.kind==='eq'?`<select>${GR.map((g,i)=>`<option value="${i}" ${i===4?'selected':''}>${g}급</option>`).join('')}</select> +${NI(60,0,0)} × ${NI(70,1,1,100)}`:
     `<select>${XQ.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select> ★${NI(60,1,1,5)} × ${NI(70,1,1,20)}`;};
   sel.onchange=draw;draw();d.querySelector('.rx').onclick=()=>d.remove();$('mRows').appendChild(d);}
 function mReward(){const r={};let bad=0;
   $('mRows').querySelectorAll('.bar').forEach(d=>{const R=REW[+d.querySelector('.rk').value],f=[...d.querySelectorAll('.rv input,.rv select')].map(x=>x.value);
-    if(R.kind==='num'){const n=Math.floor(+f[0]);if(!(n>0)){bad=1;return;}r[R.k]=(r[R.k]||0)+n;}
+    if(R.kind==='nick'){const v=String(f[0]||'').trim();if(!/^[가-힣a-zA-Z0-9_]{2,10}$/.test(v)){bad=1;return;}r.nick=v;}
+    else if(R.kind==='num'){const n=Math.floor(+f[0]);if(!(n>0)){bad=1;return;}r[R.k]=(r[R.k]||0)+n;}
     else if(R.kind==='eq'){const n=Math.min(100,Math.floor(+f[2]));if(!(n>0)){bad=1;return;}(r.eq=r.eq||[]).push({g:+f[0],p:Math.max(0,Math.floor(+f[1])||0),n});}
     else{const n=Math.min(20,Math.floor(+f[2]));if(!(n>0)){bad=1;return;}(r.xq=r.xq||[]).push({k:f[0],s:Math.max(1,Math.min(5,Math.floor(+f[1])||1)),n});}});
   return bad||!Object.keys(r).length?null:r;}
 const rwTxt=r=>Object.entries(r||{}).map(([k,v])=>{const R=REW.find(x=>x.k===k),nm=R?R.nm:k==='trR'?'🔄 스텟 초기화권':k;
+  if(k==='nick')return '🪪 닉네임 → '+v;
   if(k==='eq'&&Array.isArray(v))return v.map(o=>`🛡️ ${GR[o.g]||'?'}급 +${o.p||0}${o.n>1?' ×'+o.n:''}`).join(', ');
   if(k==='xq'&&Array.isArray(v))return v.map(o=>`🎽 ${(XQ.find(x=>x[0]===o.k)||[0,o.k])[1]} ★${o.s}${o.n>1?' ×'+o.n:''}`).join(', ');
   return nm+' '+fmtN(+v);}).join(' · ');
@@ -347,7 +349,7 @@ async function mFind(){const id=clNorm($('mId').value);$('mForm').classList.add(
   const base=`${DB}${GAMES[ST.game].base}/s/${id}`;let o={};
   try{if(DEMO)o={n:'닉테스트',pid:'1234-5678',t:Date.now()-6e5,v:'1.0.3'};else for(const f of ['n','pid','t','v']){const r=await fetch(`${base}/${f}.json${authQ()}`);o[f]=r.ok?await r.json():null;}}catch(e){}
   if(!o.t){$('mWho').textContent='⚠️ 없는 코드';return;}
-  mCur=id;$('mId').value='';$('mId').placeholder='••••-••••-'+id.slice(-4);
+  mCur=id;mPid=o.pid||null;$('mId').value='';$('mId').placeholder='••••-••••-'+id.slice(-4);
   $('mWho').innerHTML=`<b>${o.n||'(닉네임 없음)'}</b> <span style="color:var(--dim)">${o.pid?'#'+o.pid:''} · v${o.v||'?'} · ${fmtT(o.t,0)}</span>`;
   $('mForm').classList.remove('hid');if(!$('mRows').children.length)mRow();$('mMsg').textContent='';mLoad();}
 async function mLoad(){if(!mCur)return;let m={};
@@ -360,6 +362,7 @@ $('mFind').onclick=mFind;$('mId').onkeydown=e=>{if(e.key==='Enter')mFind();};$('
 $('mSend').onclick=async()=>{const r=mReward();if(!mCur||!r){$('mMsg').textContent='⚠️ 보상 확인';return;}
   const body={t:$('mT').value.trim()||'🎁 보상',b:$('mB').value.trim(),r,at:Date.now()};
   if(!confirm(`${$('mWho').textContent}\n${rwTxt(r)}\n보낼까요?`))return;$('mSend').disabled=true;$('mMsg').textContent='…';
+  if(r.nick&&!DEMO){try{if(!mPid){$('mMsg').textContent='⚠️ 개인번호 없는 세이브';$('mSend').disabled=false;return;}const u=`${DB}${GAMES[ST.game].base}/n/${encodeURIComponent(r.nick)}.json`;const o=await (await fetch(u+authQ())).json();if(o&&o!==mPid){$('mMsg').textContent='⚠️ 이미 쓰는 닉네임';$('mSend').disabled=false;return;}const rr=await fetch(u+authQ(),{method:'PUT',body:JSON.stringify(mPid)});if(!rr.ok){$('mMsg').textContent='⚠️ 닉네임 등록 실패 '+rr.status;$('mSend').disabled=false;return;}}catch(e){$('mMsg').textContent='⚠️ 연결 실패';$('mSend').disabled=false;return;}}
   let ok=false;try{if(DEMO){window._demoM=window._demoM||{};window._demoM['k'+Date.now()]=body;ok=true;}else{const x=await fetch(`${DB}${GAMES[ST.game].base}/m/${mCur}.json${authQ()}`,{method:'POST',body:JSON.stringify(body)});ok=x.ok;if(!ok)$('mMsg').textContent='⚠️ '+x.status+(x.status===401?' 규칙 확인':'');}}catch(e){$('mMsg').textContent='⚠️ 연결 실패';}
   $('mSend').disabled=false;if(ok){$('mMsg').textContent='✅ 보냈어요';mLoad();}};
 /* ===== 📈 성장: 세이브(d) 전체를 받아 켜 둔 시간(S.playT)별로 점 + 구간 중간값 선 ===== */

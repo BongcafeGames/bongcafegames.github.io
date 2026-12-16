@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.131',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.132',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-c1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -6487,8 +6487,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
  구매하기 → 경고 창 → 구매 = 📮 문의함(S.qs → 서버 /s/<ID>/q)으로 신청 들어감. 결제·지급은 712-7514 · DM 뒤 관리자 🎁 보상.
  선택권(관리자 보상): r.atSel 어트렉션 지정 · r.cpSel 커플룩 지정 · r.anySel 전 직원 지정(스카우트·어트렉션 상관없이) → 캐시상점 '내 선택권'에서 씀 ===== */
 (function(){
- MAIL_R.atSel=['🎯','어트렉션 지정 선택권',v=>F(v)+'장'];MAIL_R.cpSel=['💞','커플룩 지정 선택권',v=>F(v)+'장'];MAIL_R.anySel=['👥','직원 지정 선택권',v=>F(v)+'장'];
- const _mt=mailTake;mailTake=function(m){try{if(mailOk(m)&&m.r){for(const k of ['atSel','cpSel','anySel'])if(+m.r[k]>0)S[k]=(S[k]||0)+(+m.r[k]|0);}}catch(e){}return _mt.apply(this,arguments);};
+ MAIL_R.atSel=['🎯','어트렉션 지정 선택권',v=>F(v)+'장'];MAIL_R.cpSel=['💞','커플룩 지정 선택권',v=>F(v)+'장'];MAIL_R.anySel=['👥','직원 지정 선택권',v=>F(v)+'장'];MAIL_R.nick=['🪪','닉네임 변경',v=>'→ '+escH(String(v))];
+ const _mt=mailTake;mailTake=function(m){try{if(mailOk(m)&&m.r){for(const k of ['atSel','cpSel','anySel'])if(+m.r[k]>0)S[k]=(S[k]||0)+(+m.r[k]|0);if(typeof m.r.nick==='string'&&nickOk(m.r.nick)){S.nick=m.r.nick;S.nkOwn=1;S.nickAt=Date.now();setTimeout(()=>{try{rkSend(1);}catch(e){}},500);}}}catch(e){}return _mt.apply(this,arguments);};
  const POOL={atSel:()=>AT_IDS().concat(AT_CREW()),anySel:()=>{const a=POOLF.slice();for(const f of AT_IDS().concat(AT_CREW()))if(!a.includes(f))a.push(f);return a;}};
  const TNM={atSel:'🎯 어트렉션 지정 선택권',anySel:'👥 직원 지정 선택권',cpSel:'💞 커플룩 지정 선택권'};
  window.csSelPick=function(k){if(!((S[k]||0)>0))return;MFN=[];
@@ -6505,7 +6505,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
  /* 옛 이름(1.2.0.127) */window.atSelPick=()=>csSelPick('atSel');window.cpSelPick=()=>csSelPick('cpSel');
  const CS_SEC=[
   ['🎁 인게임 아이템',[
-   ['cp','💞','커플 에디션','30만원','#e2649a',[['👥','직원 지정 (스카우트·어트렉션)','2명'],['💞','커플 장비 지정','1개']],'스카우트·어트렉션 상관없이 원하는 직원 2명을 골라 데려오고, 커플 장비(달빛 잠옷·단짝 후드·주말 산책룩) 1벌을 골라 받아요. 선택권은 우편으로 오고 캐시상점 › 내 선택권에서 써요.',0]]],
+   ['cp','💞','커플 에디션','30만원','#e2649a',[['👥','직원 지정 (스카우트·어트렉션)','2명'],['💞','커플 장비 지정','1개']],'스카우트·어트렉션 상관없이 원하는 직원 2명을 골라 데려오고, 커플 장비(달빛 잠옷·단짝 후드·주말 산책룩) 1벌을 골라 받아요. 선택권은 우편으로 오고 캐시상점 › 내 선택권에서 써요.',0],
+   ['nk','🪪','닉네임 변경권','10만원','#9fd0ff',[['🪪','닉네임 변경','1회']],'랭킹에 보이는 닉네임을 원하는 이름으로 바꿔 드려요. 구매할 때 원하는 닉네임을 적어 주세요(이미 쓰는 닉네임은 안 돼요).',2]]],
   ['🎨 인게임 캐릭터 추가',[
    ['ch','🎨','봉다방 캐릭터 추가','50만원','#c98a4b',[['🧑','내 캐릭터 어트렉션 직원 등록','1명']],'내 RP 캐릭터가 봉다방 어트렉션 직원으로 모든 플레이어의 게임에 들어가요. 어트렉션 뽑기로 만날 수 있고, 카페에서 함께 일해요.',1],
    ['fp','👑','캐릭터 추가 풀패키지','210만원','#ffb02e',[['🧑','내 캐릭터 어트렉션 직원 등록','1명'],['🃏','수집형 카드 · 스탠딩 일러스트','✔'],['🎬','카페 모션 (판매·요리)','2종']],'캐릭터 등록에 수집형 카드·스탠딩 일러스트와 카페에서 일하는 모션 2종까지 모두 들어간 묶음이에요.',1]]],
@@ -6520,12 +6521,18 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
   ${CS_SEC.map(([t,L])=>`<div class="cssec">${t}</div><div class="csgd">${L.map(card).join('')}</div>`).join('')}</div>`;};
  const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  window.csBuy=function(k,bad){const p=CS_PK.find(x=>x[0]===k);if(!p)return;const rp=p[7],v=window._csIn||{};
-  modal(`<h2>⚠️ ${p[1]} ${p[2]}</h2><div class="cswn"><div class="csprc2">${p[3]}</div>${rp?`<div class="csin"><label>RP 이름<input id="csRp" maxlength="20" value="${esc(v.rp||'')}"></label><label>전화번호<input id="csPh" maxlength="20" inputmode="tel" value="${esc(v.ph||'')}"></label>${bad?'<div class="csbad">RP 이름과 전화번호를 넣어 주세요</div>':''}<div class="csnt">구매 확인 후 연락드릴게요</div></div>`:''}<div>정말 구매할까요?</div><div class="csnum">📞 712-7514 · 💬 DM</div><div class="cspid2">🆔 ${pidOf()}</div></div>`,[['취소'],['구매',()=>{if(rp){const r=(($('csRp')||{}).value||'').trim(),h=(($('csPh')||{}).value||'').trim();window._csIn={rp:r,ph:h};if(!r||!h){csBuy(k,1);return;}}csReq(k);},'pri']]);};
+  const fm=rp===1?`<div class="csin"><label>RP 이름<input id="csRp" maxlength="20" value="${esc(v.rp||'')}"></label><label>전화번호<input id="csPh" maxlength="20" inputmode="tel" value="${esc(v.ph||'')}"></label>${bad?`<div class="csbad">${bad===1?'RP 이름과 전화번호를 넣어 주세요':bad}</div>`:''}<div class="csnt">구매 확인 후 연락드릴게요</div></div>`
+   :rp===2?`<div class="csin">${S.nick?`<div class="csnt">지금: ${escH(S.nick)}</div>`:''}<label>원하는 닉네임<input id="csNk" maxlength="10" autocomplete="off" placeholder="2~10자" value="${esc(v.nk||'')}"></label>${bad?`<div class="csbad">${bad}</div>`:''}</div>`:'';
+  modal(`<h2>⚠️ ${p[1]} ${p[2]}</h2><div class="cswn"><div class="csprc2">${p[3]}</div>${fm}<div>정말 구매할까요?</div><div class="csnum">📞 712-7514 · 💬 DM</div><div class="cspid2">🆔 ${pidOf()}</div></div>`,[['취소'],['구매',()=>{
+   if(rp===1){const r=(($('csRp')||{}).value||'').trim(),h=(($('csPh')||{}).value||'').trim();window._csIn=Object.assign(window._csIn||{},{rp:r,ph:h});if(!r||!h){csBuy(k,1);return;}csReq(k);return;}
+   if(rp===2){const n=(($('csNk')||{}).value||'').trim();window._csIn=Object.assign(window._csIn||{},{nk:n});if(!nickOk(n)){csBuy(k,'한글·영어·숫자 2~10자');return;}if(n===S.nick){csBuy(k,'지금 닉네임과 같아요');return;}if(nkTaken(n)){csBuy(k,'이미 쓰는 닉네임이에요');return;}
+    if(!RANK_DB){csReq(k);return;}fetch(RANK_DB+'/n/'+encodeURIComponent(n)+'.json').then(r=>r.ok?r.json():null).then(o=>{if(o&&o!==pidOf())csBuy(k,'이미 쓰는 닉네임이에요');else csReq(k);}).catch(()=>csBuy(k,'서버에 연결하지 못했어요'));return;}
+   csReq(k);},'pri']]);};
  window.csReq=function(k){const p=CS_PK.find(x=>x[0]===k);if(!p)return;const nk=(typeof S.nick==='string'&&S.nick)||'',v=window._csIn||{};
-  const m=`💳 구매 신청: ${p[2]} (${p[3]})${p[7]?` · RP ${String(v.rp||'').slice(0,20)} · ☎ ${String(v.ph||'').slice(0,20)}`:''}${nk?' · '+nk:''} · #${pidOf()}`;
+  const m=`💳 구매 신청: ${p[2]} (${p[3]})${p[7]===1?` · RP ${String(v.rp||'').slice(0,20)} · ☎ ${String(v.ph||'').slice(0,20)}`:p[7]===2?` · 희망 닉네임 ${String(v.nk||'').slice(0,10)}`:''}${nk?' · '+nk:''} · #${pidOf()}`;
   S.qs=(S.qs||[]).concat([{t:Date.now(),m}]).slice(-20);S.qsT=Date.now();save();
   if(!IS_BETA){try{clPut(1,ok=>{if(!ok)qPush();});}catch(e){}setTimeout(()=>{try{qPush();}catch(e){}},6000);}
-  modal(`<h2>📮 구매 신청</h2><div class="cswn"><div>${p[1]} <b>${p[2]}</b></div>${p[7]?'<div class="csnt">구매 확인 후 연락드릴게요</div>':''}<div class="csnum">📞 712-7514 · 💬 DM</div><div class="cspid2">🆔 ${pidOf()}</div></div>`,[['📋 개인번호 복사',()=>pidCopy()],['확인',null,'pri']]);};
+  modal(`<h2>📮 구매 신청</h2><div class="cswn"><div>${p[1]} <b>${p[2]}</b></div>${p[7]===1?'<div class="csnt">구매 확인 후 연락드릴게요</div>':''}<div class="csnum">📞 712-7514 · 💬 DM</div><div class="cspid2">🆔 ${pidOf()}</div></div>`,[['📋 개인번호 복사',()=>pidCopy()],['확인',null,'pri']]);};
  VIEW.cash=()=>csView();GROUP.cash='shop';if(!SEGS.shop.some(x=>x[0]==='cash'))SEGS.shop.push(['cash','💎 캐시상점']);
  {const st=document.createElement('style');st.textContent=`.cswr{padding:4px 2px 18px}.cshd{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px}.cshd b{font-size:18px}.cspid{display:flex;align-items:center;gap:6px;font-size:13px;opacity:.9}.cspid .btn{padding:2px 8px;min-height:0}
 .cssec{font-weight:800;margin:2px 2px 6px}.cstkg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.cstk{flex:1 1 200px}.csct{text-align:center;font-weight:800;font-size:15px;margin:0 0 10px;padding:7px;border-radius:9px;background:rgba(255,255,255,.06)}
