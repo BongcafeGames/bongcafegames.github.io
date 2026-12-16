@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.127',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.128',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-c1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -6483,24 +6483,50 @@ setInterval(almTick,1000);
 almTick();
 addEventListener('beforeunload',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
-/* 💞 커플룩 지정 선택권(선이 12/16): r.cpSel → S.cpSel, 달빛 잠옷·단짝 후드·주말 산책룩 중 하나 새로 받음(1성, 뽑기와 같음) */
-/* 🎯 어트렉션 지정 선택권(선이 12/16): 관리자 보상 r.atSel → S.atSel, 엔딩(어트렉션 뽑기 열림)과 상관없이 어트렉션 1명 고르기. 없으면 D급 입사, 있으면 성급 조각 +CEIL_PC */
+/* ===== 💎 캐시상점(선이 12/16 2차): 커플 에디션 30 · 캐릭터 추가 50 · 풀패키지 210 · 바인우드 작전 참가 200 · 짭인우드 캐릭터 추가 180.
+ 구매하기 → 경고 창 → 구매 = 📮 문의함(S.qs → 서버 /s/<ID>/q)으로 신청 들어감. 결제·지급은 712-7514 · DM 뒤 관리자 🎁 보상.
+ 선택권(관리자 보상): r.atSel 어트렉션 지정 · r.cpSel 커플룩 지정 · r.anySel 전 직원 지정(스카우트·어트렉션 상관없이) → 캐시상점 '내 선택권'에서 씀 ===== */
 (function(){
- MAIL_R.atSel=['🎯','어트렉션 지정 선택권',v=>F(v)+'장'];MAIL_R.cpSel=['💞','커플룩 지정 선택권',v=>F(v)+'장'];
- const _mt=mailTake;mailTake=function(m){try{if(mailOk(m)&&m.r&&+m.r.atSel>0)S.atSel=(S.atSel||0)+(+m.r.atSel|0);if(mailOk(m)&&m.r&&+m.r.cpSel>0)S.cpSel=(S.cpSel||0)+(+m.r.cpSel|0);}catch(e){}return _mt.apply(this,arguments);};
- const L=()=>AT_IDS().concat(AT_CREW());
- window.atSelPick=function(){if(!((S.atSel||0)>0))return;const room=scRoom();MFN=[];
-  const it=L().map(f=>{const j=S.wimg.indexOf(f),own=j>=0,nm=npcOf(f)?npcOf(f).n:(FIXNM[f]||''),dis=!own&&!room;MFN.push(()=>atSelGet(f));
+ MAIL_R.atSel=['🎯','어트렉션 지정 선택권',v=>F(v)+'장'];MAIL_R.cpSel=['💞','커플룩 지정 선택권',v=>F(v)+'장'];MAIL_R.anySel=['👥','직원 지정 선택권',v=>F(v)+'장'];
+ const _mt=mailTake;mailTake=function(m){try{if(mailOk(m)&&m.r){for(const k of ['atSel','cpSel','anySel'])if(+m.r[k]>0)S[k]=(S[k]||0)+(+m.r[k]|0);}}catch(e){}return _mt.apply(this,arguments);};
+ const POOL={atSel:()=>AT_IDS().concat(AT_CREW()),anySel:()=>{const a=POOLF.slice();for(const f of AT_IDS().concat(AT_CREW()))if(!a.includes(f))a.push(f);return a;}};
+ const TNM={atSel:'🎯 어트렉션 지정 선택권',anySel:'👥 직원 지정 선택권',cpSel:'💞 커플룩 지정 선택권'};
+ window.csSelPick=function(k){if(!((S[k]||0)>0))return;MFN=[];
+  if(k==='cpSel'){const it=XU_CP.map(c=>{MFN.push(()=>csCpGet(c));const o={k:c,st:1,p:0};return `<button class="btn" onclick="mGo(${MFN.length-1})" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;min-width:0"><span class="ivc" style="--ec:${XQ_COL[1]}"><span class="ivi">${xuIc(o)}</span></span><span style="font-size:12px">${XU_K[c][1]} ${XU_K[c][0]}</span></button>`;}).join('');
+   modal(`<h2>${TNM[k]} <span class="tag g">${S[k]}장</span></h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">${it}</div>`,[['나중에']]);return;}
+  const room=scRoom();
+  const it=POOL[k]().map(f=>{const j=S.wimg.indexOf(f),own=j>=0,nm=own?(wNm(j)||S.ws[j]+'등급'):(isNpc(f)&&npcOf(f)?npcOf(f).n:(FIXNM[f]||'새 얼굴')),dis=!own&&!room;MFN.push(()=>csSelGet(k,f));
    return `<button class="btn ${dis?'no':''}" ${dis?'':`onclick="mGo(${MFN.length-1})"`} style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;min-width:0"><img src="${wface(f)}" style="width:54px;height:54px;border-radius:8px;object-fit:cover" alt=""><span style="font-size:11px;line-height:1.2">${escH(nm)}</span><small style="font-size:10px;color:${own?'#9fd0ff':'var(--gold)'}">${own?'조각 +'+CEIL_PC:dis?'자리 없음':'D급 입사'}</small></button>`;}).join('');
-  modal(`<h2>🎯 어트렉션 지정 선택권 <span class="tag g">${S.atSel}장</span></h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin-top:10px;max-height:52vh;overflow:auto">${it}</div>`,[['나중에']]);};
- window.atSelGet=function(f){if(!((S.atSel||0)>0)||!L().includes(f))return;const j=S.wimg.indexOf(f);
-  if(j<0){const room=scRoom();if(!room)return;S.atSel--;S.rcN=(S.rcN||0)+1;if(!staff()){S.payT=0;S.strike=0;}wPush('D',room);S.wimg[S.wimg.length-1]=f;sfCount();$('mBg').style.display='none';save();R();scoutShow([{f,g:'D',nw:1,r:room}],1);}
-  else{S.atSel--;fst(f).pc+=CEIL_PC;$('mBg').style.display='none';save();R();}};
- window.cpSelPick=function(){if(!((S.cpSel||0)>0))return;MFN=[];
-  const it=XU_CP.map(k=>{MFN.push(()=>cpSelGet(k));const c={k,st:1,p:0};return `<button class="btn" onclick="mGo(${MFN.length-1})" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;min-width:0"><span class="ivc" style="--ec:${XQ_COL[1]}"><span class="ivi">${xuIc(c)}</span></span><span style="font-size:12px">${XU_K[k][1]} ${XU_K[k][0]}</span></button>`;}).join('');
-  modal(`<h2>💞 커플룩 지정 선택권 <span class="tag g">${S.cpSel}장</span></h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">${it}</div>`,[['나중에']]);};
- window.cpSelGet=function(k){if(!((S.cpSel||0)>0)||!XU_CP.includes(k))return;S.cpSel--;const a=xuNew();a.k=k;xuSync();$('mBg').style.display='none';save();R();try{scoutShow([{eq:1,g:'S',c:XQ_COL[a.st],ic:xuIc(a),nm:xuNm(a),set:'💞'}],1,'eq');}catch(e){}};
- const _cr=ceilRow;ceilRow=function(){const h=_cr.apply(this,arguments);return h+((S.atSel||0)>0?`<button class="btn pri" style="margin-top:8px;width:100%" onclick="atSelPick()">🎯 어트렉션 지정 선택권 ${S.atSel}장</button>`:'')+((S.cpSel||0)>0?`<button class="btn pri" style="margin-top:8px;width:100%" onclick="cpSelPick()">💞 커플룩 지정 선택권 ${S.cpSel}장</button>`:'');};
+  modal(`<h2>${TNM[k]} <span class="tag g">${S[k]}장</span></h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin-top:10px;max-height:52vh;overflow:auto">${it}</div>`,[['나중에']]);};
+ window.csSelGet=function(k,f){if(!((S[k]||0)>0)||!POOL[k]||!POOL[k]().includes(f))return;const j=S.wimg.indexOf(f);
+  if(j<0){const room=scRoom();if(!room)return;S[k]--;S.rcN=(S.rcN||0)+1;if(!staff()){S.payT=0;S.strike=0;}wPush('D',room);S.wimg[S.wimg.length-1]=f;sfCount();$('mBg').style.display='none';save();R();scoutShow([{f,g:'D',nw:1,r:room}],1);}
+  else{S[k]--;fst(f).pc+=CEIL_PC;$('mBg').style.display='none';save();R();}};
+ window.csCpGet=function(c){if(!((S.cpSel||0)>0)||!XU_CP.includes(c))return;S.cpSel--;const a=xuNew();a.k=c;xuSync();$('mBg').style.display='none';save();R();try{scoutShow([{eq:1,g:'S',c:XQ_COL[a.st],ic:xuIc(a),nm:xuNm(a),set:'💞'}],1,'eq');}catch(e){}};
+ /* 옛 이름(1.2.0.127) */window.atSelPick=()=>csSelPick('atSel');window.cpSelPick=()=>csSelPick('cpSel');
+ const CS_PK=[
+  ['cp','💞','커플 에디션','30만원','#e2649a',[['👥','직원 지정 (스카우트·어트렉션)','2명'],['💞','커플 장비 지정','1개']]],
+  ['ch','🎨','봉다방 캐릭터 추가','50만원','#c98a4b',[['🧑','내 캐릭터 직원으로 추가','1명']]],
+  ['fp','👑','풀패키지','210만원','#ffb02e',[['🧑','내 캐릭터 직원으로 추가','1명'],['🃏','카드 · 스탠딩','✔'],['🎬','카페 모션','✔']]],
+  ['bw','⚔️','바인우드 작전 참가','200만원','#2ec4d6',[['🔫','짭인우드 도트 캐릭터','1명'],['🎞️','전투 모션','9종'],['👥','작전팀 합류','✔']]],
+  ['bc','🔫','짭인우드 캐릭터 추가','180만원','#7ad36b',[['🔫','짭인우드 도트 캐릭터','1명'],['🎞️','전투 모션','9종'],['👥','작전팀 합류','✔']]]];
+ window.csView=function(){const pid=pidOf(),T=['anySel','atSel','cpSel'].filter(k=>(S[k]||0)>0);
+  return `<div class="cswr"><div class="cshd"><b>💎 캐시상점</b><span class="cspid">🆔 ${pid}<button class="btn" onclick="pidCopy()">📋</button></span></div>
+  ${T.length?`<div class="cssec">🎟️ 내 선택권</div><div class="cstkg">${T.map(k=>`<button class="btn pri cstk" onclick="csSelPick('${k}')">${TNM[k]} <b>${S[k]}장</b></button>`).join('')}</div>`:''}
+  <div class="csct">📞 712-7514 · 💬 DM</div>
+  <div class="csgd">${CS_PK.map(([k,ic,nm,pr,c,L])=>`<div class="cscd" style="--cc:${c}"><div class="cstt"><span class="csic">${ic}</span><b>${nm}</b><span class="csprc">${pr}</span></div><div class="csls">${L.map(([a,b,n])=>`<div><span>${a} ${b}</span><em>${n}</em></div>`).join('')}</div><button class="btn pri csbt" onclick="csBuy('${k}')">💳 구매하기</button></div>`).join('')}</div></div>`;};
+ window.csBuy=function(k){const p=CS_PK.find(x=>x[0]===k);if(!p)return;
+  modal(`<h2>⚠️ ${p[1]} ${p[2]}</h2><div class="cswn"><div class="csprc2">${p[3]}</div><div>정말 구매할까요?</div><div class="csnum">📞 712-7514 · 💬 DM</div><div class="cspid2">🆔 ${pidOf()}</div></div>`,[['취소'],['구매',()=>csReq(k),'pri']]);};
+ window.csReq=function(k){const p=CS_PK.find(x=>x[0]===k);if(!p)return;const nk=(typeof S.nick==='string'&&S.nick)||'';
+  const m=`💳 구매 신청: ${p[2]} (${p[3]})${nk?' · '+nk:''} · #${pidOf()}`;
+  S.qs=(S.qs||[]).concat([{t:Date.now(),m}]).slice(-20);S.qsT=Date.now();save();
+  if(!IS_BETA){try{clPut(1,ok=>{if(!ok)qPush();});}catch(e){}setTimeout(()=>{try{qPush();}catch(e){}},6000);}
+  modal(`<h2>📮 구매 신청</h2><div class="cswn"><div>${p[1]} <b>${p[2]}</b></div><div class="csnum">📞 712-7514 · 💬 DM</div><div class="cspid2">🆔 ${pidOf()}</div></div>`,[['📋 개인번호 복사',()=>pidCopy()],['확인',null,'pri']]);};
+ VIEW.cash=()=>csView();GROUP.cash='shop';if(!SEGS.shop.some(x=>x[0]==='cash'))SEGS.shop.push(['cash','💎 캐시상점']);
+ {const st=document.createElement('style');st.textContent=`.cswr{padding:4px 2px 18px}.cshd{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px}.cshd b{font-size:18px}.cspid{display:flex;align-items:center;gap:6px;font-size:13px;opacity:.9}.cspid .btn{padding:2px 8px;min-height:0}
+.cssec{font-weight:800;margin:2px 2px 6px}.cstkg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.cstk{flex:1 1 200px}.csct{text-align:center;font-weight:800;font-size:15px;margin:0 0 10px;padding:7px;border-radius:9px;background:rgba(255,255,255,.06)}
+.csgd{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.cscd{border:2px solid var(--cc);border-radius:12px;padding:12px;background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 22%,transparent),rgba(0,0,0,.25));display:flex;flex-direction:column;gap:8px}
+.cstt{display:flex;align-items:center;gap:8px}.csic{font-size:30px}.cstt b{font-size:17px}.csprc{margin-left:auto;font-weight:900;font-size:17px;color:var(--cc)}.csls{display:flex;flex-direction:column;gap:4px;flex:1}.csls div{display:flex;justify-content:space-between;background:rgba(0,0,0,.25);border-radius:7px;padding:5px 8px;font-size:13px}.csls em{font-style:normal;font-weight:700;color:var(--cc)}.csbt{width:100%}
+.cswn{text-align:center;display:flex;flex-direction:column;gap:8px;margin:6px 0}.csprc2{font-size:26px;font-weight:900;color:#ffb02e}.csnum{font-size:18px;font-weight:800}.cspid2{font-size:14px;opacity:.85}`;document.head.appendChild(st);}
 })();
 
 R();
