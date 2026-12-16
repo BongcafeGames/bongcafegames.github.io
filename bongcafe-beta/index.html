@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.1.6',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.1.7',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5379,7 +5379,9 @@ function bwGearView(){const t=bwTm(),mem=t.map((f,k)=>[f,k]).filter(([f])=>f!=nu
  const stage=`<svg class="bwstg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="bwgl2"><stop offset="0" stop-color="#8fd3ff" stop-opacity=".2"/><stop offset="1" stop-color="#8fd3ff" stop-opacity="0"/></radialGradient></defs><ellipse cx="320" cy="200" rx="150" ry="150" fill="url(#bwgl2)"/><ellipse cx="320" cy="${CY+196*CK}" rx="70" ry="12" fill="rgba(0,0,0,.45)"/><clipPath id="bwcc"><rect x="${CX}" y="${CY}" width="240" height="240"/></clipPath><g clip-path="url(#bwcc)"><image href="${ckI?`bw/c/${ckI}_idle.webp`:'bw/s/noel_idle.png'}" x="${CX}" y="${CY}" width="${ckI?2160:2880}" height="240" style="image-rendering:pixelated"><animate attributeName="x" values="${fr}" dur="${ckI?'1.125s':'1.5s'}" calcMode="discrete" repeatCount="indefinite"/></image></g>${LO.map(sl2).join('')}</svg>`;
  const fps=`<div class="bwfps"><div class="bwfh"><span class="bwtag">OPERATOR</span><b>${escH(wNm(i)||S.ws[i])}</b><span class="bwgr" style="--ec:#ffd45a">Lv.${lvOf(i)}</span><span class="bwos">무력 ${Math.round(trV(f,5))} · 체력 ${Math.round(trV(f,4))} · 지력 ${Math.round(trV(f,3))}</span></div><div class="bwfg bwfg2">${stage}</div></div>`;
  const tp=(()=>{try{return bwTrUI(i);}catch(e){return '';}})();
- return bwMG(`${fps}<div class="hexw bwhx">${hx}</div>${tp}${bwPowHtml(f)}${btn}`);}
+ const mp=mem.findIndex(([,k])=>k===bwWho),nv=d=>mem.length>1?`<button class="bwhxn" data-a="bwWho" data-x="${mem[(mp+d+mem.length)%mem.length][1]}">${d<0?'◀':'▶'}</button>`:'';/* 선이 12/16: 육각형 양옆 ◀ ▶ 로 옆 팀원 */
+ return bwMG(`${fps}<div class="hexw bwhx">${nv(-1)}${hx}${nv(1)}</div>${tp}${bwPowHtml(f)}${btn}`);}
+{const st=document.createElement('style');st.textContent=`.bwhx{flex-wrap:nowrap}.bwhxn{flex:none;width:38px;height:64px;cursor:pointer;color:#2ec4d6;font-size:20px;background:linear-gradient(180deg,rgba(46,196,214,.16),rgba(46,196,214,.04));border:1px solid rgba(46,196,214,.45);clip-path:polygon(0 8px,8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%);transition:.15s}.bwhxn:hover,.bwhxn:active{color:#1a1206;background:#f5a623;border-color:#ffd28a;box-shadow:0 0 12px rgba(245,166,35,.6)}`;document.head.appendChild(st);}
 /* 직원 창 버튼(선물·교육·휴가·쉬게 하기·내보내기·카드)을 그대로 가져옴: workerMenu를 모달 없이 돌려 HTML만 받음 */
 /* 짭인우드 화면에서 연 창(전용장비·선물 등)이 돌아갈 때 직원 창 대신 개인장비 화면으로 (선이 12/15) */
 const bwWM0=workerMenu;workerMenu=function(i){if(GROUP[S.tab]==='bw'){const b=document.getElementById('mBg');if(b)b.style.display='none';R();return;}return bwWM0.apply(this,arguments);};
