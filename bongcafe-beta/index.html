@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.1.3',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.1.4',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5384,7 +5384,15 @@ function bwGearView(){const t=bwTm(),mem=t.map((f,k)=>[f,k]).filter(([f])=>f!=nu
 /* 짭인우드 화면에서 연 창(전용장비·선물 등)이 돌아갈 때 직원 창 대신 개인장비 화면으로 (선이 12/15) */
 const bwWM0=workerMenu;workerMenu=function(i){if(GROUP[S.tab]==='bw'){const b=document.getElementById('mBg');if(b)b.style.display='none';R();return;}return bwWM0.apply(this,arguments);};
 function bwWkCap(i){let cap='';const m0=modal;modal=h=>{cap=h||'';};try{bwWM0(i);}catch(e){}finally{modal=m0;}
- const card=(cap.match(/<div class="row" style="margin-top:8px"><button class="btn pri" style="width:100%" onclick="mGo\(\d+\)">🃏[^<]*<\/button><\/div>/g)||[]).join(''),a=cap.indexOf('<div class="sact">'),sa=a<0?'':cap.slice(a,cap.indexOf('</div>',a)+6);return card+sa;}
+ const card=(cap.match(/<div class="row" style="margin-top:8px"><button class="btn pri" style="width:100%" onclick="mGo\(\d+\)">🃏[^<]*<\/button><\/div>/g)||[]).join(''),a=cap.indexOf('<div class="sact">');let sa=a<0?'':cap.slice(a,cap.indexOf('</div>',a)+6);
+ /* 선이 12/16: 작전팀 화면에선 세미나 교육·쉬게 하기 빼고 🎞️ 모션 보기 */sa=sa.replace(/<button class="btn[^"]*"[^>]*><i>[^<]*<\/i>(세미나 교육|교육|쉬게 하기|일 시키기)(<small>[^<]*<\/small>)?<\/button>/g,'');if(sa)sa=sa.slice(0,-6)+`<button class="btn" data-a="bwMo" data-x="${i}"><i>🎞️</i>모션 보기</button></div>`;return card+sa;}
+/* 🎞️ 모션 보기: 두꺼운 타일(bw/t/1001) 위에서 전투 모션 9종 */
+const BW_MO=[['idle','대기'],['aim','총들기'],['shoot','쏘기'],['reload','장전'],['melee','근접'],['hit','피격'],['down','쓰러짐'],['run','달리기'],['runs','달리기 시작']];
+window.bwMoSet=k=>{const e=document.getElementById('bwmoS');if(!e)return;e.style.backgroundImage=`url(bw/c/${e.dataset.ck}_${k}.webp)`;e.style.animationDuration=(k==='run'?.6:k==='down'||k==='runs'?1.1:.9)+'s';e.style.animationName='none';void e.offsetWidth;e.style.animationName='';document.querySelectorAll('.bwmoB button').forEach(b=>b.classList.toggle('pri',b.dataset.k===k));};
+ACT.bwMo=x=>{const i=+x,f=S.wimg[i];if(f==null)return 'skip';const nm=isNpc(f)?npcOf(f).n:(wNm(i)||''),ck=(typeof BW_CK!=='undefined'&&BW_CK[nm])||'';if(!ck)return 'skip';
+ modal(`<h2>🎞️ ${escH(nm)}</h2><div class="bwmoW"><img class="bwmoT" src="bw/t/1001.png" alt=""><div id="bwmoS" class="bwmo" data-ck="${ck}" style="background-image:url(bw/c/${ck}_idle.webp)"></div></div><div class="bwmoB">${BW_MO.map(([k,n])=>`<button class="btn ${k==='idle'?'pri':''}" data-k="${k}" onclick="bwMoSet('${k}')">${n}</button>`).join('')}</div>`,[['닫기',null,'pri']]);return 'skip';};
+{const st=document.createElement('style');st.textContent=`.bwmoW{position:relative;width:240px;height:250px;margin:4px auto 10px}.bwmoT{position:absolute;left:50%;bottom:0;width:200px;transform:translateX(-50%);image-rendering:pixelated}.bwmo{position:absolute;left:50%;bottom:80px;width:200px;height:200px;transform:translateX(-50%);background-size:1800px 200px;background-repeat:no-repeat;image-rendering:pixelated;animation:bwmoA .9s steps(9) infinite}@keyframes bwmoA{from{background-position:0 0}to{background-position:-1800px 0}}.bwmoB{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.bwmoB .btn{min-width:0}`;document.head.appendChild(st);}
+
 const bwMG=h=>h.replace(/onclick="mGo\((\d+)\)"/g,'data-a="bwWB" data-x="$1"');
 ACT.bwWB=x=>{bwGearView();const fn=MFN[+x];if(fn)fn();return 'skip';};
 ACT.bwWho=x=>{bwWho=+x;};
