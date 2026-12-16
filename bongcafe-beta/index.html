@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.124',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.125',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -3156,8 +3156,9 @@ const DIS_ST=[.02,.04,.1,.3,1,3],DIS_UP=.5;
 let disSel={};
 const disOk=e=>!e.set&&!e.lk&&eqWho(e.id)<0;
 const disVal=e=>DIS_ST[e.g]+DIS_UP*EQ_ST[e.g]*e.p;
-function eqDisOpen(){const L=eqInv().filter(disOk),pick=L.filter(e=>disSel[e.g]),v=pick.reduce((a,e)=>a+disVal(e),0)+(S.stoneF||0);MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;};
- modal(`<h2>🔨 장비 분해</h2><div class="disg">${EQ_G.map((g,k)=>{const n=L.filter(e=>e.g===k).length;return `<button class="disc${disSel[k]?' on':''}${n?'':' no'}" style="--ec:${EQ_C[k]}" onclick="mGo(${G(()=>{if(n){disSel[k]=!disSel[k];}eqDisOpen();})})"><b>${g}</b><small>${n}개</small></button>`;}).join('')}</div>
+const disSetOk=e=>e.set&&!e.lk&&eqWho(e.id)<0;
+function eqDisOpen(){const L=eqInv().filter(disOk),SL=eqInv().filter(disSetOk),pick=L.filter(e=>disSel[e.g]).concat(disSel.set?SL:[]),v=pick.reduce((a,e)=>a+disVal(e),0)+(S.stoneF||0);MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;};
+ modal(`<h2>🔨 장비 분해</h2><div class="disg">${EQ_G.map((g,k)=>{const n=L.filter(e=>e.g===k).length;return `<button class="disc${disSel[k]?' on':''}${n?'':' no'}" style="--ec:${EQ_C[k]}" onclick="mGo(${G(()=>{if(n){disSel[k]=!disSel[k];}eqDisOpen();})})"><b>${g}</b><small>${n}개</small></button>`;}).join('')}<button class="disc${disSel.set?' on':''}${SL.length?'':' no'}" style="--ec:#ffb02e" onclick="mGo(${G(()=>{if(SL.length){disSel.set=!disSel.set;}eqDisOpen();})})"><b>세트</b><small>${SL.length}개</small></button></div>
  <div class="disr"><span>${pick.length}개</span><b>💎 +${Math.floor(v)}</b>${pick.reduce((a,e)=>a+XQ_DIS[e.g],0)?` <b>🔧 +${pick.reduce((a,e)=>a+XQ_DIS[e.g],0)}</b>`:''}</div>`,[[`🔨 분해`,()=>{if(!pick.length){eqDisOpen();return;}const ids=new Set(pick.map(e=>e.id));S.eqI=eqInv().filter(e=>!ids.has(e.id));const got=Math.floor(v);S.stoneF=v-got;S.stone=(S.stone||0)+got;S.disN=(S.disN||0)+pick.length;S.epc=(S.epc||0)+pick.reduce((a,e)=>a+XQ_DIS[e.g],0);disSel={};save();R();toast('🔨 장비 '+pick.length+'개 분해 · 💎 강화석 +'+got);},'pri'],['닫기']]);}
 ACT.eqDis=()=>{disSel={};eqDisOpen();return 'skip';};
 function pidOf(){if(!S.pid||!/^\d{4}-\d{4}$/.test(S.pid)){const a=new Uint32Array(2);try{crypto.getRandomValues(a);}catch(e){a[0]=Math.random()*1e9;a[1]=Math.random()*1e9;}S.pid=String(1000+a[0]%9000)+'-'+String(a[1]%10000).padStart(4,'0');try{save();}catch(e){}}return S.pid;}
@@ -4627,7 +4628,7 @@ const shinSp=()=>['신재민','노엘','루디'].forEach(n=>{['_메이드시트_
 
 /* 🔒 장비 등급별 일괄 잠금(선이 2026-12-10): 등급 칸을 누르면 그 등급 전부 잠금, 다 잠겨 있으면 전부 풀기 */
 function eqLkOpen(){const L=eqInv();MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;};
- modal(`<h2>🔒 일괄 잠금</h2><div class="disg">${EQ_G.map((g,k)=>{const A=L.filter(e=>e.g===k),n=A.length,lk=A.filter(e=>e.lk).length,all=n&&lk===n;return `<button class="disc${all?' on':''}${n?'':' no'}" style="--ec:${EQ_C[k]}" onclick="mGo(${G(()=>{if(n){const v=all?0:1;for(const e of A)e.lk=v;save();R();}eqLkOpen();})})"><b>${all?'🔒 ':''}${g}</b><small>${lk} / ${n}</small></button>`;}).join('')}</div>`,[['닫기',null,'pri']]);}
+ modal(`<h2>🔒 일괄 잠금</h2><div class="disg">${EQ_G.map((g,k)=>{const A=L.filter(e=>e.g===k),n=A.length,lk=A.filter(e=>e.lk).length,all=n&&lk===n;return `<button class="disc${all?' on':''}${n?'':' no'}" style="--ec:${EQ_C[k]}" onclick="mGo(${G(()=>{if(n){const v=all?0:1;for(const e of A)e.lk=v;save();R();}eqLkOpen();})})"><b>${all?'🔒 ':''}${g}</b><small>${lk} / ${n}</small></button>`;}).join('')}${(()=>{const A=L.filter(e=>e.set),n=A.length,lk=A.filter(e=>e.lk).length,all=n&&lk===n;return `<button class="disc${all?' on':''}${n?'':' no'}" style="--ec:#ffb02e" onclick="mGo(${G(()=>{if(n){const v=all?0:1;for(const e of A)e.lk=v;save();R();}eqLkOpen();})})"><b>${all?'🔒 ':''}세트</b><small>${lk} / ${n}</small></button>`;})()}</div>`,[['닫기',null,'pri']]);}
 ACT.eqLkAll=()=>{eqLkOpen();return 'skip';};
 
 /* 1.1.2 패치 포스터: 게임 안에서 1번만 자동으로(선이 2026-12-10 직접 요청), 메뉴 › 안내 › 패치노트 위에도 */
