@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.1.4',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.1.5',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5386,12 +5386,49 @@ const bwWM0=workerMenu;workerMenu=function(i){if(GROUP[S.tab]==='bw'){const b=do
 function bwWkCap(i){let cap='';const m0=modal;modal=h=>{cap=h||'';};try{bwWM0(i);}catch(e){}finally{modal=m0;}
  const card=(cap.match(/<div class="row" style="margin-top:8px"><button class="btn pri" style="width:100%" onclick="mGo\(\d+\)">🃏[^<]*<\/button><\/div>/g)||[]).join(''),a=cap.indexOf('<div class="sact">');let sa=a<0?'':cap.slice(a,cap.indexOf('</div>',a)+6);
  /* 선이 12/16: 작전팀 화면에선 세미나 교육·쉬게 하기 빼고 🎞️ 모션 보기 */sa=sa.replace(/<button class="btn[^"]*"[^>]*><i>[^<]*<\/i>(세미나 교육|교육|쉬게 하기|일 시키기)(<small>[^<]*<\/small>)?<\/button>/g,'');if(sa)sa=sa.slice(0,-6)+`<button class="btn" data-a="bwMo" data-x="${i}"><i>🎞️</i>모션 보기</button></div>`;return card+sa;}
-/* 🎞️ 모션 보기: 두꺼운 타일(bw/t/1001) 위에서 전투 모션 9종 */
-const BW_MO=[['idle','대기'],['aim','총들기'],['shoot','쏘기'],['reload','장전'],['melee','근접'],['hit','피격'],['down','쓰러짐'],['run','달리기'],['runs','달리기 시작']];
-window.bwMoSet=k=>{const e=document.getElementById('bwmoS');if(!e)return;e.style.backgroundImage=`url(bw/c/${e.dataset.ck}_${k}.webp)`;e.style.animationDuration=(k==='run'?.6:k==='down'||k==='runs'?1.1:.9)+'s';e.style.animationName='none';void e.offsetWidth;e.style.animationName='';document.querySelectorAll('.bwmoB button').forEach(b=>b.classList.toggle('pri',b.dataset.k===k));};
+/* 🎞️ 모션 보기(MOTION LAB): 브리핑 톤 전체 창, 두꺼운 타일(bw/t/1001) 위에서 전투 모션 9종 (선이 12/16 "전장 UI처럼 화려하게") */
+const BW_MO=[['idle','대기','IDLE','🧍'],['aim','총들기','AIM','🎯'],['shoot','쏘기','FIRE','💥'],['reload','장전','RELOAD','🔄'],['melee','근접','MELEE','👊'],['hit','피격','HIT','💢'],['down','쓰러짐','DOWN','💀'],['run','달리기','RUN','🏃'],['runs','달리기 시작','DASH','⚡']];
+let bwMoK='idle',bwMoSp=1;
+const bwMoDur=k=>(k==='run'?.6:k==='down'||k==='runs'?1.1:.9)/bwMoSp;
+window.bwMoSet=k=>{if(k)bwMoK=k;const e=document.getElementById('bwmlS'),f=document.getElementById('bwmlF');if(!e)return;const m=BW_MO.find(x=>x[0]===bwMoK),d=bwMoDur(bwMoK)+'s';
+ e.style.backgroundImage=`url(bw/c/${e.dataset.ck}_${bwMoK}.webp)`;[e,f].forEach(x=>{if(!x)return;x.style.animationDuration=d;x.style.animationName='none';void x.offsetWidth;x.style.animationName='';});
+ const t=document.getElementById('bwmlT');if(t)t.innerHTML=`<b>${m[2]}</b><span>${m[1]}</span>`;
+ document.querySelectorAll('.bwmlB button').forEach(b=>b.classList.toggle('on',b.dataset.k===bwMoK));document.querySelectorAll('.bwmlK button').forEach(b=>b.classList.toggle('on',+b.dataset.s===bwMoSp));};
+window.bwMoSpd=v=>{bwMoSp=v;bwMoSet();};
+window.bwMoClose=()=>{const o=document.getElementById('bwml');if(o)o.remove();};
 ACT.bwMo=x=>{const i=+x,f=S.wimg[i];if(f==null)return 'skip';const nm=isNpc(f)?npcOf(f).n:(wNm(i)||''),ck=(typeof BW_CK!=='undefined'&&BW_CK[nm])||'';if(!ck)return 'skip';
- modal(`<h2>🎞️ ${escH(nm)}</h2><div class="bwmoW"><img class="bwmoT" src="bw/t/1001.png" alt=""><div id="bwmoS" class="bwmo" data-ck="${ck}" style="background-image:url(bw/c/${ck}_idle.webp)"></div></div><div class="bwmoB">${BW_MO.map(([k,n])=>`<button class="btn ${k==='idle'?'pri':''}" data-k="${k}" onclick="bwMoSet('${k}')">${n}</button>`).join('')}</div>`,[['닫기',null,'pri']]);return 'skip';};
-{const st=document.createElement('style');st.textContent=`.bwmoW{position:relative;width:240px;height:250px;margin:4px auto 10px}.bwmoT{position:absolute;left:50%;bottom:0;width:200px;transform:translateX(-50%);image-rendering:pixelated}.bwmo{position:absolute;left:50%;bottom:80px;width:200px;height:200px;transform:translateX(-50%);background-size:1800px 200px;background-repeat:no-repeat;image-rendering:pixelated;animation:bwmoA .9s steps(9) infinite}@keyframes bwmoA{from{background-position:0 0}to{background-position:-1800px 0}}.bwmoB{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.bwmoB .btn{min-width:0}`;document.head.appendChild(st);}
+ bwMoClose();bwMoK='idle';let lv=1,cp='';try{lv=lvOf(i);}catch(e){}try{cp=F(bwCP(bwPow(f)));}catch(e){}const org=isNpc(f)?(npcOf(f).job||npcOf(f).org||''):'봉다방',en=isNpc(f)&&npcOf(f).en?npcOf(f).en:'';
+ const o=document.createElement('div');o.id='bwml';o.innerHTML=`<div class="bwmlP"><i class="bwmlC a"></i><i class="bwmlC b"></i><i class="bwmlC c"></i><i class="bwmlC d"></i><div class="bwmlH"><div><small>OPERATOR · MOTION LAB${en?' · '+escH(en):''}</small><b>${escH(nm)}</b><em>${escH(org)} · Lv.${lv}${cp?` · ⚔ ${cp}`:''}</em></div><button class="bwmlX" onclick="bwMoClose()">✕</button></div>
+  <div class="bwmlG"><div class="bwmlR"></div><div class="bwmlR r2"></div><div class="bwmlE"></div><img class="bwmlD" src="bw/t/1001.png" alt=""><div id="bwmlS" data-ck="${ck}"></div><div class="bwmlN"></div><div id="bwmlT"></div></div>
+  <div class="bwmlFr"><i id="bwmlF"></i>${'<s></s>'.repeat(9)}</div>
+  <div class="bwmlB">${BW_MO.map(([k,n,en,ic])=>`<button data-k="${k}" onclick="bwMoSet('${k}')"><i>${ic}</i><b>${en}</b><span>${n}</span></button>`).join('')}</div>
+  <div class="bwmlK"><small>SPEED</small>${[.5,1,2].map(v=>`<button data-s="${v}" onclick="bwMoSpd(${v})">×${v}</button>`).join('')}</div></div>`;
+ o.onclick=e=>{if(e.target===o)bwMoClose();};document.body.appendChild(o);bwMoSet('idle');return 'skip';};
+{const st=document.createElement('style');st.textContent=`#bwml{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,rgba(10,40,52,.78),rgba(2,6,10,.93));backdrop-filter:blur(3px);animation:bwmlIn .25s ease-out}
+@keyframes bwmlIn{from{opacity:0;transform:scale(1.03)}}
+.bwmlP{position:relative;width:min(440px,94vw);max-height:96vh;overflow:auto;padding:16px 16px 14px;color:#dff6fa;background:linear-gradient(180deg,rgba(14,34,46,.96),rgba(6,14,22,.97)),repeating-linear-gradient(0deg,transparent 0 23px,rgba(46,196,214,.07) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(46,196,214,.07) 23px 24px);background-blend-mode:normal;border:1px solid rgba(46,196,214,.55);clip-path:polygon(0 14px,14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px));box-shadow:0 0 40px rgba(46,196,214,.25) inset}
+.bwmlP::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(46,196,214,.10) 50%,transparent);height:30%;animation:bwmlScan 3.2s linear infinite}
+@keyframes bwmlScan{from{transform:translateY(-100%)}to{transform:translateY(400%)}}
+.bwmlC{position:absolute;width:18px;height:18px;border:2px solid #f5a623;pointer-events:none}.bwmlC.a{left:6px;top:6px;border-right:0;border-bottom:0}.bwmlC.b{right:6px;top:6px;border-left:0;border-bottom:0}.bwmlC.c{left:6px;bottom:6px;border-right:0;border-top:0}.bwmlC.d{right:6px;bottom:6px;border-left:0;border-top:0}
+.bwmlH{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:2px 6px 0}.bwmlH small{display:block;font-size:10px;letter-spacing:3px;color:#2ec4d6;font-weight:800}.bwmlH b{display:block;font-size:26px;font-weight:900;letter-spacing:1px;text-shadow:0 0 12px rgba(46,196,214,.6)}.bwmlH em{font-style:normal;font-size:12px;color:#9fc7cf}
+.bwmlX{background:rgba(46,196,214,.12);border:1px solid rgba(46,196,214,.5);color:#dff6fa;width:34px;height:34px;font-size:16px;cursor:pointer;clip-path:polygon(0 6px,6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%)}
+.bwmlG{position:relative;height:290px;margin:4px 0 6px;overflow:hidden;background:radial-gradient(ellipse at 50% 72%,rgba(245,166,35,.22),transparent 45%),radial-gradient(ellipse at 50% 55%,rgba(46,196,214,.20),transparent 60%)}
+.bwmlG::before{content:'';position:absolute;left:50%;top:0;width:190px;height:100%;transform:translateX(-50%);background:linear-gradient(180deg,rgba(255,255,255,.10),transparent 75%);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);pointer-events:none}
+.bwmlR{position:absolute;left:50%;bottom:28px;width:250px;height:250px;margin-left:-125px;border:2px dashed rgba(46,196,214,.55);border-radius:50%;transform:rotateX(74deg);animation:bwmlRot 9s linear infinite}.bwmlR.r2{width:300px;height:300px;margin-left:-150px;bottom:3px;border:1px solid rgba(245,166,35,.45);animation-duration:14s;animation-direction:reverse}
+@keyframes bwmlRot{from{transform:rotateX(74deg) rotate(0)}to{transform:rotateX(74deg) rotate(360deg)}}
+.bwmlE{position:absolute;left:50%;bottom:22px;width:230px;height:46px;margin-left:-115px;border-radius:50%;background:radial-gradient(ellipse,rgba(46,196,214,.45),transparent 70%);filter:blur(4px);animation:bwmlPul 2.4s ease-in-out infinite}
+@keyframes bwmlPul{50%{opacity:.45}}
+.bwmlD{position:absolute;left:50%;bottom:24px;width:190px;margin-left:-95px;image-rendering:pixelated;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+#bwmlS{position:absolute;left:50%;bottom:96px;width:190px;height:190px;margin-left:-95px;background-size:1710px 190px;background-repeat:no-repeat;image-rendering:pixelated;animation:bwmlA .9s steps(9) infinite;filter:drop-shadow(0 0 10px rgba(46,196,214,.35))}
+@keyframes bwmlA{from{background-position:0 0}to{background-position:-1710px 0}}
+.bwmlN{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px)}
+#bwmlT{position:absolute;left:10px;top:8px;display:flex;flex-direction:column;line-height:1}#bwmlT b{font-size:30px;font-weight:900;letter-spacing:3px;color:#f5a623;text-shadow:0 0 14px rgba(245,166,35,.6)}#bwmlT span{font-size:12px;color:#9fc7cf;margin-top:3px}
+.bwmlFr{position:relative;display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:0 4px 10px;height:6px}.bwmlFr s{background:rgba(46,196,214,.18)}#bwmlF{position:absolute;left:0;top:0;height:100%;width:calc((100% - 24px)/9);background:#f5a623;box-shadow:0 0 8px #f5a623;animation:bwmlFA .9s steps(9) infinite}
+@keyframes bwmlFA{from{transform:translateX(0)}to{transform:translateX(calc((100% + 3px)*9))}}
+.bwmlB{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.bwmlB button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px 6px;cursor:pointer;color:#cfeef3;background:linear-gradient(180deg,rgba(46,196,214,.14),rgba(46,196,214,.04));border:1px solid rgba(46,196,214,.35);clip-path:polygon(0 8px,8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%);transition:.15s}
+.bwmlB button i{font-style:normal;font-size:16px}.bwmlB button b{font-size:12px;letter-spacing:2px}.bwmlB button span{font-size:11px;opacity:.75}
+.bwmlB button.on{color:#1a1206;background:linear-gradient(180deg,#ffc35a,#f5a623);border-color:#ffd28a;box-shadow:0 0 16px rgba(245,166,35,.6)}.bwmlB button.on span{opacity:.9}
+.bwmlK{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:10px}.bwmlK small{font-size:10px;letter-spacing:2px;color:#2ec4d6;margin-right:auto;padding-left:4px}.bwmlK button{min-width:46px;padding:5px 8px;cursor:pointer;color:#cfeef3;background:rgba(46,196,214,.1);border:1px solid rgba(46,196,214,.35)}.bwmlK button.on{background:#2ec4d6;color:#04212a;font-weight:800}`;document.head.appendChild(st);}
 
 const bwMG=h=>h.replace(/onclick="mGo\((\d+)\)"/g,'data-a="bwWB" data-x="$1"');
 ACT.bwWB=x=>{bwGearView();const fn=MFN[+x];if(fn)fn();return 'skip';};
