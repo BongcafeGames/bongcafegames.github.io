@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.1.0',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.1.1',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -6202,7 +6202,7 @@ ACT.bwTkPlus=()=>{modal(`<h2>${bwIm(BW_IT.tkt[1],'bwi m')} 바인우드 입장�
 /* 1.2.0.66 선이 "장착할 때 가시성": 소속 전용 고르기 = 줄 목록(이름·별·강화 + 입은 직원 얼굴·이름 / 미착용), 지금 입은 것 → 미착용 → 다른 직원 순 */
 xuPick=function(i){const f=S.wimg[i],o=eqOf(f),cur=o.x,d=xgD('u');
  if(!xuOk(f)&&!xuAny(f)){modal(`<h2>🔒 소속 전용</h2><div style="text-align:center;font-size:54px;opacity:.4">💠</div>`,[['← 돌아가기',()=>workerMenu(i)]]);return;}
- const L0=xuL().filter(c=>xuCan(f,c)&&(c.id===cur||xuWho(c.id)<0));/* 선이: 다른 직원이 입은 벌은 안 보임 */if(!L0.length){modal(`<h2>💠 ${d[1]}</h2><div style="text-align:center;font-size:54px;opacity:.4">${xIc('u',60)}</div>`,[['🎟️ 전용장비 뽑기',()=>{S.tab='gacha';tabJump=1;R();}],['← 돌아가기',()=>workerMenu(i)]]);return;}
+ const _cp2=c=>typeof XU_CP!=='undefined'&&XU_CP.includes(xuK(c)),L0=xuL().filter(c=>xuCan(f,c)&&(c.id===cur||xuWho(c.id)<0||(_cp2(c)&&xuWhos(c.id).length<2)));/* 선이: 다른 직원이 입은 벌은 안 보임. 커플 장비는 둘이 다 입었을 때만 숨김(12/16) */if(!L0.length){modal(`<h2>💠 ${d[1]}</h2><div style="text-align:center;font-size:54px;opacity:.4">${xIc('u',60)}</div>`,[['🎟️ 전용장비 뽑기',()=>{S.tab='gacha';tabJump=1;R();}],['← 돌아가기',()=>workerMenu(i)]]);return;}
  const rk=c=>c.id===cur?0:xuWho(c.id)<0?1:2,L=L0.slice().sort((a,b)=>rk(a)-rk(b)||b.st-a.st||b.p-a.p||a.id-b.id);
  const wear=id=>{if(!S.weq)S.weq={};const _cp=typeof XU_CP!=='undefined'&&xuById(id)&&XU_CP.includes(xuK(xuById(id)));let _keep=_cp&&cur!==id?1:0;for(const k in S.weq)if(S.weq[k]&&S.weq[k].x===id&&+k!==f&&!(_keep-->0)){const w=Object.assign({},S.weq[k]);delete w.x;S.weq[k]=w;}const w=Object.assign({},eqOf(f));if(cur===id)delete w.x;else w.x=id;S.weq[f]=w;save();R();workerMenu(i);};
  BWFN=[];const G=fn=>{BWFN.push(fn);return BWFN.length-1;};
@@ -6264,6 +6264,23 @@ let bwMapC='';{const _r=R;R=function(){const r=_r.apply(this,arguments);try{if(S
 {const st=document.createElement('style');st.textContent='@media(max-width:420px){#bwrs{gap:5px;padding:0 8px;font-size:12px}#bwrs .bwi.s{width:15px;height:15px}}@media(max-width:600px){.bwmw{--mw:96vw!important;margin-top:max(70px,calc((100dvh - var(--bwT,64px) - 96vw * 0.5119) / 2))!important}.bwmb{padding:4px 6px 4px 5px!important;gap:3px!important}.bwmb .ic{min-width:18px!important}.bwmb .ic img{width:18px!important;height:18px!important}.bwmb b{font-size:10.5px!important;letter-spacing:0!important}.bwmb small{display:none!important}}';document.head.appendChild(st);}
 
 {const st=document.createElement('style');st.textContent='.bwzq{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:rgba(4,10,14,.55)}.bwzqp{min-width:260px;padding:18px 22px;text-align:center;color:#e9fbff;background:linear-gradient(180deg,#14232b,#0a1419);border:1px solid #2ec4d6;box-shadow:0 0 24px rgba(46,196,214,.35);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}.bwzqp i{display:block;font-style:normal;font-weight:900;letter-spacing:4px;color:#2ec4d6;font-size:13px}.bwzqp b{display:block;font-size:22px;margin:6px 0 2px}.bwzqp small{display:block;color:#9fb6c0}.bwzqb{display:flex;gap:10px;justify-content:center;margin:14px 0 8px}.bwzqb .btn{min-width:96px}.bwzqp em{font-style:normal;font-size:12px;color:#9fb6c0}';document.head.appendChild(st);}
+
+/* ===== 1.2.1 💎 캐시상점: 금액 없음, 문의 712-7514 · DM, 지급은 개인번호 우편(mail.json to) ===== */
+const CS_PK=[
+ ['nb','🐣','초보 패키지','#7ad36b',[['📇','명함','30장'],['🏗️','건설 가속권','5장'],['🔬','연구 가속권','5장'],['💎','강화석','20개'],['🛡️','B급 장비','2개']]],
+ ['bd','☕','봉다방 컬렉션','#c98a4b',[['📇','명함','100장']]],
+ ['at','🎡','어트렉션 컬렉션','#e2649a',[['🎫','어트렉션 명함','30장'],['🎟️','전용장비 티켓','10장']]],
+ ['pk','🎯','지정 컬렉션','#ffb02e',[['👤','고른 캐릭터','1명'],['🌟','S+ 3성 선택권','1장']]]];
+function csView(){const pid=pidOf();
+ return `<div class="cswr"><div class="cshd"><b>💎 캐시상점</b><span class="cspid">🆔 ${pid}<button class="btn" onclick="pidCopy()">📋</button></span></div>
+ <div class="csgd">${CS_PK.map(([k,ic,nm,c,L])=>`<div class="cscd" style="--cc:${c}"><div class="cstt"><span class="csic">${ic}</span><b>${nm}</b></div><div class="csls">${L.map(([a,b,n])=>`<div><span>${a} ${b}</span><em>${n}</em></div>`).join('')}</div><button class="btn pri csbt" onclick="csAsk('${k}')">📞 구매 문의</button></div>`).join('')}</div></div>`;}
+function csAsk(k){const p=CS_PK.find(x=>x[0]===k);if(!p)return;const pid=pidOf();
+ modal(`<h2>${p[1]} ${p[2]}</h2><div class="csask"><div class="csnum">📞 712-7514</div><div class="csdm">💬 DM</div><div class="cspid2">🆔 ${pid}</div></div>`,[['📋 개인번호 복사',()=>pidCopy(),'pri'],['닫기']]);}
+VIEW.cash=csView;GROUP.cash='shop';SEGS.shop.push(['cash','💎 캐시상점']);
+{const st=document.createElement('style');st.textContent=`.cswr{padding:4px 2px 18px}.cshd{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px}.cshd b{font-size:18px}.cspid{display:flex;align-items:center;gap:6px;font-size:13px;opacity:.9}.cspid .btn{padding:2px 8px;min-height:0}
+.csgd{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.cscd{border:2px solid var(--cc);border-radius:12px;padding:12px;background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 22%,transparent),rgba(0,0,0,.25));display:flex;flex-direction:column;gap:8px}
+.cstt{display:flex;align-items:center;gap:8px}.csic{font-size:30px}.cstt b{font-size:17px}.csls{display:flex;flex-direction:column;gap:4px;flex:1}.csls div{display:flex;justify-content:space-between;background:rgba(0,0,0,.25);border-radius:7px;padding:5px 8px;font-size:13px}.csls em{font-style:normal;font-weight:700;color:var(--cc)}.csbt{width:100%}
+.csask{text-align:center;display:flex;flex-direction:column;gap:8px;margin:6px 0}.csnum{font-size:26px;font-weight:800}.csdm{font-size:18px}.cspid2{font-size:15px;opacity:.85}`;document.head.appendChild(st);}
 
 /* ===== 시작 ===== */
 $('ver').textContent=APPV;
