@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.0.123',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.0.124',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -3953,7 +3953,7 @@ const rkPow=()=>{let m=0;for(let k=0;k<NSH;k++){const L=S.ws.map((g,i)=>i).filte
 function rkMine(){const [m,mt]=rkMaster(),o={n:S.nick,r:Math.round(S.rkRA||0),d:rkDia(),m,mt,t:Date.now()},sh=rsData();try{const bv=rkDept();for(const k of RK_BK)if(bv[k]>0)o[k]=bv[k];}catch(e){}if(sh.length)o.sh=sh;const dc=xmDc();if(dc)o.dc=dc;try{o.ms=maTimes();}catch(e){}try{const b=btBest();if(b)o.st=b;}catch(e){}return o;}
 const IS_BETA=SAVEKEY!=='bongcafe-tycoon-c1';/* 베타는 정식판과 개인번호·서버 저장 ID가 같아서 랭킹·서버 저장을 보내지 않음(정식판 기록 덮어쓰기 방지) */
 function rkSend(force){if(IS_BETA||!RANK_DB||!S.nick||S.admUsed||RK_BAN.includes(S.nick))return;const now=Date.now();if(!force&&now-rkSentAt<180000)return;rkSentAt=now;
- try{fetch(RANK_DB+'/r/'+pidOf()+'.json',{method:'PUT',body:JSON.stringify(rkMine())}).then(r=>{if(!r.ok&&(rkMine().st||RK_BK.some(k=>rkMine()[k]))){const o=rkMine();delete o.st;for(const k of RK_BK)delete o[k];fetch(RANK_DB+'/r/'+pidOf()+'.json',{method:'PUT',body:JSON.stringify(o)}).catch(()=>{});}else if(r.ok&&rkData){rkData[pidOf()]=rkMine();rkRe();}}).catch(()=>{});}catch(e){}}
+ try{fetch(RANK_DB+'/r/'+pidOf()+'.json',{method:'PUT',body:JSON.stringify(rkMine())}).then(r=>{if(!r.ok&&(rkMine().st||RK_BK.some(k=>rkMine()[k])||[0,1,2,3,4].some(k=>rkMine()['rs'+k]))){const o=rkMine();delete o.st;for(const k of RK_BK)delete o[k];for(let k=0;k<5;k++)delete o['rs'+k];fetch(RANK_DB+'/r/'+pidOf()+'.json',{method:'PUT',body:JSON.stringify(o)}).catch(()=>{});}else if(r.ok&&rkData){rkData[pidOf()]=rkMine();rkRe();}}).catch(()=>{});}catch(e){}}
 function rkApply(p,d){if(!rkData||p==='/'){rkData=(p==='/'?d:null)||{};return;}const k=p.split('/').filter(Boolean);if(k.length===1){if(d==null)delete rkData[k[0]];else rkData[k[0]]=d;}else if(k.length===2){const o=rkData[k[0]]||(rkData[k[0]]={});o[k[1]]=d;}}
 function rkRe(){if(S.tab!=='rank'||document.hidden)return;const now=Date.now();if(now-rkLastR<1500)return;rkLastR=now;if($('mBg').style.display!=='flex')R();}
 function rkFetch(){if(!RANK_DB)return;fetch(RANK_DB+'/r.json').then(r=>r.json()).then(d=>{rkData=d||{};rkRe();}).catch(()=>{});}
@@ -3979,7 +3979,7 @@ VIEW.rank=function(){let c0=S.rkC||'r';if(c0==='c'||c0==='w')c0=S.rkC='r';if(/^m
  return `<style>.rkr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--tile);margin-top:6px;border:1px solid var(--tileB)}.rkr.me{border-color:#ffd84a;background:rgba(255,216,74,.08)}.rkr .rkn{width:42px;text-align:center;font-weight:900;font-size:18px;flex:none}.rkr .grow b{display:block}.rkr small{color:var(--dim)}.rkv{white-space:nowrap;text-align:right}.rkold{opacity:.45}.rkd{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3fe07a;margin-right:4px;animation:rkb 1.2s infinite}@keyframes rkb{50%{opacity:.25}}</style>
  <div class="card"><h3>🪪 ${S.nick?escH(S.nick):'—'}${RANK_DB?`<span class="tag g"><i class="rkd"></i>LIVE</span>`:'<span class="tag">🔌 준비 중</span>'}</h3>
  ${rsMine()}<div class="row" style="margin-top:6px">${S.nick?'':'<button class="btn pri" data-a="nickSet">🪪 닉네임 정하기<small>🎁 📇 ${NK_RW.tk} · 💠 ${NK_RW.xtk}</small></button>'}${RK.map(([k,e,n])=>`<span class="tag">${e} ${k==='mm'?(me.m?['','🥉','🥈','🥇','💎','🌈'][me.m]+' '+rkT(me.mt||0):'—'):k==='bb'?RK_B.map(([b,e2])=>e2+trim((me[b]||0).toFixed(1))).join(' '):k==='st'?F(me.st||0):k==='c'?'×'+trim(String(me.c)):k==='r'?W(me.r):F(me[k])}</span>`).join('')}</div></div>
- <div class="card"><div class="row" style="margin:0">${RK.map(([k,e,n])=>`<button class="btn ${c0===k?'pri':''}" data-a="rkCat" data-x="${k}">${e} ${n}</button>`).join('')}</div>${c0==='mm'?`<div class="row" style="margin:6px 0 0">${[1,2,3,4,5].map(k=>`<button class="btn ${(S.rkM||1)===k?'pri':''}" data-a="rkMa" data-x="${k}">${['','🥉 동','🥈 은','🥇 금','💎 다이아','🌈 레인보우'][k]}</button>`).join('')}</div>`:''}${c0==='bb'?`<div class="row" style="margin:6px 0 0">${RK_B.map(([k,e,n])=>`<button class="btn ${c===k?'pri':''}" data-a="rkBb" data-x="${k}">${e} ${n}</button>`).join('')}</div>`:''}${c0==='st'?'<div class="sub" style="text-align:center;margin-top:8px">🧪 체험판 · 1.2.0 정식 패치 때 스테이지 기록이 초기화돼요</div>':''}
+ <div class="card"><div class="row" style="margin:0">${RK.map(([k,e,n])=>`<button class="btn ${c0===k?'pri':''}" data-a="rkCat" data-x="${k}">${e} ${n}</button>`).join('')}</div>${c0==='mm'?`<div class="row" style="margin:6px 0 0">${[1,2,3,4,5].map(k=>`<button class="btn ${(S.rkM||1)===k?'pri':''}" data-a="rkMa" data-x="${k}">${['','🥉 동','🥈 은','🥇 금','💎 다이아','🌈 레인보우'][k]}</button>`).join('')}</div>`:''}${c0==='bb'?`<div class="row" style="margin:6px 0 0">${RK_B.map(([k,e,n])=>`<button class="btn ${c===k?'pri':''}" data-a="rkBb" data-x="${k}">${e} ${n}</button>`).join('')}</div>`:''}
  ${!RANK_DB?'<p class="sub" style="text-align:center;margin:18px 0">🔌</p>':!rkData?'<p class="sub" style="text-align:center;margin:18px 0">…</p>':L.slice(0,50).map(row).join('')+(my>=50?'<div style="text-align:center;color:var(--dim)">⋮</div>'+row(L[my],my):'')}</div>`;};
 /* 🏆 랭킹은 상단 사장님 프로필 오른쪽 버튼(#rankB)으로 */
 /* 마스터 달성 때 켜 둔 시간 기록(랭킹용) */
@@ -4798,7 +4798,7 @@ ACT.btVest=x=>{const n=+x,c=btS().c[btSel],p=btVc()*n;if(!pay(p))return 'skip';c
 /* 랭킹: 스테이지 부문 + 마스터 동·은·금은 한 탭 안에서 고르기 */
 ACT.rkMa=x=>{S.rkM=+x;S.rkC='mm';};
 ACT.rkBb=x=>{if(RK_BK.includes(x)){S.rkB=x;S.rkC='bb';}};
-{const _rv=rkVal;rkVal=function(c,o){if(c==='st')return '⚔️ '+F(o.st||0)+'단계';if(RK_BK.includes(c)){const v=+o[c]||0;return RK_B.find(x=>x[0]===c)[1]+' '+trim(v.toFixed(1))+(c==='bp'?` <small>재료값 −${buyPct(v)}%</small>`:c==='bd'?` <small>배달비 +${shipPct(v)}%</small>`:'');}return _rv(c,o);};const _rl=rkList;rkList=function(c){const L=_rl(c);return c==='st'?L.filter(([p,o])=>o.st>0):RK_BK.includes(c)?L.filter(([p,o])=>(+o[c]||0)>0):L;};}
+{const _rv=rkVal;rkVal=function(c,o){if(c==='st')return '⚔️ '+F(o.st||0)+'단계';if(RK_BK.includes(c)){const v=+o[c]||0;return RK_B.find(x=>x[0]===c)[1]+' '+trim(v.toFixed(1))+(c==='bp'?` <small>재료값 −${buyPct(v)}%</small>`:c==='bd'?` <small>배달비 +${shipPct(v)}%</small>`:'');}return _rv(c,o);};const _rl=rkList;rkList=function(c){const L=_rl(c);return c==='st'?L.filter(([p,o])=>o.st>0&&(o.t||0)>=1797378000000):RK_BK.includes(c)?L.filter(([p,o])=>(+o[c]||0)>0):L;};}
 
 /* ===== 장비 뽑기 자동 분해(선이 2026-12-11) =====
    장비 뽑기 100회 옆 ⚙️ 자동분해 버튼 → 등급 골라 두면 뽑을 때 그 등급(세트·잠금 제외)은 바로 분해(강화석으로)하고 뽑기 연출에도 안 나옴. S.eqAd={등급번호:true} */
@@ -5955,7 +5955,7 @@ document.addEventListener('pointerup',ev=>{const d=bwFmD;bwFmD=null;if(!d)return
 const bwTmF=t=>{t=+t||0;const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1);};
 RK.push(['rr','🏁','습격 스피드런']);RK_B.push(['bw','🔫','작전팀']);RK_BK.push('bw');
 {const _d=rkDept;rkDept=function(){const o=_d.apply(this,arguments);try{o.bw=bwSqCP();}catch(e){}return o;};
- const _m=rkMine;rkMine=function(){const o=_m.apply(this,arguments);try{const rt=bwS().rt||[];for(let k=0;k<5;k++)if(rt[k]>0)o['rs'+k]=rt[k];}catch(e){}return o;};
+ const _m=rkMine;rkMine=function(){const o=_m.apply(this,arguments);/* 선이 12/16: ⚔️ 스테이지 랭킹 = 짭인우드 스테이지 최고 기록(체험판 S.bt 값 안 씀) */try{delete o.st;const sb=bwS().best|0;if(sb>0)o.st=sb;}catch(e){}try{const rt=bwS().rt||[];for(let k=0;k<5;k++)if(rt[k]>0)o['rs'+k]=rt[k];}catch(e){}return o;};
  const _v=rkVal;rkVal=function(c,o){if(/^rs[0-4]$/.test(c))return '🏁 '+bwTmF(o[c]);if(c==='bw')return '🔫 '+F(Math.round(+o.bw||0));return _v(c,o);};
  const _l=rkList;rkList=function(c){if(/^rs[0-4]$/.test(c))return Object.entries(rkData||{}).filter(([p,o])=>o&&o.n&&!o.adm&&!RK_BAN.includes(o.n)&&!(S.admUsed&&p===pidOf())&&+o[c]>0).sort((a,b)=>a[1][c]-b[1][c]);return _l(c);};
  const _o=rkOld;rkOld=function(c,o){return /^rs[0-4]$/.test(c)?false:_o(c,o);};
