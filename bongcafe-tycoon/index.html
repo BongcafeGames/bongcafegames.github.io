@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.1.8',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.1.9',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-c1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -6063,6 +6063,11 @@ function bwTrialGive(best){const b=bwS();const P=(t,g)=>{try{bwNew(t,g);}catch(e
  if(best>=30){P('pis',3);P(['dot','barr','las'][Math.floor(Math.random()*3)],3);}
  save();}
 {const _mt=mailTake;mailTake=function(m){const ok=m&&mailOk(m)&&m.r&&m.r.bwTrial!=null&&!(S.mailGot&&S.mailGot[m.id]),v=ok?+m.r.bwTrial||0:0;const r=_mt.apply(this,arguments);if(ok&&S.mailGot&&S.mailGot[m.id])bwTrialGive(v);return r;};}
+/* 선이 12/16: 관리자 🎁 보상으로 짭인우드 장비·권총·파츠 등급별 지급 r.bwq=[{t:종류,g:등급번호,u:강화,n:개수}] */
+const bwqL=a=>Array.isArray(a)?a:(a&&typeof a==='object'?Object.values(a):[]);
+MAIL_R.bwq=['🔫','짭인우드 장비',v=>bwqL(v).map(o=>{const T=o&&BW_T[o.t];return T&&T.n[o.g|0]?BW_G[o.g|0]+'급 '+T.n[o.g|0]+(o.u>0?' +'+(o.u|0):'')+(o.n>1?' ×'+(o.n|0):''):'';}).filter(Boolean).join(', ')];
+function bwqGive(a){for(const o of bwqL(a)){const T=o&&BW_T[o.t],g=o?+o.g|0:0;if(!T||!T.gs.includes(g))continue;const n=Math.max(1,Math.min(100,+o.n|0)),u=Math.max(0,Math.min(10,+o.u|0));for(let i=0;i<n;i++){const e=bwNew(o.t,g);e.u=u;}}}
+{const _mt=mailTake;mailTake=function(m){const ok=m&&mailOk(m)&&m.r&&m.r.bwq&&!(S.mailGot&&S.mailGot[m.id]);const r=_mt.apply(this,arguments);if(ok&&S.mailGot&&S.mailGot[m.id])bwqGive(m.r.bwq);return r;};}
 function bwTrialMail(){try{const bt=S.bt;if(!bt||typeof bt!=='object')return;const b=bwS();if(b.trm)return;b.trm=1;if(S.mailGot&&S.mailGot[BW_TRM])return;if(!Array.isArray(S.mailIn))S.mailIn=[];if(S.mailIn.some(m=>m&&m.id===BW_TRM))return;const best=Math.max(0,bt.best|0);
  S.mailIn.push({id:BW_TRM,to:'all',t:'🎖️ 짭인우드 체험판 보상',b:'체험판 최고 '+best+'단계 기록 보상\n'+BW_TRW.filter(x=>best>=x[0]).map(x=>(x[0]?x[0]+'단계 이상: ':'참여: ')+x[1]).join('\n'),r:{bwTrial:best}});save();}catch(e){}}
 setTimeout(bwTrialMail,1500);
