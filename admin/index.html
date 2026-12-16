@@ -427,7 +427,7 @@ addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(re
 
 async function load(){
   drawSegs();
-  if(!ROWS[ST.game]){$('load').textContent='…';try{if(!TOKEN&&FB_KEY&&!DEMO)TOKEN=await fbLogin();ROWS[ST.game]=await fetchGame(ST.game);$('load').textContent='';}catch(e){$('load').textContent='⚠️ '+e.message;ROWS[ST.game]=[];}}
+  if(!ROWS[ST.game]){$('load').textContent='…';try{if(!TOKEN&&FB_KEY&&!DEMO)TOKEN=await fbLogin();ROWS[ST.game]=(await fetchGame(ST.game)).filter(o=>o.n||o.pid||(o.r2&&o.r2.n)); /* 선이 2026-12-16: 닉네임도 개인번호도 없는 세이브는 목록·통계에서 뺌 */$('load').textContent='';}catch(e){$('load').textContent='⚠️ '+e.message;ROWS[ST.game]=[];}}
   if(ST.preset)setRange(Date.now()-ST.preset,Date.now(),ST.preset);else render();
 }
 function start(){$('app').classList.remove('hid');$('demoTag').classList.toggle('hid',!DEMO);ST.preset=MAXR;ST.from=Date.now()-MAXR;ST.to=Date.now();load();}
