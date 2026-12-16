@@ -312,9 +312,11 @@ async function openView(o,bt){
 const XQ=[['u','카페 정장 (소속)'],['이일원','이일원 테일게이터 핸들'],['김몽키','김몽키 원숭이 탈'],['황동만','황동만 주크박스'],['박대갈','박대갈 강아지 탈'],['광순덕','광순덕 눈사람'],['아아멘','아아멘 독수리 탈'],['갠차나','갠차나 하이에나 탈'],['배나온','배나온 털 모자'],['이개모','이개모 스노우 고글'],['고만해','고만해 여우 탈'],['나졸려','나졸려 라벤더 수면 안대'],
   ['여린','여린 피스톨 설계도'],['김바리','김바리 말 탈'],['사고요','사고요 곡괭이'],['최휘','최휘 사각 안경'],['이에르','이에르 VIP 마스터키'],['노엘','노엘 산타 도둑 자루 (크리스마스)'],['루디','루디 썰매 차 키 (크리스마스)']];
 const GR=['D','C','B','A','S'];
+/* 짭인우드 장비(게임 BW_T, 1.2.1 기준): [종류, 이름, 가능한 등급 번호] — 등급 D C B A S S+ */
+const BWG=['D','C','B','A','S','S+'],BWT=[['pis','🔫 권총',[0,1,2,3,4,5]],['dot','🔭 파츠 · 조준경',[0,1,2,3]],['barr','🔇 파츠 · 총구',[0,1,2,3]],['las','🔦 파츠 · 하부레일',[0,1,2,3]],['mq','🔋 파츠 · 퀵 드로우 탄창',[3]],['me','🔋 파츠 · 확장 탄창',[3]],['bv','🦺 옷(방탄복)',[0,1,2,3,4]],['he','🪖 모자(헬멧)',[0,1,2,3,4]],['ah','🩹 치료',[3,4,5]],['ar','💉 지속치료',[3,4,5]]];
 const REW=[ // 봉다방 우편 보상 키(게임 1.1.8 기준)
  {k:'tk',nm:'📇 명함',kind:'num',def:30},{k:'money',nm:'💰 돈(원)',kind:'num',def:10000000},{k:'xtk',nm:'💠 전용 티켓',kind:'num',def:1},
- {k:'eq',nm:'🛡️ 장비',kind:'eq'},{k:'xq',nm:'🎽 전용장비',kind:'xq'},
+ {k:'eq',nm:'🛡️ 장비',kind:'eq'},{k:'xq',nm:'🎽 전용장비',kind:'xq'},{k:'bwq',nm:'⚔️ 짭인우드 장비·권총·파츠',kind:'bwq'},
  {k:'atk',nm:'✨ 어트렉션 명함',kind:'num',def:1},{k:'stone',nm:'💎 강화석',kind:'num',def:10},
  {k:'spB',nm:'🏗️ 건설 가속권',kind:'num',def:1},{k:'spR',nm:'🔬 연구 가속권',kind:'num',def:1},
  {k:'lvR',nm:'🔄 스텟 초기화권',kind:'num',def:1},
@@ -329,19 +331,23 @@ function mRow(){const d=document.createElement('div');d.className='bar';
   d.innerHTML=`<select class="rk">${REW.map((r,i)=>`<option value="${i}">${r.nm}</option>`).join('')}</select><span class="rv"></span><button class="btn rx">✕</button>`;
   const sel=d.querySelector('.rk'),rv=d.querySelector('.rv');
   const draw=()=>{const r=REW[+sel.value];rv.innerHTML=r.kind==='nick'?`<input type="text" maxlength="10" placeholder="새 닉네임 2~10자" style="width:160px">`:r.kind==='num'?NI(140,r.def||1,1):
+    r.kind==='bwq'?`<select class="bwt">${BWT.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select> <select class="bwg"></select> +${NI(60,0,0,10)} × ${NI(70,1,1,100)}`:
     r.kind==='eq'?`<select>${GR.map((g,i)=>`<option value="${i}" ${i===4?'selected':''}>${g}급</option>`).join('')}</select> +${NI(60,0,0)} × ${NI(70,1,1,100)}`:
     `<select>${XQ.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select> ★${NI(60,1,1,5)} × ${NI(70,1,1,20)}`;};
-  sel.onchange=draw;draw();d.querySelector('.rx').onclick=()=>d.remove();$('mRows').appendChild(d);}
+  const bwg=()=>{const t=rv.querySelector('.bwt'),g=rv.querySelector('.bwg');if(!t||!g)return;const gs=(BWT.find(x=>x[0]===t.value)||BWT[0])[2];g.innerHTML=gs.map(i=>`<option value="${i}" ${i===gs[gs.length-1]?'selected':''}>${BWG[i]}급</option>`).join('');};
+  const draw2=()=>{draw();bwg();const t=rv.querySelector('.bwt');if(t)t.onchange=bwg;};sel.onchange=draw2;draw2();d.querySelector('.rx').onclick=()=>d.remove();$('mRows').appendChild(d);}
 function mReward(){const r={};let bad=0;
   $('mRows').querySelectorAll('.bar').forEach(d=>{const R=REW[+d.querySelector('.rk').value],f=[...d.querySelectorAll('.rv input,.rv select')].map(x=>x.value);
     if(R.kind==='nick'){const v=String(f[0]||'').trim();if(!/^[가-힣a-zA-Z0-9_]{2,10}$/.test(v)){bad=1;return;}r.nick=v;}
     else if(R.kind==='num'){const n=Math.floor(+f[0]);if(!(n>0)){bad=1;return;}r[R.k]=(r[R.k]||0)+n;}
     else if(R.kind==='eq'){const n=Math.min(100,Math.floor(+f[2]));if(!(n>0)){bad=1;return;}(r.eq=r.eq||[]).push({g:+f[0],p:Math.max(0,Math.floor(+f[1])||0),n});}
+    else if(R.kind==='bwq'){const n=Math.min(100,Math.floor(+f[3]));if(!(n>0)){bad=1;return;}(r.bwq=r.bwq||[]).push({t:f[0],g:+f[1],u:Math.max(0,Math.min(10,Math.floor(+f[2])||0)),n});}
     else{const n=Math.min(20,Math.floor(+f[2]));if(!(n>0)){bad=1;return;}(r.xq=r.xq||[]).push({k:f[0],s:Math.max(1,Math.min(5,Math.floor(+f[1])||1)),n});}});
   return bad||!Object.keys(r).length?null:r;}
 const rwTxt=r=>Object.entries(r||{}).map(([k,v])=>{const R=REW.find(x=>x.k===k),nm=R?R.nm:k==='trR'?'🔄 스텟 초기화권':k;
   if(k==='nick')return '🪪 닉네임 → '+v;
   if(k==='eq'&&Array.isArray(v))return v.map(o=>`🛡️ ${GR[o.g]||'?'}급 +${o.p||0}${o.n>1?' ×'+o.n:''}`).join(', ');
+  if(k==='bwq'&&Array.isArray(v))return v.map(o=>`⚔️ ${BWG[o.g]||'?'}급 ${((BWT.find(x=>x[0]===o.t)||[0,o.t])[1])}${o.u?' +'+o.u:''}${o.n>1?' ×'+o.n:''}`).join(', ');
   if(k==='xq'&&Array.isArray(v))return v.map(o=>`🎽 ${(XQ.find(x=>x[0]===o.k)||[0,o.k])[1]} ★${o.s}${o.n>1?' ×'+o.n:''}`).join(', ');
   return nm+' '+fmtN(+v);}).join(' · ');
 async function mFind(){const id=clNorm($('mId').value);$('mForm').classList.add('hid');mCur=null;
