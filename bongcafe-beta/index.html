@@ -6642,49 +6642,74 @@ BW_MAP.push(['hunt',[1010,520],[1170,300],'#5ce08a','🏗️','통곡의 건설�
 .bwhB{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:#0b161c;border-top:1px solid rgba(46,196,214,.25);font-size:12px;font-weight:900;color:#9fb3be;letter-spacing:1px}.bwhB b{color:#fff;font-size:15px;margin-left:5px}.bwhB .df{color:#f5a623}
 @media(max-width:600px){.bwhops{grid-template-columns:repeat(4,minmax(0,1fr))}.bwhT .tm b{font-size:16px}.bwhT{gap:6px}}`;document.head.appendChild(st);})();
 
-/* ===== 1.2.2 장비 일괄 장착·프리셋(선이 2026-12-18: 봉다방·짭인우드 둘 다, 여러 명 한 번에) =====
-   봉다방 직원 장비 S.weq[얼굴]={h,t,c,a} / 짭인우드 개인장비 bwS().eq[얼굴]={pis,bv,he,acc}
-   프리셋 5칸 = 고른 사람들이 지금 낀 장비를 통째로 기억(S.eqPs / bwS().eqPs), 적용하면 그 사람들에게 그대로 다시 끼움 */
-const EQB_N=5;
-const EQB={
- eq:{ttl:'👕 일괄 장착',who:()=>S.wimg.slice(),sl:()=>EQS.map(q=>q[0]),cur:f=>eqOf(f),
-  inv:()=>eqInv(),fit:(e,s)=>e.s===s,val:e=>eqVal(e),wornBy:e=>eqWho(e.id),
+/* ===== 1.2.2 장비 프리셋(선이 2026-12-18) =====
+   프리셋 = 한 명이 낄 장비 4개 한 줄(봉다방 머리·옷·도구·액세서리 / 짭인우드 권총·옷·모자·액세서리).
+   📋 프리셋 설정 창: 줄마다 장비 4칸 + 👤 대상, ✔ 전체 장착(대상 있는 줄 전부), ⬇ 전체 벗기, 📥 지금 장비로 추가.
+   직원 창(봉다방) · 개인장비 화면(짭인우드): 📋 프리셋 장착 · ⬇ 일괄 벗기.
+   저장 S.eqPr / bwS().eqPr = [{it:{칸:장비id}, f:대상 얼굴}] */
+const EQP_MAX=60;
+const EQP={
+ eq:{sl:()=>EQO,who:()=>S.wimg.slice(),cur:f=>eqOf(f),inv:()=>eqInv(),fit:(e,s)=>e.s===s,val:e=>eqVal(e),byId:id=>eqById(+id),
+  worn:e=>{const w=eqWho(e.id);return w<0?null:w;},
   wear:(f,s,e)=>{if(!S.weq)S.weq={};const o=Object.assign({},eqOf(f));if(e){eqOff(e.id);o[s]=e.id;}else delete o[s];S.weq[f]=o;},
-  byId:id=>eqById(+id),ps:()=>{if(!Array.isArray(S.eqPs))S.eqPs=[];return S.eqPs;},go:'mGo',fn:()=>(MFN=[],MFN)},
- bw:{ttl:'👕 일괄 장착',who:()=>S.wimg.filter(f=>bwOkF(f)),sl:()=>BW_SL.map(q=>q[0]),cur:f=>bwEqOf(f),
-  inv:()=>bwS().g,fit:(e,s)=>BW_SL.find(q=>q[0]===s)[2](e),val:e=>e.g*100+(e.u|0),wornBy:e=>e.w==null?-1:e.w,
-  wear:(f,s,e)=>bwWear(f,s,e||null),byId:id=>bwById(id),ps:()=>{const b=bwS();if(!Array.isArray(b.eqPs))b.eqPs=[];return b.eqPs;},go:'bwGo',fn:()=>(BWFN=[],BWFN)}};
-const eqbSel={eq:null,bw:null};
-function eqbPick(k){const D=EQB[k],L=D.who();if(!eqbSel[k])eqbSel[k]=new Set(L);for(const f of [...eqbSel[k]])if(!L.includes(f))eqbSel[k].delete(f);return L;}
-/* 좋은 장비 입기: 고른 사람들이 낀 것 + 아무도 안 낀 것을 모아서 레벨 높은 사람부터 칸마다 가장 좋은 것 */
-function eqbBest(k){const D=EQB[k],L=eqbPick(k).filter(f=>eqbSel[k].has(f)).sort((a,b)=>lvOf(S.wimg.indexOf(b))-lvOf(S.wimg.indexOf(a))),me=new Set(L);
- const pool=D.inv().filter(e=>{const w=+D.wornBy(e);return w<0||me.has(w);}),used=new Set(),A=[];
- for(const f of L)for(const s of D.sl()){let best=null;for(const e of pool)if(!used.has(e.id)&&D.fit(e,s)&&(!best||D.val(e)>D.val(best)))best=e;if(best){used.add(best.id);A.push([f,s,best]);}}
- for(const f of L)for(const s of D.sl())if(D.cur(f)[s]!=null)D.wear(f,s,null);
- for(const [f,s,e] of A)D.wear(f,s,e);return A.length;}
-function eqbOff(k){const D=EQB[k];let n=0;for(const f of eqbPick(k))if(eqbSel[k].has(f))for(const s of D.sl())if(D.cur(f)[s]!=null){D.wear(f,s,null);n++;}return n;}
-function eqbSave(k,i){const D=EQB[k],m={};let c=0;for(const f of eqbPick(k))if(eqbSel[k].has(f)){const o={};for(const s of D.sl()){const id=D.cur(f)[s];if(id!=null)o[s]=id;}m[f]=o;c++;}if(!c)return;D.ps()[i]={m,c,t:Date.now()};}
-function eqbApply(k,i){const D=EQB[k],p=D.ps()[i];if(!p)return;const L=D.who();
- for(const f in p.m){if(!L.includes(+f))continue;for(const s of D.sl())if(p.m[f][s]==null&&D.cur(+f)[s]!=null)D.wear(+f,s,null);}
- for(const f in p.m){if(!L.includes(+f))continue;for(const s of D.sl()){const id=p.m[f][s];if(id==null)continue;const e=D.byId(id);if(e&&D.fit(e,s)&&D.cur(+f)[s]!==e.id)D.wear(+f,s,e);}}
- eqbSel[k]=new Set(Object.keys(p.m).map(Number).filter(f=>L.includes(f)));}
-function eqbOpen(k){const D=EQB[k],L=eqbPick(k),sel=eqbSel[k],F=D.fn(),G=fn=>{F.push(fn);return F.length-1;},on=fn=>`onclick="${D.go}(${G(()=>{fn();save();R();eqbOpen(k);})})"`,ns=D.sl().length;
- const face=f=>{const j=S.wimg.indexOf(f),o=D.cur(f),c=D.sl().filter(s=>o[s]!=null).length;return `<button class="eqbf${sel.has(f)?' on':''}" style="--gc:${GRADE[S.ws[j]].c}" ${on(()=>{sel.has(f)?sel.delete(f):sel.add(f);})}><img src="${wsrc(j)}" alt=""><b>${escH(eqWN(f))}</b><small>Lv.${lvOf(j)} · ${c}/${ns}</small></button>`;};
- const ps=D.ps(),row=i=>{const p=ps[i];return `<div class="eqbp"><b>P${i+1}</b><span>${p?'👤 '+Object.keys(p.m).filter(f=>L.includes(+f)).length:'—'}</span><button class="btn mini" ${on(()=>eqbSave(k,i))}${sel.size?'':' disabled'}>💾 저장</button><button class="btn mini pri" ${on(()=>eqbApply(k,i))}${p?'':' disabled'}>✔ 적용</button></div>`;};
- modal(`<h2>${D.ttl}</h2><div class="eqbh"><button class="btn mini" ${on(()=>{L.forEach(f=>sel.add(f));})}>✅ 전체</button><button class="btn mini" ${on(()=>sel.clear())}>⬜ 해제</button><span class="tag">👤 ${sel.size}/${L.length}</span></div>
- <div class="eqbg">${L.map(face).join('')}</div>
- <div class="eqba"><button class="btn pri" ${on(()=>eqbBest(k))}${sel.size?'':' disabled'}>⬆ 좋은 장비 입기</button><button class="btn" ${on(()=>eqbOff(k))}${sel.size?'':' disabled'}>⬇ 모두 벗기</button></div>
- <h3 class="eqbt">📋 프리셋</h3>${[...Array(EQB_N)].map((_,i)=>row(i)).join('')}`,[['닫기',()=>{save();R();},'pri']]);}
-ACT.eqBat=()=>{eqbOpen('eq');return 'skip';};ACT.bwEqBat=()=>{eqbOpen('bw');return 'skip';};
-{const _v=VIEW.inv;VIEW.inv=function(){return _v.apply(this,arguments).replace('<button class="btn" data-a="eqLkAll">🔒 일괄 잠금</button>','<button class="btn" data-a="eqLkAll">🔒 일괄 잠금</button><button class="btn pri" data-a="eqBat">👕 일괄 장착</button>');};}
-{const _v=VIEW.bwv;VIEW.bwv=function(){return _v.apply(this,arguments).replace('<button class="btn mini" data-a="bwTmQ">?</button>','<button class="btn mini" data-a="bwTmQ">?</button><button class="btn mini pri eqbbw" data-a="bwEqBat">👕 일괄 장착</button>');};}
-(()=>{const st=document.createElement('style');st.textContent=`.eqbh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}.eqbh .tag{margin-left:auto}
-.eqbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;max-height:42vh;overflow-y:auto;padding:2px}
-.eqbf{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px;border-radius:10px;border:2px solid rgba(128,128,128,.25);background:rgba(128,128,128,.08);font:inherit;color:inherit;cursor:pointer;opacity:.45;min-width:0}
-.eqbf.on{opacity:1;border-color:var(--gc,#f5a623);box-shadow:0 0 8px rgba(245,166,35,.35)}.eqbf img{width:44px;height:44px;border-radius:8px;object-fit:cover;object-position:top}.eqbf b{font-size:11px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eqbf small{font-size:10px;opacity:.75;white-space:nowrap}
-.eqba{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 4px}.eqbt{margin:10px 0 6px}
-.eqbp{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(128,128,128,.1);margin-bottom:5px}.eqbp b{width:26px}.eqbp span{flex:1;font-size:13px;opacity:.85}
-.bwlh .eqbbw{margin-left:6px}.eqbp button:disabled,.eqba button:disabled{opacity:.35;cursor:default}`;document.head.appendChild(st);})();
+  cell:e=>`<span class="ivi">${eqIc(e)}</span><b style="color:${eqCol(e)}">${e.set?'세트':EQ_G[e.g]}${e.p?'+'+e.p:''}</b>`,col:e=>eqCol(e),nm:e=>eqNm(e),
+  ps:()=>{if(!Array.isArray(S.eqPr))S.eqPr=[];return S.eqPr;},F:()=>MFN,go:'mGo'},
+ bw:{sl:()=>BW_SL,who:()=>S.wimg.filter(f=>bwOkF(f)),cur:f=>bwEqOf(f),inv:()=>bwS().g,fit:(e,s)=>BW_SL.find(q=>q[0]===s)[2](e),val:e=>e.g*100+(e.u|0),byId:id=>bwById(id),
+  worn:e=>e.w==null?null:e.w,wear:(f,s,e)=>bwWear(f,s,e||null),
+  cell:e=>`${bwIm(bwIc(e),'bwi m')}<b style="color:${BW_C[e.g]}">${BW_G[e.g]}${e.u?'+'+e.u:''}</b>`,col:e=>BW_C[e.g],nm:e=>bwNm(e),
+  ps:()=>{const b=bwS();if(!Array.isArray(b.eqPr))b.eqPr=[];return b.eqPr;},F:()=>BWFN,go:'bwGo'}};
+const eqpFace=f=>{const j=S.wimg.indexOf(+f);return j<0?'':`<img src="${wsrc(j)}" alt="">`;};
+const eqpNm=f=>{try{return eqWN(+f);}catch(e){return '';}};
+function eqpApply(k,p,f){const D=EQP[k];if(f==null||!D.who().includes(+f))return 0;f=+f;let n=0;
+ for(const [s] of D.sl()){const id=p.it[s],e=id!=null?D.byId(id):null;if(e&&D.fit(e,s)){if(D.cur(f)[s]!==e.id){D.wear(f,s,e);n++;}}else if(D.cur(f)[s]!=null){D.wear(f,s,null);n++;}}
+ p.f=f;return n;}
+function eqpOff(k,f){const D=EQP[k];for(const [s] of D.sl())if(D.cur(+f)[s]!=null)D.wear(+f,s,null);}
+function eqpCells(k,p,i,ed,G){const D=EQP[k];return D.sl().map(([s,lb])=>{const e=p.it[s]!=null?D.byId(p.it[s]):null;
+  const inner=e?D.cell(e):`<span class="pl">＋</span><small>${escH(String(lb))}</small>`,st=`style="--ec:${e?D.col(e):'#4a5963'}"`;
+  return ed?`<button class="eqpc${e?' on':''}" ${st} onclick="${D.go}(${G(()=>eqpPickIt(k,i,s))})">${inner}</button>`:`<span class="eqpc${e?' on':''}" ${st}>${inner}</span>`;}).join('');}
+/* 프리셋 설정 창 */
+function eqpOpen(k){const D=EQP[k],P=D.ps(),F=D.F();F.length=0;const G=fn=>{F.push(fn);return F.length-1;},on=fn=>`onclick="${D.go}(${G(()=>{fn();save();R();eqpOpen(k);})})"`,L=D.who();
+ const rows=P.map((p,i)=>{const who=p.f!=null&&L.includes(+p.f);return `<div class="eqpr"><b class="eqpn">P${i+1}</b><div class="eqp4">${eqpCells(k,p,i,1,G)}</div><button class="eqpw${who?' on':''}" onclick="${D.go}(${G(()=>eqpPickWho(k,i))})">${who?eqpFace(p.f)+`<small>${escH(eqpNm(p.f))}</small>`:'<span class="pl">👤</span>'}</button><button class="eqpx" ${on(()=>{P.splice(i,1);})}>✕</button></div>`;}).join('');
+ modal(`<h2>📋 프리셋 설정</h2><div class="eqph"><button class="btn mini pri" ${on(()=>{if(P.length<EQP_MAX)P.push({it:{},f:null});})}${P.length>=EQP_MAX?' disabled':''}>＋ 추가</button><button class="btn mini" ${on(()=>{for(const f of L){const o=D.cur(f),it={};for(const [s] of D.sl())if(o[s]!=null)it[s]=o[s];if(!Object.keys(it).length)continue;const q=P.find(p=>p.f===f);if(q)q.it=it;else if(P.length<EQP_MAX)P.push({it,f});}})}>📥 지금 장비</button><span class="tag">${P.length}/${EQP_MAX}</span></div>
+ <div class="eqpl">${rows}</div>
+ <div class="eqpa"><button class="btn pri" ${on(()=>{for(const p of P)if(p.f!=null)eqpApply(k,p,p.f);})}${P.some(p=>p.f!=null&&L.includes(+p.f))?'':' disabled'}>✔ 전체 장착</button><button class="btn" ${on(()=>{for(const f of L)eqpOff(k,f);})}>⬇ 전체 벗기</button></div>`,[['닫기',()=>{save();R();},'pri']]);}
+function eqpPickIt(k,i,s){const D=EQP[k],p=D.ps()[i];if(!p)return;const F=D.F();F.length=0;const G=fn=>{F.push(fn);return F.length-1;},back=fn=>`onclick="${D.go}(${G(()=>{fn();save();eqpOpen(k);})})"`;
+ const L=D.inv().filter(e=>D.fit(e,s)).sort((a,b)=>D.val(b)-D.val(a)||a.id-b.id);
+ modal(`<h2>📋 P${i+1}</h2><div class="eqpg">${L.map(e=>{const w=D.worn(e);return `<button class="eqpc on${p.it[s]===e.id?' sel':''}" style="--ec:${D.col(e)}" ${back(()=>{p.it[s]=e.id;})} title="${escH(D.nm(e))}">${D.cell(e)}${w!=null?`<i class="eqpwf">${eqpFace(w)}</i>`:''}</button>`;}).join('')||'<div class="sub">—</div>'}</div>`,
+  [p.it[s]!=null?['비우기',()=>{delete p.it[s];save();eqpOpen(k);}]:null,['← 돌아가기',()=>eqpOpen(k),'pri']].filter(Boolean));}
+function eqpPickWho(k,i){const D=EQP[k],p=D.ps()[i];if(!p)return;const F=D.F();F.length=0;const G=fn=>{F.push(fn);return F.length-1;};
+ modal(`<h2>📋 P${i+1} 👤</h2><div class="eqbg">${D.who().map(f=>{const j=S.wimg.indexOf(f);return `<button class="eqbf${p.f===f?' on':''}" style="--gc:${GRADE[S.ws[j]].c}" onclick="${D.go}(${G(()=>{p.f=f;save();eqpOpen(k);})})"><img src="${wsrc(j)}" alt=""><b>${escH(eqpNm(f))}</b><small>Lv.${lvOf(j)}</small></button>`;}).join('')}</div>`,
+  [p.f!=null?['비우기',()=>{p.f=null;save();eqpOpen(k);}]:null,['← 돌아가기',()=>eqpOpen(k),'pri']].filter(Boolean));}
+/* 한 사람에게 프리셋 장착 */
+function eqpWear(k,f,back){const D=EQP[k],P=D.ps(),F=D.F();F.length=0;const G=fn=>{F.push(fn);return F.length-1;},L=D.who();
+ const rows=P.map((p,i)=>{const who=p.f!=null&&L.includes(+p.f);return `<button class="eqpr pk" onclick="${D.go}(${G(()=>{eqpApply(k,p,f);save();R();back();})})"><b class="eqpn">P${i+1}</b><div class="eqp4">${eqpCells(k,p,i,0,G)}</div><span class="eqpw${who?' on':''}">${who?eqpFace(p.f):''}</span></button>`;}).join('');
+ modal(`<h2>📋 프리셋 장착 · ${escH(eqpNm(f))}</h2><div class="eqpl">${rows||'<div class="sub">—</div>'}</div>`,[['📋 프리셋 설정',()=>eqpOpen(k)],['← 돌아가기',()=>back(),'pri']]);}
+ACT.eqPrSet=()=>{eqpOpen('eq');return 'skip';};ACT.bwPrSet=()=>{eqpOpen('bw');return 'skip';};
+ACT.bwPrWear=()=>{const f=bwTm()[bwWho];if(f==null)return 'skip';eqpWear('bw',f,()=>R());return 'skip';};
+ACT.bwPrOff=()=>{const f=bwTm()[bwWho];if(f==null)return 'skip';eqpOff('bw',f);save();};
+/* 봉다방: 장비 인벤토리 버튼 + 직원 창 장비 칸 아래 버튼 */
+{const _v=VIEW.inv;VIEW.inv=function(){return _v.apply(this,arguments).replace('<button class="btn" data-a="eqLkAll">🔒 일괄 잠금</button>','<button class="btn" data-a="eqLkAll">🔒 일괄 잠금</button><button class="btn pri" data-a="eqPrSet">📋 프리셋 설정</button>');};}
+{const _e=eqSlots;eqSlots=function(i){const h=_e.apply(this,arguments),f=S.wimg[+i];if(f==null)return h;const P=n=>{MFN.push(n);return MFN.length-1;};
+ if(!h.endsWith('</div>'))return h;return h.slice(0,-6)+`<div class="eqpb"><button class="btn mini pri" onclick="mGo(${P(()=>eqpWear('eq',f,()=>workerMenu(S.wimg.indexOf(f))))})">📋 프리셋 장착</button><button class="btn mini" onclick="mGo(${P(()=>{eqpOff('eq',f);save();R();workerMenu(S.wimg.indexOf(f));})})">⬇ 일괄 벗기</button></div></div>`;};}
+/* 짭인우드: 작전팀 SQUAD 줄 + 개인장비 화면 */
+{const _v=VIEW.bwv;VIEW.bwv=function(){return _v.apply(this,arguments).replace('<button class="btn mini" data-a="bwTmQ">?</button>','<button class="btn mini" data-a="bwTmQ">?</button><button class="btn mini pri eqbbw" data-a="bwPrSet">📋 프리셋 설정</button>');};}
+{const _g=bwGearView;bwGearView=function(){const h=_g.apply(this,arguments),k='<div class="hexw bwhx">',i=h.indexOf(k);if(i<0)return h;
+ return h.slice(0,i)+`<div class="eqpb bw"><button class="btn mini pri" data-a="bwPrWear">📋 프리셋 장착</button><button class="btn mini" data-a="bwPrOff">⬇ 일괄 벗기</button><button class="btn mini" data-a="bwPrSet">📋 프리셋 설정</button></div>`+h.slice(i);};}
+(()=>{const st=document.createElement('style');st.textContent=`.eqph{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}.eqph .tag{margin-left:auto}
+.eqpl{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto;padding:2px}
+.eqpr{display:flex;align-items:center;gap:6px;padding:6px;border-radius:12px;background:rgba(128,128,128,.1);border:1px solid rgba(128,128,128,.2);font:inherit;color:inherit;text-align:left}.eqpr.pk{cursor:pointer;width:100%}.eqpr.pk:active{background:rgba(46,196,214,.18)}
+.eqpn{flex:none;width:28px;font-size:13px;text-align:center}.eqp4{flex:1;min-width:0;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.eqpc{position:relative;aspect-ratio:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:10px;border:2px solid var(--ec,#4a5963);background:rgba(0,0,0,.25);font:inherit;color:inherit;padding:2px;cursor:pointer;overflow:hidden}
+span.eqpc{cursor:inherit}.eqpc:not(.on){border-style:dashed;opacity:.6}.eqpc .ivi{font-size:24px;line-height:1}.eqpc .ivi img,.eqpc img{max-width:30px;max-height:30px;object-fit:contain}.eqpc b{font-size:10px;white-space:nowrap}.eqpc small{font-size:9px;opacity:.7;white-space:nowrap}.eqpc .pl{font-size:18px;opacity:.6}
+.eqpc.sel{box-shadow:0 0 0 2px #fff,0 0 10px var(--ec)}.eqpwf{position:absolute;right:2px;top:2px}.eqpwf img{width:18px;height:18px;border-radius:50%;object-fit:cover;object-position:top;border:1px solid #fff}
+.eqpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:52vh;overflow-y:auto;padding:2px}
+.eqpw{flex:none;width:52px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px;border-radius:10px;border:1px dashed rgba(128,128,128,.5);background:none;font:inherit;color:inherit;cursor:pointer}.eqpw.on{border:1px solid #f5a623}.eqpw img{width:36px;height:36px;border-radius:8px;object-fit:cover;object-position:top}.eqpw small{font-size:9px;max-width:50px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eqpw .pl{font-size:20px;opacity:.6;line-height:36px}span.eqpw{border:0;cursor:inherit}
+.eqpx{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,120,120,.4);background:none;color:#ff8f7a;font:inherit;cursor:pointer;padding:0}
+.eqpa{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.eqpa button:disabled,.eqph button:disabled{opacity:.35}
+.eqbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;max-height:52vh;overflow-y:auto;padding:2px}
+.eqbf{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px;border-radius:10px;border:2px solid rgba(128,128,128,.25);background:rgba(128,128,128,.08);font:inherit;color:inherit;cursor:pointer;min-width:0}
+.eqbf.on{border-color:var(--gc,#f5a623);box-shadow:0 0 8px rgba(245,166,35,.35)}.eqbf img{width:44px;height:44px;border-radius:8px;object-fit:cover;object-position:top}.eqbf b{font-size:11px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eqbf small{font-size:10px;opacity:.75;white-space:nowrap}
+.eqpb{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0 2px;width:100%}.eqg4 .eqpb{grid-column:1/-1;margin:2px 0 0}.eqg4 .eqpb .btn{flex:1;white-space:nowrap;font-size:12px;padding:6px 4px}.eqpb.bw{margin:10px 8px 0;width:auto}.bwlh .eqbbw{margin-left:6px}`;document.head.appendChild(st);})();
 
 /* ===== 시작 ===== */
 $('ver').textContent=APPV;
