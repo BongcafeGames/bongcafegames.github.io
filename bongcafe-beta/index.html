@@ -6473,16 +6473,21 @@ function bwhStep(W,h,dt){W.t+=dt;const p=W.p,P=h.P;p.fl=p.fl|0;W.fx=W.fx.filter(
 function bwhEng(W,h,dt){const p=W.p,P=h.P;
    const m=p.tgt&&p.tgt.fl===p.fl?p.tgt:null;
    if(m){const d=Math.hypot(m.x-p.x,m.y-p.y),rg=P.gun?BWH_GRG:.95,see=d<=rg&&(!P.gun||bwhLine(p.x,p.y,m.x,m.y,bwhGi(p.fl)));
+    /* 전장과 같이(선이 12/17 23:31): 총을 들어도 적이 바로 앞(1칸, 몹 근접 사거리 .9보다 조금 넓게)이면 근접 공격(공격력 ×1.3, 0.9초). 권총 없는 캐릭터는 근접만 */
+    const mel=!P.gun||d<=1;
     if(!see){bwhMove(p,m.x,m.y,2.6,dt);if(p.an!=='run')bwhAn(p,'run');}
     else{const sx=(m.x-m.y)-(p.x-p.y);if(Math.abs(sx)>.3)p.face=sx>0?1:-1;
-     if(P.gun&&p.rl>0){if(p.an!=='reload')bwhAn(p,'reload');}
-     else if(P.gun&&p.an!=='aim'&&p.an!=='shoot'&&p.an!=='hold'){bwhAn(p,'aim');}/* 총: 먼저 들어 올리고(전장과 같이 0.45초) */
-     else if(P.gun&&p.an==='aim'&&p.at<BWH_AIM){}
-     else if(p.cd<=0){p.cd=P.gun?.8:1;bwhAn(p,P.gun?'shoot':'melee');p.lf=W.t;m.agg=1;
-      if(Math.random()<Math.min(1,P.acc)){const cr=Math.random()<P.cr,v=Math.max(1,Math.round(P.atk*(cr?P.cd:1)*(.9+Math.random()*.2)));m.hp-=v;W.fx.push({k:'n',x:m.x,y:m.y,v,c:cr,t:0});if(m.hp<=0)bwhKill(W,h,m);else if(m.an==='idle'||m.an==='run')bwhAn(m,'hit');}else W.fx.push({k:'n',x:m.x,y:m.y,v:'MISS',t:0});
-      if(P.gun){bwhSf('shot');W.fx.push({k:'tr',x:p.x,y:p.y,x2:m.x,y2:m.y,t:0});p.ammo--;if(p.ammo<=0){p.rl=1.6/(P.rl||1);bwhSf('rl');}}}
-     else if(P.gun){if(p.an==='shoot'&&p.at>.5||p.an==='aim'&&p.at>=BWH_AIM)bwhAn(p,'hold');}
-     else if(p.an!=='idle'&&p.an!=='reload'&&p.at>.65)bwhAn(p,'idle');}}
+     const hit=(v,cr)=>{m.hp-=v;W.fx.push({k:'n',x:m.x,y:m.y,v,c:cr,t:0});if(m.hp<=0)bwhKill(W,h,m);else if(m.an==='idle'||m.an==='run')bwhAn(m,'hit');};
+     if(mel){if(p.cd<=0&&!(p.an==='melee'&&p.at<.6)){p.cd=.9;bwhAn(p,'melee');p.lf=W.t;m.agg=1;
+       if(Math.random()<Math.min(1,P.acc)){const cr=Math.random()<P.cr;hit(Math.max(1,Math.round(P.atk*1.3*(cr?P.cd:1)*(.9+Math.random()*.2))),cr);}else W.fx.push({k:'n',x:m.x,y:m.y,v:'MISS',t:0});}
+      else if(p.an==='melee'&&p.at>.68)bwhAn(p,P.gun?'hold':'idle');else if(p.an==='run')bwhAn(p,P.gun?'hold':'idle');}
+     else if(p.rl>0){if(p.an!=='reload')bwhAn(p,'reload');}
+     else if(p.an!=='aim'&&p.an!=='shoot'&&p.an!=='hold'){bwhAn(p,'aim');}/* 총: 먼저 들어 올리고 */
+     else if(p.an==='aim'&&p.at<BWH_AIM){}
+     else if(p.cd<=0){p.cd=.8;bwhAn(p,'shoot');p.lf=W.t;m.agg=1;
+      if(Math.random()<Math.min(1,P.acc)){const cr=Math.random()<P.cr;hit(Math.max(1,Math.round(P.atk*(cr?P.cd:1)*(.9+Math.random()*.2))),cr);}else W.fx.push({k:'n',x:m.x,y:m.y,v:'MISS',t:0});
+      bwhSf('shot');W.fx.push({k:'tr',x:p.x,y:p.y,x2:m.x,y2:m.y,t:0});p.ammo--;if(p.ammo<=0){p.rl=1.6/(P.rl||1);bwhSf('rl');}}
+     else if(p.an==='shoot'&&p.at>.5||p.an==='aim'&&p.at>=BWH_AIM)bwhAn(p,'hold');}}
    else if(p.an!=='idle'&&p.at>.6)bwhAn(p,'idle');}
 /* 강화학습 AI(선이 12/17): 작은 신경망이 0.25초마다 행동 하나 고름 — 0 가까운 적, 1 체력 낮은 적, 2 나를 노리는 적, 3 도망, 4 거리 두고 공격, 5 장전, 6 사다리로 가서 ▲, 7 사다리로 가서 ▼. 쉬기·싸움 밖 회복 없음. W.pol = 관측 → 행동 번호 */
 function bwhObs(W,h){const p=W.p,P=h.P,o=[p.hp/P.hp,P.gun?p.ammo/(P.mag||6):1,p.rl>0?1:0,P.gun?1:0,p.cd<=0?1:0,Math.min(1,(W.t-(p.hurt??-99))/3)];
