@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.1.11',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.1.12',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-c1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5220,7 +5220,7 @@ const bwOfTab=k=>bwS().g.filter(e=>k==='mag'?(e.t==='mq'||e.t==='me'):e.t===k).s
 const bwStd=f=>{const j=bwFI(f),n=isNpc(f)?(npcOf(f)||{}).n:(j>=0?wNm(j):'');return bwUp((n&&IMG['_스토리_인물_'+n])||(j>=0?wsrc(j):''));};
 function bwFormation(){const t=bwTm();let tot=0;
  const card=k=>{const f=t[k],j=bwFI(f);if(j<0)return `<button class="bwfc em" data-a="bwFcPick" data-x="${k}"><i class="tg">${k?'MEMBER':'LEADER'}</i><span class="pl">＋</span></button>`;
-  const p=bwPow(f),cp=bwCP(p);tot+=cp;const o=bwEqOf(f),g=o.pis&&bwById(o.pis),gc=GRADE[S.ws[j]].c,st=[[5,'#ff7a5a'],[4,'#5ce08a'],[3,'#6ab8ff']].map(([q,c])=>`<i style="--c:${c};--w:${Math.max(4,Math.min(100,Math.round(trV(f,q))))}%"></i>`).join('');
+  const p=bwPow(f),cp=bwCP(p);tot+=cp;const o=bwEqOf(f),g=o.pis&&bwById(o.pis),gc=GRADE[S.ws[j]].c,st=[[5,'#ff7a5a'],[4,'#5ce08a'],[3,'#6ab8ff']].map(([q,c])=>`<i style="--c:${c};--w:${Math.max(4,Math.min(100,Math.round(trV0(f,q))))}%"></i>`).join('');
   return `<div class="bwfc${k?'':' ld'}" style="--gc:${gc}"><div class="hd"><span class="wt">${g?`<img src="bw/${bwIc(g)}.png" alt="">HG`:'CQC'}</span><span class="gr">${escH(S.ws[j])}</span></div>
   <button class="art" data-a="bwFcMenu" data-x="${k}" style="background-image:url(${bwStd(f)})"><i class="tg">${k?'MEMBER':'LEADER'}</i><span class="lv"><small>Lv</small>${lvOf(j)}</span></button>
   <div class="nf"><b>${escH(wNm(j)||S.ws[j])}</b><div class="hpl"><span>체력</span><em>${p.hp}/${p.hp}</em></div><div class="hpb"><i></i></div><div class="sb">${st}</div></div>
@@ -5898,7 +5898,7 @@ VIEW.bwf=()=>{const b=bwS(),B=BWF;
  const WW=BWF_COLS*BWF_TW+BWF_TW/2+2*BWF_PX,WH=WW*.5+BWF_RS*(BWF_ROWS-4);
  if(!A.some(u=>u.k===bwSelK))bwSelK=A.length?A[0].k:0;
  const ros=A.map(u=>{const j=bwFI(u.f);return `<button class="bwxu${u.ld?' ld':''}${u.k===bwSelK?' sel':''}" id="bwu${u.k}" data-a="bwSel" data-x="${u.k}">${j>=0&&wsrc(j)?`<img src="${wsrc(j)}" alt="">`:'<span>👷</span>'}<b>${escH(u.nm)}</b><div class="hp"><i></i></div><small class="am"></small>${u.ld?'<em>팀장</em>':''}</button>`;}).join('');
- const su=A.find(u=>u.k===bwSelK),sj=su?bwFI(su.f):-1,tv=su?(()=>{try{return trArr(su.f);}catch(e){return [0,0,0,0,0,0];}})():[0,0,0,0,0,0];
+ const su=A.find(u=>u.k===bwSelK),sj=su?bwFI(su.f):-1,tv=su?(()=>{try{return TR_N.map((n,k)=>Math.round(trV0(su.f,k)));}catch(e){return [0,0,0,0,0,0];}})():[0,0,0,0,0,0];
  const sel=su?`<div class="bwxs"><div class="pf">${sj>=0&&wsrc(sj)?`<img src="${wsrc(sj)}" alt="">`:'👷'}</div><div class="nm"><b>${escH(su.nm)}</b><span><em>Lv.${sj>=0?lvOf(sj):'-'}</em>${su.ld?'팀장':'팀원'}</span><small id="bwxsA"></small></div><div class="st">
   <div><i>체력</i><span class="br g"><s id="bwxsH"></s></span><b id="bwxsHv"></b></div>
   <div><i>무력</i><span class="br r"><s style="width:${Math.round(100*Math.min(1,tv[5]/TR_MAX))}%"></s></span><b>${tv[5]}</b></div>
