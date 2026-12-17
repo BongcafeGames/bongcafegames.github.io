@@ -36,6 +36,7 @@ input[type=number]{width:46px;background:var(--bg);color:var(--text);border:1px 
   <span class="sp"></span>
   <button class="btn" id="undo">↶</button><button class="btn" id="redo">↷</button>
   <button class="btn" id="load">⟲ 베타 맵</button>
+  <button class="btn" id="fopen">📂 파일 열기</button><input type="file" id="fin" accept=".txt,.json,text/plain,application/json" class="hid">
   <button class="btn" id="imp">⬆ 붙여넣기</button>
   <button class="btn pri" id="exp">⬇ 내보내기</button>
 </div>
@@ -64,7 +65,7 @@ input[type=number]{width:46px;background:var(--bg);color:var(--text);border:1px 
 <div id="io" class="hid"><div>
   <b id="ioT"></b>
   <textarea id="ioX" spellcheck="false"></textarea>
-  <div class="row"><span class="sp"></span><button class="btn" id="ioC">닫기</button><button class="btn pri" id="ioOk"></button></div>
+  <div class="row"><button class="btn" id="ioF">💾 파일로 저장</button><span class="sp"></span><button class="btn" id="ioC">닫기</button><button class="btn pri" id="ioOk"></button></div>
 </div></div>
 <script>
 const MASTER_H='3c2a649a59ba7af38c4b9b4da83773f78fe702dd1487f33f1a8e8c8524bdfae3',ADM_K='bcg-master-ok';
@@ -237,11 +238,15 @@ $('redo').onclick=()=>{if(!redo.length)return;undo.push(JSON.stringify(D));D=nor
 addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();(e.shiftKey?$('redo'):$('undo')).click();}if((e.ctrlKey||e.metaKey)&&e.key==='y'){e.preventDefault();$('redo').click();}});
 $('load').onclick=async()=>{try{setD(await fromBeta());}catch(e){alertBox(String(e.message||e));}};
 let ioMode='';
-function openIO(mode){ioMode=mode;$('io').classList.remove('hid');if(mode==='exp'){$('ioT').textContent=check()?'⚠ 검사에 걸린 게 있어요. 그래도 복사는 돼요.':'아래 글을 통째로 복사해서 보내 주세요.';$('ioX').value='const BWH_MAPD='+JSON.stringify(D)+';';$('ioOk').textContent='📋 복사';$('ioX').select();}else{$('ioT').textContent='내보낸 글을 붙여 넣으세요.';$('ioX').value='';$('ioOk').textContent='불러오기';$('ioX').focus();}}
-function alertBox(t){ioMode='msg';$('io').classList.remove('hid');$('ioT').textContent=t;$('ioX').value='';$('ioOk').textContent='확인';}
+function openIO(mode){ioMode=mode;$('io').classList.remove('hid');$('ioF').classList.toggle('hid',mode!=='exp');if(mode==='exp'){$('ioT').textContent=check()?'⚠ 검사에 걸린 게 있어요. 그래도 복사는 돼요.':'아래 글을 통째로 복사해서 보내 주세요.';$('ioX').value='const BWH_MAPD='+JSON.stringify(D)+';';$('ioOk').textContent='📋 복사';$('ioX').select();}else{$('ioT').textContent='내보낸 글을 붙여 넣으세요.';$('ioX').value='';$('ioOk').textContent='불러오기';$('ioX').focus();}}
+function alertBox(t){ioMode='msg';$('ioF').classList.add('hid');$('io').classList.remove('hid');$('ioT').textContent=t;$('ioX').value='';$('ioOk').textContent='확인';}
+function loadText(t){try{const m=t.match(/\{[\s\S]*\}/);const d=JSON.parse(m[0]);if(!d.fp||!d.tms)throw 0;setD(d);$('io').classList.add('hid');return true;}catch(e){alertBox('✕ 맵 파일이 아니에요.');return false;}}
+$('fopen').onclick=()=>$('fin').click();
+$('fin').onchange=async()=>{const f=$('fin').files[0];if(!f)return;const t=await f.text();$('fin').value='';if(loadText(t)){fl=0;cam.init=0;fit();ui();}};
+$('ioF').onclick=()=>{const b=new Blob(['const BWH_MAPD='+JSON.stringify(D)+';\n'],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(b);const d=new Date(),z=n=>String(n).padStart(2,'0');a.download=`hunt_map_${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}.txt`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);};
 $('exp').onclick=()=>openIO('exp');$('imp').onclick=()=>openIO('imp');$('ioC').onclick=()=>$('io').classList.add('hid');
 $('ioOk').onclick=async()=>{if(ioMode==='exp'){try{await navigator.clipboard.writeText($('ioX').value);$('ioOk').textContent='✓ 복사됨';}catch(e){$('ioX').select();document.execCommand('copy');$('ioOk').textContent='✓ 복사됨';}return;}
- if(ioMode==='imp'){try{const t=$('ioX').value,m=t.match(/\{[\s\S]*\}/);const d=JSON.parse(m[0]);if(!d.fp||!d.tms)throw 0;setD(d);$('io').classList.add('hid');}catch(e){$('ioT').textContent='✕ 맵 글이 아니에요.';}return;}
+ if(ioMode==='imp'){loadText($('ioX').value);return;}
  $('io').classList.add('hid');};
 addEventListener('resize',fit);
 
