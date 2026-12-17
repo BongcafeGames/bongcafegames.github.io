@@ -6387,7 +6387,7 @@ GROUP.bwh='bw';
 /* 칸 = 타일 번호(16진). a=H빔 자리, 4=사다리 자리, b=노란 줄 */
 const BWH_TM=['a0eea0e0ab8820ba000a000a','eee0e60c0b6020b000000000','e1808e2e0bee00b020000000','ece768000b6ee0b000000000','a608aee2ab6e00ba020a200a','c0e0e0600b2000b000000000','e02c6e0e4b0220b420000000','0000e0e00b0800b000002000','a020a000ab0000ba002a000a','000200200b2000b200000000','000000000b0000b000000000','022202220b2220b222222220','a000a000ab0000ba000a000a'];
 const BWH_W=24,BWH_H=13,BWH_SP={x:11.5,y:6.5},BWH_LAD=[[8,6],[15,6]];
-const BWH_PROP=[[3,2,'crates_tarp'],[5,10,'tires_pallets'],[11,2,'concrete_sandbags'],[12,10,'girders'],[18,2,'barrels_junk'],[21,10,'girders']];
+const BWH_PROP=[[3,2,'crates_tarp'],[5,10,'tires_pallets'],[11,2,'concrete_sandbags'],[12,10,'girders'],[18,2,'barrels_junk'],[21,10,'girders'],[10,7,'wire_reel'],[13,4,'concrete_pipes'],[10,11,'rebar_fence'],[13,1,'toilets'],[20,7,'container_blue'],[17,9,'wheelbarrow'],[16,3,'bollards'],[22,4,'lumber']];
 const BWH_GRID=(()=>{const g=new Uint8Array(BWH_W*BWH_H);for(let y=0;y<BWH_H;y++)for(let x=0;x<BWH_W;x++)if(BWH_TM[y][x]==='a')g[y*BWH_W+x]=1;for(const [x,y] of BWH_PROP)g[y*BWH_W+x]=1;return g;})();
 /* 난이도(밸런스는 나중에, 선이): 이름, 적 전투력 배율(표시), 적 1마리 잡는 시간(초), 적 한 대 = 내 체력의 몇 %, 경험치 배율, 적 레벨 +, 적 구성[잡범,총잡이,덩치] */
 const BWH_SEE={boss:5.5,thug:3,gunman:4.5,brute:3.5};/* 몹이 나를 발견하는 거리(칸) */
@@ -6410,7 +6410,7 @@ function bwhMSt(P,d,k){const D=BWH_DIF[0],T=BWH_MT[k],dps=P.atk*(1+P.cr*(P.cd-1)
 /* 선이 12/17 23:50 인게임 사진 기준: 왼쪽 동 2층만, 오른쪽 동 2층 9x13·3층 9x6(2층의 반)·4층 9x3(3층의 반, 옥상 보스전). 층 = [x0,x1,y0,y1) 사각형 */
 const BWH_FLS=[0,-2,2,3,4],BWH_FP={0:[0,24,0,13],'-2':[0,9,0,13],2:[15,24,0,13],3:[15,24,0,6],4:[15,24,0,3]},BWH_FALL=.35,BWH_FH=150,BWH_CLB=.8,BWH_ELV=[[20,3],[21,3],[20,4],[21,4]],BWH_ELF=[2,3];
 /* 사다리: a층 → b층, 칸 (x,y)는 두 층 다 같은 자리 */
-const BWH_UP={'-2':[[3,3,'crates_tarp'],[5,9,'barrels_crates'],[2,11,'dumpster']],2:[[22,9,'sandbags_crates'],[18,11,'tires_pallets']],3:[[16,1,'girders']],4:[]};/* 위층 소품(칸 막음) */
+const BWH_UP={'-2':[[3,3,'crates_tarp'],[5,9,'barrels_crates'],[2,11,'dumpster'],[6,1,'container_blue']],2:[[22,9,'sandbags_crates'],[18,11,'tires_pallets'],[23,1,'toilets'],[16,9,'lumber']],3:[[16,1,'girders'],[22,4,'wire_reel']],4:[[17,1,'lumber']]};/* 위층 소품(칸 막음) */
 const BWH_LK=[{a:0,b:-2,x:8,y:6},{a:0,b:2,x:15,y:6},{a:2,b:3,x:17,y:5},{a:3,b:4,x:21,y:2}];
 const bwhSd=fl=>fl<0?-1:fl>0?1:0,bwhLv=fl=>fl?Math.abs(fl):1,bwhGi=fl=>Math.max(0,BWH_FLS.indexOf(fl|0));
 const bwhIn=(x,y,g)=>{const r=BWH_FP[BWH_FLS[g|0]];return x>=r[0]&&x<r[1]&&y>=r[2]&&y<r[3];};
@@ -6563,7 +6563,7 @@ function bwhDraw(){const cv=bwhCv,W=BWH,h=bwhHu();if(!cv||!h)return;const ctx=cv
   const CH=[];for(const e of L)if(e.p)CH.push([p.x,p.y]);else if(e.m&&!e.m.dead)CH.push([e.m.x,e.m.y]);
   for(const e of L){if(e.b){const [sx,sy]=bwhIso(e.x+.5,e.y+.5);const hid=CH.some(([cx,cy])=>{const [qx,qy]=bwhIso(cx,cy);return e.z>cx+cy&&Math.abs(sx-qx)<46&&sy>qy-6&&sy-175<qy;});ctx.globalAlpha=(hid?.4:1)*dim;if(bwfOk(hb))ctx.drawImage(hb,sx-96,sy-167,192,192);ctx.globalAlpha=1;}
    else if(e.el){const ins=pl===lv&&p.fl>0&&p.x+p.y<e.z&&p.x>18&&p.x<24&&p.y>0&&p.y<7;bwhElv(ctx,(ins?.35:1)*dim);}
-   else if(e.o){const im=bwhI('o_'+e.o),[sx,sy]=bwhIso(e.x+.5,e.y+.5);ctx.globalAlpha=dim;if(bwfOk(im))ctx.drawImage(im,sx-48,sy-70,96,96);ctx.globalAlpha=1;}
+   else if(e.o){const im=bwhI('o_'+e.o),[sx,sy]=bwhIso(e.x+.5,e.y+.5);ctx.globalAlpha=dim;const q=({container_blue:1.35,toilets:1.1,lumber:1.1}[e.o]||1)*96;if(bwfOk(im))ctx.drawImage(im,sx-q/2,sy-q*.73,q,q);ctx.globalAlpha=1;}
    else if(e.m){const m=e.m;ctx.globalAlpha=dim;bwhSpr(ctx,'e_'+m.k,m.an,m.at,m.face,-1,m.x,m.y,m.dead?Math.max(0,1-(W.t-m.dead-1.2)):1);if(!m.dead&&lv===pl)bwhBar(ctx,m.x,m.y,m.hp/m.mh,0,['Lv.'+m.L]);ctx.globalAlpha=1;}
    else{ctx.save();ctx.translate(0,poy-oy);bwhSpr(ctx,bwhCk(h.f),p.an,p.at,p.face,1,p.x,p.y,1,p.bk&&p.an==='run');if(!p.dead){const j=bwFI(h.f);bwhBar(ctx,p.x,p.y,p.hp/h.P.hp,1,['Lv.'+(j>=0?lvOf(j):'')+' ',bwhNm(h.f)],h.P.gun?[p.ammo,h.P.mag||6,p.rl>0?1-p.rl/(1.6/(h.P.rl||1)):null]:null);}ctx.restore();}}
   ctx.restore();}
