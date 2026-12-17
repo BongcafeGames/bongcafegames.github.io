@@ -24,8 +24,11 @@ input[type=number]{width:46px;background:var(--bg);color:var(--text);border:1px 
 #io{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9}
 #io>div{background:var(--pan);border:1px solid var(--tileB);padding:14px;width:min(760px,94vw);display:flex;flex-direction:column;gap:8px}
 #io textarea{width:100%;height:300px;background:var(--bg);color:var(--text);border:1px solid var(--tileB);font:12px monospace}
+#zb{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}#zb .btn{width:46px;height:46px;font-size:22px;padding:0}
 #hud{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--dim);pointer-events:none}
 .ftab .btn{border-radius:0}
+#cv{touch-action:none}
+@media (max-width:800px){main{flex-direction:column-reverse}#side{width:auto;height:42vh;border-right:0;border-top:1px solid var(--tileB)}.grid{grid-template-columns:repeat(6,1fr)}.top{padding:6px}.top h1{font-size:14px}.btn{padding:5px 8px}}
 </style></head><body>
 <div class="top">
   <h1><a href="../">←</a> 🏗️ 맵 편집기</h1>
@@ -44,11 +47,12 @@ input[type=number]{width:46px;background:var(--bg);color:var(--text);border:1px 
     <div id="lPan" class="hid"><h3>사다리 → 올라갈 층</h3><div class="row" id="lto"></div></div>
     <div><h3>이 층</h3>
       <div class="row" id="rect">x <input type="number" id="r0"> ~ <input type="number" id="r1"> y <input type="number" id="r2"> ~ <input type="number" id="r3"></div>
-      <div class="row" style="margin-top:6px">몹 <input type="number" id="nm" min="0" max="20"> 마리 <label style="margin-left:8px"><input type="checkbox" id="elf"> 엘리베이터</label></div>
+      <div class="row" style="margin-top:6px">몹 <input type="number" id="nm" min="0" max="20"> 마리 <label style="margin-left:8px"><input type="checkbox" id="elf"> 엘리베이터</label><label style="margin-left:8px"><input type="checkbox" id="boss"> 보스 층</label></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="addL">＋ 왼쪽 층</button><button class="btn" id="addR">＋ 오른쪽 층</button><button class="btn" id="delF" style="color:var(--red)">🗑 이 층 삭제</button></div>
     </div>
     <div><h3>검사</h3><div id="chk"></div></div>
   </div>
-  <div id="wrap"><canvas id="cv"></canvas><div id="hud"></div></div>
+  <div id="wrap"><canvas id="cv"></canvas><div id="hud"></div><div id="zb"><button class="btn" id="zIn">＋</button><button class="btn" id="zOut">－</button><button class="btn" id="zFit">⤢</button></div></div>
 </main>
 <div id="io" class="hid"><div>
   <b id="ioT"></b>
@@ -61,7 +65,9 @@ const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new T
 const $=id=>document.getElementById(id);
 const AS='../../bongcafe-beta/bw/h/',GAME='../../bongcafe-beta/';
 const W=24,H=13,FH=150;
-const FLS=[0,-2,2,3,4],FN={0:'1층','-2':'왼쪽 2층',2:'오른쪽 2층',3:'오른쪽 3층',4:'오른쪽 4층'},LVL=f=>f?Math.abs(f):1;
+let FLS=[0];const FN=f=>f===0?'1층':(f<0?'왼쪽 ':'오른쪽 ')+Math.abs(f)+'층',LVL=f=>f?Math.abs(f):1,MAXL=8;
+const sortF=a=>a.sort((a,b)=>(a===0?-99:a<0?-a-50:a)-(b===0?-99:b<0?-b-50:b));
+let TOP=4;
 const PROPS=[['container_blue','컨테이너'],['toilets','간이 화장실'],['wire_reel','전선 릴'],['concrete_pipes','콘크리트 관'],['wheelbarrow','손수레'],['bollards','볼라드'],['lumber','목재'],['rebar_fence','철근 울타리'],['crates_tarp','상자 방수포'],['barrels_crates','드럼·상자'],['barrels_junk','드럼·잡동사니'],['concrete_sandbags','콘크리트·모래'],['sandbags_crates','모래·상자'],['tires_pallets','타이어·팔레트'],['girders','철골 더미'],['dumpster','쓰레기통'],['jersey_barriers','방벽']];
 const PSC={container_blue:1.35,toilets:1.1,lumber:1.1};
 const IM={};const img=k=>{if(!IM[k]){const i=new Image();i.onload=()=>dirty=1;i.src=AS+k+'.webp';IM[k]=i;}return IM[k];};
@@ -71,7 +77,7 @@ const cam={x:0,y:0,z:1,init:0};
 
 /* ---- 데이터 ---- */
 const clone=o=>JSON.parse(JSON.stringify(o));
-function norm(d){d=clone(d);for(const f of FLS){d.fp[f]=d.fp[f]||[0,0,0,0];d.bm[f]=d.bm[f]||[];d.pr[f]=d.pr[f]||[];d.tms[f]=d.tms[f]||d.tms[0];if(d.nm[f]==null)d.nm[f]=0;}d.elf=d.elf||[];return d;}
+function norm(d){d=clone(d);d.bm=d.bm||{};d.pr=d.pr||{};d.nm=d.nm||{};d.boss=d.boss||[];FLS=sortF(Object.keys(d.fp).map(Number));TOP=Math.max(1,...FLS.map(LVL));if(!FLS.includes(fl))fl=0;for(const f of FLS){d.fp[f]=d.fp[f]||[0,0,0,0];d.bm[f]=d.bm[f]||[];d.pr[f]=d.pr[f]||[];d.tms[f]=d.tms[f]||d.tms[0];if(d.nm[f]==null)d.nm[f]=0;}d.elf=d.elf||[];return d;}
 function save(){try{localStorage.setItem('bcg-mapedit',JSON.stringify(D));}catch(e){}}
 function push(){undo.push(JSON.stringify(D));if(undo.length>200)undo.shift();redo=[];}
 function setD(d,keepHist){if(!keepHist)push();D=norm(d);save();ui();dirty=1;}
@@ -85,15 +91,15 @@ const blk=(x,y,f)=>!inR(x,y,f)||has(D.bm[f],x,y)>=0||has(D.pr[f],x,y)>=0||elvAt(
 
 /* ---- 검사: 층마다 빈칸이 다 이어졌나, 사다리 칸이 비었나, 사다리로 모든 층에 가나 ---- */
 function check(){const out=[];let bad=0;const lkOk=new Set();
- for(const f of FLS){const r=D.fp[f];if(r[1]<=r[0]||r[3]<=r[2]){if(f){out.push(['bad',FN[f]+': 넓이 0']);bad++;}continue;}
+ for(const f of FLS){const r=D.fp[f];if(r[1]<=r[0]||r[3]<=r[2]){if(f){out.push(['bad',FN(f)+': 넓이 0']);bad++;}continue;}
   const free=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!blk(x,y,f))free.push(y*W+x);
   const seen=new Set();if(free.length){const q=[free[0]];seen.add(free[0]);while(q.length){const i=q.pop(),x=i%W,y=i/W|0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=ny*W+nx;if(!blk(nx,ny,f)&&!seen.has(j)){seen.add(j);q.push(j);}}}}
-  const cut=free.length-seen.size;if(cut){out.push(['bad',`${FN[f]}: 막혀서 못 가는 칸 ${cut}개`]);bad++;}
-  for(let i=0;i<D.lk.length;i++){const k=D.lk[i];if(k[0]!==f&&k[1]!==f)continue;const x=k[2],y=k[3];if(blk(x,y,f)){out.push(['bad',`${FN[f]}: 사다리 칸 (${x},${y}) 막힘`]);bad++;}else if(!seen.has(y*W+x)){out.push(['bad',`${FN[f]}: 사다리 칸 (${x},${y})에 못 감`]);bad++;}}
+  const cut=free.length-seen.size;if(cut){out.push(['bad',`${FN(f)}: 막혀서 못 가는 칸 ${cut}개`]);bad++;}
+  for(let i=0;i<D.lk.length;i++){const k=D.lk[i];if(k[0]!==f&&k[1]!==f)continue;const x=k[2],y=k[3];if(blk(x,y,f)){out.push(['bad',`${FN(f)}: 사다리 칸 (${x},${y}) 막힘`]);bad++;}else if(!seen.has(y*W+x)){out.push(['bad',`${FN(f)}: 사다리 칸 (${x},${y})에 못 감`]);bad++;}}
   if(f===0&&blk(D.sp[0],D.sp[1],0)){out.push(['bad','시작 칸이 막힘']);bad++;}
-  if(D.nm[f]>free.length){out.push(['bad',`${FN[f]}: 몹이 빈칸보다 많음`]);bad++;}}
+  if(D.nm[f]>free.length){out.push(['bad',`${FN(f)}: 몹이 빈칸보다 많음`]);bad++;}}
  const reach=new Set([0]),q=[0];while(q.length){const f=q.pop();for(const k of D.lk){const n=k[0]===f?k[1]:k[1]===f?k[0]:null;if(n!=null&&!reach.has(n)){reach.add(n);q.push(n);}}}
- for(const f of FLS)if(f&&!reach.has(f)&&D.fp[f][1]>D.fp[f][0]){out.push(['bad',FN[f]+': 사다리가 없어 못 올라감']);bad++;}
+ for(const f of FLS)if(f&&!reach.has(f)&&D.fp[f][1]>D.fp[f][0]){out.push(['bad',FN(f)+': 사다리가 없어 못 올라감']);bad++;}
  for(const k of D.lk){if(!inR(k[2],k[3],k[0])||!inR(k[2],k[3],k[1])){out.push(['bad',`사다리 (${k[2]},${k[3]}): 두 층 다 안에 있어야 함`]);bad++;}}
  if(!bad)out.push(['ok','문제 없음']);
  $('chk').innerHTML=out.map(([c,t])=>`<div class="${c}">${c==='ok'?'✓':'✕'} ${t}</div>`).join('');return bad;}
@@ -123,7 +129,7 @@ function drawFloor(c,f,full,al){const T=D.tms[f];
 function draw(){if(!D)return;const dpr=devicePixelRatio||1;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#070d11';ctx.fillRect(0,0,cv.width,cv.height);
  ctx.translate(cv.width/2,cv.height/2);ctx.scale(cam.z*dpr,cam.z*dpr);ctx.translate(-cam.x,-cam.y);ctx.imageSmoothingEnabled=false;
  const cl=LVL(fl);
- for(let lv=1;lv<=4;lv++){const fs=lv===1?[0]:[-lv,lv].filter(f=>FLS.includes(f));ctx.save();ctx.translate(0,-(lv-1)*FH);
+ for(let lv=1;lv<=TOP;lv++){const fs=lv===1?[0]:[-lv,lv].filter(f=>FLS.includes(f));ctx.save();ctx.translate(0,-(lv-1)*FH);
   for(const f of fs){if(f!==0&&D.fp[f][1]<=D.fp[f][0])continue;const me=f===fl;if(lv>cl){if(!me){ctx.globalAlpha=.08;}else continue;}
    drawFloor(ctx,f,me,me?1:lv<cl?.3:.07);}
   ctx.restore();}
@@ -131,7 +137,7 @@ function draw(){if(!D)return;const dpr=devicePixelRatio||1;ctx.setTransform(1,0,
  if(hov){const [x,y]=hov,inside=x>=0&&y>=0&&x<W&&y<H;if(inside)diamond(ctx,x,y,tool==='erase'?'#ff7b6b':'#ffd45a',2.5);
   if(tool==='elv'&&inside){for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]])diamond(ctx,x+a,y+b,'#ffd45a',1.5);}}
  ctx.restore();
- $('hud').textContent=hov?`칸 (${hov[0]}, ${hov[1]}) · 휠 = 확대 · 오른쪽 끌기 = 이동`:'휠 = 확대 · 오른쪽 끌기 = 이동';}
+ $('hud').textContent=hov?`칸 (${hov[0]}, ${hov[1]})`:'';}
 function loop(){if(dirty){dirty=0;draw();}requestAnimationFrame(loop);}
 
 /* ---- 마우스 ---- */
@@ -142,7 +148,18 @@ cv.addEventListener('mousedown',e=>{if(e.button===2||e.button===1){drag={x:e.cli
 addEventListener('mouseup',()=>{if(paint){paint=false;save();check();}drag=null;});
 cv.addEventListener('mousemove',e=>{if(drag){cam.x=drag.cx-(e.clientX-drag.x)/cam.z;cam.y=drag.cy-(e.clientY-drag.y)/cam.z;dirty=1;return;}const c=cell(e);if(!hov||c[0]!==hov[0]||c[1]!==hov[1]){hov=c;dirty=1;if(paint&&(tool==='tile'||tool==='erase'||tool==='beam'))act(c,false);}});
 cv.addEventListener('mouseleave',()=>{hov=null;dirty=1;});
-cv.addEventListener('wheel',e=>{e.preventDefault();cam.z=Math.max(.15,Math.min(3,cam.z*(e.deltaY<0?1.12:1/1.12)));dirty=1;},{passive:false});
+function zoomAt(f,cx,cy){const r=cv.getBoundingClientRect();if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}const ox=cx-r.left-r.width/2,oy=cy-r.top-r.height/2,wx=ox/cam.z+cam.x,wy=oy/cam.z+cam.y;cam.z=Math.max(.15,Math.min(4,cam.z*f));cam.x=wx-ox/cam.z;cam.y=wy-oy/cam.z;dirty=1;}
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY);},{passive:false});
+$('zIn').onclick=()=>zoomAt(1.3);$('zOut').onclick=()=>zoomAt(1/1.3);$('zFit').onclick=()=>{cam.init=0;fit();cam.y-=(LVL(fl)-1)*FH;};
+/* 폰: 한 손가락 = 칸 누르기, 두 손가락 = 확대·이동 */
+const TP=new Map();let pinch=null,tMoved=false,tStart=null;
+cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;e.preventDefault();cv.setPointerCapture(e.pointerId);TP.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(TP.size===2){const [a,b]=[...TP.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};tStart=null;}else if(TP.size===1){tStart={x:e.clientX,y:e.clientY};tMoved=false;}});
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'||!TP.has(e.pointerId))return;TP.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(TP.size===2&&pinch){const [a,b]=[...TP.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;cam.x-=(mx-pinch.mx)/cam.z;cam.y-=(my-pinch.my)/cam.z;zoomAt(d/pinch.d,mx,my);pinch={d,mx,my};}
+ else if(tStart&&Math.hypot(e.clientX-tStart.x,e.clientY-tStart.y)>8)tMoved=true;});
+const tEnd=e=>{if(e.pointerType!=='touch')return;const one=TP.size===1&&tStart&&!tMoved&&!pinch;TP.delete(e.pointerId);if(TP.size<2)pinch=pinch&&TP.size?null:pinch;if(!TP.size){if(one){hov=cell(e);push();lastC=null;act(hov,true);save();check();dirty=1;}pinch=null;tStart=null;}};
+cv.addEventListener('pointerup',tEnd);cv.addEventListener('pointercancel',e=>{TP.delete(e.pointerId);if(!TP.size){pinch=null;tStart=null;}});
 function act([x,y],first){if(x<0||y<0||x>=W||y>=H)return;const k=x+','+y;if(k===lastC)return;lastC=k;
  const f=fl,ins=inR(x,y,f);
  if(tool==='tile'){const set=g=>{const T=D.tms[g].slice();T[y]=T[y].slice(0,x)+tile.toString(16)+T[y].slice(x+1);D.tms[g]=T;};if($('tAll').checked)FLS.forEach(set);else set(f);}
@@ -158,23 +175,37 @@ function act([x,y],first){if(x<0||y<0||x>=W||y>=H)return;const k=x+','+y;if(k===
 /* ---- 화면 ---- */
 const TOOLS=[['prop','📦 소품'],['beam','🟥 H빔'],['lad','🪜 사다리'],['elv','🛗 엘리베이터'],['tile','▦ 타일'],['sp','🚩 시작'],['erase','🧽 지우개']];
 function ui(){
- $('ftab').innerHTML=FLS.map(f=>`<button class="btn ${f===fl?'on':''}" data-f="${f}">${FN[f]}</button>`).join('');
+ $('ftab').innerHTML=FLS.map(f=>`<button class="btn ${f===fl?'on':''}" data-f="${f}">${FN(f)}</button>`).join('');
  $('tools').innerHTML=TOOLS.filter(t=>t[0]!=='sp'||fl===0).map(([k,n])=>`<button class="btn ${k===tool?'on':''}" data-t="${k}">${n}</button>`).join('');
  $('pPan').classList.toggle('hid',tool!=='prop');$('tPan').classList.toggle('hid',tool!=='tile');$('lPan').classList.toggle('hid',tool!=='lad');
  $('props').innerHTML=PROPS.map(([k,n])=>`<div class="it ${k===prop?'on':''}" data-p="${k}"><img src="${AS}o_${k}.webp">${n}</div>`).join('');
  $('tiles').innerHTML=[...Array(16)].map((_,i)=>`<div class="it ${i===tile?'on':''}" data-tl="${i}"><img src="${AS}tl_${String(i).padStart(2,'0')}.webp">${i.toString(16)}</div>`).join('');
  const ups=FLS.filter(g=>g!==fl&&(fl===0?g===-2||g===2:Math.sign(g)===Math.sign(fl)&&Math.abs(g)===Math.abs(fl)+1));if(!ups.includes(lto))lto=ups[0]??null;
  $('lPan').querySelector('h3').textContent=ups.length?'사다리 → 올라갈 층':'사다리: 이 층 위로는 없음';
- $('lto').innerHTML=ups.map(g=>`<button class="btn ${g===lto?'on':''}" data-l="${g}">${FN[g]}</button>`).join('');
+ $('lto').innerHTML=ups.map(g=>`<button class="btn ${g===lto?'on':''}" data-l="${g}">${FN(g)}</button>`).join('');
  const r=D.fp[fl];['r0','r1','r2','r3'].forEach((id,i)=>{$(id).value=r[i];$(id).disabled=fl===0;});
- $('nm').value=D.nm[fl];$('elf').checked=D.elf.includes(fl);check();dirty=1;}
+ $('nm').value=D.nm[fl];$('elf').checked=D.elf.includes(fl);$('boss').checked=D.boss.includes(fl);$('boss').disabled=fl===0;
+ const top=s=>Math.max(1,...FLS.filter(f=>Math.sign(f)===s).map(Math.abs));$('addL').disabled=top(-1)>=MAXL;$('addR').disabled=top(1)>=MAXL;
+ const canDel=fl!==0&&!FLS.some(f=>Math.sign(f)===Math.sign(fl)&&Math.abs(f)>Math.abs(fl));$('delF').disabled=!canDel;$('delF').textContent=fl===0?'🗑 이 층 삭제':canDel?'🗑 '+FN(fl)+' 삭제':'🗑 맨 위층만 삭제';
+ check();dirty=1;}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-f],[data-t],[data-p],[data-tl],[data-l]');if(!t)return;
  if(t.dataset.f!=null){const nf=+t.dataset.f;cam.y-=(LVL(nf)-LVL(fl))*FH;fl=nf;}if(t.dataset.t)tool=t.dataset.t;if(t.dataset.p){prop=t.dataset.p;tool='prop';}if(t.dataset.tl!=null)tile=+t.dataset.tl;if(t.dataset.l!=null)lto=+t.dataset.l;ui();});
 ['r0','r1','r2','r3'].forEach((id,i)=>$(id).addEventListener('change',()=>{push();const v=Math.max(0,Math.min(i<2?W:H,Math.round(+$(id).value||0)));D.fp[fl][i]=v;save();ui();}));
 $('nm').addEventListener('change',()=>{push();D.nm[fl]=Math.max(0,Math.min(20,Math.round(+$('nm').value||0)));save();ui();});
+$('boss').addEventListener('change',()=>{push();const i=D.boss.indexOf(fl);if($('boss').checked&&i<0)D.boss.push(fl);if(!$('boss').checked&&i>=0)D.boss.splice(i,1);save();ui();});
+function addFloor(sg){push();const lv=Math.max(1,...FLS.filter(f=>Math.sign(f)===sg).map(Math.abs))+1;if(lv>MAXL)return;const nf=sg*lv,bel=lv===2?0:sg*(lv-1);
+ let r=D.fp[bel].slice();if(lv===2)r=sg<0?[0,9,0,13]:[15,24,0,13];else{const h=r[3]-r[2];r=[r[0],r[1],r[2],r[2]+Math.max(2,Math.ceil(h/2))];}
+ D.fp[nf]=r;D.tms[nf]=D.tms[bel]||D.tms[0];D.bm[nf]=[[r[0],r[2]],[r[1]-1,r[2]],[r[0],r[3]-1],[r[1]-1,r[3]-1]];D.pr[nf]=[];D.nm[nf]=2;
+ D=norm(D);let best=null,bd=1e9;for(let y=r[2];y<r[3];y++)for(let x=r[0];x<r[1];x++){if(blk(x,y,nf)||blk(x,y,bel)||lkAt(x,y,bel)>=0)continue;const d=Math.abs(x-(sg<0?r[1]-1:r[0]))+Math.abs(y-(r[2]+r[3])/2);if(d<bd){bd=d;best=[x,y];}}
+ if(best)D.lk.push([bel,nf,best[0],best[1]]);
+ cam.y-=(lv-LVL(fl))*FH;fl=nf;D=norm(D);save();ui();}
+$('addL').onclick=()=>addFloor(-1);$('addR').onclick=()=>addFloor(1);
+let delArm=0;$('delF').onclick=()=>{if(fl===0)return;if(!delArm){delArm=1;$('delF').textContent='한 번 더 누르면 삭제';setTimeout(()=>{delArm=0;ui();},2500);return;}delArm=0;push();const f=fl;
+ for(const k of ['fp','tms','bm','pr','nm'])delete D[k][f];D.lk=D.lk.filter(k=>k[0]!==f&&k[1]!==f);D.elf=D.elf.filter(x=>x!==f);D.boss=D.boss.filter(x=>x!==f);
+ const nf=Math.abs(f)===2?0:f-Math.sign(f);cam.y+=(LVL(f)-LVL(nf))*FH;fl=nf;D=norm(D);save();ui();};
 $('elf').addEventListener('change',()=>{push();const i=D.elf.indexOf(fl);if($('elf').checked&&i<0)D.elf.push(fl);if(!$('elf').checked&&i>=0)D.elf.splice(i,1);save();ui();});
-$('undo').onclick=()=>{if(!undo.length)return;redo.push(JSON.stringify(D));D=JSON.parse(undo.pop());save();ui();};
-$('redo').onclick=()=>{if(!redo.length)return;undo.push(JSON.stringify(D));D=JSON.parse(redo.pop());save();ui();};
+$('undo').onclick=()=>{if(!undo.length)return;redo.push(JSON.stringify(D));D=norm(JSON.parse(undo.pop()));save();ui();};
+$('redo').onclick=()=>{if(!redo.length)return;undo.push(JSON.stringify(D));D=norm(JSON.parse(redo.pop()));save();ui();};
 addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();(e.shiftKey?$('redo'):$('undo')).click();}if((e.ctrlKey||e.metaKey)&&e.key==='y'){e.preventDefault();$('redo').click();}});
 $('load').onclick=async()=>{try{setD(await fromBeta());}catch(e){alertBox(String(e.message||e));}};
 let ioMode='';
