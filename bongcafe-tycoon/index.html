@@ -874,7 +874,7 @@ const NPC_Q={주유건:'길은 내가 고친다!',강산책:'느긋하게 산책
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.2.1.10',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.2.1.11',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-c1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -5365,7 +5365,7 @@ function bwGearView(){const t=bwTm(),mem=t.map((f,k)=>[f,k]).filter(([f])=>f!=nu
  const tabs=`<div class="bwpick">${mem.map(([ff,k])=>{const j=bwFI(ff);return `<button class="bwfs on${k===bwWho?' sel':''}" style="--gc:${GRADE[S.ws[j]].c}" data-a="bwWho" data-x="${k}">${wsrc(j)?`<img src="${wsrc(j)}" alt="">`:'👷'}<small>${escH(wNm(j)||S.ws[j])}</small><i>${k?'팀원':'팀장'}</i></button>`;}).join('')}</div>`;
  const slot=k=>{const [,n]=BW_SL.find(q=>q[0]===k),e=o[k]&&bwById(o[k]);return `<div class="eqsw"><button class="bwsl" data-a="bwWear" data-x="${k}">${e?bwIm(bwIc(e),'bwi m')+`<small style="color:${BW_C[e.g]}">${BW_G[e.g]}${e.u?'+'+e.u:''}</small>`:`<span class="plus">+</span>`}</button><b class="eqln">${n}</b></div>`;};
  const btn=bwWkCap(i),xs=x=>{try{return xSlot(i,x);}catch(e){return '';}},xl=xs('x'),xr=xs('y');
- const hx=(()=>{try{return hexSvg(trArr(f),TR_N.map((n,k)=>k>=3?`<tspan font-weight="900" fill="#fff">${TR_IC[k]+trLbl(f,k)}</tspan>`:TR_IC[k]+trLbl(f,k)),{s:190,w:180,dark:1,col:'#8fd3ff'});}catch(e){return '';}})();
+ const hx=(()=>{try{return hexSvg(TR_N.map((n,k)=>Math.round(trV0(f,k)))/* 1.2.1.11: 짭인우드는 자기 특성만 */,TR_N.map((n,k)=>k>=3?`<tspan font-weight="900" fill="#fff">${TR_IC[k]+trLbl(f,k)}</tspan>`:TR_IC[k]+trLbl(f,k)),{s:190,w:180,dark:1,col:'#8fd3ff'});}catch(e){return '';}})();
  /* 무기고 LOADOUT처럼: 가운데 캐릭터 시트, 몸 부위에서 45도 꺾인 선 → 양쪽 장비 칸 (선이 12/15) */
  const CX=200,CY=36,CK=1.2,A=(x,y)=>[CX+x*CK,CY+y*CK],nmA=n=>`<text class="lb" `;
  const xinfo=s=>{const h=s==='x'?xl:xr;if(!h)return null;const on=/class="eqsl on/.test(h),lk=!on&&/🔒/.test(h),ic=(h.match(/<span class="ivi">([\s\S]*?)<\/span>/)||[])[1]||'',src=(ic.match(/src="([^"]+)"/)||[])[1],em=ic.replace(/<[^>]+>/g,'').trim(),lb=((h.match(/<b class="eqln">([\s\S]*?)<\/b>/)||[])[1]||'').replace(/<[^>]+>/g,''),col=(h.match(/--ec:([^;"]+)/)||[])[1]||'#4a5963';return {on,lk,src,em,lb,col};};
