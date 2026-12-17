@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>맵 편집기 · 통곡의 건설현장</title><meta name="robots" content="noindex">
+<style>
+:root{--acc:#3fd99a;--accT:rgba(63,217,154,.14);--bg:#141716;--pan:#1b1f1e;--tile:#232726;--tileB:#383d3b;--text:#e9edeb;--dim:#8d9692;--red:#ff7b6b;--yel:#ffd45a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,'Malgun Gothic',sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.hid{display:none!important}
+.top{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--pan);border-bottom:1px solid var(--tileB);flex-wrap:wrap}
+.top h1{font-size:16px;margin:0 8px 0 0}.top a{color:var(--dim);text-decoration:none}
+.btn{background:var(--tile);border:1px solid var(--tileB);color:var(--text);padding:6px 11px;cursor:pointer;font-weight:600;white-space:nowrap;font:inherit;font-weight:600}
+.btn:hover{border-color:var(--acc)}.btn.on{background:var(--accT);border-color:var(--acc);color:var(--acc)}.btn.pri{background:var(--acc);color:#0b1210;border-color:var(--acc)}
+.sp{flex:1}
+main{flex:1;display:flex;min-height:0}
+#side{width:330px;background:var(--pan);border-right:1px solid var(--tileB);overflow:auto;padding:10px;display:flex;flex-direction:column;gap:12px}
+#side h3{margin:0 0 6px;font-size:12px;color:var(--dim);font-weight:700;letter-spacing:.04em}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.it{background:var(--tile);border:1px solid var(--tileB);cursor:pointer;padding:2px;display:flex;flex-direction:column;align-items:center;font-size:10px;color:var(--dim);text-align:center;line-height:1.1}
+.it img{width:56px;height:56px;image-rendering:pixelated;object-fit:contain}.it.on{border-color:var(--acc);background:var(--accT);color:var(--acc)}
+.tl{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}.tl .it img{width:30px;height:30px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+input[type=number]{width:46px;background:var(--bg);color:var(--text);border:1px solid var(--tileB);padding:4px}
+#wrap{flex:1;position:relative;min-width:0}#cv{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+#chk{font-size:12px;line-height:1.5}#chk .bad{color:var(--red)}#chk .ok{color:var(--acc)}
+#io{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9}
+#io>div{background:var(--pan);border:1px solid var(--tileB);padding:14px;width:min(760px,94vw);display:flex;flex-direction:column;gap:8px}
+#io textarea{width:100%;height:300px;background:var(--bg);color:var(--text);border:1px solid var(--tileB);font:12px monospace}
+#hud{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--dim);pointer-events:none}
+.ftab .btn{border-radius:0}
+</style></head><body>
+<div class="top">
+  <h1><a href="../">←</a> 🏗️ 맵 편집기</h1>
+  <div class="row ftab" id="ftab"></div>
+  <span class="sp"></span>
+  <button class="btn" id="undo">↶</button><button class="btn" id="redo">↷</button>
+  <button class="btn" id="load">⟲ 베타 맵</button>
+  <button class="btn" id="imp">⬆ 붙여넣기</button>
+  <button class="btn pri" id="exp">⬇ 내보내기</button>
+</div>
+<main>
+  <div id="side">
+    <div><h3>도구</h3><div class="row" id="tools"></div></div>
+    <div id="pPan"><h3>소품</h3><div class="grid" id="props"></div></div>
+    <div id="tPan" class="hid"><h3>바닥 타일</h3><div class="tl" id="tiles"></div><div class="row" style="margin-top:6px"><label><input type="checkbox" id="tAll"> 모든 층 같은 자리</label></div></div>
+    <div id="lPan" class="hid"><h3>사다리 → 올라갈 층</h3><div class="row" id="lto"></div></div>
+    <div><h3>이 층</h3>
+      <div class="row" id="rect">x <input type="number" id="r0"> ~ <input type="number" id="r1"> y <input type="number" id="r2"> ~ <input type="number" id="r3"></div>
+      <div class="row" style="margin-top:6px">몹 <input type="number" id="nm" min="0" max="20"> 마리 <label style="margin-left:8px"><input type="checkbox" id="elf"> 엘리베이터</label></div>
+    </div>
+    <div><h3>검사</h3><div id="chk"></div></div>
+  </div>
+  <div id="wrap"><canvas id="cv"></canvas><div id="hud"></div></div>
+</main>
+<div id="io" class="hid"><div>
+  <b id="ioT"></b>
+  <textarea id="ioX" spellcheck="false"></textarea>
+  <div class="row"><span class="sp"></span><button class="btn" id="ioC">닫기</button><button class="btn pri" id="ioOk"></button></div>
+</div></div>
+<script>
+const MASTER_H='3c2a649a59ba7af38c4b9b4da83773f78fe702dd1487f33f1a8e8c8524bdfae3',ADM_K='bcg-master-ok';
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const $=id=>document.getElementById(id);
+const AS='../../bongcafe-beta/bw/h/',GAME='../../bongcafe-beta/';
+const W=24,H=13,FH=150;
+const FLS=[0,-2,2,3,4],FN={0:'1층','-2':'왼쪽 2층',2:'오른쪽 2층',3:'오른쪽 3층',4:'오른쪽 4층'},LVL=f=>f?Math.abs(f):1;
+const PROPS=[['container_blue','컨테이너'],['toilets','간이 화장실'],['wire_reel','전선 릴'],['concrete_pipes','콘크리트 관'],['wheelbarrow','손수레'],['bollards','볼라드'],['lumber','목재'],['rebar_fence','철근 울타리'],['crates_tarp','상자 방수포'],['barrels_crates','드럼·상자'],['barrels_junk','드럼·잡동사니'],['concrete_sandbags','콘크리트·모래'],['sandbags_crates','모래·상자'],['tires_pallets','타이어·팔레트'],['girders','철골 더미'],['dumpster','쓰레기통'],['jersey_barriers','방벽']];
+const PSC={container_blue:1.35,toilets:1.1,lumber:1.1};
+const IM={};const img=k=>{if(!IM[k]){const i=new Image();i.onload=()=>dirty=1;i.src=AS+k+'.webp';IM[k]=i;}return IM[k];};
+const ok=i=>i&&i.complete&&i.naturalWidth>0;
+let D=null,fl=0,tool='prop',prop='container_blue',tile=0,lto=null,hov=null,dirty=1,undo=[],redo=[];
+const cam={x:0,y:0,z:1,init:0};
+
+/* ---- 데이터 ---- */
+const clone=o=>JSON.parse(JSON.stringify(o));
+function norm(d){d=clone(d);for(const f of FLS){d.fp[f]=d.fp[f]||[0,0,0,0];d.bm[f]=d.bm[f]||[];d.pr[f]=d.pr[f]||[];d.tms[f]=d.tms[f]||d.tms[0];if(d.nm[f]==null)d.nm[f]=0;}d.elf=d.elf||[];return d;}
+function save(){try{localStorage.setItem('bcg-mapedit',JSON.stringify(D));}catch(e){}}
+function push(){undo.push(JSON.stringify(D));if(undo.length>200)undo.shift();redo=[];}
+function setD(d,keepHist){if(!keepHist)push();D=norm(d);save();ui();dirty=1;}
+async function fromBeta(){const t=await (await fetch(GAME+'index.html',{cache:'no-store'})).text();const m=t.match(/const BWH_MAPD=(\{.*?\});\n/);if(!m)throw new Error('베타에서 맵을 못 찾음');return JSON.parse(m[1]);}
+const inR=(x,y,f)=>{const r=D.fp[f];return x>=r[0]&&x<r[1]&&y>=r[2]&&y<r[3];};
+const has=(a,x,y)=>a.findIndex(e=>e[0]===x&&e[1]===y);
+const lkAt=(x,y,f)=>D.lk.findIndex(k=>k[2]===x&&k[3]===y&&(k[0]===f||k[1]===f));
+const elvAt=(x,y,f)=>D.elf.includes(f)&&x>=D.elv[0]&&x<D.elv[0]+2&&y>=D.elv[1]&&y<D.elv[1]+2;
+const spAt=(x,y,f)=>f===0&&D.sp[0]===x&&D.sp[1]===y;
+const blk=(x,y,f)=>!inR(x,y,f)||has(D.bm[f],x,y)>=0||has(D.pr[f],x,y)>=0||elvAt(x,y,f);
+
+/* ---- 검사: 층마다 빈칸이 다 이어졌나, 사다리 칸이 비었나, 사다리로 모든 층에 가나 ---- */
+function check(){const out=[];let bad=0;const lkOk=new Set();
+ for(const f of FLS){const r=D.fp[f];if(r[1]<=r[0]||r[3]<=r[2]){if(f){out.push(['bad',FN[f]+': 넓이 0']);bad++;}continue;}
+  const free=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!blk(x,y,f))free.push(y*W+x);
+  const seen=new Set();if(free.length){const q=[free[0]];seen.add(free[0]);while(q.length){const i=q.pop(),x=i%W,y=i/W|0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=ny*W+nx;if(!blk(nx,ny,f)&&!seen.has(j)){seen.add(j);q.push(j);}}}}
+  const cut=free.length-seen.size;if(cut){out.push(['bad',`${FN[f]}: 막혀서 못 가는 칸 ${cut}개`]);bad++;}
+  for(let i=0;i<D.lk.length;i++){const k=D.lk[i];if(k[0]!==f&&k[1]!==f)continue;const x=k[2],y=k[3];if(blk(x,y,f)){out.push(['bad',`${FN[f]}: 사다리 칸 (${x},${y}) 막힘`]);bad++;}else if(!seen.has(y*W+x)){out.push(['bad',`${FN[f]}: 사다리 칸 (${x},${y})에 못 감`]);bad++;}}
+  if(f===0&&blk(D.sp[0],D.sp[1],0)){out.push(['bad','시작 칸이 막힘']);bad++;}
+  if(D.nm[f]>free.length){out.push(['bad',`${FN[f]}: 몹이 빈칸보다 많음`]);bad++;}}
+ const reach=new Set([0]),q=[0];while(q.length){const f=q.pop();for(const k of D.lk){const n=k[0]===f?k[1]:k[1]===f?k[0]:null;if(n!=null&&!reach.has(n)){reach.add(n);q.push(n);}}}
+ for(const f of FLS)if(f&&!reach.has(f)&&D.fp[f][1]>D.fp[f][0]){out.push(['bad',FN[f]+': 사다리가 없어 못 올라감']);bad++;}
+ for(const k of D.lk){if(!inR(k[2],k[3],k[0])||!inR(k[2],k[3],k[1])){out.push(['bad',`사다리 (${k[2]},${k[3]}): 두 층 다 안에 있어야 함`]);bad++;}}
+ if(!bad)out.push(['ok','문제 없음']);
+ $('chk').innerHTML=out.map(([c,t])=>`<div class="${c}">${c==='ok'?'✓':'✕'} ${t}</div>`).join('');return bad;}
+
+/* ---- 그리기(게임과 같은 아이소 좌표) ---- */
+const iso=(x,y)=>[(x-y)*32,(x+y)*16];
+const cv=$('cv'),ctx=cv.getContext('2d');
+function fit(){const w=cv.clientWidth,h=cv.clientHeight,dpr=devicePixelRatio||1;cv.width=w*dpr;cv.height=h*dpr;if(!cam.init){cam.init=1;cam.z=Math.min(w/1700,h/1000)*1.0;cam.x=0;cam.y=430;}dirty=1;}
+function elvBox(c,al){const x0=D.elv[0],y0=D.elv[1],hh=120;const [ax,ay]=iso(x0,y0),[bx,by]=iso(x0+2,y0),[cx,cy]=iso(x0+2,y0+2),[dx,dy]=iso(x0,y0+2);c.save();c.globalAlpha*=al;
+ c.fillStyle='#5d6266';c.beginPath();c.moveTo(dx,dy);c.lineTo(cx,cy);c.lineTo(cx,cy-hh);c.lineTo(dx,dy-hh);c.fill();
+ c.fillStyle='#7a8085';c.beginPath();c.moveTo(bx,by);c.lineTo(cx,cy);c.lineTo(cx,cy-hh);c.lineTo(bx,by-hh);c.fill();
+ c.fillStyle='#8f969b';c.beginPath();c.moveTo(ax,ay-hh);c.lineTo(bx,by-hh);c.lineTo(cx,cy-hh);c.lineTo(dx,dy-hh);c.fill();c.restore();}
+function diamond(c,x,y,col,lw){const [a,b]=iso(x,y),[e,f]=iso(x+1,y),[g,h]=iso(x+1,y+1),[i,j]=iso(x,y+1);c.beginPath();c.moveTo(a,b);c.lineTo(e,f);c.lineTo(g,h);c.lineTo(i,j);c.closePath();if(lw){c.strokeStyle=col;c.lineWidth=lw;c.stroke();}else{c.fillStyle=col;c.fill();}}
+function drawFloor(c,f,full,al){const T=D.tms[f];
+ c.globalAlpha=al;for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!inR(x,y,f))continue;const [tx,ty]=iso(x,y),im=img('tl_'+String(parseInt(T[y][x],16)).padStart(2,'0'));if(ok(im))c.drawImage(im,tx-32,ty-12);}
+ const ld=img('ob_ladder');for(const k of D.lk){if(k[0]!==f)continue;const [sx,sy]=iso(k[2]+.3,k[3]+.3);if(ok(ld))c.drawImage(ld,sx-64,sy-105);}
+ if(full){c.globalAlpha=1;const r=D.fp[f];c.save();c.setLineDash([6,4]);const [a,b]=iso(r[0],r[2]),[e,g]=iso(r[1],r[2]),[h,i]=iso(r[1],r[3]),[j,k]=iso(r[0],r[3]);c.beginPath();c.moveTo(a,b);c.lineTo(e,g);c.lineTo(h,i);c.lineTo(j,k);c.closePath();c.strokeStyle='rgba(255,212,90,.6)';c.lineWidth=2;c.stroke();c.restore();
+  for(const k of D.lk){if(k[0]!==f&&k[1]!==f)continue;diamond(c,k[2],k[3],k[0]===f?'rgba(63,217,154,.35)':'rgba(90,160,255,.35)');}
+  if(f===0)diamond(c,D.sp[0],D.sp[1],'rgba(255,255,255,.3)');}
+ if(!full&&al<.2){c.globalAlpha=1;return;}
+ const L=[];for(const [x,y] of D.bm[f])L.push({z:x+y+1,b:1,x,y});for(const [x,y,k] of D.pr[f])L.push({z:x+y+1,o:k,x,y});if(D.elf.includes(f))L.push({z:D.elv[0]+D.elv[1]+3.5,el:1});L.sort((a,b)=>a.z-b.z);
+ const hb=img('ob_hbeam');for(const e of L){c.globalAlpha=al*(full&&hov&&e.z>hov[0]+hov[1]+1.5&&Math.abs((e.x-e.y)-(hov[0]-hov[1]))<3?.35:1);
+  if(e.b){const [sx,sy]=iso(e.x+.5,e.y+.5);if(ok(hb))c.drawImage(hb,sx-96,sy-167,192,192);}
+  else if(e.o){const im=img('o_'+e.o),[sx,sy]=iso(e.x+.5,e.y+.5),q=(PSC[e.o]||1)*96;if(ok(im))c.drawImage(im,sx-q/2,sy-q*.73,q,q);}
+  else if(e.el)elvBox(c,1);}
+ c.globalAlpha=1;}
+function draw(){if(!D)return;const dpr=devicePixelRatio||1;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#070d11';ctx.fillRect(0,0,cv.width,cv.height);
+ ctx.translate(cv.width/2,cv.height/2);ctx.scale(cam.z*dpr,cam.z*dpr);ctx.translate(-cam.x,-cam.y);ctx.imageSmoothingEnabled=false;
+ const cl=LVL(fl);
+ for(let lv=1;lv<=4;lv++){const fs=lv===1?[0]:[-lv,lv].filter(f=>FLS.includes(f));ctx.save();ctx.translate(0,-(lv-1)*FH);
+  for(const f of fs){if(f!==0&&D.fp[f][1]<=D.fp[f][0])continue;const me=f===fl;if(lv>cl){if(!me){ctx.globalAlpha=.08;}else continue;}
+   drawFloor(ctx,f,me,me?1:lv<cl?.3:.07);}
+  ctx.restore();}
+ ctx.save();ctx.translate(0,-(cl-1)*FH);
+ if(hov){const [x,y]=hov,inside=x>=0&&y>=0&&x<W&&y<H;if(inside)diamond(ctx,x,y,tool==='erase'?'#ff7b6b':'#ffd45a',2.5);
+  if(tool==='elv'&&inside){for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]])diamond(ctx,x+a,y+b,'#ffd45a',1.5);}}
+ ctx.restore();
+ $('hud').textContent=hov?`칸 (${hov[0]}, ${hov[1]}) · 휠 = 확대 · 오른쪽 끌기 = 이동`:'휠 = 확대 · 오른쪽 끌기 = 이동';}
+function loop(){if(dirty){dirty=0;draw();}requestAnimationFrame(loop);}
+
+/* ---- 마우스 ---- */
+function cell(ev){const r=cv.getBoundingClientRect(),mx=(ev.clientX-r.left-r.width/2)/cam.z+cam.x,my=(ev.clientY-r.top-r.height/2)/cam.z+cam.y+(LVL(fl)-1)*FH;const u=mx/32,v=my/16;return [Math.floor((u+v)/2),Math.floor((v-u)/2)];}
+let drag=null,paint=false,lastC=null;
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('mousedown',e=>{if(e.button===2||e.button===1){drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};return;}if(e.button===0){push();paint=true;lastC=null;act(cell(e),true);}});
+addEventListener('mouseup',()=>{if(paint){paint=false;save();check();}drag=null;});
+cv.addEventListener('mousemove',e=>{if(drag){cam.x=drag.cx-(e.clientX-drag.x)/cam.z;cam.y=drag.cy-(e.clientY-drag.y)/cam.z;dirty=1;return;}const c=cell(e);if(!hov||c[0]!==hov[0]||c[1]!==hov[1]){hov=c;dirty=1;if(paint&&(tool==='tile'||tool==='erase'||tool==='beam'))act(c,false);}});
+cv.addEventListener('mouseleave',()=>{hov=null;dirty=1;});
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.z=Math.max(.15,Math.min(3,cam.z*(e.deltaY<0?1.12:1/1.12)));dirty=1;},{passive:false});
+function act([x,y],first){if(x<0||y<0||x>=W||y>=H)return;const k=x+','+y;if(k===lastC)return;lastC=k;
+ const f=fl,ins=inR(x,y,f);
+ if(tool==='tile'){const set=g=>{const T=D.tms[g].slice();T[y]=T[y].slice(0,x)+tile.toString(16)+T[y].slice(x+1);D.tms[g]=T;};if($('tAll').checked)FLS.forEach(set);else set(f);}
+ else if(tool==='erase'){let i;if((i=has(D.pr[f],x,y))>=0)D.pr[f].splice(i,1);else if((i=has(D.bm[f],x,y))>=0)D.bm[f].splice(i,1);else if((i=lkAt(x,y,f))>=0)D.lk.splice(i,1);}
+ else if(!ins)return;
+ else if(tool==='prop'){const i=has(D.pr[f],x,y);if(i>=0){if(D.pr[f][i][2]===prop)D.pr[f].splice(i,1);else D.pr[f][i][2]=prop;}else{const j=has(D.bm[f],x,y);if(j>=0)D.bm[f].splice(j,1);D.pr[f].push([x,y,prop]);}}
+ else if(tool==='beam'){const i=has(D.bm[f],x,y);if(i>=0){if(first)D.bm[f].splice(i,1);}else{const j=has(D.pr[f],x,y);if(j>=0)D.pr[f].splice(j,1);D.bm[f].push([x,y]);}}
+ else if(tool==='lad'){const i=lkAt(x,y,f);if(i>=0)D.lk.splice(i,1);else if(lto!=null)D.lk.push([f,lto,x,y]);}
+ else if(tool==='elv'){D.elv=[Math.min(x,W-2),Math.min(y,H-2)];if(!D.elf.includes(f))D.elf.push(f);ui();}
+ else if(tool==='sp'){if(f===0)D.sp=[x,y];}
+ dirty=1;if(!paint){save();check();}}
+
+/* ---- 화면 ---- */
+const TOOLS=[['prop','📦 소품'],['beam','🟥 H빔'],['lad','🪜 사다리'],['elv','🛗 엘리베이터'],['tile','▦ 타일'],['sp','🚩 시작'],['erase','🧽 지우개']];
+function ui(){
+ $('ftab').innerHTML=FLS.map(f=>`<button class="btn ${f===fl?'on':''}" data-f="${f}">${FN[f]}</button>`).join('');
+ $('tools').innerHTML=TOOLS.filter(t=>t[0]!=='sp'||fl===0).map(([k,n])=>`<button class="btn ${k===tool?'on':''}" data-t="${k}">${n}</button>`).join('');
+ $('pPan').classList.toggle('hid',tool!=='prop');$('tPan').classList.toggle('hid',tool!=='tile');$('lPan').classList.toggle('hid',tool!=='lad');
+ $('props').innerHTML=PROPS.map(([k,n])=>`<div class="it ${k===prop?'on':''}" data-p="${k}"><img src="${AS}o_${k}.webp">${n}</div>`).join('');
+ $('tiles').innerHTML=[...Array(16)].map((_,i)=>`<div class="it ${i===tile?'on':''}" data-tl="${i}"><img src="${AS}tl_${String(i).padStart(2,'0')}.webp">${i.toString(16)}</div>`).join('');
+ const ups=FLS.filter(g=>g!==fl&&(fl===0?g===-2||g===2:Math.sign(g)===Math.sign(fl)&&Math.abs(g)===Math.abs(fl)+1));if(!ups.includes(lto))lto=ups[0]??null;
+ $('lPan').querySelector('h3').textContent=ups.length?'사다리 → 올라갈 층':'사다리: 이 층 위로는 없음';
+ $('lto').innerHTML=ups.map(g=>`<button class="btn ${g===lto?'on':''}" data-l="${g}">${FN[g]}</button>`).join('');
+ const r=D.fp[fl];['r0','r1','r2','r3'].forEach((id,i)=>{$(id).value=r[i];$(id).disabled=fl===0;});
+ $('nm').value=D.nm[fl];$('elf').checked=D.elf.includes(fl);check();dirty=1;}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-f],[data-t],[data-p],[data-tl],[data-l]');if(!t)return;
+ if(t.dataset.f!=null){const nf=+t.dataset.f;cam.y-=(LVL(nf)-LVL(fl))*FH;fl=nf;}if(t.dataset.t)tool=t.dataset.t;if(t.dataset.p){prop=t.dataset.p;tool='prop';}if(t.dataset.tl!=null)tile=+t.dataset.tl;if(t.dataset.l!=null)lto=+t.dataset.l;ui();});
+['r0','r1','r2','r3'].forEach((id,i)=>$(id).addEventListener('change',()=>{push();const v=Math.max(0,Math.min(i<2?W:H,Math.round(+$(id).value||0)));D.fp[fl][i]=v;save();ui();}));
+$('nm').addEventListener('change',()=>{push();D.nm[fl]=Math.max(0,Math.min(20,Math.round(+$('nm').value||0)));save();ui();});
+$('elf').addEventListener('change',()=>{push();const i=D.elf.indexOf(fl);if($('elf').checked&&i<0)D.elf.push(fl);if(!$('elf').checked&&i>=0)D.elf.splice(i,1);save();ui();});
+$('undo').onclick=()=>{if(!undo.length)return;redo.push(JSON.stringify(D));D=JSON.parse(undo.pop());save();ui();};
+$('redo').onclick=()=>{if(!redo.length)return;undo.push(JSON.stringify(D));D=JSON.parse(redo.pop());save();ui();};
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();(e.shiftKey?$('redo'):$('undo')).click();}if((e.ctrlKey||e.metaKey)&&e.key==='y'){e.preventDefault();$('redo').click();}});
+$('load').onclick=async()=>{try{setD(await fromBeta());}catch(e){alertBox(String(e.message||e));}};
+let ioMode='';
+function openIO(mode){ioMode=mode;$('io').classList.remove('hid');if(mode==='exp'){$('ioT').textContent=check()?'⚠ 검사에 걸린 게 있어요. 그래도 복사는 돼요.':'아래 글을 통째로 복사해서 보내 주세요.';$('ioX').value='const BWH_MAPD='+JSON.stringify(D)+';';$('ioOk').textContent='📋 복사';$('ioX').select();}else{$('ioT').textContent='내보낸 글을 붙여 넣으세요.';$('ioX').value='';$('ioOk').textContent='불러오기';$('ioX').focus();}}
+function alertBox(t){ioMode='msg';$('io').classList.remove('hid');$('ioT').textContent=t;$('ioX').value='';$('ioOk').textContent='확인';}
+$('exp').onclick=()=>openIO('exp');$('imp').onclick=()=>openIO('imp');$('ioC').onclick=()=>$('io').classList.add('hid');
+$('ioOk').onclick=async()=>{if(ioMode==='exp'){try{await navigator.clipboard.writeText($('ioX').value);$('ioOk').textContent='✓ 복사됨';}catch(e){$('ioX').select();document.execCommand('copy');$('ioOk').textContent='✓ 복사됨';}return;}
+ if(ioMode==='imp'){try{const t=$('ioX').value,m=t.match(/\{[\s\S]*\}/);const d=JSON.parse(m[0]);if(!d.fp||!d.tms)throw 0;setD(d);$('io').classList.add('hid');}catch(e){$('ioT').textContent='✕ 맵 글이 아니에요.';}return;}
+ $('io').classList.add('hid');};
+addEventListener('resize',fit);
+
+(async()=>{let v=null;try{v=sessionStorage.getItem(ADM_K);}catch(e){}
+ if(!v||await sha(String(v))!==MASTER_H){location.replace('../');return;}
+ fit();let d=null;try{d=JSON.parse(localStorage.getItem('bcg-mapedit')||'null');}catch(e){}
+ if(!d){try{d=await fromBeta();}catch(e){}}
+ if(!d){document.body.innerHTML='<p style="padding:20px">베타 맵을 불러오지 못했어요.</p>';return;}
+ D=norm(d);ui();loop();})();
+</script>
+</body></html>
