@@ -5781,7 +5781,7 @@ function bwfStep(dt){const B=BWF;if(!B||B.over)return;if(B.zc){if(Date.now()>=B.
   if(u.side===0){const p=u.p;if(p.regen)u.hp=Math.min(u.mh,u.hp+u.mh*p.regen*dt);if(p.heal){u.hc-=dt;if(u.hc<=0){u.hc=10;for(const v of A)if(bwfDist(u,v)<=2)v.hp=Math.min(v.mh,v.hp+v.mh*p.heal);B.fx.push({k:'heal',x:u.x,y:u.y-60,t:0});}}
    if(u.an==='melee'){if(!u.mh2&&u.at>=.26){u.mh2=1;const tg=u.mt;if(tg&&tg.hp>0){const cr=Math.random()<p.cr,dm=p.atk*1.3*(cr?p.cd:1)*(.9+Math.random()*.2);bwfHit(u,tg,dm,cr);}}if(u.at<.68)continue;u.an='idle';u.at=0;}
    let nr=null,nd=1e9;for(const e of E){const d=bwfPD(u,e);if(e.x>u.x-70&&d<nd){nd=d;nr=e;}}
-   if(nr&&nd<=(u.gun?.8:1.05)){u.cd-=dt;if(u.cd<=0){u.cd=.9;u.up=0;u.an='melee';u.at=0;u.mh2=0;u.mt=nr;}continue;}
+   if(nr&&nd<=(u.gun?.8:1.05)){u.cd-=dt;if(u.cd<=0){u.cd=.9/(p.as||1);u.up=0;u.an='melee';u.at=0;u.mh2=0;u.mt=nr;}continue;}
    if(!u.h)u.h=[u.c,u.r];/* 선이 12/15 '전투가 정적': 사거리 밖이면 가까운 적 쪽 칸으로 한 칸씩 다가감(진영 3열 밖으로도, 맨 끝 열 X). 다음 스테이지엔 처음 자리로 */
    if((u.mvc=(u.mvc||0)-dt)<=0&&!(u.rl>0)&&u.an!=='shoot'&&u.an!=='aim'){/* 선이 12/15: 쏠 수 있는 적(사거리 3.5·엄폐물 X)이 없으면 가까운 적 쪽으로 — 다른 줄 아군 돕기 */let ne=null,ed=1e9,can=0;for(const e of E){const d=bwfPD(u,e);if(d<ed){ed=d;ne=e;}if(u.gun&&e.x<=860&&d<=3.3&&!bwfBlk(u,e))can=1;}u.mvc=.4;if(ne&&(u.gun?!can:ed>.95)){const occ=(c,r)=>B.u.some(v=>v!==u&&v.side===0&&v.hp>0&&v.c===c&&v.r===r)||(B.ob||[]).some(o=>o.c===c&&o.r===r);let bc=null,bb=ed;for(const [c,r] of bwfNb(u.c,u.r)){if(c>BWF_COLS-2||occ(c,r))continue;const [x,y]=bwfXY(c,r),d=Math.hypot(ne.x-x,(ne.y-y)*1.55)/128;if(d<bb-.2){bb=d;bc=[c,r];}}if(bc){u.c=bc[0];u.r=bc[1];continue;}}}
    if(!u.gun){u.cd=Math.max(0,u.cd-dt);continue;}/* 권총 없으면 총 못 쏨, 근접만 (선이 12/15) */
@@ -5789,7 +5789,7 @@ function bwfStep(dt){const B=BWF;if(!B||B.over)return;if(B.zc){if(Date.now()>=B.
    u.cd-=dt;if(u.cd>0)continue;let best=null,bd=1e9;for(const e of E){if(e.x>860||bwfBlk(u,e))continue;const d=bwfPD(u,e);if(d<bd){bd=d;best=e;}}if(!best||bd>3.5){u.cd=.1;if(u.up&&(u.an==='hold'||u.an==='idle')){u.up=0;u.an='lower';u.at=0;}continue;}
    if(!u.up){if(u.an==='lower'&&u.at<BWF_AIMT)continue;u.up=1;u.an='aim';u.at=0;u.cd=BWF_AIMT;continue;}/* 선이 12/15: 처음 쏠 땐 총들기, 다 쏘면 총들기 거꾸로 */
    if(u.ammo<=0){u.rl=1.6/p.rl;u.an='reload';u.at=0;bwSfx('rl');continue;}
-   u.ammo--;u.cd=1;u.an='shoot';u.at=0;const hit=Math.random()<Math.max(.3,Math.min(.98,p.acc-best.ev));B.fx.push({k:'tr',x:u.x+30,y:u.y-95,x2:best.x,y2:best.y-80,t:0});B.fx.push({k:'mz',x:u.x+40,y:u.y-95,t:0});bwSfx('shot');
+   u.ammo--;u.cd=1/(p.as||1);u.an='shoot';u.at=0;const hit=Math.random()<Math.max(.3,Math.min(.98,p.acc-best.ev));B.fx.push({k:'tr',x:u.x+30,y:u.y-95,x2:best.x,y2:best.y-80,t:0});B.fx.push({k:'mz',x:u.x+40,y:u.y-95,t:0});bwSfx('shot');
    if(hit){const cr=Math.random()<p.cr,dm=p.atk*(cr?p.cd:1)*(.9+Math.random()*.2);bwfHit(u,best,dm,cr);}else B.fx.push({k:'miss',x:best.x,y:best.y-110,t:0});}
   else{u.cd-=dt;let best=null,bd=1e9;for(const a of A){const d=bwfPD(u,a);if(d<bd){bd=d;best=a;}}if(!best)continue;
    if(u.rg){const inR=bd<=u.rg&&best.x<u.x-20&&!bwfBlk(u,best);if(u.an==='shoot'){if(!u.hd&&u.at>=.12){u.hd=1;bwfEShot(u,best);}if(u.at<.6)continue;u.an='hold';u.at=0;}if(u.an==='aim'){if(u.at<BWF_AIMT)continue;u.an='hold';u.at=0;}if(u.an==='lower'){if(u.at<BWF_AIMT)continue;u.an='walk';u.at=0;}
@@ -5878,7 +5878,7 @@ function bwfHud(){const B=BWF;if(!B)return;const $$=id=>document.getElementById(
  const E=B.u.filter(u=>u.side===1&&u.hp>0).length+(B.q?B.q.length:0),n=Math.max(1,B.wn||E);$$('bwhE').textContent=E;$$('bwhEb').style.width=Math.round(100*E/n)+'%';
  const rt=$$('bwhR');if(rt)[...rt.children].forEach((c,k)=>{const q=Math.ceil(B.st/BWF_RPS)-1;c.className=k<q?'ok':k===q?'on':'';});
  for(const u of B.u){if(u.side||u.k==null)continue;const c=$$('bwu'+u.k);if(!c)continue;const R=Math.max(0,u.hp/u.mh);c.querySelector('.hp i').style.width=Math.round(R*100)+'%';c.querySelector('.hp i').style.background=R>.35?'#5ce08a':'#ff6a5a';c.classList.toggle('dead',u.hp<=0);const a=c.querySelector('.am');if(a)a.textContent=u.hp<=0?'KO':u.gun?(u.rl>0?'RELOAD':u.ammo+'/'+u.p.mag):'MELEE';}}
-/* 1.2.1.13 선이: 전투력 = √(유효 딜 × 유효 체력) × 3. 딜 = 공격×치명 기대×명중×연사(탄창 1초 1발, 장전 1.6초/장전속도), 체력 = 체력×(100+방어)/100 ÷ (1-회피) × 회복 보정(20초) */const bwCP=p=>{const d=p.atk*(1+p.cr*(p.cd-1))*Math.max(.5,p.acc)*p.mag/(p.mag+1.6/(p.rl||1)),e=p.hp*(100+p.df)/100/(1-Math.min(.9,p.ev||0))*(1+((p.heal||0)/10+(p.regen||0))*20);return Math.round(3*Math.sqrt(Math.max(0,d*e)));};
+/* 1.2.1.13 선이: 전투력 = √(유효 딜 × 유효 체력) × 3. 딜 = 공격×치명 기대×명중×연사(탄창 1초 1발, 장전 1.6초/장전속도), 체력 = 체력×(100+방어)/100 ÷ (1-회피) × 회복 보정(20초) */const bwCP=p=>{const d=p.atk*(p.as||1)*(1+p.cr*(p.cd-1))*Math.max(.5,p.acc)*p.mag/(p.mag+1.6/(p.rl||1)),e=p.hp*(100+p.df)/100/(1-Math.min(.9,p.ev||0))*(1+((p.heal||0)/10+(p.regen||0))*20);return Math.round(3*Math.sqrt(Math.max(0,d*e)));};
 VIEW.bwf=()=>{const b=bwS(),B=BWF;
  if(!B)return VIEW.bwm();
  if(0){/* 출격 준비(로비) */const best=b.best|0,tm=bwTm(),tk=bwHave('tkt');let tot=0;
@@ -6497,13 +6497,13 @@ function bwhEng(W,h,dt){const p=W.p,P=h.P;
     if(!see){bwhMove(p,m.x,m.y,BWH_PSP,dt);if(p.an!=='run')bwhAn(p,'run');}
     else{const sx=(m.x-m.y)-(p.x-p.y);if(Math.abs(sx)>.3)p.face=sx>0?1:-1;
      const hit=(v,cr)=>{m.hp-=v;W.fx.push({k:'n',x:m.x,y:m.y,v,c:cr,t:0});if(m.hp<=0)bwhKill(W,h,m);else if(m.an==='idle'||m.an==='run')bwhAn(m,'hit');};
-     if(mel){if(p.cd<=0&&!(p.an==='melee'&&p.at<.6)){p.cd=.9;bwhAn(p,'melee');p.lf=W.t;m.agg=1;
+     if(mel){if(p.cd<=0&&!(p.an==='melee'&&p.at<.6)){p.cd=.9/(P.as||1);bwhAn(p,'melee');p.lf=W.t;m.agg=1;
        if(Math.random()<Math.min(1,P.acc)){const cr=Math.random()<P.cr;hit(Math.max(1,Math.round(P.atk*1.3*(cr?P.cd:1)*(.9+Math.random()*.2))),cr);}else W.fx.push({k:'n',x:m.x,y:m.y,v:'MISS',t:0});}
       else if(p.an==='melee'&&p.at>.68)bwhAn(p,P.gun?'hold':'idle');else if(p.an==='run')bwhAn(p,P.gun?'hold':'idle');}
      else if(p.rl>0){if(p.an!=='reload')bwhAn(p,'reload');}
      else if(p.an!=='aim'&&p.an!=='shoot'&&p.an!=='hold'){bwhAn(p,'aim');}/* 총: 먼저 들어 올리고 */
      else if(p.an==='aim'&&p.at<BWH_AIM){}
-     else if(p.cd<=0){p.cd=.8;bwhAn(p,'shoot');p.lf=W.t;m.agg=1;
+     else if(p.cd<=0){p.cd=.8/(P.as||1);bwhAn(p,'shoot');p.lf=W.t;m.agg=1;
       if(Math.random()<Math.min(1,P.acc)){const cr=Math.random()<P.cr;hit(Math.max(1,Math.round(P.atk*(cr?P.cd:1)*(.9+Math.random()*.2))),cr);}else W.fx.push({k:'n',x:m.x,y:m.y,v:'MISS',t:0});
       bwhSf('shot');W.fx.push({k:'tr',x:p.x,y:p.y,x2:m.x,y2:m.y,t:0});p.ammo--;if(p.ammo<=0){p.rl=1.6/(P.rl||1);bwhSf('rl');}}
      else if(p.an==='shoot'&&p.at>.5||p.an==='aim'&&p.at>=BWH_AIM)bwhAn(p,'hold');}}
@@ -6710,6 +6710,20 @@ span.eqpc{cursor:inherit}.eqpc:not(.on){border-style:dashed;opacity:.6}.eqpc .iv
 .eqbf{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px;border-radius:10px;border:2px solid rgba(128,128,128,.25);background:rgba(128,128,128,.08);font:inherit;color:inherit;cursor:pointer;min-width:0}
 .eqbf.on{border-color:var(--gc,#f5a623);box-shadow:0 0 8px rgba(245,166,35,.35)}.eqbf img{width:44px;height:44px;border-radius:8px;object-fit:cover;object-position:top}.eqbf b{font-size:11px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eqbf small{font-size:10px;opacity:.75;white-space:nowrap}
 .eqpb{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0 2px;width:100%}.eqg4 .eqpb{grid-column:1/-1;margin:2px 0 0}.eqg4 .eqpb .btn{flex:1;white-space:nowrap;font-size:12px;padding:6px 4px}.eqpb.bw{margin:10px 8px 0;width:auto}.bwlh .eqbbw{margin-left:6px}`;document.head.appendChild(st);})();
+
+/* ===== 1.2.2 작전팀 단체 장비(선이 2026-12-18): 소속 전용 장비 칸에 끼우면 같은 작전팀 전원이 효과 =====
+   📻 무전기 = 팀 공격력 +%(특성 아님, 공격력에 바로) / 📦 보급 상자 = 팀 장전 속도 +%, 공격 속도 +%
+   %로 정함(내 판단: 고정값이면 장비·레벨이 오를수록 의미가 없어짐). 같은 종류 여러 개면 가장 좋은 것 하나만. 그림은 나중에 PixelLab(지금은 이모지).
+   전용장비 뽑기에서 소속 전용이 나올 때 작전팀에 넣을 수 있는 직원이 있으면 12%로 둘 중 하나 */
+XU_K.radio=['무전기','📻'];XU_K.supply=['보급 상자','📦'];XU_ALL.push('radio','supply');
+const BWT_RA=[3,4,6,8,10,13],BWT_RL=[5,8,12,16,20,25],BWT_AS=[3,4,6,8,10,12],BWT_P=.12;
+const bwtV=(g,T,pp)=>((T[Math.max(0,Math.min(5,g.st|0))]+(g.p|0)*pp)/100);
+function bwtBest(f,k){try{const t=bwTm();if(!t.includes(f))return null;let b=null;for(const m of t){if(m==null)continue;const o=eqOf(m),g=typeof o.x==='number'?xuById(o.x):null;if(g&&xuK(g)===k&&(!b||g.st>b.st||(g.st===b.st&&(g.p|0)>(b.p|0))))b=g;}return b;}catch(e){return null;}}
+function bwtFx(f){const r=bwtBest(f,'radio'),s=bwtBest(f,'supply');return {ra:r?bwtV(r,BWT_RA,.3):0,rl:s?bwtV(s,BWT_RL,.5):0,as:s?bwtV(s,BWT_AS,.3):0};}
+{const _p=bwPow;bwPow=function(f){const p=_p.apply(this,arguments),x=bwtFx(f);p.tra=x.ra;p.trl=x.rl;p.tas=x.as;if(x.ra)p.atk=Math.round(p.atk*(1+x.ra));if(x.rl)p.rl=Math.round(p.rl*(1+x.rl)*100)/100;p.as=1+x.as;return p;};}
+{const _h=bwPowHtml;bwPowHtml=function(f){const h=_h.apply(this,arguments),x=bwtFx(f),pc=v=>'+'+Math.round(v*1000)/10+'%',R=[];if(x.ra)R.push(['📻 팀 공격력',pc(x.ra)]);if(x.rl)R.push(['📦 팀 장전 속도',pc(x.rl)]);if(x.as)R.push(['📦 팀 공격 속도',pc(x.as)]);
+ if(!R.length||!h.endsWith('</div>'))return h;return h.slice(0,-6)+R.map(([a,v])=>`<div><span>${a}</span><b style="color:#8ff0a8">${v}</b></div>`).join('')+'</div>';};}
+{const _r=xuRollNew;xuRollNew=function(){try{if(Math.random()<BWT_P&&(S.wimg||[]).some(f=>bwOkF(f))){const a=xuNew();a.k=Math.random()<.5?'radio':'supply';return [a];}}catch(e){}return _r.apply(this,arguments);};}
 
 /* ===== 시작 ===== */
 $('ver').textContent=APPV;
