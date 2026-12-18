@@ -6553,7 +6553,7 @@ function bwhSpr8(ctx,w,p){const g=BWH_WP[w].gun,a=p.an,mel=w==='bat'?'bat_swing'
  /* 방향: 공격 중이면 노리는 적 쪽, 아니면 움직인 쪽 */
  let dx=0,dy=0;const t=p.tgt;if(t&&!t.dead&&a!=='run'&&a!=='idle'&&a!=='hit'&&a!=='down'){dx=t.x-p.x;dy=t.y-p.y;}else if(p._lx!=null){dx=p.x-p._lx;dy=p.y-p._ly;}p._lx=p.x;p._ly=p.y;
  if(Math.hypot(dx,dy)>1e-3){const sx=dx-dy,sy=(dx+dy)/2,q=((Math.round(Math.atan2(sy,sx)/(Math.PI/4))%8)+8)%8;p.d8=BWH_D8[q];}else if(p.d8==null)p.d8=1;
- const loop=a==='idle'||a==='run';let f=a==='hold'?0:Math.floor(p.at*(BWH_FPS[a]||12));f=loop?f%9:Math.min(8,f);if(a==='run'&&p.bk)f=8-f;
+ let f=a==='hold'?0:Math.floor(p.at*(BWH_FPS[a]||12));/* 1크레딧 애니는 첫·끝 칸이 같은 그림(달리기는 서 있는 자세) → 달리기는 1~7칸만, 대기는 0~7칸 돌림(선이 12/18 '뛰다 0.1초 멈춤') */f=a==='run'?1+f%7:a==='idle'?f%8:Math.min(8,f);if(a==='run'&&p.bk)f=8-f;
  const [sx,sy]=bwhIso(p.x,p.y),z=.86,W=208*z;ctx.drawImage(im,f*208,p.d8*208,208,208,sx-W/2,sy+3-165*z,W,W);}
 function bwhBar(ctx,x,y,r,me,lb,am){const [bx,sy]=bwhIso(x,y),k=1.15,by=sy-118,ch=(h,dy)=>{ctx.beginPath();const P=[[-20,0],[22,0],[24,h*.36],[24,h],[20,h],[-22,h],[-24,h*.64],[-24,0]];P.forEach(([u,v],q)=>{const X=bx+u*k,Y=by+(dy+v)*k;q?ctx.lineTo(X,Y):ctx.moveTo(X,Y);});ctx.closePath();};
  const box=(h,dy,fill)=>{ctx.save();ctx.lineJoin='miter';ch(h,dy);ctx.globalAlpha*=.8;ctx.fillStyle='#0b0b10';ctx.fill();ctx.restore();ctx.save();ctx.lineWidth=1.4*k;ctx.strokeStyle='#000';ch(h,dy);ctx.stroke();ctx.restore();fill();ctx.save();ch(h,dy);ctx.lineWidth=.9*k;ctx.strokeStyle='rgba(233,233,240,.6)';ctx.stroke();ctx.restore();};
