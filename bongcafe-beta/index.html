@@ -6395,7 +6395,7 @@ const BWH_GRID=(()=>{const g=new Uint8Array(BWH_W*BWH_H);for(const [x,y] of BWH_
 const BWH_SEE={boss:5.5,thug:3,gunman:4.5,brute:3.5};/* 몹이 나를 발견하는 거리(칸) */
 const BWH_GRG=5.5,BWH_AIM=.7;
 /* 선이 12/18 14:24: 모습은 아아멘(8방향) 고정, 요원은 작전팀에서 고르고 무기를 고름. 무기마다 6분당 입장권 수 다름(tk). atk 공격력 배율, as 공격 속도 배율, rg 사거리, mag 탄창 */
-const BWH_WP={pistol:{n:'권총',tk:2,gun:1,atk:1,as:1,rg:5.5},rifle:{n:'장총',tk:3,gun:1,atk:1.15,as:1.5,rg:7,mag:30},bat:{n:'방망이',tk:1,gun:0,atk:1.35,as:1},fist:{n:'주먹',tk:1,gun:0,atk:1,as:1.2}},BWH_WK=['pistol','rifle','bat','fist'];let bwhWp=0;
+const BWH_WP={pistol:{n:'권총',tk:2,gun:1,atk:1,as:1,rg:5.5},rifle:{n:'장총',tk:3,gun:1,atk:.5,as:2,rg:7,mag:30},bat:{n:'방망이',tk:1,gun:0,atk:1.35,as:1},fist:{n:'주먹',tk:1,gun:0,atk:1,as:1.2}},BWH_WK=['pistol','rifle','bat','fist'];let bwhWp=0;const BWH_AGN='아아멘 요원';/* 선이 12/18 14:49: 사냥 화면 이름은 '아아멘 요원', 레벨은 고른 요원 */
 const bwhTk=h=>(BWH_WP[h&&h.w]||{tk:1}).tk;/* 권총 사거리(칸), 뛰다 멈춰 돌아서 총 드는 시간(초) */
 let bwhSnd=0;const bwhSf=k=>{if(bwhSnd&&typeof bwSfx==='function')bwSfx(k);};/* 화면 보며 진행할 때만 소리(따라잡기 땐 안 냄) */
 const BWH_RSP=60;/* 몹 다시 나오는 시간(초): 길게 해서 층을 돌며 사냥(선이 12/17 22:26) */
@@ -6547,7 +6547,8 @@ function bwhSpr(ctx,k,an,at,face,nat,x,y,al,rv){if(al<=0)return;const im=bwfImg(
 /* 전장과 같은 모따기 체력바(선이 12/17): 내 캐릭터 = 초록 + 'Lv.n 이름', 몹 = 빨강. 총이면 아래에 탄창 칸 바 */
 /* 아아멘 8방향(PixelLab 1크레딧 애니, 시트 = 8줄 방향 × 9칸, 칸 208) */
 const BWH_D8=[2,1,0,7,6,5,4,3];/* 화면 각도 45° 단위(동=0, 시계 방향) → 시트 줄(남,남동,동,북동,북,북서,서,남서) */
-function bwhSpr8(ctx,w,p){const g=BWH_WP[w].gun,a=p.an,mel=w==='bat'?'bat_swing':'fist_punch';
+function bwhSpr8(ctx,w,p){
+ if(p.clb){/* 사다리 오르기(선이 12/18): a8_climb 4줄 = 북동·북서·남동·남서, 사다리 그림이 북동을 보고 서는 모양이라 북동 줄. 내려갈 땐 거꾸로 */const im=bwhI('a8_climb');if(bwfOk(im)){const up=bwhLv(p.clb.to)>bwhLv(p.clb.fr),n=Math.floor(p.clb.t*11)%7,f=up?1+n:7-n,[sx,sy]=bwhIso(p.x,p.y),z=.86,W=208*z;ctx.drawImage(im,f*208,0,208,208,sx-W/2,sy+3-165*z,W,W);p.d8=3;return;}}const g=BWH_WP[w].gun,a=p.an,mel=w==='bat'?'bat_swing':'fist_punch';
  const k=a==='run'?'run':a==='hit'?'hit':a==='down'?'down':a==='melee'?mel:a==='reload'&&g?w+'_reload':a==='aim'&&g?w+'_raise':(a==='shoot'||a==='hold')&&g?w+'_shoot':w+'_idle';
  const im=bwhI('a8_'+k);if(!bwfOk(im))return;
  /* 방향: 공격 중이면 노리는 적 쪽, 아니면 움직인 쪽 */
@@ -6585,7 +6586,7 @@ function bwhDraw(){const cv=bwhCv,W=BWH,h=bwhHu();if(!cv||!h)return;const ctx=cv
    else if(e.el){const ins=pl===lv&&p.fl>0&&p.x+p.y<e.z&&p.x>BWH_EX-2&&p.x<BWH_EX+4&&p.y>BWH_EY-3&&p.y<BWH_EY+4;bwhElv(ctx,(ins?.35:1)*dim);}
    else if(e.o){const im=bwhI('o_'+e.o),[sx,sy]=bwhIso(e.x+.5,e.y+.5);ctx.globalAlpha=dim;const q=({container_blue:1.35,toilets:1.1,lumber:1.1}[e.o]||1)*96;if(bwfOk(im))ctx.drawImage(im,sx-q/2,sy-q*.73,q,q);ctx.globalAlpha=1;}
    else if(e.m){const m=e.m;ctx.globalAlpha=dim;bwhSpr(ctx,'e_'+m.k,m.an,m.at,m.face,-1,m.x,m.y,m.dead?Math.max(0,1-(W.t-m.dead-1.2)):1);if(!m.dead&&lv===pl)bwhBar(ctx,m.x,m.y,m.hp/m.mh,0,['Lv.'+m.L]);ctx.globalAlpha=1;}
-   else{ctx.save();ctx.translate(0,poy-oy);if(h.w)bwhSpr8(ctx,h.w,p);else bwhSpr(ctx,bwhCk(h.f),p.an,p.at,p.face,1,p.x,p.y,1,p.bk&&p.an==='run');if(!p.dead){const j=bwFI(h.f);bwhBar(ctx,p.x,p.y,p.hp/h.P.hp,1,['Lv.'+(j>=0?lvOf(j):'')+' ',bwhNm(h.f)],h.P.gun?[p.ammo,h.P.mag||6,p.rl>0?1-p.rl/(1.6/(h.P.rl||1)):null]:null);}ctx.restore();}}
+   else{ctx.save();ctx.translate(0,poy-oy);if(h.w)bwhSpr8(ctx,h.w,p);else bwhSpr(ctx,bwhCk(h.f),p.an,p.at,p.face,1,p.x,p.y,1,p.bk&&p.an==='run');if(!p.dead){const j=bwFI(h.f);bwhBar(ctx,p.x,p.y,p.hp/h.P.hp,1,['Lv.'+(j>=0?lvOf(j):'')+' ',h.w?BWH_AGN:bwhNm(h.f)],h.P.gun?[p.ammo,h.P.mag||6,p.rl>0?1-p.rl/(1.6/(h.P.rl||1)):null]:null);}ctx.restore();}}
   ctx.restore();}
  ctx.save();ctx.translate(0,poy);
  for(const f of W.fx){if(f.k==='tr'){const [ax,ay]=bwhIso(f.x,f.y),[bx,by]=bwhIso(f.x2,f.y2);ctx.strokeStyle=f.e?'rgba(255,120,90,.8)':'rgba(255,230,140,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ax,ay-62);ctx.lineTo(bx,by-55);ctx.stroke();continue;}
@@ -6613,18 +6614,18 @@ VIEW.bwh=()=>{const h=bwhHu();if(h)return bwhRunV(h);const ops=bwhOps(),tk=bwHav
  const tmH=BWH_MIN.map((m,q)=>`<button class="bwhtb${q===bwhMn?' on':''}" data-a="bwhMn" data-x="${q}"><b>${m>=60?m/60+'시간':m+'분'}</b><em>${bwIm('item_vinewood','bwi s')}×${m/6*wp.tk}</em></button>`).join('');
  return `<div class="ncw bwhs"><div class="nchd"><button class="ncbk" data-a="tab" data-x="bwm">‹</button><span class="nctg">HUNTING GROUND</span><b>통곡의 건설현장</b><span class="nctk">${bwIm('item_vinewood','bwi s')}${K(tk)}</span></div>
  <div class="bwhh">OPERATOR</div><div class="bwhops">${opH}</div>
- <div class="bwhh">WEAPON</div><div class="bwhwp">${BWH_WK.map((k,q)=>`<button class="bwhw${q===bwhWp?' on':''}" data-a="bwhWp" data-x="${q}"><i style="background-image:url(bw/h/a8_${k}_idle.webp)"></i><b>${BWH_WP[k].n}</b><em>${bwIm('item_vinewood','bwi s')}×${BWH_WP[k].tk}</em></button>`).join('')}</div>
+ <div class="bwhh">SELECT AGENT</div><div class="bwhwp">${BWH_WK.map((k,q)=>`<button class="bwhw${q===bwhWp?' on':''}" data-a="bwhWp" data-x="${q}"><i style="background-image:url(bw/h/a8_${k}_idle.webp)"></i><b>${BWH_WP[k].n}</b><em>${bwIm('item_vinewood','bwi s')}×${BWH_WP[k].tk}</em></button>`).join('')}</div>
  ${P?`<div class="ncst"><div><span>내 전투력</span><b>⚔ ${K(cp)}</b></div><div><span>적 레벨</span><b>Lv.${Math.max(1,lvOf(j)+D[5])}</b></div></div>`:''}
  <div class="bwhh">TIME</div><div class="bwhtm">${tmH}</div>
  <div class="ncft"><span class="nccost">${bwIm('item_vinewood','bwi s')}×${need}</span><button class="ncgo" data-a="bwhGo"${!P||tk<need?' disabled':''}>사냥 시작 ›</button></div></div>`;};
-function bwhRunV(h){const f=h.f,j=bwFI(f),nm=escH(bwhNm(f)),D=BWH_DIF[0],ask=Date.now()-bwhX0<3000;
+function bwhRunV(h){const f=h.f,j=bwFI(f),nm=escH(h.w?BWH_AGN:bwhNm(f)),D=BWH_DIF[0],ask=Date.now()-bwhX0<3000;
  const res=h.fin?`<div class="bwres ${h.ko?'lose':'win'}"><div class="bwrp"><i>${h.ko?'GAME OVER':'COMPLETE'}</i><b>통곡의 건설현장</b><div class="bwrk"><span>KILL <b>${K(h.k|0)}</b></span><span>EXP <b>+${K(h.xp|0)}</b></span><span>LV <b>${h.lv0|0} → ${j>=0?lvOf(j):'-'}</b></span></div><div class="bwrs">${nm} · ${h.mn>=60?h.mn/60+'시간':h.mn+'분'}</div><div class="bwrb"><button class="btn pri" data-a="bwhOk">확인</button></div></div></div>`:'';
  const gun=!!(h.P&&h.P.gun);
  return `<div class="bwar bwx bwhX"><div class="bwxw"><div class="bwht"><div class="bwchip"><i>HUNTING</i><b>통곡의 건설현장</b></div>
  <div class="bwen bwhtl"><span>TIME</span><div class="bar"><i id="bwhTb"></i></div><b id="bwhTm"></b></div>
  <div class="bwhb"><button data-a="tab" data-x="bwm">↩</button>${h.fin?'':`<button class="x${ask?' ar':''}" data-a="bwhStop">${ask?'그만?':'✕'}</button>`}</div></div>
  <div id="bwhHost" class="bwhost2 bwxf bwhH">${h.fin?'':`<div class="bwhLd"><button id="bwhU" data-a="bwhUp" style="display:none">▲</button><button id="bwhD" data-a="bwhDn" style="display:none">▼</button></div>`}</div>
- <div class="bwxs"><div class="pf"><img src="${bwStd(f)}" alt=""></div><div class="nm"><b>${nm}</b><span><em>Lv.<i id="bwhLv">${j>=0?lvOf(j):'-'}</i></em>${h.w?BWH_WP[h.w].n:gun?'권총':'근접'}</span><small id="bwhF"></small></div><div class="st">
+ <div class="bwxs"><div class="pf">${h.w?`<i class="a8pf" style="background-image:url(bw/h/a8_${h.w}_idle.webp)"></i>`:`<img src="${bwStd(f)}" alt="">`}</div><div class="nm"><b>${nm}</b><span><em>Lv.<i id="bwhLv">${j>=0?lvOf(j):'-'}</i></em>${h.w?BWH_WP[h.w].n:gun?'권총':'근접'}</span><small id="bwhF"></small></div><div class="st">
   <div><i>체력</i><span class="br g"><s id="bwhHb"></s></span><b id="bwhHv"></b></div>
   <div><i>EXP</i><span class="br b"><s id="bwhXb"></s></span><b id="bwhXp"></b></div></div></div>
  <div class="bwxc bwhc"><div class="bwxt"><span>KILL</span><b id="bwhK"></b></div><div class="bwxt"><span>EXP</span><b id="bwhE"></b></div></div></div>${res}</div>`;}
@@ -6643,6 +6644,7 @@ BW_MAP.push(['hunt',[1010,520],[1170,300],'#5ce08a','🏗️','통곡의 건설�
 .bwhops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.bwho{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:5px;border-radius:12px;border:2px solid rgba(46,196,214,.3);background:#0e1a21;color:#dce8ee;font:inherit;cursor:pointer;min-width:0}
 .bwho.on{border-color:#f5a623;box-shadow:0 0 12px rgba(245,166,35,.5)}.bwho i{display:block;aspect-ratio:1;border-radius:8px;background:#0b0d10 center top/cover no-repeat}.bwho b{font-size:12px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bwho em{font-style:normal;font-size:11px;text-align:center;color:#f5a623;font-weight:900}.bwho small{font-size:10px;text-align:center;color:#9fb3be;white-space:nowrap}.bwho.em b{font-size:22px}
 .bwhwp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.bwhw{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 4px 8px;border-radius:12px;border:2px solid rgba(46,196,214,.3);background:#0e1a21;color:#dce8ee;font:inherit;cursor:pointer;min-width:0}.bwhw.on{border-color:#f5a623;background:#2a2212;box-shadow:0 0 12px rgba(245,166,35,.4)}.bwhw i{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat;background-size:900% 800%;background-position:0% 14.29%;image-rendering:pixelated}.bwhw b{font-size:14px}.bwhw em{font-style:normal;font-size:12px;color:#9fb3be;display:flex;align-items:center;gap:3px}
+.a8pf{display:block;width:100%;height:100%;background-repeat:no-repeat;background-size:900% 800%;background-position:0% 14.29%;transform:scale(1.9);transform-origin:50% 30%;image-rendering:pixelated}
 .bwhtm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bwhtb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:12px;border:2px solid rgba(46,196,214,.3);background:#0e1a21;color:#dce8ee;font:inherit;cursor:pointer}.bwhtb.on{border-color:#f5a623;background:#2a2212}.bwhtb b{font-size:16px}.bwhtb em{font-style:normal;font-size:12px;color:#9fb3be;display:flex;align-items:center;gap:3px}
 .bwhA .bwhT{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(90deg,#10222b,#0b161c);border-bottom:1px solid rgba(46,196,214,.35)}
 .bwhT .bk{flex:none;width:40px;height:40px;border-radius:10px;border:0;background:#1a1f24;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);font-size:20px;cursor:pointer;padding:0}
