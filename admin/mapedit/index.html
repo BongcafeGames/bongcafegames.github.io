@@ -72,7 +72,7 @@ const MASTER_H='3c2a649a59ba7af38c4b9b4da83773f78fe702dd1487f33f1a8e8c8524bdfae3
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const $=id=>document.getElementById(id);
 const AS='../../bongcafe-beta/bw/h/',GAME='../../bongcafe-beta/';
-let W=24,H=13;const FH=150,MAXW=100;
+let W=24,H=13;const FH=132,MAXW=100;
 let FLS=[0];const FN=f=>f===0?'1층':(f<0?'왼쪽 ':'오른쪽 ')+Math.abs(f)+'층',LVL=f=>f?Math.abs(f):1,MAXL=8;
 const sortF=a=>a.sort((a,b)=>(a===0?-99:a<0?-a-50:a)-(b===0?-99:b<0?-b-50:b));
 let TOP=4;
@@ -127,7 +127,7 @@ function elvBox(c,al){const x0=D.elv[0],y0=D.elv[1],hh=120;const [ax,ay]=iso(x0,
 function diamond(c,x,y,col,lw){const [a,b]=iso(x,y),[e,f]=iso(x+1,y),[g,h]=iso(x+1,y+1),[i,j]=iso(x,y+1);c.beginPath();c.moveTo(a,b);c.lineTo(e,f);c.lineTo(g,h);c.lineTo(i,j);c.closePath();if(lw){c.strokeStyle=col;c.lineWidth=lw;c.stroke();}else{c.fillStyle=col;c.fill();}}
 function drawFloor(c,f,full,al){const T=D.tms[f];
  c.globalAlpha=al;for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!inR(x,y,f))continue;const [tx,ty]=iso(x,y),im=img('tl_'+String(parseInt(T[y][x],16)).padStart(2,'0'));if(ok(im))c.drawImage(im,tx-32,ty-12);}
- const ld=img('ob_ladder');for(const k of D.lk){if(k[0]!==f)continue;const [sx,sy]=iso(k[2]+.3,k[3]+.3);if(ok(ld))c.drawImage(ld,sx-64,sy-105);}
+ const ld=img('ob_ladder');for(const k of D.lk){if(k[0]!==f)continue;const [sx,sy]=iso(k[2]+.3,k[3]+.3);if(ok(ld))c.drawImage(ld,sx-80,sy-140,160,160);}
  if(full&&tool==='tile'){c.globalAlpha=1;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!inR(x,y,f))diamond(c,x,y,'rgba(255,255,255,.12)',1);}
  if(full){c.globalAlpha=1;const r=D.fp[f];c.save();c.setLineDash([6,4]);const [a,b]=iso(r[0],r[2]),[e,g]=iso(r[1],r[2]),[h,i]=iso(r[1],r[3]),[j,k]=iso(r[0],r[3]);c.beginPath();c.moveTo(a,b);c.lineTo(e,g);c.lineTo(h,i);c.lineTo(j,k);c.closePath();c.strokeStyle='rgba(255,212,90,.6)';c.lineWidth=2;c.stroke();c.restore();
   for(const k of D.lk){if(k[0]!==f&&k[1]!==f)continue;diamond(c,k[2],k[3],k[0]===f?'rgba(63,217,154,.35)':'rgba(90,160,255,.35)');}

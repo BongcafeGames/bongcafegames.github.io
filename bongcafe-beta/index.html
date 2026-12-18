@@ -6410,7 +6410,7 @@ function bwhMSt(P,d,k){const D=BWH_DIF[0],T=BWH_MT[k],dps=P.atk*(1+P.cr*(P.cd-1)
 /* ---- 층(선이 12/17 21:56): 1층 + 왼쪽 2·3층 + 오른쪽 2·3·4층. fl = 0(1층) / -2,-3(왼쪽) / 2,3,4(오른쪽). 위층은 1층 바깥 9x13 자리(왼쪽 x0~8, 오른쪽 x15~23) 위에 겹침.
    사다리 칸에서 버튼(▲▼)을 눌러야 오르내림(AI도 누름). 위층에서 안쪽 끝(왼쪽 층은 x9, 오른쪽 층은 x15)을 칸의 BWH_FALL만큼 넘어가면 1층으로 떨어짐 */
 /* 선이 12/17 23:50 인게임 사진 기준: 왼쪽 동 2층만, 오른쪽 동 2층 9x13·3층 9x6(2층의 반)·4층 9x3(3층의 반, 옥상 보스전). 층 = [x0,x1,y0,y1) 사각형 */
-const BWH_FLS=Object.keys(BWH_MAPD.fp).map(Number).sort((a,b)=>(a===0?-99:a<0?-a-50:a)-(b===0?-99:b<0?-b-50:b)),BWH_BOSS=BWH_MAPD.boss||[],BWH_TOP=Math.max(1,...Object.keys(BWH_MAPD.fp).map(f=>Math.abs(+f))),BWH_FP=BWH_MAPD.fp,BWH_FALL=.35,BWH_FH=150,BWH_CLB=.8,BWH_EX=BWH_MAPD.elv[0],BWH_EY=BWH_MAPD.elv[1],BWH_ELV=[[BWH_EX,BWH_EY],[BWH_EX+1,BWH_EY],[BWH_EX,BWH_EY+1],[BWH_EX+1,BWH_EY+1]],BWH_ELF=BWH_MAPD.elf||[];
+const BWH_FLS=Object.keys(BWH_MAPD.fp).map(Number).sort((a,b)=>(a===0?-99:a<0?-a-50:a)-(b===0?-99:b<0?-b-50:b)),BWH_BOSS=BWH_MAPD.boss||[],BWH_TOP=Math.max(1,...Object.keys(BWH_MAPD.fp).map(f=>Math.abs(+f))),BWH_FP=BWH_MAPD.fp,BWH_FALL=.35,BWH_FH=132,BWH_CLB=.8,BWH_EX=BWH_MAPD.elv[0],BWH_EY=BWH_MAPD.elv[1],BWH_ELV=[[BWH_EX,BWH_EY],[BWH_EX+1,BWH_EY],[BWH_EX,BWH_EY+1],[BWH_EX+1,BWH_EY+1]],BWH_ELF=BWH_MAPD.elf||[];
 /* 사다리: a층 → b층, 칸 (x,y)는 두 층 다 같은 자리 */
 const BWH_UP=BWH_MAPD.pr;/* 위층 소품(칸 막음) */
 const BWH_LK=BWH_MAPD.lk.map(([a,b,x,y])=>({a,b,x,y}));
@@ -6538,7 +6538,7 @@ let bwhCv=null,bwhRaf=0,bwhFl=null,bwhCam=null,bwhHt=0;
 const BWH_OX=BWH_H*32+40,BWH_OY=60,bwhIso=(x,y)=>[(x-y)*32,(x+y)*16],bwhI=k=>bwfImg('bw/h/'+k+'.webp');
 function bwhFloor(g){g=g|0;bwhFl=bwhFl||[];if(bwhFl[g]&&bwhFl[g].ok)return bwhFl[g];const ks=[];for(let i=0;i<16;i++)ks.push(bwhI('tl_'+String(i).padStart(2,'0')));const ld=bwhI('ob_ladder'),c=document.createElement('canvas');c.width=(BWH_W+BWH_H)*32+80;c.height=(BWH_W+BWH_H)*16+BWH_OY+40;const G=c.getContext('2d');G.imageSmoothingEnabled=false;G.translate(BWH_OX,BWH_OY);
  for(let y=0;y<BWH_H;y++)for(let x=0;x<BWH_W;x++){if(!bwhIn(x,y,g))continue;const [tx,ty]=bwhIso(x,y),im=ks[parseInt((BWH_TMS[BWH_FLS[g]]||BWH_TM)[y][x],16)];if(bwfOk(im))G.drawImage(im,tx-32,ty-12);}
- for(const k of BWH_LK){if(k.a!==BWH_FLS[g])continue;const lx=k.x,ly=k.y;const [sx,sy]=bwhIso(lx+.3,ly+.3);if(bwfOk(ld))G.drawImage(ld,sx-64,sy-105);}c.ok=ks.every(bwfOk)&&bwfOk(ld);bwhFl[g]=c;return c;}
+ for(const k of BWH_LK){if(k.a!==BWH_FLS[g])continue;const lx=k.x,ly=k.y;const [sx,sy]=bwhIso(lx+.3,ly+.3);if(bwfOk(ld))G.drawImage(ld,sx-80,sy-140,160,160);}c.ok=ks.every(bwfOk)&&bwfOk(ld);bwhFl[g]=c;return c;}
 const BWH_FPS={aim:13,idle:8,run:14,shoot:16,melee:14,hit:30,down:14,reload:10};
 function bwhSpr(ctx,k,an,at,face,nat,x,y,al,rv){if(al<=0)return;const im=bwfImg('bw/c/'+k+'_'+(an==='hold'?'shoot':an)+'.webp');if(!bwfOk(im))return;const loop=an==='idle'||an==='run';let f=an==='hold'?0:Math.floor(at*(BWH_FPS[an]||12));f=loop?f%9:Math.min(8,f);if(rv)f=8-f;const [sx,sy]=bwhIso(x,y),w=120;ctx.save();ctx.globalAlpha*=al;ctx.translate(sx,0);if(face!==nat)ctx.scale(-1,1);ctx.drawImage(im,f*256,0,256,256,-w/2,sy-w*.93,w,w);ctx.restore();}
 /* 전장과 같은 모따기 체력바(선이 12/17): 내 캐릭터 = 초록 + 'Lv.n 이름', 몹 = 빨강. 총이면 아래에 탄창 칸 바 */
@@ -6715,7 +6715,7 @@ span.eqpc{cursor:inherit}.eqpc:not(.on){border-style:dashed;opacity:.6}.eqpc .iv
    📻 무전기 = 팀 공격력 +%(특성 아님, 공격력에 바로) / 📦 보급 상자 = 팀 장전 속도 +%, 공격 속도 +%
    %로 정함(내 판단: 고정값이면 장비·레벨이 오를수록 의미가 없어짐). 같은 종류 여러 개면 가장 좋은 것 하나만. 그림은 나중에 PixelLab(지금은 이모지).
    전용장비 뽑기에서 소속 전용이 나올 때 작전팀에 넣을 수 있는 직원이 있으면 12%로 둘 중 하나 */
-XU_K.radio=['무전기','📻'];XU_K.supply=['보급 상자','📦'];XU_ALL.push('radio','supply');
+XU_K.radio=['무전기','📻'];XU_K.supply=['보급 상자','📦'];XU_ALL.push('radio','supply');IMG['_장비_무전기']=IMG['_장비_무전기']||'bw/h/xu_radio.webp';IMG['_장비_보급 상자']=IMG['_장비_보급 상자']||'bw/h/xu_supply.webp';
 const BWT_RA=[3,4,6,8,10,13],BWT_RL=[5,8,12,16,20,25],BWT_AS=[3,4,6,8,10,12],BWT_P=.12;
 const bwtV=(g,T,pp)=>((T[Math.max(0,Math.min(5,g.st|0))]+(g.p|0)*pp)/100);
 function bwtBest(f,k){try{const t=bwTm();if(!t.includes(f))return null;let b=null;for(const m of t){if(m==null)continue;const o=eqOf(m),g=typeof o.x==='number'?xuById(o.x):null;if(g&&xuK(g)===k&&(!b||g.st>b.st||(g.st===b.st&&(g.p|0)>(b.p|0))))b=g;}return b;}catch(e){return null;}}
