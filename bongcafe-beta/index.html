@@ -859,9 +859,7 @@ html.apoc #toast{border-radius:10px}
 html:not(.apoc) #tabs i.ti{display:none}
 </style>
 <script>/* ===== 봉다방 UI — 아포칼립스 봉누도 틀: 켜고 끄기 · 아래 탭 아이콘 ===== */
-var UIA=true;try{UIA=localStorage.getItem('bongcafe-ui-apoc')!=='0';}catch(e){}
-document.documentElement.classList.toggle('apoc',UIA);
-function setUiA(v){UIA=!!v;document.documentElement.classList.toggle('apoc',UIA);try{localStorage.setItem('bongcafe-ui-apoc',UIA?'1':'0');}catch(e){}}
+document.documentElement.classList.add('apoc');try{localStorage.removeItem('bongcafe-ui-apoc');}catch(e){}
 (function(){const IC={work:'🏢',staff:'👥',co:'☕',shop:'🛒',bw:'🎯'};let q=0;
  function fix(){const t=document.getElementById('tabs');if(!t)return;t.querySelectorAll('button[data-x]').forEach(b=>{const k=IC[b.dataset.x];if(!k)return;let i=b.querySelector('i.ti');if(!i){i=document.createElement('i');i.className='ti';i.textContent=k;b.prepend(i);}});}
  function go(){fix();const t=document.getElementById('tabs');if(t)new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;fix();});}).observe(t,{childList:true,subtree:true,characterData:true});}
@@ -939,7 +937,7 @@ const NPC_DEF=[
 /* NPC 카드 뒷면 한마디 */
 const NPC_Q={서연:'차분하게… 차분하게… 아 몰라, 밟아!',주유건:'길은 내가 고친다!',강산책:'느긋하게 산책하듯~ 핑크빈은 서두르지 않아요!',김현자:'질서는 내가 지킨다!',주가연:'택시 왔습니다~ 어디로 모실까요?',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.3.0.29',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.3.0.30',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -3658,7 +3656,7 @@ function audShow(){MFN=[];const row=([k,n])=>{const t=AUD.t[k],cur=k===BGM_K&&AU
 document.addEventListener('visibilitychange',()=>{if(document.hidden)bgmStop();else bgmPlay();});
 function menuSub(k){MFN=[];const m=MENU.find(x=>x.k===k)||MENU[1],re=()=>menuSub(k);
  const IT={guide:()=>mB('📝 패치노트',pnShow110)+mB('🖼️ 패치 포스터',()=>ppShow())+mB('📮 문의하기',()=>qsShow())+mB('📘 튜토리얼 다시 보기',()=>tutStart())+mB('🎟️ 직원 뽑기 확률',oddsShow),
-  set:()=>mB('🖥️ 화면 '+(UIA?'아포칼립스':'기본'),()=>{setUiA(!UIA);re();},UIA)+mB('✨ 이펙트 '+(FXON?'켜짐':'꺼짐'),()=>{setFx(!FXON);toast(FXON?'✨ 이펙트를 켰습니다':'이펙트를 껐습니다 (카페 애니메이션만 남음)');re();},FXON)+mB('🔊 오디오 · 배경음악 '+(AUD.on?'켜짐':'꺼짐'),audShow,AUD.on)+mB('🛠️ 관리자 모드',admOpen,isAdm()),
+  set:()=>mB('✨ 이펙트 '+(FXON?'켜짐':'꺼짐'),()=>{setFx(!FXON);toast(FXON?'✨ 이펙트를 켰습니다':'이펙트를 껐습니다 (카페 애니메이션만 남음)');re();},FXON)+mB('🔊 오디오 · 배경음악 '+(AUD.on?'켜짐':'꺼짐'),audShow,AUD.on)+mB('🛠️ 관리자 모드',admOpen,isAdm()),
   save:()=>mB('☁️ 서버 저장',cloudMenu)+mB('🗑️ 처음부터 다시',()=>modal('<h2>처음부터 다시 할까요?</h2><p>지금까지 모은 돈과 차가 모두 사라집니다.</p>',[['취소',re],['모두 지우고 다시 시작',()=>{S=fresh();S.fv=2;S.fm200=1;S.rlk=1;S.seen=1;save();R();},'pri']])),
   studio:()=>mB('🎮 개발 소개 · 봉다방게임즈',studioShow),
   col:()=>mB('📖 스토리',storyMenu)+mB('📷 사진첩',()=>albumMenu())+mB('📒 직원 도감',imgEditor),
