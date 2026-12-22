@@ -171,7 +171,15 @@ function step(dt){doors(dt);for(const m of M){
  else{m.fr+=dt*(m.st==='pour'?6.5:7);if(m.fr>=17){m.fr=0;if(--m.rep<=0){m.st='idle';m.t=.4+R();if(m.to)m.d=m.to.d;}}}}
  if(M.some(m=>m.gone&&!m.a)){for(const m of M)if(m.gone&&!m.a){take(m,null);if(hm===m)hm=null;}M=M.filter(m=>!m.gone||m.a);}}
 /* 명단 맞추기 */
-const SH={};function sheet(i){if(!SH[i])SH[i]=load((SM?'s1/':'s/')+i+'.webp?v=13a7295f').then(im=>{IM['s'+i]=im;}).catch(()=>{SH[i]=0;});return SH[i];}
+/* 직원 그림: s1 = 원본의 0.625배. 화면에 그리는 배율 이상만 되면 충분하므로 그 크기로 들고 있음. 확대하면 큰 것으로 바꾸고(올 때까지 작은 것), 화면에 없는 직원 것은 비움 */
+const SH={},qNow=()=>{const k=V.s*dpr;return SM||k<=.625?.625:Math.min(1,Math.ceil(k*8)/8);};let SQL=Promise.resolve();
+const bmp=async(u,q)=>{const r=await fetch(u);if(!r.ok)throw u;let b=await createImageBitmap(await r.blob());if(q>.625&&q<1)await(SQL=SQL.then(async()=>{const w=b.width/17,W=Math.ceil(w*q),z=W/w,m=CH[+/(\d+)\.webp/.exec(u)[1]],n=ROWS({pour:m.p,sell:m.s}),h=b.height/n,Y=Math.ceil(h*z),c=mkC(W*17,Y*n),x=c.getContext('2d');x.imageSmoothingQuality='high';for(let i=0;i<n;i++)for(let j=0;j<17;j++)x.drawImage(b,j*w,i*h,w,h,j*W,i*Y,W,Y);b.close();b=await createImageBitmap(c);c.width=0;}).catch(()=>{}));return b;};
+const drop=i=>{const o=IM['s'+i];delete IM['s'+i];delete SH[i];if(o&&o.close)o.close();};
+function sheet(i){const q=qNow();if(SH[i]&&SH[i].q===q)return;const s=SH[i]={q,t:performance.now()};(async()=>{const u=(q<=.625?'s1/':'s/')+i+'.webp?v=13a7295f';let im;try{im=await bmp(u,q);}catch(e){try{im=await load(u);}catch(x){setTimeout(()=>{if(SH[i]===s)delete SH[i];},15000);return;}}
+  if(SH[i]!==s){if(im.close)im.close();return;}const o=IM['s'+i];IM['s'+i]=im;if(o&&o.close)o.close();})();}
+/* 1초마다: 확대 정도가 바뀌었으면 맞는 크기로, 20초 넘게 안 보이는 직원 것은 비움. now = 다른 카페로 넘어갈 때 바로 비움 */
+function sheets(now){const on=new Set(M.map(m=>m.i)),t=performance.now();for(const i of on){sheet(i);SH[i].t=t;}for(const i in SH)if(!on.has(+i)&&(now||t-SH[i].t>20000))drop(i);}
+setInterval(()=>{if(BG&&!edit)sheets();},1000);
 const mkM=(c,i,r)=>({...c,i,r,x:EXIT[0],y:EXIT[1],a:0,d:4,fl:0,st:'idle',t:0,fr:R()*8,p:null,to:null,pour:c.p,sell:c.s,v:1.05+R()*.25});
 function sync(L){const W=new Map(L),now=performance.now(),init=!first||now-first<2500;if(!first)first=now;const mv=[];
  for(const m of M){const r=W.get(m.n);if(!r){if(!m.out){m.out=1;mv.push(m);}continue;}if(m.out){m.out=m.gone=0;m.r=r;mv.push(m);}else if(m.r!==r){m.r=r;if(!home(m))mv.push(m);}W.delete(m.n);}
@@ -201,22 +209,32 @@ function dSh(o){const[f0,f1,f2,f3]=o.fp,e=.12,P=[[f0-e,f1-e],[f2+e,f1-e],[f2+e,f
 function dCh(m){const[X,Y]=iso(m.x,m.y),im=IM['s'+m.i];if(!im)return;let r=0,k=m.d;if(m.st==='walk'){r=1+m.d;k=(m.fr|0)%8;}else if(m.st==='idle'&&m.id){r=1+m.d;k=8+((performance.now()/170+m.i*2.7|0)%8);}else if(m.st==='pour'||m.st==='sell'){r=m[m.st];k=Math.min(16,m.fr|0);}
  g.fillStyle='rgba(50,22,8,.28)';g.beginPath();g.ellipse(X,Y+1,39,16,0,0,7);g.fill();const x=Math.round(X-m.w/2),y=Math.round(Y-m.f);
  if(m===hm){g.fillStyle='rgba(79,209,139,.45)';g.beginPath();g.ellipse(X,Y+1,48,20,0,0,7);g.fill();}
- const q=SM?1.6:1,W=im.width/17,H=im.height/ROWS(m);g.save();g.globalAlpha=m.a;if(m.st==='pour'?!m.fl:m.fl){g.translate(x+m.w,y);g.scale(-1,1);g.drawImage(im,k*W,r*H,W,H,0,0,m.w,m.h);}else g.drawImage(im,k*W,r*H,W,H,x,y,m.w,m.h);g.restore();}
+ const W=im.width/17,H=im.height/ROWS(m);g.save();g.globalAlpha=m.a;if(W<m.w*V.s*dpr*1.7)g.imageSmoothingQuality='low';if(m.st==='pour'?!m.fl:m.fl){g.translate(x+m.w,y);g.scale(-1,1);g.drawImage(im,k*W,r*H,W,H,0,0,m.w,m.h);}else g.drawImage(im,k*W,r*H,W,H,x,y,m.w,m.h);g.restore();}
 /* 멈춰 있는 그림은 떠 두고 다시 씀: SL 바탕, FS 앞쪽 바깥 그림, GSP 불빛 */
 let SL=null,SK='',PK='',FS=null,FK='',GSP=new Map();const mkC=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 const glowS=(r,k)=>{const n=Math.max(2,Math.ceil(2*r*k));if(GSP.has(n))return GSP.get(n);if(GSP.size>40)GSP=new Map();const c=mkC(n,n),x=c.getContext('2d'),q=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);q.addColorStop(0,'rgba(255,190,110,.26)');q.addColorStop(1,'rgba(255,170,90,0)');x.fillStyle=q;x.fillRect(0,0,n,n);GSP.set(n,c);return c;};
+/* 직원 없는 전체 그림 S2. 다시 그릴 네모들(화면 화소)을 돌려줌 */
+let S2=null,K2='';const oBox=(o,k)=>{const[a,b]=OX(o),im=IM[o.im],w=Math.max(o.w,im.width),h=Math.max(o.h||0,im.height);return[Math.floor((a-2)*k+V.x*dpr)-1,Math.floor((b-2)*k+V.y*dpr)-1,Math.ceil((a+w+2)*k+V.x*dpr)+1,Math.ceil((b+h+2)*k+V.y*dpr)+1];};
+function still(sk,k){const L=ORD.concat(OB.filter(o=>o.up)),dr=o=>TP[o.e&&o.e.i]&&TP[o.e.i].an;
+ if(!S2||K2!==sk||S2.width!==cv.width||S2.height!==cv.height||L.some(o=>o._s!==o.im&&!dr(o)||o._s===undefined)){const R0=RG;RG=new Set();for(const o of L){dObj(o);o._s=o.im;}RG=R0;rn=0;if(!S2||S2.width!==cv.width||S2.height!==cv.height)S2=mkC(cv.width,cv.height);const s=S2.getContext('2d');s.globalCompositeOperation='copy';s.drawImage(cv,0,0);K2=sk;}
+ else{g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='copy';g.drawImage(S2,0,0);g.globalCompositeOperation='source-over';g.setTransform(k,0,0,k,V.x*dpr,V.y*dpr);}
+ const D=[],P=Math.ceil(20*dpr+4*k);for(const m of M){const[X,Y]=iso(m.x,m.y),x=Math.round(X-m.w/2),y=Math.round(Y-m.f);D.push([Math.floor(Math.min(x,X-50)*k+V.x*dpr)-1,Math.floor(Math.min(y,Y-22)*k+V.y*dpr)-1,Math.ceil(Math.max(x+m.w,X+50)*k+V.x*dpr)+1,Math.ceil(Math.max(y+m.h,Y+24)*k+V.y*dpr)+1]);}
+ for(const o of OB)if(o.wall&&TP[o.e.i].fr)D.push(oBox(o,k));for(const o of L){const h=RG.has(o);if(h||o._s!==o.im){const b=oBox(o,k);if(h){b[0]-=P;b[1]-=P;b[2]+=P;b[3]+=P;}D.push(b);}}
+ return D.map(r=>[Math.max(0,r[0]),Math.max(0,r[1]),Math.min(cv.width,r[2]),Math.min(cv.height,r[3])]).filter(r=>r[2]>r[0]&&r[3]>r[1]);}
 let gk='';function draw(){const gt=`translate(${V.x}px,${V.y}px) scale(${V.s})`;if(gt!==gk)gd.style.transform=gk=gt;const k=V.s*dpr;ringSet();const vk=[k,V.x,V.y,cv.width,cv.height].join(),RW=edit||OB.some(o=>o.wall&&RG.has(o)),sk=vk+'|'+OB.length+OB.map(o=>o.wall?o.im+(o.fl?1:0):'').join();
  if(!RW&&SL&&sk===SK){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='copy';g.drawImage(SL,0,0);g.globalCompositeOperation='source-over';g.setTransform(k,0,0,k,V.x*dpr,V.y*dpr);g.imageSmoothingEnabled=k<1||k%1!==0;g.imageSmoothingQuality='high';}else{
  g.setTransform(1,0,0,1,0,0);g.fillStyle='#0d1413';g.fillRect(0,0,cv.width,cv.height);const rg=g.createRadialGradient(cv.width/2,cv.height*.5,0,cv.width/2,cv.height*.5,cv.width*.62);rg.addColorStop(0,'#24403a');rg.addColorStop(1,'#0d1413');g.fillStyle=rg;g.fillRect(0,0,cv.width,cv.height);
  g.setTransform(k,0,0,k,V.x*dpr,V.y*dpr);g.imageSmoothingEnabled=k<1||k%1!==0;g.imageSmoothingQuality='high';{const[a,b,c,d]=oR(OUT);g.drawImage(IM.out,a,b,c-a,d-b);}g.drawImage(BG,0,0);
  for(const o of OB)if(o.wall)dObj(o);g.fillStyle='rgba(50,22,8,.2)';for(const o of FL)if(o.k!=='tile'&&!TP[o.e.i].ps)dSh(o);if(edit)dEd();
  if(!RW&&sk===PK){if(!SL||SL.width!==cv.width||SL.height!==cv.height)SL=mkC(cv.width,cv.height);const s=SL.getContext('2d');s.globalCompositeOperation='copy';s.drawImage(cv,0,0);SK=sk;}PK=RW?'':sk;}
+ const fast=!RW&&!edit&&SL&&sk===SK,DR=fast?still(sk,k):null;if(DR){g.save();g.beginPath();g.setTransform(1,0,0,1,0,0);for(const r of DR)g.rect(r[0],r[1],r[2]-r[0],r[3]-r[1]);g.clip();g.globalCompositeOperation='copy';g.drawImage(SL,0,0);g.globalCompositeOperation='source-over';g.setTransform(k,0,0,k,V.x*dpr,V.y*dpr);}
+ const vis=DR?o=>{const b=oBox(o,k);return DR.some(r=>b[0]<r[2]&&b[2]>r[0]&&b[1]<r[3]&&b[3]>r[1]);}:()=>true;
  /* 차원의 포탈: 소용돌이만 매번 그림 */
  for(const o of OB){const f=o.wall&&TP[o.e.i].fr;if(f){const[a,b]=OX(o),q=(performance.now()/f[5]|0)%f[4];g.drawImage(IM.portalA,q*f[2],0,f[2],f[3],Math.round(a)+f[0],Math.round(b)+f[1],f[2],f[3]);}}
  /* 사람: 자기 앞에 있는 물건 바로 앞 순서에 끼움 */
  const at=ORD.map(()=>[]),end=[];for(const m of edit&&!staff?[]:M){const b=[m.x,m.y,m.x,m.y];let i=0;for(let q=ORD.length-1;q>=0;q--){if((ORD[q].bl||[ORD[q].fp]).some(f=>m.x>=f[2]-.05&&m.y>f[1]||m.y>=f[3]-.05&&m.x>f[0]||m.x>=f[2]&&m.y>=f[3])){const[a]=OX(ORD[q]),X=iso(m.x,m.y)[0];if(X+80>a&&X-80<a+ORD[q].w){i=q+1;break;}}}m.key=m.x+m.y;(i<ORD.length?at[i]:end).push(m);}
- const z=(a,b)=>a.key-b.key;ORD.forEach((o,i)=>{at[i].sort(z).forEach(dCh);dObj(o);});end.sort(z).forEach(dCh);
- for(const o of OB)if(o.up)dObj(o);
+ const z=(a,b)=>a.key-b.key;ORD.forEach((o,i)=>{at[i].sort(z).forEach(dCh);if(vis(o))dObj(o);});end.sort(z).forEach(dCh);
+ for(const o of OB)if(o.up&&vis(o))dObj(o);if(DR)g.restore();
  g.save();g.globalCompositeOperation='lighter';for(const o of OB)if(o.glow){const[a,b]=OX(o),x=a+o.glow[0],y=b+o.glow[1],r=o.glow[2];g.drawImage(glowS(r,k),x-r,y-r,2*r,2*r);}g.restore();
  const TG=[];for(const o of OB)if(o.el){let a=0,b=1e9;const G=(o.gr||[o]).filter(z=>!z.sub);for(const z of G){const[p,q]=OX(z);a+=(p+z.tag[0]-o.tag[0])/G.length;b=Math.min(b,q+z.tag[1]-o.tag[1]);}TG.push([o.el,V.x+(a+o.tag[0])*V.s,V.y+(b+o.tag[1])*V.s]);}lay(TG);
  if(!edit){const F=c=>c.drawImage(IM.outF,FR[0]*WW/3904,FR[1]*WH/2184,(FR[2]-FR[0])*WW/3904,(FR[3]-FR[1])*WH/2184);
@@ -242,7 +260,7 @@ const siz=e=>{const s=TP[e.i].s;return e.fl?[s[1],s[0]]:s;};const inset=()=>{};
 /* ===== 게임과 주고받기 =====
  게임 → 여기: {cafe:1, run:보이는 중, lv:{주방:3,판매대:2}, bz:{주방:1}, crew:[[이름, cook|maid|dlv|free]…]}
  여기 → 게임: {cafe:1, ev:'ready'} · {ev:'hot', k:'주방|판매대|창고|업적|수집함|배달'} · {ev:'view', k:'p|t'} · {ev:'act'}(누르는 중) */
-const say=o=>{if(parent!==window)parent.postMessage({cafe:1,...o},'*');};let run=true,BZ={},VIS=false,VB=null;
+const say=o=>{if(parent!==window)parent.postMessage({cafe:1,...o},'*');};let run=true,BZ={},VIS=false,VB=null,vq=false;
 /* 처음 보는 자리: 누르는 물건들(하쿠초우까지)이 한가운데 */
 function mid(){fit();const X=[],Y=[];for(const o of OB)if(o.hot&&!o.up&&o.e.i!=='portal'){const[a,b]=OX(o);if(o.el){const w=(o.el.offsetWidth/2+8)/V.s;X.push(a+o.tag[0]-w,a+o.tag[0]+w);Y.push(b+o.tag[1]-30/V.s);}else X.push(a+o.w/2);Y.push(b,b+o.h);}if(!X.length)return;V.x=innerWidth/2-(Math.min(...X)+Math.max(...X))/2*V.s;V.y=innerHeight/2-(Math.min(...Y)+Math.max(...Y))/2*V.s;clampV();}
 function open(o){sel=o;setTimeout(()=>{if(sel===o)sel=null;},350);say({ev:'hot',k:o.hot});}
@@ -256,7 +274,7 @@ function skin(w){SKW=w&&typeof w==='object'?w:{};const my=++SKQ,L=[];for(const c
 function skOn(){for(const o of OB){if(o.k==='tile')continue;const b=o.b0||(o.b0={im:o.im,w:o.w,h:o.h,ax:o.ax,ay:o.ay,tag:o.tag}),c=Object.keys(SKC).find(c=>SKC[c].includes(b.im));if(!c)continue;const v=SKW[c],t=Object.hasOwn(SKT,v)&&SKT[v][b.im];Object.assign(o,b);
   if(t&&IM[v+'/'+b.im]){const[w,h,l,u]=t,x=o.fl?w-b.w-l:l;Object.assign(o,{im:v+'/'+b.im,w,h,ax:b.ax+x,ay:b.ay+u,tag:[b.tag[0]+x,b.tag[1]+u]});}}}
 /* 스킨 끝 */
-addEventListener('message',e=>{const d=e.data;if(!d||d.cafe!==1||parent!==window&&e.source!==parent)return;if('run'in d)run=!!d.run;if('vis'in d&&VIS!==!!d.vis){VIS=!!d.vis;document.body.classList.toggle('vis',VIS);hov=sel=hm=null;for(const m of M)take(m,null);M=[];first=0;if(BG){if(VIS){VB=[V.x,V.y,V.s];mid();}else if(VB)[V.x,V.y,V.s]=VB;}}if('skin'in d)skin(d.skin);if(d.crew)sync(d.crew);
+addEventListener('message',e=>{const d=e.data;if(!d||d.cafe!==1||parent!==window&&e.source!==parent)return;if('run'in d)run=!!d.run;if('vis'in d&&VIS!==!!d.vis){VIS=!!d.vis;document.body.classList.toggle('vis',VIS);hov=sel=hm=null;for(const m of M)take(m,null);M=[];first=0;if(BG){if(VIS){VB=[V.x,V.y,V.s];mid();}else if(VB)[V.x,V.y,V.s]=VB;}}if('skin'in d)skin(d.skin);if(d.crew){sync(d.crew);if('vis'in d&&vq!==VIS){vq=VIS;sheets(1);}}
  if(d.lv){for(const k of Object.keys(LV))delete LV[k];Object.assign(LV,d.lv);BZ=d.bz||{};for(const o of OB)if(o.el){plate(o.el,lvTx(o.hot),o.hot+(BZ[o.hot]?' ⏳':''));o.el._v=0;}}});
 addEventListener('pointerdown',()=>say({ev:'act'}),true);stg.addEventListener('contextmenu',e=>e.preventDefault());stg.addEventListener('mousedown',e=>e.preventDefault());stg.addEventListener('dragstart',e=>e.preventDefault());
 (async()=>{const V0='.webp?v=13a7295f',J=[['out','out'],['outF','front'],['wl','wl'],['fl','fl'],...[...new Set([...Object.keys(TP),'menuL','sofaJ','portalA',...Object.values(TP).flatMap(t=>(t.pt||[]).map(p=>p[0]).concat(t.an||[]))])].map(n=>[n,'o/'+n])];await Promise.all(J.map(async([k,u])=>IM[k]=await load(u+V0)));build();mid();await skin(SKW);$('#ld').remove();say({ev:'ready'});window.__ready=1;
