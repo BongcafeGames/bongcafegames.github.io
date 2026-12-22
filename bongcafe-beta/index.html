@@ -937,7 +937,7 @@ const NPC_DEF=[
 /* NPC 카드 뒷면 한마디 */
 const NPC_Q={서연:'차분하게… 차분하게… 아 몰라, 밟아!',주유건:'길은 내가 고친다!',강산책:'느긋하게 산책하듯~ 핑크빈은 서두르지 않아요!',김현자:'질서는 내가 지킨다!',주가연:'택시 왔습니다~ 어디로 모실까요?',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.3.1.1',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.3.1.2',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -7351,7 +7351,7 @@ IMG["_오버_집3"]="im/42d7fe671646.png";
    r.innerHTML=`<button class="owRb go" data-o="mv"${no?' disabled':''}><img src="${IMG['_오버_mv']}" alt=""><span>이동</span></button>`;ringPos();return;}
   p.className='on';p.innerHTML=`<button class="x" data-o="x" aria-label="닫기">✕</button><div class="h"><b>${escH(b.nm)}</b>${b.lv?`<i>Lv.${b.lv}</i>`:''}<span>💰 분당 ${W(+o.r||0)}</span></div>${rsRow(b.me?rsData():o.sh,b.me?'':b.p)}`;
   r.innerHTML=`<button class="owRb go" data-o="go"><img src="${IMG['_오버_go']}" alt=""><span>들어가기</span></button>`;ringPos();}
- const MV=100,SUG=()=>IMG['_돌파_별빛 각설탕']?`<img src="${IMG['_돌파_별빛 각설탕']}" alt="별빛 각설탕">`:'✨';
+ const MV=5,SUG=()=>IMG['_돌파_별빛 각설탕']?`<img src="${IMG['_돌파_별빛 각설탕']}" alt="별빛 각설탕">`:'✨';
  /* 빈터로 카페 옮기기: 별빛 각설탕 100개(선이 22:15). S.owP=[칸x,칸y,때] */
  function move(b){modal(`<h2>카페 이동</h2><p style="text-align:center">이곳으로 카페를 옮길까요?</p><p class="owC">${SUG()}별빛 각설탕 ${MV}개</p>`,[['취소'],['이동',()=>{if(lbSug()<MV||L.some(x=>x.k===b.k))return;S.lbs=lbSug()-MV;S.owP=[b.gx,b.gy,Date.now()];save();if(RANK_DB&&S.nick)rkSend(1);LK='';C.sel=null;list();select(L.find(x=>x.me));}]]);}
  function ringPos(){const b=C.sel,e=el.querySelector('.owRb');if(!b||!e)return;const [cx,cy]=w2(C.fx,C.fy),[wx,wy]=w2(b.x,b.y);e.style.left=cv.clientWidth/2+(wx-cx)*C.z+'px';e.style.top=Math.max(110,cv.clientHeight/2+(wy-cy)*C.z-(b.p?(AN[1]-((hit(tier(b.lv))||{}).top||16))*C.z+74:46))+'px';}
