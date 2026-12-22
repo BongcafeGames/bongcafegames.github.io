@@ -937,7 +937,7 @@ const NPC_DEF=[
 /* NPC 카드 뒷면 한마디 */
 const NPC_Q={서연:'차분하게… 차분하게… 아 몰라, 밟아!',주유건:'길은 내가 고친다!',강산책:'느긋하게 산책하듯~ 핑크빈은 서두르지 않아요!',김현자:'질서는 내가 지킨다!',주가연:'택시 왔습니다~ 어디로 모실까요?',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.3.0.30',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.3.0.31',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -1089,9 +1089,9 @@ const COST={
  kio:l=>BAL.cost.kio[Math.min(l,28)],ter:l=>BAL.cost.ter[Math.min(l,28)],
  lg:l=>BAL.cost.lg[Math.min(l,28)],lgL:l=>3e6*Math.pow(2.5,l),lgE:l=>3e6*Math.pow(2.5,l)};
 const UPT={
- gear:{e:()=>upPic('kit',S.gear+1,48)||'🍳',n:'주방',lv:()=>S.gear+1,cost:()=>COST.gear(S.gear),a:'gear',d:()=>`요리사 한 명이 만드는 양 <b>×${1+gearEff()}</b> · 제작대 <b>${potMax()}개</b>. 다음 단계: 요리량 ×${2+gearEff()}${potMax()<POT_MAX?` · 제작대 ${potMax()+1}개`:''}`},
- kio:{e:()=>upPic('kio',(S.kio||0)+1,48)||'🧾',n:'키오스크',lv:()=>(S.kio||0)+1,cost:()=>COST.kio(S.kio||0),a:'kioUp',d:()=>`메이드 판매 속도 <b>+${75*(S.kio||0)}%</b> → 다음 단계 +${75*((S.kio||0)+1)}%`},
- ter:{e:()=>upPic('ter',(S.ter||0)+1,48)||'☂️',n:'야외 테라스',lv:()=>(S.ter||0)+1,cost:()=>COST.ter(S.ter||0),a:'terUp',lock:()=>!terOpen(),d:()=>terOpen()?`손님 자리가 늘어 판매 속도 <b>+${25*(S.ter||0)}%</b> · 단골 방문 <b>×${trim((1+.2*(S.ter||0)).toFixed(1))}</b>`:`회사 Lv.${TER_LV}에 열려요`},
+ gear:{e:()=>upPic('kit',S.gear+1,48)||'🍳',n:'주방',lv:()=>S.gear+1,cost:()=>COST.gear(S.gear),a:'gear',max:()=>S.gear>=29,d:()=>`요리사 한 명이 만드는 양 <b>×${1+gearEff()}</b> · 제작대 <b>${potMax()}개</b>${S.gear>=29?'':`. 다음 단계: 요리량 ×${2+gearEff()}${potMax()<POT_MAX?` · 제작대 ${potMax()+1}개`:''}`}`},
+ kio:{e:()=>upPic('kio',(S.kio||0)+1,48)||'🧾',n:'키오스크',lv:()=>(S.kio||0)+1,cost:()=>COST.kio(S.kio||0),a:'kioUp',max:()=>(S.kio||0)>=29,d:()=>`메이드 판매 속도 <b>+${75*(S.kio||0)}%</b>${(S.kio||0)>=29?'':` → 다음 단계 +${75*((S.kio||0)+1)}%`}`},
+ ter:{e:()=>upPic('ter',(S.ter||0)+1,48)||'☂️',n:'야외 테라스',lv:()=>(S.ter||0)+1,cost:()=>COST.ter(S.ter||0),a:'terUp',max:()=>(S.ter||0)>=29,lock:()=>!terOpen(),d:()=>terOpen()?`손님 자리가 늘어 판매 속도 <b>+${25*(S.ter||0)}%</b> · 단골 방문 <b>×${trim((1+.2*(S.ter||0)).toFixed(1))}</b>`:`회사 Lv.${TER_LV}에 열려요`},
  lg:{e:()=>upPic('park',(S.lg||0)+1,48)||'🅿️',n:'주차장',lv:()=>(S.lg||0)+1,cost:()=>COST.lg(S.lg||0),a:'lgUp',max:()=>(S.lg||0)>=LG_MAX,d:()=>`법인차·배달팀 최대 <b>${dMax()}</b> · 싣는 양 <b>×${trim(dlvK().toFixed(2))}</b> · 속도 <b>×${trim((1+.1*(S.lg||0)).toFixed(2))}</b>`}};
 /* 위치(%) = 건물 아래 가운데. 선이 구도: 왼쪽 끝 오르막 도로, 그 오른쪽 주차장, 더 오른쪽 카페, 카페 아래 강 위 테라스 */
 const BLD=[{k:'park',up:'lg',x:31,y:66,w:26},{k:'cafe',x:70,y:58,w:34},{k:'ter',up:'ter',x:68,y:90,w:28}];
