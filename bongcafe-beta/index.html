@@ -939,7 +939,7 @@ const NPC_DEF=[
 /* NPC 카드 뒷면 한마디 */
 const NPC_Q={서연:'차분하게… 차분하게… 아 몰라, 밟아!',주유건:'길은 내가 고친다!',강산책:'느긋하게 산책하듯~ 핑크빈은 서두르지 않아요!',김현자:'질서는 내가 지킨다!',주가연:'택시 왔습니다~ 어디로 모실까요?',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.3.0.28',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.3.0.29',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -1983,8 +1983,8 @@ function crShift(A){const c={};for(const i of A){const o=orgOf(i);if(o)c[o]=(c[o
 const carV=k=>(CFL[CARS[k][0]]?CFL[CARS[k][0]][0]:Math.max(3,CARS[k][3]||3))*fSpd(k),carD=k=>vFee(k)*fSpd(k)*(CARS[k][0]==='택배차'?TB_N*.75:1);
 const crRank=i=>['D','D+','C','C+','B','B+','A','A+','S','S+','EX','EX+'].indexOf(S.ws[i])*.6+(((S.fst||{})[S.wimg[i]]||{}).s||0)*1.2;
 /* 소속: 정식 직원 = 봉다방, 후원·어트렉션 직원 = 자기 소속, 그 밖의 NPC는 없음 */
-const orgOf=i=>{const f=S.wimg[i];if(!isNpc(f))return 'cafe';const n=npcOf(f);return n.org||(n.at?'at:'+n.at:'');};
-const orgN=o=>o==='cafe'?'봉다방':o==='vinewood'?'바인우드':o.startsWith('at:')?o.slice(3):((NPC_DEF.find(n=>n.org===o)||{}).at||o);
+const orgOf=i=>{const f=S.wimg[i];if(!isNpc(f))return 'cafe';const n=npcOf(f);return n.ac?n.org||(n.at?'at:'+n.at:''):'';};/* 어트렉션 NPC·바인우드 요원은 소속 없음(선이 19:31) */
+const orgN=o=>o==='cafe'?'봉다방':o.startsWith('at:')?o.slice(3):((NPC_DEF.find(n=>n.org===o)||{}).at||o);
 /* 같은 조·팀에 같은 소속 2명 +2, 3명 이상 +5(선이: 확률 아니고 숫자) */
 const orgB=n=>n>=3?5:n===2?2:0,orgG=L=>{const c={};for(const i of L){const o=orgOf(i);if(o)c[o]=(c[o]||0)+1;}return Object.entries(c).filter(x=>x[1]>1);},orgS=L=>orgG(L).reduce((a,x)=>a+orgB(x[1]),0),orgTx=L=>orgG(L).map(([o,n])=>escH(orgN(o))+' '+n+'명').join(' · ')||'없음';
 /* 옛 세이브(요리 16·수급 4·배달 4) 한 번 정리: 센 직원부터 자리에 두고 나머지는 대기(직원·장비·등급은 그대로) */
@@ -2664,7 +2664,7 @@ function workerMenu(i){i=+i;const g=S.ws[i];if(!g)return;if(i!==wmWho){wmPan='de
  const vit=isDead(i)?`<div class="admvp dead"><b>💀 쓰러졌어요</b>${B('🚑','바로 소생',()=>{if(revDo(i))re();},W(revC()),'pri')}</div>`:`<div class="admvp">${bar('😮‍💨 피로',fat,fat<60?'#4fd17a':fat<85?'#f2c14e':'#ff5d73',fat+' / 100')}${bar('💗 충성도',loy,'#ff6fa8',Math.floor(loy)+' / 100',loyTxt(loy).split(' · ')[0]+gfTxt(f))}${bar('🚗 개인차',cw?du:0,du>50?'#5fe08a':du>20?'#f2c14e':'#ff5d73',cw?du+' / 100':'없음',cw?escH(cw[0]):'')}
   <div class="admvbt">${B('🎁','선물 주기',()=>giftPick(i),'','pri')}${vc?B('🏠','휴가 복귀',()=>vacBack(i)):B('🏖️','유급 휴가',()=>vacGo(i),'월급 '+vacX(nVac()+1)+'배')}${B('🚗','개인차',()=>wcarPick(i))}${cw&&du<100?B('🔧','차 수리',()=>{wFix(i);workerMenu(i);},W(wFixCost(i))):''}</div></div>`;
  const T=(l,x)=>`<div><span>${l}</span><b>${x}</b></div>`,skl=tm?'🛵 배달 실력':r==='s'?'🎀 판매 실력':r==='b'?'👑 사장 실력':r==='g'?'🗂️ 총무 실력':'🍳 요리 실력';
- const pow=`<div class="smpow">${T(skl,b?n2(v):'-')}${T('💵 월급',W(wg))}${T('💰 자산',W((S.wcash||{})[f]||0))}${T('🛡️ prj.X','+'+n2(prjX(i)))}${T('🥵 번아웃',sf?'없음':Math.round(S.wburn[i]||0)+' / '+BURN_MAX)}${T('🤝 '+escH(orgOf(i)?orgN(orgOf(i)):'소속 없음'),'+'+(ogB(i)||0))}</div>
+ const pow=`<div class="smpow">${T(skl,b?n2(v):'-')}${T('💵 월급',W(wg))}${T('💰 자산',W((S.wcash||{})[f]||0))}${T('🛡️ prj.X','+'+n2(prjX(i)))}${T('🥵 번아웃',sf?'없음':Math.round(S.wburn[i]||0)+' / '+BURN_MAX)}${T('🤝 '+escH(orgOf(i)?orgN(orgOf(i)):'같은 소속'),orgOf(i)?'+'+ogB(i):'-')}</div>
   ${b?`<p class="smgbn"><b style="color:${c}">${g}등급</b> ${n2(b.g)} · ★ ${n2(b.s)} · ${TR_IC[roleTr(r)[0]]}특성 ${n2(b.t)} · 충성 ${n2(b.l)} · prj.X ${n2(b.e)}${b.w>1?' · 공방 ×'+n2(b.w):''}${!tm&&xcP(i)?' · 💠 '+n2(xcP(i)):''}${tm&&tmLd()?' · 팀장 '+n2(tmLd()):''}${tm?`<br>재료값 −${buyPct(v)}% · 배달비 +${shipPct(v)}%`:''}</p>`:''}`;
  /* 오른쪽 */
  const on=k=>'smb'+k+(wmPan===k?' on':''),A=(ico,tx,k,sm,x)=>`<button class="btn ${on(k)}" onclick="wmGo('${k}')"><i>${ico}</i>${tx}<small>${sm}</small>${x||''}</button>`;
@@ -2683,7 +2683,7 @@ function workerMenu(i){i=+i;const g=S.ws[i];if(!g)return;if(i!==wmWho){wmPan='de
   P=`<div class="sec">📈 레벨 <span class="tag g">Lv.${lo.l}</span>${mx?'<span class="tag" style="color:#ffd84a">MAX</span>':''}</div>${mx?'':`<div class="bar"><i style="width:${Math.min(100,lo.x/nd*100)}%;background:#8fd3ff"></i></div><p class="sub" style="margin:4px 0 0">경험치 <b>${F(Math.floor(lo.x))} / ${F(nd)}</b></p>`}${hex(175)}<p class="sminf">★${o.s} · 🔸 ${pt}포인트<br>소속 ${wmDep(i)}${orgOf(i)?' · 🤝 '+escH(orgN(orgOf(i))):''}<br><span class="sub">${wmOut(i)}</span></p>${setT?`<div class="wmst">${setT}</div>`:''}<div class="wmac">${cd}${fm}${sh}${dl}${pb}</div>`;}
  modal(`<div class="smx wmx"><h2><span class="smgd" style="--gc:${c}">${g}</span>${nm} <span class="smh2s">${stars(o.s,0,cap)}</span> <span class="tag g">Lv.${lo.l}</span><span class="tag">${wmDep(i)}</span>${ttlOf(f).length?ttlTag(f):''}</h2><div class="smg"><div>${wmStage(i,eq)}${vit}${pow}</div><div class="smpan">${act}${P}</div></div></div>`,[['닫기',null,'pri']]);}
 /* 🤝 같은 소속 보너스를 직원 관리 화면에 바로 보이게(선이 19:07) */
-const OG_C={cafe:'#ff9f43',ems:'#ff8fc7',police:'#4d9dff',correction:'#ffdf3d','at:실버벨 패밀리':'#dfe9f5','at:샌디쇼어 웍스':'#35dcc6',vinewood:'#b98cff'},OG_P=['#7ad0ff','#a6e36f','#ff8a6b','#b9a7ff','#5fe0c0','#9fb4ff'];/* 선이 19:27: EMS 분홍·경찰 파랑·교정공 노랑, 나머지는 내 판단 */
+const OG_C={cafe:'#ff9f43',ems:'#ff8fc7',police:'#4d9dff',correction:'#ffdf3d'},OG_P=['#7ad0ff','#a6e36f','#ff8a6b','#b9a7ff','#5fe0c0','#9fb4ff'];/* 선이 19:27: EMS 분홍·경찰 파랑·교정공 노랑, 나머지는 내 판단 */
 const ogC=o=>OG_C[o]||OG_P[[...o].reduce((a,x)=>a*31+x.charCodeAt(0)>>>0,7)%OG_P.length];
 const ogL=i=>isVac(i)||isDead(i)?[]:S.wrole[i]==='s'?snAll():S.wrole[i]==='d'||S.wrole[i]==='p'?tmL('d'):S.wrole[i]==='m'&&S.wshift[i]>=0&&S.wshift[i]<NSH?shMem(S.wshift[i]):[],snAll=()=>sfIdx('s').filter(i=>!isVac(i)&&!isDead(i));
 function ogB(i){const o=orgOf(i);return o?orgB(ogL(i).filter(j=>orgOf(j)===o).length):0;}
