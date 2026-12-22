@@ -941,7 +941,7 @@ const NPC_Q={서연:'차분하게… 차분하게… 아 몰라, 밟아!',주유
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.3.0.14',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.3.0.15',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -7245,9 +7245,9 @@ flPick=function(){fOwnFix();dSlFix();MFN=[];const G=fn=>{MFN.push(fn);return MFN
 document.head.appendChild(st);}
 
 /* ===== 1.3.0 주방 탭 = 배달 탭과 같은 행 (선이 2026-12-22 14:29) =====
-   행 = 제작대(S.pots 한 칸) | 만드는 메뉴 아이콘(누르면 바꿈) · 프로필(지금 근무 중인 요리사, 모자라면 사장까지 돌아가며) · 진행 바 · 들어가는 재료 · 멈추기/시작하기.
+   행 = 제작대(S.pots 한 칸) | 만드는 메뉴 아이콘(누르면 바꿈) · 프로필(지금 근무 중인 요리사, 모자라면 돌아가며, 사장은 안 보임 선이 14:46) · 진행 바 · 들어가는 재료 · 멈추기/시작하기.
    S.pStop {칸:1} 멈춘 제작대(그 몫은 나머지 제작대가 나눠 만듦). potU[k] = 지금 만드는 것 {m,n,w:'g'|'s'|'',t} — 저장 안 함 */
-const ktCooks=()=>{const L=mineW(),c=L.filter(i=>!isBoss(i)),b=bossI();if(b>=0&&!S.strike&&!isDead(b))c.push(b);return c;};
+const ktCooks=()=>mineW().filter(i=>!isBoss(i));
 function ktNow(k,C,x){const u=potU[k];if(u&&u.w&&Date.now()-u.t<2500)return [u.m,u.w];if(x)return [x[0],x[2]];return [potPick0(k,C),''];}
 function ktRow(k,C,x,L){const stop=pStopd(k),[m,w]=stop?[S.pots[k]||(potU[k]||{}).m||'','']:ktNow(k,C,x),i=L.length?L[k%L.length]:-1,off=S.strike||S.bdown,run=!stop&&!off&&m&&potRt>0;
  const u=run?potRt/Math.max(1,potRn)/(CMENU[m].t/4):0,n=m?ktBatch(k,m,u):1,pu=potU[k],c=m?((pu&&pu.m===m?pu.n:0)+(S.potB[k]||0)/(CMENU[m].t/4)):0,f=stop||!m?0:Math.min(1,(c%n)/n);
@@ -7257,16 +7257,15 @@ function ktRow(k,C,x,L){const stop=pStopd(k),[m,w]=stop?[S.pots[k]||(potU[k]||{}
  const lk=q=>miss[q]>0||(CMENU[q]&&have(q)<1&&Object.keys(CMENU[q].r).some(z=>miss[z]>0));
  return {sig:[k,stop,m,w,n,go,i,i>=0?S.ws[i]+stOf(i)+isDead(i):'',S.pots[k],R.map(([q])=>lk(q)?1:0).join('')].join('|'),txt,mt,w:go?(f*100).toFixed(1):0,
   html:`<div class="dvrow${go?' run':''}" style="--lc:${w==='g'?'#ffd166':w==='s'?'#ff9f43':'#d9a066'}"><div class="dvhead"><button class="dpic ktic" data-a="potPick" data-x="${k}" aria-label="메뉴 바꾸기">${im?`<img src="${im}" alt="">`:m?ITEM[m].e:'＋'}<i>⇄</i></button><div><b>제작대 ${k+1}${tag?`<em>${tag}</em>`:''}</b><small>${sub}</small></div></div>
- <button class="dpt" ${i>=0?`data-a="ktW" data-x="${i}"`:'data-a="ktSf"'}>${i>=0?wkH(i,isBoss(i)?'👑':''):'<span class="dpadd">＋</span>'}</button>
+ <button class="dpt" ${i>=0?`data-a="ktW" data-x="${i}"`:'data-a="ktSf"'}>${i>=0?wkH(i,''):'<span class="dpadd">＋</span>'}</button>
  <div class="dpp"><div class="dpbar"><i data-dpb style="width:${go?(f*100).toFixed(1):0}%"></i></div><small data-dpt>${txt}</small><small data-kts>${mt}</small></div>
  <div class="dpo${stop?' next':''}">${R.length?R.map(([q,c1])=>`<span class="dpi${lk(q)?' lack':''}" title="${ITEM[q].n}">${IMG[ITEM[q].n]?`<img src="${IMG[ITEM[q].n]}" alt="">`:ITEM[q].e}<b>${dpQ(c1*n)}</b></span>`).join(''):'<em>—</em>'}</div>
  <div class="dpb"><button class="btn ${stop?'pri':'stop'}" data-a="ktGo" data-x="${k}">${stop?'▶ 시작하기':'⏹ 멈추기'}</button></div></div>`};}
 const ktRows=()=>{potFix();const C=potCand(),x=ordNeed(),L=ktCooks();return S.pots.map((_,k)=>ktRow(k,C,x,L));};
-const ktHd=()=>{const g=S.gang,o=(S.ship||[]).filter(o=>!o.w).length+(g?1:0),c=ktCooks().filter(i=>!isBoss(i)).length,n=S.pots.length,r=S.pots.filter((_,k)=>!pStopd(k)).length,pic=(u,e)=>u?`<img src="${u}" alt="">`:e,ch=(a,p,t,v)=>`<button class="chip" ${a}><span>${p} ${t}</span><b>${v}</b></button>`;
+const ktHd=()=>{const g=S.gang,o=(S.ship||[]).filter(o=>!o.w).length+(g?1:0),c=ktCooks().length,n=S.pots.length,r=S.pots.filter((_,k)=>!pStopd(k)).length,pic=(u,e)=>u?`<img src="${u}" alt="">`:e,ch=(a,p,t,v)=>`<button class="chip" ${a}><span>${p} ${t}</span><b>${v}</b></button>`;
  return `<div class="dph">${ch('data-a="upInfo" data-x="gear"',pic(upImg('kit',S.gear+1),'🍳'),'주방','Lv.'+(S.gear+1))}${ch('data-a="ktSf"',pic(IMG['_탭_staff'],'👥'),'요리사',c+'명')}${ch('data-a="shipM"','📦','주문',o+'건')}${ch('data-a="ktAll"',pic(IMG['_탭_work'],'☕'),'제작대',r+' / '+n)}</div>`;};
 let ktSig=[],ktHs='';
-VIEW.make=function(){const R0=ktRows();ktSig=R0.map(x=>x.sig);ktHs=ktHd();return `<div id="kpv"><div class="dphd">${ktHs}</div><div class="dpl0">${R0.map(x=>x.html).join('')}</div>
- <div class="card"><h3>📋 메뉴</h3><table class="it"><tr><th>메뉴</th><th>재료</th><th>값</th><th>재고</th></tr>${MENU_K.map(k=>`<tr style="${menuOpen(k)?'':'opacity:.45'}"><td data-a="info" data-x="${k}" style="cursor:pointer"><span class="kn">${ic(k)}${ITEM[k].n}</span></td><td>${Object.entries(CMENU[k].r).map(([a,q])=>ic(a)+'×'+q).join(' ')}</td><td>${menuOpen(k)?W(ITEM[k].npc):'🔒 Lv.'+CMENU[k].lv}</td><td><b data-v="inv:${k}"></b></td></tr>`).join('')}</table></div></div>`;};
+VIEW.make=function(){const R0=ktRows();ktSig=R0.map(x=>x.sig);ktHs=ktHd();return `<div id="kpv"><div class="dphd">${ktHs}</div><div class="dpl0">${R0.map(x=>x.html).join('')}</div></div>`;};
 setInterval(()=>{try{if(S.tab!=='make'||document.hidden)return;const v=document.getElementById('kpv');if(!v)return;const box=v.querySelector('.dpl0'),R0=ktRows(),h=ktHd();if(h!==ktHs){ktHs=h;v.querySelector('.dphd').innerHTML=icx(h);}
  if(box.children.length!==R0.length){R();return;}
  R0.forEach((r,n)=>{const el=box.children[n];if(ktSig[n]!==r.sig){ktSig[n]=r.sig;el.outerHTML=icx(r.html);return;}
@@ -7287,10 +7286,10 @@ ACT.potPick=x=>{const k=+x;potFix();MFN=[];const G=fn=>{MFN.push(fn);return MFN.
 .ktic:hover{box-shadow:inset 0 0 0 2px var(--lc)}
 #kpv .chip span{display:inline-flex;align-items:center;gap:4px}#kpv .chip img{width:26px;height:26px;object-fit:contain}#kpv .chip x-i{margin:0}
 #kpv .dvrow{grid-template-columns:minmax(200px,1.1fr) 84px minmax(210px,1.6fr) minmax(150px,.9fr) auto}
-#kpv .card{margin:6px 0 0}.dpi.lack{box-shadow:inset 0 0 0 2px #ff5c5c}.dpi.lack img{opacity:.45}
+.dpi.lack{box-shadow:inset 0 0 0 2px #ff5c5c}.dpi.lack img{opacity:.45}
 #kpv .dpb .btn{min-width:98px}
 .ktm button{word-break:keep-all}.ktm{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:6px;margin:8px 0}.ktm button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border:0;border-radius:12px;font:inherit;color:inherit;background:var(--tile,#232726);box-shadow:inset 0 0 0 1px var(--tileB,#383d3b);cursor:pointer}.ktm button.sel{box-shadow:inset 0 0 0 2px var(--acc)}.ktm button:disabled{opacity:.4;cursor:default}.ktm img,.ktm .kta{width:52px;height:52px;object-fit:contain;display:grid;place-items:center;font-size:30px}.ktm b{font-size:12.5px;text-align:center}.ktm small{font-size:11px;color:var(--dim)}
-@media (max-width:1000px){#kpv .dvrow{grid-template-columns:84px minmax(0,1fr) auto}}@media (max-width:600px){#kpv .chip img{width:20px;height:20px}#kpv .chip x-i{width:20px;height:20px;vertical-align:-5px}#kpv .chip{font-size:12.5px}#kpv .card{padding-left:8px;padding-right:8px;overflow-x:auto}#kpv table.it{font-size:11.5px}#kpv table.it td,#kpv table.it th{padding:7px 2px;letter-spacing:-.4px}#kpv table.it .ic,#kpv table.it .ic img{width:17px;height:17px;min-width:0;margin:0}#kpv table.it .kn{gap:3px}}`;document.head.appendChild(st);}
+@media (max-width:1000px){#kpv .dvrow{grid-template-columns:84px minmax(0,1fr) auto}}@media (max-width:600px){#kpv .chip img{width:20px;height:20px}#kpv .chip x-i{width:20px;height:20px;vertical-align:-5px}#kpv .chip{font-size:12.5px}}`;document.head.appendChild(st);}
 
 /*<cafe-room>*/
 /* ===== 회사 탭 = 카페 화면(선이 12-22 13:31): 물건 → 창고·업적·수집함·배달·주방·판매대, 좌측·우측전경 = 회사 그림 2장 + 레벨업 창. 나머지 회사 화면은 삭제.
