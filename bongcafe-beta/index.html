@@ -941,7 +941,7 @@ const NPC_Q={서연:'차분하게… 차분하게… 아 몰라, 밟아!',주유
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.3.0.18',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.3.0.19',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -7217,7 +7217,7 @@ ACT.ktW=x=>{workerMenu(+x);return 'skip';};
 @media (max-width:1000px){#kpv .dvrow{grid-template-columns:84px minmax(0,1fr) auto}}@media (max-width:600px){#kpv .chip img{width:20px;height:20px}#kpv .chip x-i{width:20px;height:20px;vertical-align:-5px}#kpv .chip{font-size:12.5px}}`;document.head.appendChild(st);}
 
 /* ===== 1.3.0 업무 › 메이드 탭 = 배달·주방과 같은 행 (선이 2026-12-22 14:58) =====
-   [☕ 일반음료 | 🎄 이벤트] → 판매 행(메이드 정원만큼, 최대 4) · 이벤트 행 2(메뉴 고정, 크리스마스 장식).
+   [☕ 일반음료 | 🎄 이벤트] → 판매 행(메이드 정원만큼, 최대 4, 메이드 1명 = 줄 1개) · 이벤트 행 2(메뉴 고정, 크리스마스 장식).
    행 = 파는 메뉴 아이콘(누르면 바꿈, 이벤트는 고정) · 근무 중인 메이드 프로필(사장은 안 보임) · 진행 바 · 재고·값 · 멈추기/시작하기.
    세이브: S.sPots [메뉴|''(자동)] · S.sStop {행:1} · S.spT 'n'|'e' · S.hsel {히든 키:1}(히든 팔기에서 마지막에 고른 것).
    히든 메뉴·전설의 원두·별빛 각설탕은 행에서 안 팔고 '히든 팔기' 창에서만 팜 */
@@ -7228,26 +7228,37 @@ const spStop=id=>!!(S.sStop&&S.sStop[id]),spFixM=id=>typeof id==='string'?SP_EV[
 const spMaids=()=>snMem().filter(i=>!isBoss(i));
 function spFix(){if(!Array.isArray(S.sPots))S.sPots=[];for(let k=0;k<4;k++)if(!SP_NM.includes(S.sPots[k])||!menuOpen(S.sPots[k]))S.sPots[k]='';}
 /* 자동 제작대가 더 먼저 만들 메뉴(patch.py potCand): 켜진 이벤트 행·메뉴를 정한 행 */
-function spWant(){const o={};for(const id of spIds())if(!spStop(id)){const m=spFixM(id);if(m)o[m]=1.6;}return o;}
-/* 메이드 판매: 팀 힘을 켜진 행이 똑같이 나눠 팔고, 재고가 떨어진 행의 몫은 나머지 행으로. 대량·배달 주문 몫(crReserve)은 안 팖.
+const spPr=id=>id==='e0'?0:id==='e1'?1.6:spFixM(id)?1+id*.1:id===0?1.5:2+id*.1;
+function spWant(){const o={};for(const id of spIds().filter(id=>!spStop(id)).sort((a,b)=>spPr(a)-spPr(b)).slice(0,Math.max(1,snMem().length))){const m=spFixM(id);if(m)o[m]=1.6;}return o;}
+/* 메이드 판매 (선이 2026-12-22 15:22 "인당 1라인만"): 근무 중인 메이드 1명 = 줄 1개. spAsg = {줄: 직원 칸}.
+   줄이 메이드보다 많으면 spPr 순서(이벤트1 → 메뉴를 정한 줄 → 판매1 → 이벤트2 → 나머지 자동)로, 팔 재고가 있는 줄에만 앉음. 팔 것이 떨어지면(2초) 빈 줄로 옮김.
+   한 줄의 판매 힘 = 그 메이드의 힘(4명 보너스·엑스트라 힘은 앉은 줄이 나눔). 남는 메이드는 쉼. 대량·배달 주문 몫(crReserve)은 안 팖.
    자동 행 = 값×재고가 큰 메뉴를 바 한 줄 동안(길어도 20초) 팔고 다음 메뉴로 */
+let spAsg={};
 function spSell(dt){spFix();const L=snMem(),ids=spIds().filter(id=>!spStop(id)),got={};for(const id of ids)spU[id]=spU[id]||{m:'',c:0,n:1,r:0,v:0,t:-99,dry:0,dn:1};
- let bud=L.length?(L.reduce((a,i)=>a+sfP1(i),0)+(L.length>=4?2:0)+snX())*SELL_R*sellK()*dt*ovX()*fcX('s'):0;const share=ids.length?bud/dt/ids.length:0;
- if(bud>0&&ids.length){const rv=crReserve(),rem=k=>have(k)-(rv[k]||0),tk=new Set(ids.map(spFixM).filter(Boolean)),au=[];
-  const set=(u,m)=>{if(u.m===m)return;u.m=m;u.c=0;u.dn=0;u.t=simT;u.dry=0;u.n=KT_N.find(x=>x/Math.max(.05,Math.min(share,m?Math.max(1,rem(m)):1))>=4)||10000;u.r=0;u.v=0;};
-  for(const id of ids){const f=spFixM(id),u=spU[id];if(f){set(u,f);continue;}u.dry=u.m&&rem(u.m)<.01?u.dry+dt:0;
-   const go=u.m&&!tk.has(u.m)&&menuOpen(u.m)&&!(u.dn&&simT>u.t+4)&&simT<u.t+20&&u.dry<3;if(go)tk.add(u.m);else au.push(u);}
-  for(const u of au){let b='',bv=0;for(const k of SP_NM){if(tk.has(k)||!menuOpen(k))continue;const r=rem(k),v=r>=1?ITEM[k].npc*Math.min(r,share*8+1):0;if(v>bv){bv=v;b=k;}}if(!b&&u.m&&!tk.has(u.m))b=u.m;if(b===u.m){u.t=simT;u.dn=0;}set(u,b);if(b)tk.add(b);}
-  let R0=ids.filter(id=>spU[id].m&&rem(spU[id].m)>1e-9),tot=0;S.sold=S.sold||{};
-  for(let z=0;z<8&&bud>1e-9&&R0.length;z++){const sh=bud/R0.length;bud=0;for(const id of R0){const k=spU[id].m,n=Math.min(sh,Math.max(0,rem(k)));if(n>0){S.inv[k]-=n;const v=gain(n*price(k));S.sold[k]=(S.sold[k]||0)+n;tot+=n;const g=got[id]=got[id]||[0,0];g[0]+=n;g[1]+=v;}bud+=sh-n;}R0=R0.filter(id=>rem(spU[id].m)>1e-9);}
+ const K=SELL_R*sellK()*ovX()*fcX('s'),avg=L.length?L.reduce((a,i)=>a+sfP1(i),0)/L.length*K:0,rv=L.length&&ids.length?crReserve():{},rem=k=>have(k)-(rv[k]||0);
+ /* 자리: 이미 앉은 메이드는 그대로, 떠난 메이드·멈춘 줄·마른 줄은 비움 */
+ for(const id in spAsg){const i=spAsg[id];if(!L.includes(i)||!ids.some(q=>String(q)===id))delete spAsg[id];}
+ if(L.length&&ids.length){const tk=new Set(ids.map(spFixM).filter(Boolean)),au=[],seat=id=>spAsg[id]!=null;
+  const set=(u,m,sh)=>{if(u.m===m)return;u.m=m;u.c=0;u.dn=0;u.t=simT;u.dry=0;u.n=KT_N.find(x=>x/Math.max(.05,Math.min(sh,m?Math.max(1,rem(m)):1))>=4)||10000;u.r=0;u.v=0;};
+  for(const id of ids){const f=spFixM(id),u=spU[id];if(f)set(u,f,avg);u.dry=u.m&&rem(u.m)<.01?u.dry+dt:0;if(seat(id)&&f&&u.dry>=2)delete spAsg[id];}
+  /* 빈 줄에 앉기 */
+  let free=L.filter(i=>!Object.values(spAsg).includes(i)),want=ids.filter(id=>!seat(id)&&(!spFixM(id)||rem(spFixM(id))>=Math.max(1,avg*3))).sort((a,b)=>spPr(a)-spPr(b));
+  /* 순서가 앞선 줄에 재고가 쌓였는데 남는 메이드가 없으면 순서가 가장 뒤인 줄에서 데려옴 */
+  for(const id of want){if(free.length)spAsg[id]=free.shift();else{const q=ids.filter(x=>seat(x)&&spPr(x)>spPr(id)).sort((a,b)=>spPr(b)-spPr(a))[0];if(q==null)break;spAsg[id]=spAsg[q];delete spAsg[q];}}
+  for(const id of ids){const u=spU[id];if(spFixM(id)){if(!seat(id)){u.r=0;u.v=0;}continue;}if(!seat(id)){u.m='';u.r=0;u.v=0;u.c=0;continue;}
+   const go=u.m&&!tk.has(u.m)&&menuOpen(u.m)&&!(u.dn&&simT>u.t+4)&&simT<u.t+20&&u.dry<=0;if(go)tk.add(u.m);else au.push(u);}
+  for(const u of au){let b='',bv=0;for(const k of SP_NM){if(tk.has(k)||!menuOpen(k))continue;const r=rem(k),v=r>=1?ITEM[k].npc*Math.min(r,avg*8+1):0;if(v>bv){bv=v;b=k;}}if(!b&&u.m&&!tk.has(u.m))b=u.m;if(b===u.m){u.t=simT;u.dn=0;}set(u,b,avg);if(b)tk.add(b);}
+  const on=ids.filter(seat),ex=on.length?((L.length>=4?2:0)+snX())/on.length:0;let tot=0;S.sold=S.sold||{};
+  for(const id of on){const k=spU[id].m;if(!k)continue;const n=Math.min((sfP1(spAsg[id])+ex)*K*dt,Math.max(0,rem(k)));if(n>0){S.inv[k]-=n;const v=gain(n*price(k));S.sold[k]=(S.sold[k]||0)+n;tot+=n;got[id]=[n,v];}}
   if(tot>0){S.cupN=(S.cupN||0)+tot;if(S.reg&&S.reg.t>0)S.regSold=(S.regSold||0)+tot;}}
  const a=Math.min(1,dt/3);for(const id of ids){const u=spU[id],g=got[id]||[0,0];if(!u.r&&g[0]){u.r=g[0]/dt;u.v=g[1]/dt;}else{u.r+=(g[0]/dt-u.r)*a;u.v+=(g[1]/dt-u.v)*a;}u.c+=g[0];
   if(u.c>=u.n){u.dn=1;const n=KT_N.find(x=>x/Math.max(.05,u.r)>=4)||10000;u.c=u.c-u.n<n?Math.max(0,u.c-u.n):0;u.n=n;}}}
 /* ----- 화면 ----- */
 const spCur=()=>S.spT==='e'&&spEvOn()?'e':'n',spRowIds=()=>spIds().filter(id=>(typeof id==='string')===(spCur()==='e'));
-function spRow(id,L){const ev=typeof id==='string',k=ev?+id.slice(1):id,fm=spFixM(id),stop=spStop(id),u=spU[id]||{},m=fm||u.m||'',i=L.length?L[(ev?k:k)%L.length]:-1,rv=m?crReserve()[m]||0:0,hv=m?have(m):0;
+function spRow(id,L){const ev=typeof id==='string',k=ev?+id.slice(1):id,fm=spFixM(id),stop=spStop(id),u=spU[id]||{},m=fm||u.m||'',i=spAsg[id]!=null&&L.includes(spAsg[id])?spAsg[id]:-1,rv=m?crReserve()[m]||0:0,hv=m?have(m):0;
  const run=!stop&&!S.strike&&!S.bdown&&i>=0&&m&&u.r>.01,f=run?Math.min(1,u.c/u.n):0;
- let txt;if(stop)txt='⏸ 멈춤';else if(S.strike)txt='✊ 파업 중';else if(S.bdown)txt='💀 사장님 쓰러짐';else if(i<0)txt=S.ovR>0||sfIdx('s').some(q=>!isBoss(q))?'☕ 메이드 쉬는 중':'👤 메이드 없음';else if(!run)txt=hv>=1&&hv-rv<1?'🛵 주문에 나갈 것만 남음':'📦 재고 기다리는 중';else txt=`⏳ <b>${dpSec((u.n-u.c)/u.r)}</b> 남음 · 분당 <b>${F(Math.round(u.r*60))}</b>개`;
+ let txt;if(stop)txt='⏸ 멈춤';else if(S.strike)txt='✊ 파업 중';else if(S.bdown)txt='💀 사장님 쓰러짐';else if(i<0)txt=L.length?(fm&&hv-rv<1?'📦 재고 기다리는 중':'👤 맡을 메이드 없음'):S.ovR>0||sfIdx('s').some(q=>!isBoss(q))?'☕ 메이드 쉬는 중':'👤 메이드 없음';else if(!run)txt=hv>=1&&hv-rv<1?'🛵 주문에 나갈 것만 남음':'📦 재고 기다리는 중';else txt=`⏳ <b>${dpSec((u.n-u.c)/u.r)}</b> 남음 · 분당 <b>${F(Math.round(u.r*60))}</b>개`;
  const mt=run?`💵 분당 <b>+${W(Math.round(u.v*60))}</b>`:'',im=m&&IMG[ITEM[m].n],pic=im?`<img src="${im}" alt="">`:m?ITEM[m].e:'＋',q=Math.floor(hv),pr=m?price(m):0;
  return {sig:[id,stop,m,fm,run,i,i>=0?S.ws[i]+stOf(i)+isDead(i):'',pr].join('|'),txt,mt,q:m?dpQ(q):'',lack:m&&q<1,w:(f*100).toFixed(1),
   html:`<div class="dvrow${run?' run':''}${ev?' xev x'+k:''}" style="--lc:${ev?(k?'#7ddc8a':'#ff6b6b'):'#ff9ecb'}"><div class="dvhead">${ev?`<span class="dpic ktic">${pic}</span>`:`<button class="dpic ktic" data-a="spPick" data-x="${k}" aria-label="메뉴 바꾸기">${pic}<i>⇄</i></button>`}<div>${ev?`<b>${ITEM[m].n}<em>XMAS</em></b><small>🎄 이벤트 ${k+1}</small>`:`<b>판매 ${k+1}</b><small>${m?ITEM[m].n+(fm?'':' · 자동'):'자동'}</small>`}</div></div>
@@ -7256,7 +7267,7 @@ function spRow(id,L){const ev=typeof id==='string',k=ev?+id.slice(1):id,fm=spFix
  <div class="dpo${stop?' next':''}">${m?`<span class="dpi${q<1?' lack':''}" title="${ITEM[m].n}">${pic}<b data-spq>${dpQ(q)}</b></span><span class="spp">개당 <b>${W(pr)}</b></span>`:'<em>—</em>'}</div>
  <div class="dpb"><button class="btn ${stop?'pri':'stop'}" data-a="spGo" data-x="${id}">${stop?'▶ 시작하기':'⏹ 멈추기'}</button></div></div>`};}
 const spRows=()=>{spFix();const L=spMaids();return spRowIds().map(id=>spRow(id,L));};
-const spHN=()=>RARES.reduce((a,k)=>a+Math.floor(have(k)),0),spVals=()=>({lv:'Lv.'+((S.kio||0)+1),n:spMaids().length+'명',h:F(spHN())+'개',a:W(sellAllValue()*bonus()),...Object.fromEntries(['n','e'].map(t=>{const I=spIds().filter(id=>(typeof id==='string')===(t==='e'));return ['t'+t,I.filter(id=>!spStop(id)).length+' / '+I.length];}))});
+const spHN=()=>RARES.reduce((a,k)=>a+Math.floor(have(k)),0),spVals=()=>({lv:'Lv.'+((S.kio||0)+1),n:spMaids().length+'명',h:F(spHN())+'개',a:W(sellAllValue()*bonus()),...Object.fromEntries(['n','e'].map(t=>{const I=spIds().filter(id=>(typeof id==='string')===(t==='e'));return ['t'+t,I.filter(id=>!spStop(id)&&spAsg[id]!=null).length+' / '+I.length];}))});
 const spHd=()=>{const v=spVals(),pic=(u,e)=>u?`<img src="${u}" alt="">`:e,ch=(a,p,t,k)=>`<button class="chip" ${a}><span>${p} ${t}</span><b data-spv="${k}">${v[k]}</b></button>`,c=spCur();
  return `<div class="dph">${ch('data-a="upInfo" data-x="kio"',pic(upImg('kio',(S.kio||0)+1),'🧾'),'판매대','lv')}${ch('data-a="ktSf"',pic(IMG['_탭_staff'],'👥'),'메이드','n')}${ch('data-a="spHid"',pic(IMG[HNM.latte],'🌟'),'히든 팔기','h')}${ch('data-a="spAll"','💰','모두 판매','a')}</div>${spEvOn()?`<div class="dpsw">${[['n',pic(IMG[ITEM.latte.n],'☕')+' 일반음료'],['e',pic(IMG[ITEM.xberry.n],'🎄')+' 이벤트']].map(([t,l])=>`<button class="${c===t?'on':''}${t==='e'?' xon':''}" data-a="spT" data-x="${t}">${l}<small data-spv="t${t}">${v['t'+t]}</small></button>`).join('')}</div>`:''}`;};
 let spSig=[],spHs='';const spHk=()=>[spCur(),spEvOn(),S.kio].join();
