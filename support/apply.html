@@ -28,6 +28,7 @@ textarea{min-height:70px;resize:vertical}
 .seg small,.it small{display:block;color:var(--dim);font-size:12px}
 .items{display:grid;gap:8px}
 .it .t{flex:1}.it .p{font-weight:800;color:var(--gold);white-space:nowrap}
+.it .mo{display:flex;gap:6px;margin-top:6px}.it .mo img{height:64px;image-rendering:pixelated;background:repeating-conic-gradient(#2b302e 0 25%,#232726 0 50%) 0 0/12px 12px;padding:3px}
 .it.dis{opacity:.45;pointer-events:none}
 .sum{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:12px;padding:14px 16px;background:linear-gradient(90deg,rgba(242,193,78,.16),transparent);border:1px solid rgba(242,193,78,.5)}
 .sum .v{font-size:26px;font-weight:800;color:var(--gold)}.sum s{color:var(--dim)}.sum .dc{font-size:12px;font-weight:700;padding:2px 8px;background:var(--red);color:#1a0c0a}
@@ -105,7 +106,7 @@ const G={
  cafe:{t:'봉다방 타이쿤',
   reg:[{k:'new',n:'새 캐릭터예요',d:'어트랙션 캐릭터 50만원 (이름 지정 포함)',p:50},{k:'gordo',n:'고르도에 있는 캐릭터예요',d:'봉다방 등록 20만원 · 전부 고르면 고르도 캐릭터 풀패키지 180만원',p:20,full:180},{k:'gfull',n:'고르도 풀패키지를 했어요',d:'봉다방 풀패키지 130만원',p:0,fix:130},{k:'old',n:'봉다방에 이미 있어요',d:'추가 항목만 신청',p:0}],
   it:[{k:'card',n:'카드 + 스탠딩',p:90,d:'카드에 이야기 속 전신 스탠딩까지',ph:['🧍','카드용 전신 사진','머리부터 발끝까지 나오게 1장'],prof:1},
-      {k:'motion',n:'봉다방 모션 (판매·요리)',p:90,d:'두 칸에서 내 모습으로 일해요 · 카드 그림이 나온 뒤 만들어요',ph:'body'}],
+      {k:'motion',n:'봉다방 모션 (판매·요리)',p:90,d:'두 칸에서 내 모습으로 일하는 16프레임 도트 모션 · 카드 그림이 나온 뒤 만들어요',ph:'body',im:['img/cafe_sell_px.webp','img/cafe_pour_px.webp']}],
   full:{reg:'new',price:210,sv:20,txt:'새 캐릭터로 두 항목을 모두 고르면 풀패키지 <b>210만원</b>(20만원 할인)이 돼요. 고르도 캐릭터는 <b>180만원</b>, 고르도 풀패키지 후원자는 <b>130만원</b>이에요.'}},
  bw:{t:'봉다방 짭인우드',
   reg:[{k:'cfull',n:'봉다방 풀패키지를 했어요',d:'짭인우드 작전팀 180만원',p:0,fix:180,lab:'봉다방 풀패키지 후원자'},{k:'new',n:'처음이에요',d:'봉다방 풀패키지 + 짭인우드 380만원',p:0,fix:380,lab:'봉다방 풀패키지 + 짭인우드 (10만원 할인)',prof:1,ph:[['🧍','카드용 전신 사진','머리부터 발끝까지 나오게 1장'],['🧍','모션용 전신 사진','옷차림이 다 보이게 1장']]}],
@@ -120,7 +121,7 @@ function build(){
  const x=g();
  $('regs').className='seg'+(x.reg.length>2?' r3':'');
  $('regs').innerHTML=x.reg.map((r,i)=>`<label><input type="radio" name="reg" value="${r.k}"${i?'':' checked'}><div>${r.n}<small>${r.d}</small></div></label>`).join('');
- $('items').innerHTML=`<label class="it" id="baseIt"><input type="checkbox" checked disabled><div class="t"><b id="baseN"></b><small id="baseD"></small></div><span class="p" id="baseP"></span></label>`+x.it.map(i=>`<label class="it"><input type="checkbox" value="${i.k}"><div class="t"><b>${i.n}</b><small>${i.d}</small></div><span class="p">+${i.p}만원</span></label>`).join('');
+ $('items').innerHTML=`<label class="it" id="baseIt"><input type="checkbox" checked disabled><div class="t"><b id="baseN"></b><small id="baseD"></small></div><span class="p" id="baseP"></span></label>`+x.it.map(i=>`<label class="it"><input type="checkbox" value="${i.k}"><div class="t"><b>${i.n}</b><small>${i.d}</small>${i.im?`<span class="mo">${i.im.map(u=>`<img src="${u}" alt="">`).join('')}</span>`:''}</div><span class="p">+${i.p}만원</span></label>`).join('');
  $('pkg').innerHTML=x.full.txt;
  draw();
 }
