@@ -941,7 +941,7 @@ const NPC_Q={서연:'차분하게… 차분하게… 아 몰라, 밟아!',주유
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.3.0.12',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.3.0.13',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -1130,7 +1130,7 @@ let newRare=[];
 const crOvTold={};
 const CRAFT_RESERVE=0;
 /* 배달 주문 몫은 남겨 둠 */
-const crReserve=()=>{const r={};for(const o of S.ship||[])if(!o.w)r[o.it]=(r[o.it]||0)+o.q;return r;};
+const shReserve=()=>{const r={};if(hasTeam('d'))for(const o of S.ship||[])if(!o.w)r[o.it]=(r[o.it]||0)+o.q;return r;},crReserve=()=>{const r=shReserve(),g=S.gang;if(g&&g.an>g.ad)r[g.k]=(r[g.k]||0)+g.an-g.ad;return r;},freeN=k=>Math.max(0,Math.floor(have(k)-(crReserve()[k]||0)));
 const scL=c=>c.L||RARES;
 const sellOrder=L=>(L||SELLS).filter(k=>!S.lock[k]).sort((a,b)=>ITEM[b].npc-ITEM[a].npc);
 const crVal=it=>ITEM[it]&&ITEM[it].npc||RAWP0[it]||0;
@@ -1326,8 +1326,8 @@ sellCat(x){const c=SCAT.find(q=>q.k===x);if(!c)return;let v=0;for(const k of scL
 coInfo(){const nx=S.co<CO_MAX;modal(`<h2>봉다방 <span class="tag g">Lv.${S.co}</span></h2><div class="upbig">${bImg('co',S.co)?`<img src="${bImg('co',S.co)}" alt="" style="width:180px;height:180px;object-fit:contain">`:''}</div>${nx?coReqH(S.co):''}`,[...(bBusy('co')?[['⏳ 공사 중 · '+hms(bLeft('co')),()=>ACT.coInfo(),'no'],['🏗️ 가속 −5분 ('+F(S.spB||0)+'장)',()=>{bSpd('co');ACT.coInfo();},S.spB>0?'pri':'no'],...(admNoCap()?[['⚡ 즉시 완료',()=>{bDone('co');save();R();ACT.coInfo();},'pri']]:[])]:nx?[['🏢 Lv.'+(S.co+1)+' 승급 · '+W(coMoney(S.co-1))+' · ⏳'+hms(bT(S.co-1)),()=>{ACT.upCo();save();R();ACT.coInfo();},rOK(S.co)?'pri':'no']]:[]),['닫기']]);return 'skip';},
 upCo(){if(bBusy('co'))return;if(S.co<CO_MAX&&coPay())bStart('co',S.co-1);},
 gear(){if(bBusy('gear')||upCapd(S.gear,upMaxK()))return;if(pay(COST.gear(S.gear)))bStart('gear',S.gear);},
-sell(x){const n=Math.floor(have(x));if(n<1)return;S.inv[x]-=n;toast(ITEM[x].n+' '+F(n)+'개 판매 +'+W(gain(n*price(x))));},
-sellAll(){let v=0;for(const k of SELLS.concat(RARES))if(!S.lock[k]){const n=Math.floor(have(k));v+=n*price(k);S.inv[k]=have(k)-n;}if(v)toast((S.fever>0?'🔥 피버 판매 +':'모두 판매 +')+W(gain(v)));else toast('팔 것이 없습니다');},
+sell(x){const n=freeN(x);if(n<1){if(have(x)>=1)toast('🛵 주문에 나갈 '+ITEM[x].n+'만 남았어요');return;}S.inv[x]-=n;toast(ITEM[x].n+' '+F(n)+'개 판매 +'+W(gain(n*price(x))));},
+sellAll(){let v=0;for(const k of SELLS.concat(RARES))if(!S.lock[k]){const n=freeN(k);v+=n*price(k);S.inv[k]=have(k)-n;}if(v)toast((S.fever>0?'🔥 피버 판매 +':'모두 판매 +')+W(gain(v)));else toast('팔 것이 없습니다');},
 lock(x){S.lock[x]=S.lock[x]?0:1;},
 cafeB(){const nx=S.co<CO_MAX;modal(`<h2>${BLD_E.cafe} 봉다방 <span class="tag g">Lv.${S.co}</span></h2><div class="upbig">${bImg('co',S.co)?`<img src="${bImg('co',S.co)}" alt="" style="width:180px;height:180px;object-fit:contain">`:IMG['_회사_주차장보기_카페']?`<img src="${IMG['_회사_주차장보기_카페']}" alt="" style="width:100%;max-width:320px">`:'<span style="font-size:80px">🏠</span>'}</div>${nx?coReqH(S.co):''}`,[['🚪 들어가기',()=>{S.coIn=1;R();},'pri'],...(bBusy('co')?[['⏳ '+hms(bLeft('co')),null,'no']]:nx?[['🏠 업그레이드 Lv.'+(S.co+1)+' · '+W(coMoney(S.co-1)),()=>{ACT.upCo();R();},rOK(S.co)?'':'no']]:[]),['닫기',null]]);return 'skip';},
 coIn(x){S.coIn=x==='0'||x===0?0:S.coIn?0:1;},
@@ -1495,16 +1495,21 @@ const menuOpen=k=>CMENU[k]&&(S.co||1)>=CMENU[k].lv;
 function needOf(m,q,stock,out){/* m을 q개 만들 때 모자라는 원자재를 out에 더함. stock = 남은 재고(복사본) */
  for(const [it,c] of Object.entries(CMENU[m].r)){let w=c*q;if(CMENU[it]){const u=Math.min(w,Math.max(0,stock[it]||0));stock[it]=(stock[it]||0)-u;w-=u;if(w>0)needOf(it,w,stock,out);}
   else{const u=Math.min(w,Math.max(0,stock[it]||0));stock[it]=(stock[it]||0)-u;w-=u;if(w>0)out[it]=(out[it]||0)+w;}}return out;}
-function cookCost(m,q){const st={};for(const k in S.inv)st[k]=S.inv[k];const miss=needOf(m,q,st,{});let c=0;for(const k in miss)c+=miss[k]*mktP(k);return [c,miss];}
-function cookTake(m,q){for(const [it,c] of Object.entries(CMENU[m].r)){let w=c*q;const u=Math.min(w,Math.max(0,Math.floor(have(it))));S.inv[it]=have(it)-u;w-=u;if(w>0){if(CMENU[it])cookTake(it,w);else S.mktN=(S.mktN||0)+w;}}}
+function cookCost(m,q){const st={};for(const k in S.inv)st[k]=S.inv[k]-(CK_R[k]||0);const miss=needOf(m,q,st,{});let c=0;for(const k in miss)c+=miss[k]*mktP(k);return [c,miss];}
+function cookTake(m,q){for(const [it,c] of Object.entries(CMENU[m].r)){let w=c*q;const u=Math.min(w,Math.max(0,Math.floor(have(it)-(CK_R[it]||0))));S.inv[it]=have(it)-u;w-=u;if(w>0){if(CMENU[it])cookTake(it,w);else S.mktN=(S.mktN||0)+w;}}}
 function cook(m,q){q=Math.floor(Math.min(q,cap()-have(m)));if(q<1)return 0;const ok=n=>{const [c]=cookCost(m,n);return c<=0;};
  if(!ok(q)){let lo=0,hi=q;while(lo<hi){const md=Math.ceil((lo+hi)/2);if(ok(md))lo=md;else hi=md-1;}q=lo;}if(q<1)return 0;
  cookTake(m,q);
  const r=rareN(q);try{xmDrop(q);}catch(e){}if(r){S.inv['R_'+m]=have('R_'+m)+r;got('R_'+m,r);S.rares=(S.rares||0)+r;newRare.push(m);}if(q-r>0)addItem(m,q-r);S.made=S.made||{};S.made[m]=(S.made[m]||0)+q;return q;}
-function potCand(){const g=S.gang,L=MENU_K.filter(k=>menuOpen(k)&&cap()-have(k)>=1&&cookCost(k,1)[0]<=0).sort((a,b)=>{const sa=CMENU[a].p/CMENU[a].t*(1.05-have(a)/cap()),sb=CMENU[b].p/CMENU[b].t*(1.05-have(b)/cap());return sb-sa;});if(g&&g.an-g.ad>have(g.k)&&L.includes(g.k)){L.splice(L.indexOf(g.k),1);L.unshift(g.k,g.k);}return L;}
-function potPick(k,C){const m=S.pots[k];if(m&&menuOpen(m)&&cap()-have(m)>=1)return m;return C.length?C[k%C.length]:'';}
+let CK_R={};/* 요리 재료로 쓰면 안 되는 메뉴(배달 몫) */
+/* 주문에 모자란 메뉴 하나: [메뉴, 모자란 수]. 대량 주문 → 배달 주문(먼저 온 것부터). 재료가 없으면 다음 주문 */
+function ordNeed(){const g=S.gang,c={},R=shReserve(),t=(k,q,r)=>{c[k]=(c[k]||0)+q;const n=Math.ceil(c[k]-have(k));if(n<=0||!menuOpen(k)||cap()-have(k)<1)return null;CK_R=r;return cookCost(k,1)[0]<=0?[k,n]:null;};
+ let x=null;if(g&&g.an>g.ad)x=t(g.k,g.an-g.ad,{});if(!x&&hasTeam('d'))for(const o of S.ship||[]){if(o.w)continue;x=t(o.it,o.q,R);if(x)break;}if(!x)CK_R=R;return x;}
+function potCand(){CK_R=shReserve();const g=S.gang,L=MENU_K.filter(k=>menuOpen(k)&&cap()-have(k)>=1&&cookCost(k,1)[0]<=0).sort((a,b)=>{const sa=CMENU[a].p/CMENU[a].t*(1.05-have(a)/cap()),sb=CMENU[b].p/CMENU[b].t*(1.05-have(b)/cap());return sb-sa;});if(g&&g.an-g.ad>have(g.k)&&L.includes(g.k)){L.splice(L.indexOf(g.k),1);L.unshift(g.k,g.k);}return L;}
+function potPick(k,C){const x=ordNeed();return x?x[0]:potPick0(k,C);}
+function potPick0(k,C){const m=S.pots[k];if(m&&menuOpen(m)&&cap()-have(m)>=1)return m;return C.length?C[k%C.length]:'';}
 function facWork(r){r*=xfx('cook');potFix();const n=S.pots.length;if(!n||!(r>0))return;const C=potCand(),sh=r/n;
- for(let k=0;k<n;k++){S.potB[k]=(S.potB[k]||0)+sh;const m=potPick(k,C);if(!m){S.potB[k]=Math.min(S.potB[k],1);continue;}const t=CMENU[m].t/4,q=Math.floor(S.potB[k]/t);if(q<1)continue;const d=cook(m,q);S.potB[k]=d>0?S.potB[k]-d*t:Math.min(S.potB[k],t);}}
+ for(let k=0;k<n;k++){S.potB[k]=(S.potB[k]||0)+sh;let x,go=1;for(let z=0;z<24&&(x=ordNeed());z++){const t=CMENU[x[0]].t/4,q=Math.min(Math.floor(S.potB[k]/t),x[1]);if(q<1){go=0;break;}const d=cook(x[0],q);if(!(d>0))break;S.potB[k]-=d*t;}if(!go)continue;CK_R=shReserve();const m=potPick0(k,C);if(!m){S.potB[k]=Math.min(S.potB[k],1);continue;}const t=CMENU[m].t/4,q=Math.floor(S.potB[k]/t);if(q<1)continue;const d=cook(m,q);S.potB[k]=d>0?S.potB[k]-d*t:Math.min(S.potB[k],t);}if(S.gang)gangStep(0);}
 const isJail=i=>!!(S.jail&&S.jail[S.wimg[i]]>0);
 const fLoad=k=>k===-2?3*LOAD_RAW:Math.round((CFL[CARS[k][0]]?CFL[CARS[k][0]][0]:Math.max(3,CARS[k][3]||3))*LOAD_RAW*(1+.25*(S.lg||0))*xfx('raw'));
 const fSpd=k=>k===-2?JOB_SPD:((CFL[CARS[k][0]]||[])[1]||CARS[k][4]||150)*(1+.1*(S.lg||0))*xfx('dlv');
@@ -1653,7 +1658,7 @@ const regOf=n=>REGS.find(r=>r[0]===n);
 function regTick(){if(S.reg&&S.reg.t>0){S.reg.t-=1;if(S.reg.t<=0){S.reg=null;R();}return;}if(!staff()||S.bdown||S.strike)return;
  const p=xfx('reg')*Math.max(1,...sfIdx('s').map(i=>setXk(i,'loot')))*REG_P*(1+.2*(terOpen()?(S.ter||0):0))*(hasTeam('s')?1:.3);if(Math.random()<p)regCome();}
 function regCome(nm){const r=nm?regOf(nm):REGS[Math.floor(Math.random()*REGS.length)];if(!r)return;const [n,fav]=r,k=menuOpen(fav)?fav:'esp';
- const want=Math.round(REG_Q[0]+Math.random()*(REG_Q[1]-REG_Q[0])),q=Math.min(want,Math.floor(have(k))),v=Math.round(q*ITEM[k].npc*REG_BUY*evX(k));
+ const want=Math.round(REG_Q[0]+Math.random()*(REG_Q[1]-REG_Q[0])),q=Math.min(want,freeN(k)),v=Math.round(q*ITEM[k].npc*REG_BUY*evX(k));
  if(q>0){S.inv[k]-=q;gain(v);}const lt=Math.max(1,...sfIdx('s').map(i=>setXk(i,'loot'))),dr=0;if(dr){addItem('drillP',dr);S.drillN=(S.drillN||0)+dr;}
  S.reg={n,t:REG_T};if(!S.regMet)S.regMet={};S.regMet[n]=(S.regMet[n]||0)+1;S.regN=(S.regN||0)+1;S.regEarn=(S.regEarn||0)+v;
  const say=dr?REG_SAY[7]:REG_SAY[Math.floor(Math.random()*7)];
@@ -2998,7 +3003,7 @@ function U(){if(ADMON){S.money=ADM_M;S.tk=ADM_T;}{const e=$('money'),t=W(S.money
  if(S.tab==='dlv')gMovUpd();
  if(S.tab==='ws')wsUpd();
  EL.wf.forEach(e=>{const i=+e.dataset.wf,w=Math.round(S.wfat[i]||0)+'%';if(e.style.width!==w)e.style.width=w;const sp=e.closest('.wk');if(sp)sp.classList.toggle('tired',!isBoss(i)&&(isGov(i)?isDead(i):!!(S.wrest[i]||S.wforce[i]||isVac(i)||isOut(i)||(!isSF(i)&&!isVac(i)&&offSh(i)))));});}
-function sellAllValue(){let v=0;for(const k of SELLS.concat(RARES))if(!S.lock[k])v+=Math.floor(have(k))*price(k);return v;}
+function sellAllValue(){let v=0;for(const k of SELLS.concat(RARES))if(!S.lock[k])v+=freeN(k)*price(k);return v;}
 let toastT;
 function toast(t){const e=$('toast');icT(e,t);e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',2400);}
 
