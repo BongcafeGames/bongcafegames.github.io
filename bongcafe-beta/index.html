@@ -941,7 +941,7 @@ const NPC_Q={서연:'차분하게… 차분하게… 아 몰라, 밟아!',주유
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.3.0.4',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.3.0.5',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -1164,7 +1164,7 @@ const isOut=i=>!!(dlOf(i)&&!isTeam(i))||wsAway(i);
 const drvX=i=>1;/* 1.1.6: 운전 특성 이동 속도 삭제 → 실력은 재료값·배달비로 */
 const dCan=(i,k)=>true;
 const hasTeam=r=>S.ws.some((g,i)=>S.wrole[i]===r&&!isVac(i));
-const teamIdle=r=>S.ws.map((g,i)=>i).filter(i=>S.wrole[i]===r&&!isVac(i)&&!isDead(i)&&!(S.wrest&&S.wrest[i])&&!S.wforce[i]&&!dlOf(i)&&!isJail(i));
+const teamIdle=r=>S.ws.map((g,i)=>i).filter(i=>S.wrole[i]===r&&!isVac(i)&&!isDead(i)&&!(S.wrest&&S.wrest[i])&&!S.wforce[i]&&!dlOf(i)&&!isJail(i)&&!(typeof dStopd==='function'&&dStopd(i)));
 let dlDid=0;
 const RP={};
 /* 강화 목록: 버튼과 관리인이 같이 씀 */
@@ -1522,7 +1522,7 @@ function flSell(j){j=+j;const k=S.fleet[j];if(k==null)return;if(carBusy().has(j)
 /* 수급: 모자란 재료(목표 재고 dTgt까지)를 짐칸만큼. 목표보다 다 많으면 안 감 */
 function buyPlan(load){const w={};let tot=0;for(const it of RAWS){const n=Math.max(0,dTgt(it)-have(it)-pendRaw(it));if(n>0){w[it]=n;tot+=n;}}if(!tot)return null;/* 2026-12-02: 몇 개 사러 빈 차로 왔다 갔다(기름·고장 수리비만 듦) 하지 않게 = 짐칸 절반 넘게 모자라거나, 어떤 재료가 목표의 30% 밑일 때만 감 */if(tot<load*.5&&!RAWS.some(it=>dTgt(it)>0&&have(it)+pendRaw(it)<dTgt(it)*.3))return null;const k=Math.min(1,load/tot),o={};for(const it in w){const q=Math.floor(w[it]*k);if(q>0)o[it]=q;}return Object.keys(o).length?o:null;}
 const pendRaw=it=>Object.values(S.dl||{}).reduce((a,d)=>a+(d.k==='buy'&&d.b?d.b[it]||0:0),0);
-const pSite=i=>{const r=(S.dRole||{})[S.wimg[i]];return r==='f'?'farm':'vine';};
+const pSite=i=>'farm';
 function tripGo(i,d){const best=fCarOf(i);if(best<0){if(d.k!=='buy')return false;const st=SITES[d.s];Object.assign(d,{c:-2,ph:1,t:0,T:st.m/(fSpd(-2)*SPK)/drvX(i)});return true;}const c=S.fleet[best],st=SITES[d.s],m=d.k==='ship'?d.m:st.m,fu=fFuel(c,m);if(S.money<fu){return false;}S.money-=fu;S.fuelPaid=(S.fuelPaid||0)+fu;if(best>=0)flWear(best,m);Object.assign(d,{c:best,ph:1,t:0,T:m/(fSpd(c)*SPK)/drvX(i)});return true;}
 /* 1.1.9.5: 운행이 사라졌는데 담당(o.w)이 남은 배달 주문 풀기 + 빼 둔 메뉴 돌려주기 */
 function shipHeal(){try{const L=new Set();for(const f in S.dl||{}){const d=S.dl[f];if(d&&d.k==='ship'&&(d.ph===1||d.ph===2)){L.add(d.sh);if(d.ex)for(const x of d.ex)L.add(x);}}for(const o of S.ship||[])if(o.w&&!L.has(o.id)){if(o.q>0)S.inv[o.it]=have(o.it)+o.q;o.w=0;o.age=0;}}catch(e){}}
@@ -1538,7 +1538,7 @@ function dlStep(dt){if(!S.dl)S.dl={};if(S.jail)for(const f in S.jail){S.jail[f]-
  /* 2026-12-02: 고장 난 법인차는 월급 남기고 돈이 되면 바로 수리(방치 중 수급·배달이 영영 멈추던 문제) */
  (S.fleet||[]).forEach((k,j)=>{if(flD(j)>0)return;const c=fixCost(k,0);if(S.money-wageAll()>=c){S.money-=c;S.flD[j]=100;S.flFixN=(S.flFixN||0)+1;if(!document.hidden)toast('🔧 법인차 '+CARS[k][0]+' 자동 수리 (−'+W(c)+')');}});
  /* 1.2.2.3: 수급 직원이 없으면(죽음·휴가·구금 포함) 사장이 기본 스쿠터로 수급 */
- if(!S.ws.some((g,i)=>S.wrole[i]==='p'&&!isVac(i)&&!isDead(i)&&!isJail(i))){const bi=bossI();if(bi>=0&&!isDead(bi)&&!dlOf(bi)){const b=buyPlan(LOAD_RAW);if(b){const st0=SITES[pSite(bi)]?pSite(bi):'vine',st=SITES[st0];S.dl[S.wimg[bi]]={k:'buy',s:st0,b,boss:1,c:-2,ph:1,t:0,T:st.m/(fSpd(-2)*SPK)};dlDid=1;}}}
+ if(!(S.dStop&&S.dStop.farm)&&!S.ws.some((g,i)=>S.wrole[i]==='p'&&!isVac(i)&&!isDead(i)&&!isJail(i))){const bi=bossI();if(bi>=0&&!isDead(bi)&&!dlOf(bi)){const b=buyPlan(LOAD_RAW);if(b){const st0=SITES[pSite(bi)]?pSite(bi):'vine',st=SITES[st0];S.dl[S.wimg[bi]]={k:'buy',s:st0,b,boss:1,c:-2,ph:1,t:0,T:st.m/(fSpd(-2)*SPK)};dlDid=1;}}}
  for(const i of teamIdle('p')){const best=fCarOf(i);/* 2026-12-02: 탈 법인차가 없으면(고장·없음) 기본 스쿠터로 1/3만 실어 옴 → 수급이 영영 멈추지 않게 */const b=buyPlan(best<0?LOAD_RAW:fLoad(S.fleet[best]));if(!b)break;const d={k:'buy',s:pSite(i),b};if(!tripGo(i,d))continue;S.dl[S.wimg[i]]=d;dlDid=1;}
  for(const f in S.dl){const i=S.wimg.indexOf(+f),d=S.dl[f];if(i<0||!d||(isBoss(i)&&!d.boss)){delete S.dl[f];continue;}
   if(d.c>=0&&!(S.fleet[d.c]>=0))d.c=-2;const c=d.c===-2?-2:S.fleet[d.c];let t=dt*fcX(S.wrole[i]);
@@ -2193,7 +2193,7 @@ const HUB={p:GMAP?GMAP.mine:[0,0]};
 
 /* 법인차(옛 봉다방: 배달 오토바이·수급 차는 SUV까지만) = 오토바이·소형차·세단·SUV 중 차고에 있는 것. 기본 = 파지오 모드(공짜) */
 const SUVK=CARS.map((c,k)=>k).filter(k=>(CARS[k][2]==='오토바이'?CARS[k][0]==='파지오 모드':['소형차','세단','SUV'].includes(CARS[k][2]))&&!CAR_DELN.has(CARS[k][0])), isSuvK=k=>SUVK.includes(k), nBody=()=>(S.fleet||[]).length, nSuv=nBody,
- fleetMax=()=>dMax()+pMax(), dMax=()=>Math.min(D_CAP,1+(S.lg||0)), pMax=()=>Math.min(P_CAP,1+(S.lg||0)),P_CAP=4,D_CAP=4;
+ fleetMax=()=>dMax()+pMax(), dMax=()=>Math.min(D_CAP,1+(S.lg||0)), pMax=()=>Math.min(P_CAP,1+(S.lg||0)),P_CAP=4,D_CAP=6;
 
 let EVQ=[];/* 주문 이벤트 창: 재고 없음·환경미화 연락 두절 */
 const evArt=(e,t)=>IMG[evK(t)]?`<div style="text-align:center;margin:6px 0 4px;animation:evpop .5s ease-out"><img src="${IMG[evK(t)]}" alt="" style="width:100%;max-width:360px;border-radius:8px;image-rendering:pixelated;display:inline-block"></div>`:`<div style="font-size:84px;line-height:1.1;text-align:center;margin:6px 0 4px;animation:evpop .5s ease-out">${e}</div>`;
@@ -7112,6 +7112,110 @@ R();
  const _r=R;R=function(){const v=_r.apply(this,arguments);try{tabFix();}catch(e){}return v;};
  const st=document.createElement('style');st.textContent='#tabs i.ti img{width:34px;height:34px;display:block}html.apoc #tabs button i.ti{filter:none}html.apoc #tabs button:not(.on) i.ti img{opacity:.75}#tabs .tgsw{position:absolute;top:4px;right:6px;font-style:normal;font-size:11px;opacity:.7}#tabs #tgTab{position:relative}html:not(.apoc) #tabs .tgsw{position:static;margin-left:3px}#tabs #tgTab{color:var(--acc);border-left:1px solid rgba(255,255,255,.08)}#tabs #tgTab i.ti{filter:none}#tabs #tgTab i.ti img{opacity:1}#tabs #tgTab .tgsw{top:6px;right:10px;font-size:11px;color:var(--acc);opacity:.75}html.apoc #tabs #tgTab.on{border-top-color:var(--acc);background:linear-gradient(180deg,var(--accT),transparent)}#tabs #tgTab.bw,#tabs #tgTab.bw .tgsw{color:#6fd3ef}html.apoc #tabs #tgTab.bw.on{border-top-color:#6fd3ef;background:linear-gradient(180deg,rgba(111,211,239,.14),transparent)}body.bwm:not(.bwfull) #tabs{display:flex!important}';document.head.appendChild(st);
 })();
+
+/* ===== 1.3.0 배달 탭 = 작전실처럼 행 목록 (선이 2026-12-22 13:07) =====
+   지도·바인우드 시장 삭제. 행 = 🌾 팔레토 베이 농장(수급팀) + 🛵 배달 1~6칸(칸마다 직원 1명).
+   행마다: 직원 얼굴 + 그 직원이 모는 법인차(둥근 네모, 눌러서 배정) · 진행 가로 바 · 남은 시간 · 싣고 가는/오는 물건과 수량 · ▶ 보내기 / ⏹ 멈추기.
+   S.dSl = 배달 칸 6개(직원 얼굴 번호, -1 빈칸) · S.dStop = {farm:1, 얼굴:1} 멈춘 행(없으면 늘 자동으로 나감 = 예전과 같음) */
+const DSL_N=6;
+function dSlFix(){if(!Array.isArray(S.dSl))S.dSl=[];S.dSl.length=DSL_N;for(let k=0;k<DSL_N;k++)if(S.dSl[k]==null)S.dSl[k]=-1;
+ const D=sfIdx('d').map(i=>S.wimg[i]);for(let k=0;k<DSL_N;k++)if(S.dSl[k]>=0&&!D.includes(S.dSl[k]))S.dSl[k]=-1;
+ for(const f of D)if(!S.dSl.includes(f)){const k=S.dSl.indexOf(-1);if(k>=0)S.dSl[k]=f;}}
+function dStopd(i){const s=S.dStop;if(!s)return false;return S.wrole[i]==='p'?!!s.farm:!!s[S.wimg[i]];}
+const dpSec=v=>{v=Math.max(0,Math.ceil(v));return v>=60?Math.floor(v/60)+':'+String(v%60).padStart(2,'0'):v+'초';};
+/* 한 운행의 진행(0~1)과 남은 초 */
+function dpProg(i,d){try{const c=d.c===-2?-2:S.fleet[d.c],L=d.k==='ship'?d.m:SITES[d.s].m,mv=L/(fSpd(c)*SPK)/drvX(i),mid=d.k==='ship'?SHIP_UNL:BUY_T,tot=2*mv+mid,
+  el=d.ph===1?d.t:d.ph===2?mv+d.t:mv+mid+Math.max(0,d.t+(mv-d.T)),x=typeof fcX==='function'?fcX(S.wrole[i])||1:1;return {f:Math.max(0,Math.min(1,el/tot)),s:Math.max(0,(tot-el))/x};}catch(e){return {f:0,s:0};}}
+const dpPh=d=>d.k==='ship'?(d.ph===1?'➡️ 가는 중':d.ph===2?'📦 전달 중':'⬅️ 돌아오는 중'):(d.ph===1?'➡️ 가는 중':d.ph===2?'🛒 장보는 중':'⬅️ 싣고 오는 중');
+/* 싣고 있는 물건 {아이템:수량} */
+function dpLoad(d){const o={};if(!d)return o;if(d.k==='ship'){if(d.q>0)o[d.it]=(o[d.it]||0)+d.q;for(const id of d.ex||[]){const x=(S.ship||[]).find(s=>s.id===id);if(x)o[x.it]=(o[x.it]||0)+x.q;}}else for(const k in d.b||{})if(d.b[k]>0)o[k]=(o[k]||0)+d.b[k];return o;}
+const dpItems=o=>{const K=Object.keys(o);return K.length?K.map(k=>`<span class="dpi">${ic(k)}<b>×${F(o[k])}</b></span>`).join(''):'';};
+const dpFace=(i,bar)=>`<button class="dpf" data-a="dpSt" data-x="${S.wrole[i]==='p'?'farm':'d:'+S.dSl.indexOf(S.wimg[i])}" style="--gc:${GRADE[S.ws[i]].c}"${isDead(i)?' data-st="💀"':isJail(i)?' data-st="🚓"':isVac(i)?' data-st="🏖️"':''}><img src="${wsrc(i)}" alt=""><small>${escH(wNm(i)||S.ws[i])}</small>${bar!=null?`<i style="width:${(bar*100).toFixed(1)}%"></i>`:''}</button>`;
+function dpCarH(i){fOwnFix();const j=S.fOwn.indexOf(S.wimg[i]),k=j>=0?S.fleet[j]:null;return `<button class="dpc${k==null?' no':''}${j>=0&&flD(j)<=0?' brk':''}" data-a="dpCar" data-x="${S.wimg[i]}">${k!=null?`<img src="${cIc(CARS[k])}" alt=""><small>${CARS[k][0]}</small>`:'<em>🚫</em><small>차 없음</small>'}</button>`;}
+function dpRowFarm(){const L=sfIdx('p'),st=SITES.farm,on=!(S.dStop&&S.dStop.farm),T=[];
+ for(const f in S.dl||{}){const d=S.dl[f];if(!d||d.k!=='buy')continue;const i=S.wimg.indexOf(+f);if(i<0)continue;T.push([i,d,dpProg(i,d)]);}
+ const ld={};for(const [,d] of T){const o=dpLoad(d);for(const k in o)ld[k]=(ld[k]||0)+o[k];}
+ const bT=T.find(([i,d])=>d.boss),nx=T.slice().sort((a,b)=>a[2].s-b[2].s)[0],tm=(bT?`<span class="dpu"><span class="dpf" style="--gc:#f2c14e" data-st="👑"><img src="${wsrc(bT[0])}" alt=""><small>${escH(wNm(bT[0])||'사장')}</small><i style="width:${(bT[2].f*100).toFixed(1)}%"></i></span><span class="dpc"><img src="${SCOOT}" alt=""><small>스쿠터</small></span></span>`:'')+L.map(i=>{const d=dlOf(i);return `<span class="dpu">${dpFace(i,d?dpProg(i,d).f:null)}${dpCarH(i)}</span>`;}).join('')+(L.length<pMax()?`<button class="dpadd" data-a="dpSt" data-x="farm">＋</button>`:'');
+ const boss=T.find(([i,d])=>d.boss);
+ const txt=nx?`⏳ <b>${dpSec(nx[2].s)}</b> · ${dpPh(nx[1])}${T.length>1?' · '+T.length+'대 운행':''}${boss?' · 👑 사장님':''}`:!on?'⏸ 멈춤':!L.length?'👤 수급팀 없음':buyPlan(LOAD_RAW)?'🅿️ 대기':'✅ 재고 충분';
+ return {sig:'farm|'+on+'|'+L.map(i=>S.wimg[i]+':'+(dlOf(i)?dlOf(i).ph:0)).join(',')+'|'+JSON.stringify(ld)+'|'+(S.fOwn||[]).join(','),k:'farm',
+  html:`<div class="dpr${on?' on':''}${T.length?' run':''}" style="--lc:#5fbf5a" data-dpk="farm"><div class="dpl"><span class="dpic">${st.e}</span><b>농장</b></div><div class="dpt">${tm||'<button class="dpadd w" data-a="dpSt" data-x="farm">＋ 직원 배정</button>'}</div><div class="dpp"><div class="dpbar"><i data-dpb="farm" style="width:${nx?(nx[2].f*100).toFixed(1):0}%"></i></div><div class="dpx"><small data-dpt="farm">${txt}</small>${dpItems(ld)}</div></div><div class="dpb">${on?`<button class="btn stop" data-a="dpGo" data-x="farm">⏹ 멈추기</button>`:`<button class="btn pri" data-a="dpGo" data-x="farm">▶ 보내기</button>`}</div></div>`,
+  upd:()=>nx?[(nx[2].f*100).toFixed(1),txt]:null};}
+function dpRowD(k){const lock=k>=dMax(),f=S.dSl[k],i=f>=0?S.wimg.indexOf(f):-1;
+ if(lock)return {sig:'d'+k+'|lock',k:'d'+k,html:`<div class="dpr lock" style="--lc:#ff9f43"><div class="dpl"><span class="dpic">🔒</span><b>배달 ${k+1}</b></div><div class="dpt"><span class="dplk">🅿️ 주차장 Lv.${k+1}</span></div></div>`};
+ const d=i>=0?dlOf(i):null,on=i>=0&&!(S.dStop&&S.dStop[f]),pg=d?dpProg(i,d):null,ld=dpLoad(d);let txt;
+ if(d)txt=`⏳ <b>${dpSec(pg.s)}</b> · ${dpPh(d)}${d.z?' · '+escH(d.z):''}`;
+ else if(i<0)txt='👤 빈칸';else if(!on)txt='⏸ 멈춤';else if(isJail(i))txt='🚓 구금 중';else if(isVac(i))txt='🏖️ 휴가 중';else if(fCarOf(i)<0)txt='🚫 탈 차 없음';
+ else{const W0=(S.ship||[]).filter(o=>!o.w);txt=!W0.length?'📭 주문 대기':W0.some(o=>have(o.it)>=o.q)?'🅿️ 출발 준비':'📦 메뉴 재고 부족';}
+ const tm=i>=0?`<span class="dpu">${dpFace(i)}${dpCarH(i)}</span>`:`<button class="dpadd w" data-a="dpSt" data-x="d:${k}">＋ 직원 배정</button>`;
+ return {sig:'d'+k+'|'+f+'|'+on+'|'+(d?d.ph+':'+d.sh:'-')+'|'+JSON.stringify(ld)+'|'+txt.replace(/⏳ <b>[^<]*<\/b>/,'')+'|'+(S.fOwn||[]).join(','),k:'d'+k,
+  html:`<div class="dpr${on?' on':''}${d?' run':''}" style="--lc:#ff9f43" data-dpk="d${k}"><div class="dpl"><span class="dpic">🛵</span><b>배달 ${k+1}</b></div><div class="dpt">${tm}</div><div class="dpp"><div class="dpbar"><i data-dpb="d${k}" style="width:${pg?(pg.f*100).toFixed(1):0}%"></i></div><div class="dpx"><small data-dpt="d${k}">${txt}</small>${dpItems(ld)}</div></div><div class="dpb">${i<0?'':on?`<button class="btn stop" data-a="dpGo" data-x="d:${k}">⏹ 멈추기</button>`:`<button class="btn pri" data-a="dpGo" data-x="d:${k}">▶ 보내기</button>`}</div></div>`,
+  upd:()=>d?[(pg.f*100).toFixed(1),txt]:null};}
+const dpRows=()=>{dSlFix();return [dpRowFarm(),...Array.from({length:DSL_N},(_,k)=>dpRowD(k))];};
+VIEW.dlv=function(){const R0=dpRows(),fl=S.fleet||[],L=S.ship||[];dpSig=R0.map(r=>r.sig);
+ return `<div id="dpv"><div class="dph"><span class="chip">🅿️ 주차장 <b>Lv.${(S.lg||0)+1}</b></span><button class="chip" data-a="shipM">📦 주문 <b>${L.length}건</b></button><button class="chip" data-a="fleetM">🚐 법인차 <b>${fl.length}/${fleetMax()}</b></button><button class="chip" data-a="tgtM">🎯 목표 재고</button></div>
+ <div class="dpl0">${R0.map(r=>r.html).join('')}</div></div>`;};
+let dpSig=[];
+/* 0.5초마다: 바·남은 초만 바꾸고, 운행이 바뀐 행만 다시 그림 */
+setInterval(()=>{try{if(S.tab!=='dlv'||!document.getElementById('dpv'))return;const R0=dpRows(),box=document.querySelector('#dpv .dpl0');if(!box)return;
+ R0.forEach((r,n)=>{const el=box.children[n];if(!el)return;if(dpSig[n]!==r.sig){dpSig[n]=r.sig;el.outerHTML=r.html;return;}const u=r.upd&&r.upd();if(!u)return;const b=el.querySelector('[data-dpb]'),t=el.querySelector('[data-dpt]');if(b)b.style.width=u[0]+'%';if(t&&t.innerHTML!==u[1])t.innerHTML=u[1];
+  if(r.k==='farm')el.querySelectorAll('.dpf').forEach((fe,q)=>{const i=sfIdx('p')[q],d=i!=null?dlOf(i):null,bi=fe.querySelector('i');if(d&&bi)bi.style.width=(dpProg(i,d).f*100).toFixed(1)+'%';});});}catch(e){}},500);
+/* ▶ 보내기 / ⏹ 멈추기 */
+ACT.dpGo=x=>{S.dStop=S.dStop||{};if(x==='farm'){if(S.dStop.farm)delete S.dStop.farm;else S.dStop.farm=1;toast(S.dStop.farm?'⏸ 농장 수급을 멈췄어요':'▶ 농장으로 보내요');return;}
+ const k=+String(x).split(':')[1],f=S.dSl&&S.dSl[k];if(!(f>=0))return 'skip';if(S.dStop[f])delete S.dStop[f];else S.dStop[f]=1;toast(S.dStop[f]?'⏸ 배달 '+(k+1)+' 멈춤':'▶ 배달 '+(k+1)+' 보내요');};
+/* 직원 배정 창 */
+function dpStM(x){dSlFix();MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;},farm=x==='farm',k=farm?-1:+String(x).split(':')[1],r=farm?'p':'d',cur=farm?-1:S.dSl[k],ci=cur>=0?S.wimg.indexOf(cur):-1;
+ const L=S.ws.map((g,i)=>i).filter(i=>!isBoss(i)&&(!isDead(i)||S.wrole[i]===r)&&npcOk(i,r,1)).sort((a,b)=>(S.wrole[b]===r)-(S.wrole[a]===r)||GORD.indexOf(S.ws[a])-GORD.indexOf(S.ws[b]));
+ const one=i=>{const f=S.wimg[i],mine=farm?S.wrole[i]==='p':f===cur,inD=S.wrole[i]==='d',sl=inD?S.dSl.indexOf(f):-1;
+  return `<button class="pcc${mine?' own':''}" style="font:inherit;color:inherit;cursor:pointer" onclick="mGo(${G(()=>{
+   if(farm){if(mine)roleSet(i,'m');else roleSet(i,'p');}
+   else if(!mine){if(inD&&sl>=0){S.dSl[sl]=cur;S.dSl[k]=f;}else{if(ci>=0&&(S.dw||0)>=dMax())roleSet(ci,'m');roleSet(i,'d');if(S.wrole[i]==='d'){dSlFix();const o=S.dSl.indexOf(f);if(o>=0&&o!==k){S.dSl[o]=S.dSl[k];S.dSl[k]=f;}}}}
+   save();R();dpStM(x);})})"><img src="${wsrc(i)}" alt="" style="box-shadow:0 0 0 2px ${GRADE[S.ws[i]].c}"><b>${escH(wNm(i)||S.ws[i])}</b><small>${mine?'✔':inD?'🛵 배달 '+(sl+1):escH(wJob(i)||'')}</small></button>`;};
+ modal(`<h2>${farm?'🌾 농장':'🛵 배달 '+(k+1)} · 직원</h2><div class="pcg">${L.map(one).join('')}</div>`,[...(!farm&&ci>=0?[['빼기',()=>{roleSet(ci,'m');save();R();}]]:[]),['닫기',null,'pri']]);}
+ACT.dpSt=x=>{dpStM(x);return 'skip';};
+/* 법인차 배정 창 */
+function dpCarM(f){f=+f;fOwnFix();MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;},me=S.fOwn.indexOf(f),i=S.wimg.indexOf(f);if(i<0)return;
+ const one=(k,j)=>{const o=S.fOwn[j],oi=o>=0?S.wimg.indexOf(o):-1,mine=j===me;
+  return `<button class="pcc${mine?' own':''}" style="font:inherit;color:inherit;cursor:pointer" onclick="mGo(${G(()=>{fOwnFix();if(!mine){const old=S.fOwn.indexOf(f);if(old>=0)S.fOwn[old]=-1;S.fOwn[j]=f;}save();R();})})"><span class="dpci"><img src="${cIc(CARS[k])}" alt=""></span><b>${CARS[k][0]}</b><small>${mine?'✔':oi>=0?escH(wNm(oi)||S.ws[oi]):'빈 차'} · 🔧${Math.round(flD(j))}%</small></button>`;};
+ modal(`<h2>🔑 ${escH(wNm(i)||S.ws[i])} · 법인차</h2><div class="pcg">${(S.fleet||[]).map(one).join('')||'<p class="sub">법인차가 없어요</p>'}</div>`,[...(me>=0?[['차 빼기',()=>{fOwnFix();S.fOwn[me]=-1;save();R();}]]:[]),['🚐 법인차 사기',()=>flPick()],['닫기',null,'pri']]);}
+ACT.dpCar=x=>{dpCarM(x);return 'skip';};
+{const st=document.createElement('style');st.textContent=
+`#dpv{display:flex;flex-direction:column;gap:8px}
+#dpv .dph{display:flex;gap:6px;flex-wrap:wrap}
+#dpv .chip{border:0;border-radius:9px;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:700;color:var(--text,#eee);background:var(--pan,#1b1f24);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}#dpv .chip b{margin-left:4px;color:var(--acc,#3fe07a)}
+#dpv button.chip{cursor:pointer}
+#dpv .dpl0{display:flex;flex-direction:column;gap:6px}
+.dpr{position:relative;display:grid;grid-template-columns:50px minmax(0,1fr) auto;grid-template-areas:"l t b" "l p p";align-items:center;gap:6px 8px;padding:8px 10px 8px 10px;background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 40%),var(--pan,#1b1f24);border:1px solid #2c3a35;border-radius:12px;box-shadow:inset 4px 0 0 var(--lc)}
+.dpr.run{border-color:color-mix(in srgb,var(--lc) 55%,#2c3a35);background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 14%,transparent),transparent 45%),var(--pan,#1b1f24)}
+.dpr.lock{opacity:.5;grid-template-areas:"l t t";box-shadow:inset 4px 0 0 #444}
+.dpl{grid-area:l;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.dpl b{font-size:11.5px;white-space:nowrap}
+.dpic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:23px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--lc) 35%,#1a201e),#101413);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lc) 60%,transparent)}
+.dpt{grid-area:t;display:flex;gap:6px;align-items:flex-start;overflow-x:auto;scrollbar-width:none;min-width:0}.dpt::-webkit-scrollbar{display:none}
+.dpu{display:flex;gap:3px;flex:none}
+.dpf,.dpc{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;width:48px;padding:0;border:0;background:none;color:var(--text,#eee);font:inherit;cursor:pointer}
+.dpf img{width:42px;height:42px;border-radius:10px;object-fit:cover;background:#1a1f24;box-shadow:0 0 0 2px var(--gc)}
+.dpf[data-st]:after{content:attr(data-st);position:absolute;right:-2px;top:-5px;font-size:13px}.dpf[data-st="💀"] img{filter:grayscale(1) brightness(.6)}
+.dpf i{position:absolute;left:3px;top:39px;height:3px;border-radius:2px;background:var(--lc);max-width:42px}
+.dpc img{width:42px;height:42px;border-radius:10px;object-fit:contain;background:#12171a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.dpc em{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:18px;background:#12171a;box-shadow:inset 0 0 0 1px rgba(255,90,90,.45)}
+.dpc.brk img{box-shadow:inset 0 0 0 2px #ff5c5c;opacity:.6}
+.dpf small,.dpc small{font-size:9.5px;max-width:48px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;color:var(--dim,#9aa)}
+.dpadd{flex:none;width:34px;height:42px;border-radius:10px;border:1px dashed rgba(255,255,255,.25);background:none;color:var(--dim,#9aa);font:inherit;font-size:17px;cursor:pointer}
+.dpadd.w{width:auto;padding:0 12px;font-size:12.5px;font-weight:700}
+.dplk{font-size:12px;color:var(--dim,#9aa);font-weight:700}
+.dpp{grid-area:p;min-width:0;display:flex;flex-direction:column;gap:4px}
+.dpbar{position:relative;height:10px;border-radius:6px;background:#0e1211;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);overflow:hidden}
+.dpbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 70%,#000),var(--lc));border-radius:6px;transition:width .5s linear}
+.dpx{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.dpx small{font-size:11.5px;color:var(--dim,#9aa);white-space:nowrap;font-variant-numeric:tabular-nums}.dpx small b{color:var(--text,#eee)}
+.dpi{display:inline-flex;align-items:center;gap:1px;font-size:11.5px;padding:1px 5px 1px 2px;border-radius:7px;background:rgba(0,0,0,.28)}.dpi .ic{width:20px;height:20px;font-size:15px}.dpi .ic img{width:20px;height:20px}.dpi b{font-size:11px}
+.dpb{grid-area:b;align-self:start}
+.dpb .btn{min-height:36px;padding:0 10px;white-space:nowrap}
+.dpb .btn.stop{background:linear-gradient(180deg,#8f3a2f,#69271f);box-shadow:inset 0 0 0 1px rgba(255,123,107,.6);color:#ffeae6}
+.dpci{display:block;width:56px;height:40px}.dpci img{width:100%;height:100%;object-fit:contain}
+@media (min-width:760px){.dpr{grid-template-columns:70px minmax(150px,1fr) minmax(180px,1.3fr) auto;grid-template-areas:"l t p b"}.dpr.lock{grid-template-areas:"l t t t"}}`;
+document.head.appendChild(st);}
 
 </script>
 </body>
