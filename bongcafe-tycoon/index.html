@@ -937,7 +937,7 @@ const NPC_DEF=[
 /* NPC 카드 뒷면 한마디 */
 const NPC_Q={서연:'차분하게… 차분하게… 아 몰라, 밟아!',주유건:'길은 내가 고친다!',강산책:'느긋하게 산책하듯~ 핑크빈은 서두르지 않아요!',김현자:'질서는 내가 지킨다!',주가연:'택시 왔습니다~ 어디로 모실까요?',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.3.1.6',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.3.1.7',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-c1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -2609,7 +2609,7 @@ function wmList(){const R={b:0,g:1,k:2,m:3,s:20,d:30,p:30,c:40,f:41},rk=i=>isBos
 window.wmNav=d=>{const L=wmList(),p=L.indexOf(wmWho);if(p<0)return;wmWho=L[(p+d+L.length)%L.length];workerMenu(wmWho);};
 window.wmGo=k=>{wmPan=wmPan===k?'def':k;const b=$('mBox'),s=b?b.scrollTop:0;workerMenu(wmWho);if(b)b.scrollTop=s;};
 function wmChar(i){const f=S.wimg[i],nm=isNpc(f)?npcOf(f).n:faceNm(f)||wNm(i),k=STN.indexOf(nm),ck=typeof BW_CK!=='undefined'&&BW_CK[nm];
- return k>=0?`<i class="wmch" style="background-image:url(cafe/st/${k}.webp)"></i>`:ck?`<i class="wmch bw" style="background-image:url(bw/c/${ck}_idle.webp)"></i>`:`<img class="wmfc" src="${wsrc(i)}" alt="">`;}
+ return k>=0?`<i class="wmch" style="background-image:url(cafe/st/${k}.webp?v=${APPVER})"></i>`:ck?`<i class="wmch bw" style="background-image:url(bw/c/${ck}_idle.webp)"></i>`:`<img class="wmfc" src="${wsrc(i)}" alt="">`;}
 function wmStage(i,eq){const L=[[150,72,300,86],[150,210,262,224],[150,348,290,330],[490,72,346,120],[490,210,372,236],[490,348,352,330]],on=(eq.match(/<button class="eqsl ?[^"]*"/g)||[]).map(x=>/ on\b/.test(x)),od=[0,2,4,3,1,5];
  return `<div class="smstg"><svg viewBox="0 0 640 420" aria-hidden="true"><defs><radialGradient id="wmgl"><stop offset="0" stop-color="#3fd99a" stop-opacity=".22"/><stop offset="1" stop-color="#3fd99a" stop-opacity="0"/></radialGradient></defs><ellipse cx="320" cy="215" rx="190" ry="175" fill="url(#wmgl)"/><ellipse cx="320" cy="392" rx="78" ry="13" fill="rgba(0,0,0,.45)"/>${L.map(([x,y,a,b],k)=>`<path class="${on[od[k]]?'on':''}" d="M${a},${b} L${a+(x<320?-1:1)*Math.abs(y-b)},${y} L${x},${y}"/>`).join('')}</svg>${wmChar(i)}${eq}<button class="bwhxn wmnv l" onclick="wmNav(-1)" aria-label="이전 직원">◀</button><button class="bwhxn wmnv r" onclick="wmNav(1)" aria-label="다음 직원">▶</button></div>`;}
 const wmTrB=(f,k)=>{const o=lvO(f),g=(o.g&&o.g[k])||0,b=TR_MIN,t=Math.round(trV(f,k));return [b,Math.min(g,TR_MAX-b),t];};
@@ -7226,7 +7226,7 @@ window.SPOK=1;
 /* ===== 회사 탭 = 카페 화면(선이 12-22 13:31): 물건 → 창고·업적·수집함·배달·주방·판매대, 좌측·우측전경 = 회사 그림 2장 + 레벨업 창. 나머지 회사 화면은 삭제.
    카페 화면은 cafe/index.html(iframe) — 만드는 법: cafe_room/port/make.py. 세이브에는 아무것도 쓰지 않음 ===== */
 (function(){
- const VER='4cc607b0',box=document.createElement('div'),view=$('view');box.id='cafeBox';box.innerHTML='<div id="cfL">카페 문 여는 중</div><div id="cfF"></div><div id="cfTop"></div><section id="cfV"></section>';view.parentNode.insertBefore(box,view);
+ const VER='f6190d94',box=document.createElement('div'),view=$('view');box.id='cafeBox';box.innerHTML='<div id="cfL">카페 문 여는 중</div><div id="cfF"></div><div id="cfTop"></div><section id="cfV"></section>';view.parentNode.insertBefore(box,view);
  const PN={wh:1,ach:1,bag:1},HOT={'주방':()=>ACT.upInfo('gear'),'판매대':()=>ACT.upInfo('kio'),'창고':()=>go('wh'),'업적':()=>go('ach'),'수집함':()=>go('bag'),'배달':()=>go('dlv'),'일일업무':()=>ACT.dlyOpen(),'오버월드':()=>window.owGo&&owGo()};
  const go=k=>{ACT.tab(k);R();};let fr=null,ready=false,cfv='',sent='',offT=0,made=0;
  VIEW.co=()=>'';delete SEGS.co;UPT.kio.n='판매대';
