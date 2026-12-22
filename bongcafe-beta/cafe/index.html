@@ -170,7 +170,7 @@ function step(dt){doors(dt);for(const m of M){
  else{m.fr+=dt*(m.st==='pour'?6.5:7);if(m.fr>=17){m.fr=0;if(--m.rep<=0){m.st='idle';m.t=.4+R();if(m.to)m.d=m.to.d;}}}}
  if(M.some(m=>m.gone&&!m.a)){for(const m of M)if(m.gone&&!m.a){take(m,null);if(hm===m)hm=null;}M=M.filter(m=>!m.gone||m.a);}}
 /* 명단 맞추기 */
-const SH={};function sheet(i){if(!SH[i])SH[i]=load((SM?'s1/':'s/')+i+'.webp?v=943d0ccd').then(im=>{IM['s'+i]=im;}).catch(()=>{SH[i]=0;});return SH[i];}
+const SH={};function sheet(i){if(!SH[i])SH[i]=load((SM?'s1/':'s/')+i+'.webp?v=13a7295f').then(im=>{IM['s'+i]=im;}).catch(()=>{SH[i]=0;});return SH[i];}
 const mkM=(c,i,r)=>({...c,i,r,x:EXIT[0],y:EXIT[1],a:0,d:4,fl:0,st:'idle',t:0,fr:R()*8,p:null,to:null,pour:c.p,sell:c.s,v:1.05+R()*.25});
 function sync(L){const W=new Map(L),now=performance.now(),init=!first||now-first<2500;if(!first)first=now;const mv=[];
  for(const m of M){const r=W.get(m.n);if(!r){if(!m.out){m.out=1;mv.push(m);}continue;}if(m.out){m.out=m.gone=0;m.r=r;mv.push(m);}else if(m.r!==r){m.r=r;if(!home(m))mv.push(m);}W.delete(m.n);}
@@ -238,9 +238,17 @@ function mid(){fit();const X=[],Y=[];for(const o of OB)if(o.hot&&!o.up){const[a,
 function open(o){sel=o;setTimeout(()=>{if(sel===o)sel=null;},350);say({ev:'hot',k:o.hot});}
 const view=k=>say({ev:'view',k});
 const lvTx=k=>LV[k]?'LV.'+String(LV[k]).padStart(2,'0'):'';
-addEventListener('message',e=>{const d=e.data;if(!d||d.cafe!==1||parent!==window&&e.source!==parent)return;if('run'in d)run=!!d.run;if(d.crew)sync(d.crew);
+/* ===== 인테리어 스킨: 자리는 그대로, 그림만 바꿈. 게임 → 여기 {cafe:1, skin:{chair:'xmas', table:'', plant:'', counter:''}}. 없거나 모르는 값 = 기본 그림. 그림 = o/<스킨>/<이름>.webp, SKT = [너비, 높이, 원래 그림보다 왼쪽·위로 더 나온 px] ===== */
+const SKC={chair:['chairSE','chairNW','chairSW','chairNE','sofa','sofaJ'],table:['tableSq'],plant:['planter','snake','d_plant','bed'],counter:['frontW_a','frontW_b']},SKT={xmas:{"d_plant":[110,227,-2,24],"chairSE":[124,148,0,6],"chairNW":[124,130,0,0],"tableSq":[138,122,0,0],"planter":[181,176,0,21],"snake":[56,128,-3,-12],"bed":[324,196,1,-1],"chairSW":[124,148,0,6],"chairNE":[124,130,0,0],"sofa":[256,221,0,-3],"sofaJ":[256,224,0,0],"frontW_a":[211,139,-37,0],"frontW_b":[247,204,0,-71]}};
+let SKW={},SKQ=0;
+function skin(w){SKW=w&&typeof w==='object'?w:{};const my=++SKQ,L=[];for(const c in SKC){const t=Object.hasOwn(SKT,SKW[c])&&SKT[SKW[c]];if(t)for(const n of SKC[c]){const k=SKW[c]+'/'+n;if(t[n]&&!IM[k])L.push(load('o/'+k+'.webp?v=13a7295f').then(i=>{IM[k]=i;}).catch(()=>{}));}}
+ return Promise.all(L).then(()=>{if(my===SKQ)skOn();});}
+function skOn(){for(const o of OB){if(o.k==='tile')continue;const b=o.b0||(o.b0={im:o.im,w:o.w,h:o.h,ax:o.ax,ay:o.ay,tag:o.tag}),c=Object.keys(SKC).find(c=>SKC[c].includes(b.im));if(!c)continue;const v=SKW[c],t=Object.hasOwn(SKT,v)&&SKT[v][b.im];Object.assign(o,b);
+  if(t&&IM[v+'/'+b.im]){const[w,h,l,u]=t,x=o.fl?w-b.w-l:l;Object.assign(o,{im:v+'/'+b.im,w,h,ax:b.ax+x,ay:b.ay+u,tag:[b.tag[0]+x,b.tag[1]+u]});}}}
+/* 스킨 끝 */
+addEventListener('message',e=>{const d=e.data;if(!d||d.cafe!==1||parent!==window&&e.source!==parent)return;if('run'in d)run=!!d.run;if('skin'in d)skin(d.skin);if(d.crew)sync(d.crew);
  if(d.lv){for(const k of Object.keys(LV))delete LV[k];Object.assign(LV,d.lv);BZ=d.bz||{};for(const o of OB)if(o.el){plate(o.el,lvTx(o.hot),o.hot+(BZ[o.hot]?' ⏳':''));o.el._v=0;}}});
 addEventListener('pointerdown',()=>say({ev:'act'}),true);stg.addEventListener('contextmenu',e=>e.preventDefault());stg.addEventListener('mousedown',e=>e.preventDefault());stg.addEventListener('dragstart',e=>e.preventDefault());
-(async()=>{const V0='.webp?v=943d0ccd',J=[['out','out'],['outF','front'],['wl','wl'],['fl','fl'],...[...new Set([...Object.keys(TP),'menuL','sofaJ',...Object.values(TP).flatMap(t=>(t.pt||[]).map(p=>p[0]).concat(t.an||[]))])].map(n=>[n,'o/'+n])];await Promise.all(J.map(async([k,u])=>IM[k]=await load(u+V0)));build();mid();$('#ld').remove();say({ev:'ready'});window.__ready=1;
+(async()=>{const V0='.webp?v=13a7295f',J=[['out','out'],['outF','front'],['wl','wl'],['fl','fl'],...[...new Set([...Object.keys(TP),'menuL','sofaJ',...Object.values(TP).flatMap(t=>(t.pt||[]).map(p=>p[0]).concat(t.an||[]))])].map(n=>[n,'o/'+n])];await Promise.all(J.map(async([k,u])=>IM[k]=await load(u+V0)));build();mid();await skin(SKW);$('#ld').remove();say({ev:'ready'});window.__ready=1;
  let l=performance.now(),q=0;const f=t=>{requestAnimationFrame(f);if(!run||SM&&t-q<30)return;q=t;const dt=Math.min(.06,(t-l)/1000);l=t;step(dt);draw();};requestAnimationFrame(f);})();
 </script></body></html>
