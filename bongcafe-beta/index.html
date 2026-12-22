@@ -941,7 +941,7 @@ const NPC_Q={서연:'차분하게… 차분하게… 아 몰라, 밟아!',주유
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.3.0.6',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.3.0.7',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -7113,65 +7113,63 @@ R();
  const st=document.createElement('style');st.textContent='#tabs i.ti img{width:34px;height:34px;display:block}html.apoc #tabs button i.ti{filter:none}html.apoc #tabs button:not(.on) i.ti img{opacity:.75}#tabs .tgsw{position:absolute;top:4px;right:6px;font-style:normal;font-size:11px;opacity:.7}#tabs #tgTab{position:relative}html:not(.apoc) #tabs .tgsw{position:static;margin-left:3px}#tabs #tgTab{color:var(--acc);border-left:1px solid rgba(255,255,255,.08)}#tabs #tgTab i.ti{filter:none}#tabs #tgTab i.ti img{opacity:1}#tabs #tgTab .tgsw{top:6px;right:10px;font-size:11px;color:var(--acc);opacity:.75}html.apoc #tabs #tgTab.on{border-top-color:var(--acc);background:linear-gradient(180deg,var(--accT),transparent)}#tabs #tgTab.bw,#tabs #tgTab.bw .tgsw{color:#6fd3ef}html.apoc #tabs #tgTab.bw.on{border-top-color:#6fd3ef;background:linear-gradient(180deg,rgba(111,211,239,.14),transparent)}body.bwm:not(.bwfull) #tabs{display:flex!important}';document.head.appendChild(st);
 })();
 
-/* ===== 1.3.0 배달 탭 = 작전실처럼 행 목록 (선이 2026-12-22 13:07) =====
-   지도·바인우드 시장 삭제. 행 = 🌾 팔레토 베이 농장(수급팀) + 🛵 배달 1~6칸(칸마다 직원 1명).
-   행마다: 직원 얼굴 + 그 직원이 모는 법인차(둥근 네모, 눌러서 배정) · 진행 가로 바 · 남은 시간 · 싣고 가는/오는 물건과 수량 · ▶ 보내기 / ⏹ 멈추기.
-   S.dSl = 배달 칸 6개(직원 얼굴 번호, -1 빈칸) · S.dStop = {farm:1, 얼굴:1} 멈춘 행(없으면 늘 자동으로 나감 = 예전과 같음) */
-const DSL_N=6;
-function dSlFix(){if(!Array.isArray(S.dSl))S.dSl=[];S.dSl.length=DSL_N;for(let k=0;k<DSL_N;k++)if(S.dSl[k]==null)S.dSl[k]=-1;
- const D=sfIdx('d').map(i=>S.wimg[i]);for(let k=0;k<DSL_N;k++)if(S.dSl[k]>=0&&!D.includes(S.dSl[k]))S.dSl[k]=-1;
- for(const f of D)if(!S.dSl.includes(f)){const k=S.dSl.indexOf(-1);if(k>=0)S.dSl[k]=f;}}
-function dStopd(i){const s=S.dStop;if(!s)return false;return S.wrole[i]==='p'?!!s.farm:!!s[S.wimg[i]];}
+/* ===== 1.3.0 배달 탭 = 작전실처럼 행 목록 (선이 2026-12-22 13:07~13:25) =====
+   지도·바인우드 시장 삭제. 위 버튼 4개 아래 [🌾 수급 | 🛵 배달] 고르기 → 수급 1~4칸 · 배달 1~6칸 행(칸마다 직원 1명).
+   행마다: 직원 얼굴 · 진행 가로 바 · 남은 시간 · 싣고 가는/오는 물건과 수량 · ▶ 보내기 / ⏹ 멈추기. (차는 숨김, 법인차 창에서 배정)
+   S.dSl = 배달 칸 6 · S.pSl = 수급 칸 4 (직원 얼굴 번호, -1 빈칸) · S.dStop = {얼굴:1} 멈춘 행(없으면 자동 = 예전과 같음) · S.dpT 'p'|'d' 고른 쪽 */
+const DSL_N=6,PSL_N=4,SLK={d:'dSl',p:'pSl'},SLN={d:DSL_N,p:PSL_N},SLMX={d:()=>dMax(),p:()=>pMax()};
+function slFix(r){const K=SLK[r],N=SLN[r];if(!Array.isArray(S[K]))S[K]=[];const A=S[K];A.length=N;for(let k=0;k<N;k++)if(A[k]==null)A[k]=-1;
+ const D=sfIdx(r).map(i=>S.wimg[i]);for(let k=0;k<N;k++)if(A[k]>=0&&!D.includes(A[k]))A[k]=-1;
+ for(const f of D)if(!A.includes(f)){const k=A.indexOf(-1);if(k>=0)A[k]=f;}}
+function dSlFix(){slFix('d');slFix('p');}
+function dStopd(i){const s=S.dStop;return !!(s&&s[S.wimg[i]]);}
 const dpSec=v=>{v=Math.max(0,Math.ceil(v));return v>=60?Math.floor(v/60)+':'+String(v%60).padStart(2,'0'):v+'초';};
 /* 한 운행의 진행(0~1)과 남은 초 */
 function dpProg(i,d){try{const c=d.c===-2?-2:S.fleet[d.c],L=d.k==='ship'?d.m:SITES[d.s].m,mv=L/(fSpd(c)*SPK)/drvX(i),mid=d.k==='ship'?SHIP_UNL:BUY_T,tot=2*mv+mid,
   el=d.ph===1?d.t:d.ph===2?mv+d.t:mv+mid+Math.max(0,d.t+(mv-d.T)),x=typeof fcX==='function'?fcX(S.wrole[i])||1:1;return {f:Math.max(0,Math.min(1,el/tot)),s:Math.max(0,(tot-el))/x};}catch(e){return {f:0,s:0};}}
-const dpPh=d=>d.k==='ship'?(d.ph===1?'➡️ 가는 중':d.ph===2?'📦 전달 중':'⬅️ 돌아오는 중'):(d.ph===1?'➡️ 가는 중':d.ph===2?'🛒 장보는 중':'⬅️ 싣고 오는 중');
-/* 싣고 있는 물건 {아이템:수량} */
+const dpPh=d=>d.k==='ship'?(d.ph===1?'➡️ 가는 중':d.ph===2?'📦 전달 중':'⬅️ 돌아오는 중'):(d.ph===1?'➡️ 농장 가는 중':d.ph===2?'🛒 장보는 중':'⬅️ 싣고 오는 중');
 function dpLoad(d){const o={};if(!d)return o;if(d.k==='ship'){if(d.q>0)o[d.it]=(o[d.it]||0)+d.q;for(const id of d.ex||[]){const x=(S.ship||[]).find(s=>s.id===id);if(x)o[x.it]=(o[x.it]||0)+x.q;}}else for(const k in d.b||{})if(d.b[k]>0)o[k]=(o[k]||0)+d.b[k];return o;}
 const dpItems=o=>{const K=Object.keys(o);return K.length?K.map(k=>`<span class="dpi">${ic(k)}<b>×${F(o[k])}</b></span>`).join(''):'';};
-const dpFace=(i,bar)=>`<button class="dpf" data-a="dpSt" data-x="${S.wrole[i]==='p'?'farm':'d:'+S.dSl.indexOf(S.wimg[i])}" style="--gc:${GRADE[S.ws[i]].c}"${isDead(i)?' data-st="💀"':isJail(i)?' data-st="🚓"':isVac(i)?' data-st="🏖️"':''}><img src="${wsrc(i)}" alt=""><small>${escH(wNm(i)||S.ws[i])}</small>${bar!=null?`<i style="width:${(bar*100).toFixed(1)}%"></i>`:''}</button>`;
-function dpCarH(i){fOwnFix();const j=S.fOwn.indexOf(S.wimg[i]),k=j>=0?S.fleet[j]:null;return `<button class="dpc${k==null?' no':''}${j>=0&&flD(j)<=0?' brk':''}" data-a="dpCar" data-x="${S.wimg[i]}">${k!=null?`<img src="${cIc(CARS[k])}" alt=""><small>${CARS[k][0]}</small>`:'<em>🚫</em><small>차 없음</small>'}</button>`;}
-function dpRowFarm(){const L=sfIdx('p'),st=SITES.farm,on=!(S.dStop&&S.dStop.farm),T=[];
- for(const f in S.dl||{}){const d=S.dl[f];if(!d||d.k!=='buy')continue;const i=S.wimg.indexOf(+f);if(i<0)continue;T.push([i,d,dpProg(i,d)]);}
- const ld={};for(const [,d] of T){const o=dpLoad(d);for(const k in o)ld[k]=(ld[k]||0)+o[k];}
- const bT=T.find(([i,d])=>d.boss),nx=T.slice().sort((a,b)=>a[2].s-b[2].s)[0],tm=(bT?`<span class="dpu"><span class="dpf" style="--gc:#f2c14e" data-st="👑"><img src="${wsrc(bT[0])}" alt=""><small>${escH(wNm(bT[0])||'사장')}</small><i style="width:${(bT[2].f*100).toFixed(1)}%"></i></span><span class="dpc"><img src="${SCOOT}" alt=""><small>스쿠터</small></span></span>`:'')+L.map(i=>{const d=dlOf(i);return `<span class="dpu">${dpFace(i,d?dpProg(i,d).f:null)}${dpCarH(i)}</span>`;}).join('')+(L.length<pMax()?`<button class="dpadd" data-a="dpSt" data-x="farm">＋</button>`:'');
- const boss=T.find(([i,d])=>d.boss);
- const txt=nx?`⏳ <b>${dpSec(nx[2].s)}</b> · ${dpPh(nx[1])}${T.length>1?' · '+T.length+'대 운행':''}${boss?' · 👑 사장님':''}`:!on?'⏸ 멈춤':!L.length?'👤 수급팀 없음':buyPlan(LOAD_RAW)?'🅿️ 대기':'✅ 재고 충분';
- return {sig:'farm|'+on+'|'+L.map(i=>S.wimg[i]+':'+(dlOf(i)?dlOf(i).ph:0)).join(',')+'|'+JSON.stringify(ld)+'|'+(S.fOwn||[]).join(','),k:'farm',
-  html:`<div class="dpr${on?' on':''}${T.length?' run':''}" style="--lc:#5fbf5a" data-dpk="farm"><div class="dpl"><span class="dpic">${st.e}</span><b>농장</b></div><div class="dpt">${tm||'<button class="dpadd w" data-a="dpSt" data-x="farm">＋ 직원 배정</button>'}</div><div class="dpp"><div class="dpbar"><i data-dpb="farm" style="width:${nx?(nx[2].f*100).toFixed(1):0}%"></i></div><div class="dpx"><small data-dpt="farm">${txt}</small>${dpItems(ld)}</div></div><div class="dpb">${on?`<button class="btn stop" data-a="dpGo" data-x="farm">⏹ 멈추기</button>`:`<button class="btn pri" data-a="dpGo" data-x="farm">▶ 보내기</button>`}</div></div>`,
-  upd:()=>nx?[(nx[2].f*100).toFixed(1),txt]:null};}
-function dpRowD(k){const lock=k>=dMax(),f=S.dSl[k],i=f>=0?S.wimg.indexOf(f):-1;
- if(lock)return {sig:'d'+k+'|lock',k:'d'+k,html:`<div class="dpr lock" style="--lc:#ff9f43"><div class="dpl"><span class="dpic">🔒</span><b>배달 ${k+1}</b></div><div class="dpt"><span class="dplk">🅿️ 주차장 Lv.${k+1}</span></div></div>`};
- const d=i>=0?dlOf(i):null,on=i>=0&&!(S.dStop&&S.dStop[f]),pg=d?dpProg(i,d):null,ld=dpLoad(d);let txt;
- if(d)txt=`⏳ <b>${dpSec(pg.s)}</b> · ${dpPh(d)}${d.z?' · '+escH(d.z):''}`;
- else if(i<0)txt='👤 빈칸';else if(!on)txt='⏸ 멈춤';else if(isJail(i))txt='🚓 구금 중';else if(isVac(i))txt='🏖️ 휴가 중';else if(fCarOf(i)<0)txt='🚫 탈 차 없음';
+/* 직원 칸 = 직원 관리(sfCrew)의 .wk 구성 그대로 (선이 13:27) */
+const wkH=(i,a,x,st)=>{const g=S.ws[i],vc=isVac(i),rs=S.wrest[i]||S.wforce[i],l=S.wloy[i]??LOY_START,dd=dlOf(i)&&dlOf(i).ph>0;return `<span class="wk g${g.replace('+','p')} ${vc||rs||isDead(i)?'tired':''}" style="--gc:${GRADE[g].c}" data-a="${a}" data-x="${x}"><img src="${wsrc(i)}" alt=""><b class="gr" style="color:${GRADE[g].c}">${g}</b>${stars(stOf(i),0,starCap(S.wimg[i]))}<span class="fb"><i data-wf="${i}"></i></span>${st?`<span class="zzz">${st}</span>`:isDead(i)?'<span class="zzz">💀</span>':isJail(i)?'<span class="zzz">🚓</span>':dd?'<span class="zzz">🚚</span>':vc?'<span class="zzz">🏖️</span>':rs?'<span class="zzz">☕</span>':''}${l<LOY_LOW?'<span class="lh">💔</span>':l>=LOY_HIGH?'<span class="lh">💖</span>':''}${wNm(i)?`<small class="nm${nmCls(S.wimg[i])}">${escH(wNm(i))}</small>`:''}</span>`;};
+const dpFace=(i,x,st)=>`<div class="crew dpcrew">${wkH(i,'dpSt',x,st)}</div>`;
+function dpCarH(i){return '';}
+function dpRow(r,k){const P=r==='p',lc=P?'#5fbf5a':'#ff9f43',nm=(P?'수급 ':'배달 ')+(k+1),id=r+':'+k;
+ if(k>=SLMX[r]())return {sig:id+'|lock',k:id,html:`<div class="dpr lock" style="--lc:${lc}"><div class="dpl"><span class="dpic">🔒</span><b>${nm}</b></div><div class="dpt"><span class="dplk">🅿️ 주차장 Lv.${k+1}</span></div></div>`};
+ const f=S[SLK[r]][k];let i=f>=0?S.wimg.indexOf(f):-1,boss=0;
+ if(P&&i<0&&k===S.pSl.indexOf(-1)){const bf=Object.keys(S.dl||{}).find(x=>S.dl[x]&&S.dl[x].boss);if(bf!=null){i=S.wimg.indexOf(+bf);boss=i>=0?1:0;}}
+ const d=i>=0?dlOf(i):null,on=boss||(i>=0&&!(S.dStop&&S.dStop[f])),pg=d?dpProg(i,d):null,ld=dpLoad(d);let txt;
+ if(d)txt=`⏳ <b>${dpSec(pg.s)}</b> · ${dpPh(d)}${d.z?' · '+escH(d.z):''}${boss?' · 👑':''}`;
+ else if(i<0)txt='👤 빈칸';else if(!on)txt='⏸ 멈춤';else if(isDead(i))txt='💀 쓰러짐';else if(isJail(i))txt='🚓 구금 중';else if(isVac(i))txt='🏖️ 휴가 중';
+ else if(P)txt=buyPlan(LOAD_RAW)?'🅿️ 출발 준비':'✅ 재고 충분';
+ else if(fCarOf(i)<0)txt='🚫 탈 차 없음';
  else{const W0=(S.ship||[]).filter(o=>!o.w);txt=!W0.length?'📭 주문 대기':W0.some(o=>have(o.it)>=o.q)?'🅿️ 출발 준비':'📦 메뉴 재고 부족';}
- const tm=i>=0?`<span class="dpu">${dpFace(i)}${dpCarH(i)}</span>`:`<button class="dpadd w" data-a="dpSt" data-x="d:${k}">＋ 직원 배정</button>`;
- return {sig:'d'+k+'|'+f+'|'+on+'|'+(d?d.ph+':'+d.sh:'-')+'|'+JSON.stringify(ld)+'|'+txt.replace(/⏳ <b>[^<]*<\/b>/,'')+'|'+(S.fOwn||[]).join(','),k:'d'+k,
-  html:`<div class="dpr${on?' on':''}${d?' run':''}" style="--lc:#ff9f43" data-dpk="d${k}"><div class="dpl"><span class="dpic">🛵</span><b>배달 ${k+1}</b></div><div class="dpt">${tm}</div><div class="dpp"><div class="dpbar"><i data-dpb="d${k}" style="width:${pg?(pg.f*100).toFixed(1):0}%"></i></div><div class="dpx"><small data-dpt="d${k}">${txt}</small>${dpItems(ld)}</div></div><div class="dpb">${i<0?'':on?`<button class="btn stop" data-a="dpGo" data-x="d:${k}">⏹ 멈추기</button>`:`<button class="btn pri" data-a="dpGo" data-x="d:${k}">▶ 보내기</button>`}</div></div>`,
+ const tm=i>=0?`<span class="dpu">${dpFace(i,id,boss?'👑':'')}</span>`:`<button class="dpadd w" data-a="dpSt" data-x="${id}">＋ 직원 배정</button>`;
+ return {sig:id+'|'+f+'|'+boss+'|'+on+'|'+(d?d.ph+':'+(d.sh||''):'-')+'|'+JSON.stringify(ld)+'|'+txt.replace(/⏳ <b>[^<]*<\/b>/,''),k:id,
+  html:`<div class="dpr${on?' on':''}${d?' run':''}" style="--lc:${lc}"><div class="dpl"><span class="dpic">${P?'🌾':'🛵'}</span><b>${nm}</b></div><div class="dpt">${tm}</div><div class="dpp"><div class="dpbar"><i data-dpb style="width:${pg?(pg.f*100).toFixed(1):0}%"></i></div><div class="dpx"><small data-dpt>${txt}</small>${dpItems(ld)}</div></div><div class="dpb">${i<0||boss?'':on?`<button class="btn stop" data-a="dpGo" data-x="${id}">⏹ 멈추기</button>`:`<button class="btn pri" data-a="dpGo" data-x="${id}">▶ 보내기</button>`}</div></div>`,
   upd:()=>d?[(pg.f*100).toFixed(1),txt]:null};}
-const dpRows=()=>{dSlFix();return [dpRowFarm(),...Array.from({length:DSL_N},(_,k)=>dpRowD(k))];};
-VIEW.dlv=function(){const R0=dpRows(),fl=S.fleet||[],L=S.ship||[];dpSig=R0.map(r=>r.sig);
+const dpCur=()=>S.dpT==='d'?'d':'p';
+const dpRows=()=>{dSlFix();const r=dpCur();return Array.from({length:SLN[r]},(_,k)=>dpRow(r,k));};
+VIEW.dlv=function(){const R0=dpRows(),fl=S.fleet||[],L=S.ship||[],r=dpCur();dpSig=R0.map(x=>x.sig);
+ const run=t=>S[SLK[t]].filter(f=>f>=0&&S.dl&&S.dl[f]).length;
  return `<div id="dpv"><div class="dph"><span class="chip">🅿️ 주차장 <b>Lv.${(S.lg||0)+1}</b></span><button class="chip" data-a="shipM">📦 주문 <b>${L.length}건</b></button><button class="chip" data-a="fleetM">🚐 법인차 <b>${fl.length}/${fleetMax()}</b></button><button class="chip" data-a="tgtM">🎯 목표 재고</button></div>
- <div class="dpl0">${R0.map(r=>r.html).join('')}</div></div>`;};
+ <div class="dpsw"><button class="${r==='p'?'on':''}" data-a="dpT" data-x="p">🌾 수급<small>${run('p')} / ${sfIdx('p').length}</small></button><button class="${r==='d'?'on':''}" data-a="dpT" data-x="d">🛵 배달<small>${run('d')} / ${sfIdx('d').length}</small></button></div>
+ <div class="dpl0">${R0.map(x=>x.html).join('')}</div></div>`;};
+ACT.dpT=x=>{S.dpT=x==='d'?'d':'p';};
 let dpSig=[];
 /* 0.5초마다: 바·남은 초만 바꾸고, 운행이 바뀐 행만 다시 그림 */
 setInterval(()=>{try{if(S.tab!=='dlv'||!document.getElementById('dpv'))return;const R0=dpRows(),box=document.querySelector('#dpv .dpl0');if(!box)return;
- R0.forEach((r,n)=>{const el=box.children[n];if(!el)return;if(dpSig[n]!==r.sig){dpSig[n]=r.sig;el.outerHTML=r.html;return;}const u=r.upd&&r.upd();if(!u)return;const b=el.querySelector('[data-dpb]'),t=el.querySelector('[data-dpt]');if(b)b.style.width=u[0]+'%';if(t&&t.innerHTML!==u[1])t.innerHTML=u[1];
-  if(r.k==='farm')el.querySelectorAll('.dpf').forEach((fe,q)=>{const i=sfIdx('p')[q],d=i!=null?dlOf(i):null,bi=fe.querySelector('i');if(d&&bi)bi.style.width=(dpProg(i,d).f*100).toFixed(1)+'%';});});}catch(e){}},500);
+ R0.forEach((r,n)=>{const el=box.children[n];if(!el)return;if(dpSig[n]!==r.sig){dpSig[n]=r.sig;el.outerHTML=r.html;return;}const u=r.upd&&r.upd();if(!u)return;const b=el.querySelector('[data-dpb]'),t=el.querySelector('[data-dpt]');if(b)b.style.width=u[0]+'%';if(t&&t.innerHTML!==u[1])t.innerHTML=u[1];});}catch(e){}},500);
 /* ▶ 보내기 / ⏹ 멈추기 */
-ACT.dpGo=x=>{S.dStop=S.dStop||{};if(x==='farm'){if(S.dStop.farm)delete S.dStop.farm;else S.dStop.farm=1;toast(S.dStop.farm?'⏸ 농장 수급을 멈췄어요':'▶ 농장으로 보내요');return;}
- const k=+String(x).split(':')[1],f=S.dSl&&S.dSl[k];if(!(f>=0))return 'skip';if(S.dStop[f])delete S.dStop[f];else S.dStop[f]=1;toast(S.dStop[f]?'⏸ 배달 '+(k+1)+' 멈춤':'▶ 배달 '+(k+1)+' 보내요');};
-/* 직원 배정 창 */
-function dpStM(x){dSlFix();MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;},farm=x==='farm',k=farm?-1:+String(x).split(':')[1],r=farm?'p':'d',cur=farm?-1:S.dSl[k],ci=cur>=0?S.wimg.indexOf(cur):-1;
+ACT.dpGo=x=>{S.dStop=S.dStop||{};const [r,k0]=String(x).split(':'),k=+k0,f=S[SLK[r]]&&S[SLK[r]][k];if(!(f>=0))return 'skip';if(S.dStop[f])delete S.dStop[f];else S.dStop[f]=1;toast((S.dStop[f]?'⏸ ':'▶ ')+(r==='p'?'수급 ':'배달 ')+(k+1)+(S.dStop[f]?' 멈춤':' 보내요'));};
+/* 직원 배정 창 (칸마다 1명) */
+function dpStM(x){dSlFix();MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;},[r,k0]=String(x).split(':'),k=+k0,A=S[SLK[r]],cur=A[k],ci=cur>=0?S.wimg.indexOf(cur):-1,cnt=()=>r==='d'?(S.dw||0):(S.pw||0);
  const L=S.ws.map((g,i)=>i).filter(i=>!isBoss(i)&&(!isDead(i)||S.wrole[i]===r)&&npcOk(i,r,1)).sort((a,b)=>(S.wrole[b]===r)-(S.wrole[a]===r)||GORD.indexOf(S.ws[a])-GORD.indexOf(S.ws[b]));
- const one=i=>{const f=S.wimg[i],mine=farm?S.wrole[i]==='p':f===cur,inD=S.wrole[i]==='d',sl=inD?S.dSl.indexOf(f):-1;
+ const one=i=>{const f=S.wimg[i],mine=f===cur,inR=S.wrole[i]===r,sl=inR?A.indexOf(f):-1;
   return `<button class="pcc${mine?' own':''}" style="font:inherit;color:inherit;cursor:pointer" onclick="mGo(${G(()=>{
-   if(farm){if(mine)roleSet(i,'m');else roleSet(i,'p');}
-   else if(!mine){if(inD&&sl>=0){S.dSl[sl]=cur;S.dSl[k]=f;}else{if(ci>=0&&(S.dw||0)>=dMax())roleSet(ci,'m');roleSet(i,'d');if(S.wrole[i]==='d'){dSlFix();const o=S.dSl.indexOf(f);if(o>=0&&o!==k){S.dSl[o]=S.dSl[k];S.dSl[k]=f;}}}}
-   save();R();dpStM(x);})})"><img src="${wsrc(i)}" alt="" style="box-shadow:0 0 0 2px ${GRADE[S.ws[i]].c}"><b>${escH(wNm(i)||S.ws[i])}</b><small>${mine?'✔':inD?'🛵 배달 '+(sl+1):escH(wJob(i)||'')}</small></button>`;};
- modal(`<h2>${farm?'🌾 농장':'🛵 배달 '+(k+1)} · 직원</h2><div class="pcg">${L.map(one).join('')}</div>`,[...(!farm&&ci>=0?[['빼기',()=>{roleSet(ci,'m');save();R();}]]:[]),['닫기',null,'pri']]);}
+   if(!mine){if(inR&&sl>=0){A[sl]=cur;A[k]=f;}else{if(ci>=0&&cnt()>=SLMX[r]())roleSet(ci,'m');roleSet(i,r);if(S.wrole[i]===r){dSlFix();const B=S[SLK[r]],o=B.indexOf(f);if(o>=0&&o!==k){B[o]=B[k];B[k]=f;}}}}
+   save();R();dpStM(x);})})"><img src="${wsrc(i)}" alt="" style="box-shadow:0 0 0 2px ${GRADE[S.ws[i]].c}"><b>${escH(wNm(i)||S.ws[i])}</b><small>${mine?'✔':inR?(r==='p'?'🌾 수급 ':'🛵 배달 ')+(sl+1):S.wrole[i]==='d'?'🛵 배달 '+(S.dSl.indexOf(f)+1):S.wrole[i]==='p'?'🌾 수급 '+(S.pSl.indexOf(f)+1):escH(wJob(i)||'')}</small></button>`;};
+ modal(`<h2>${r==='p'?'🌾 수급':'🛵 배달'} ${k+1} · 직원</h2><div class="pcg">${L.map(one).join('')}</div>`,[...(ci>=0?[['빼기',()=>{roleSet(ci,'m');save();R();}]]:[]),['닫기',null,'pri']]);}
 ACT.dpSt=x=>{dpStM(x);return 'skip';};
 /* 법인차 배정 창 */
 function dpCarM(f){f=+f;fOwnFix();MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;},me=S.fOwn.indexOf(f),i=S.wimg.indexOf(f);if(i<0)return;
@@ -7184,6 +7182,7 @@ ACT.dpCar=x=>{dpCarM(x);return 'skip';};
 #dpv .dph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #dpv .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border:0;border-radius:12px;padding:6px 4px;font:inherit;font-size:13px;white-space:nowrap;font-weight:700;color:var(--text,#eee);background:var(--pan,#1b1f24);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}#dpv .chip b{font-size:14px;color:var(--acc,#3fe07a)}
 #dpv button.chip{cursor:pointer}
+#dpv .dpsw{display:grid;grid-template-columns:1fr 1fr;gap:6px}#dpv .dpsw button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:0;border-radius:12px;font:inherit;font-size:15px;font-weight:800;color:var(--dim,#9aa);background:var(--pan,#1b1f24);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);cursor:pointer}#dpv .dpsw button small{font-size:12px;font-weight:700;opacity:.8}#dpv .dpsw button.on{color:var(--acc,#3fe07a);box-shadow:inset 0 0 0 2px var(--acc,#3fe07a);background:linear-gradient(180deg,var(--accT,rgba(63,224,122,.12)),transparent),var(--pan,#1b1f24)}
 #dpv .dpl0{display:flex;flex-direction:column;gap:6px}
 .dpr{position:relative;display:grid;grid-template-columns:50px minmax(0,1fr) auto;grid-template-areas:"l t b" "l p p";align-items:center;gap:6px 8px;padding:8px 10px 8px 10px;background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 40%),var(--pan,#1b1f24);border:1px solid #2c3a35;border-radius:12px;box-shadow:inset 4px 0 0 var(--lc)}
 .dpr.run{border-color:color-mix(in srgb,var(--lc) 55%,#2c3a35);background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 14%,transparent),transparent 45%),var(--pan,#1b1f24)}
@@ -7191,7 +7190,7 @@ ACT.dpCar=x=>{dpCarM(x);return 'skip';};
 .dpl{grid-area:l;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
 .dpl b{font-size:11.5px;white-space:nowrap}
 .dpic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:23px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--lc) 35%,#1a201e),#101413);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lc) 60%,transparent)}
-.dpt{grid-area:t;display:flex;gap:6px;align-items:flex-start;overflow-x:auto;scrollbar-width:none;min-width:0}.dpt::-webkit-scrollbar{display:none}
+.dpt{grid-area:t;display:flex;gap:6px;align-items:flex-start;padding-top:6px;overflow-x:auto;scrollbar-width:none;min-width:0}.dpt::-webkit-scrollbar{display:none}
 .dpu{display:flex;gap:3px;flex:none}.dpu .dpc{display:none}
 .dpf,.dpc{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;width:48px;padding:0;border:0;background:none;color:var(--text,#eee);font:inherit;cursor:pointer}
 .dpf img{width:42px;height:42px;border-radius:10px;object-fit:cover;background:#1a1f24;box-shadow:0 0 0 2px var(--gc)}
@@ -7215,6 +7214,59 @@ ACT.dpCar=x=>{dpCarM(x);return 'skip';};
 .dpb .btn.stop{background:linear-gradient(180deg,#8f3a2f,#69271f);box-shadow:inset 0 0 0 1px rgba(255,123,107,.6);color:#ffeae6}
 .dpci{display:block;width:56px;height:40px}.dpci img{width:100%;height:100%;object-fit:contain}
 @media (min-width:760px){.dpr{grid-template-columns:70px minmax(150px,1fr) minmax(180px,1.3fr) auto;grid-template-areas:"l t p b"}.dpr.lock{grid-template-areas:"l t t t"}}`;
+document.head.appendChild(st);}
+/* ===== 법인차 창 = 짭인우드 무기고처럼 (선이 2026-12-22 13:22) =====
+   위 상자: 🌾 수급팀 · 🛵 배달팀 직원이 가로로, 직원마다 아래에 법인차 칸. 아래: 보유 법인차 타일 → 끌어서(또는 눌러 고르고 칸 누르기) 배정. 옛 사기 목록 = flShop */
+const flShop=flPick;let flSel=-1;
+function flAsg(j,f){fOwnFix();j=+j;if(!(S.fleet[j]>=0))return;if(f>=0){const o=S.fOwn.indexOf(f);if(o>=0)S.fOwn[o]=-1;}S.fOwn[j]=f;flSel=-1;save();R();flPick();}
+flPick=function(){fOwnFix();dSlFix();MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;},busy=carBusy();
+ const col=i=>{const f=S.wimg[i],j=S.fOwn.indexOf(f),k=j>=0?S.fleet[j]:null;
+  return `<div class="fcol"><div class="crew dpcrew">${wkH(i,'','')}</div><div class="fsl${k!=null?' on':''}" data-f="${f}"${k!=null?` data-j="${j}"`:''}>${k!=null?`<img src="${cIc(CARS[k])}" alt=""><i style="width:${Math.max(0,Math.min(100,flD(j)))}%;background:${flD(j)>50?'#3fe07a':flD(j)>20?'#f2c14e':'#ff5c5c'}"></i>`:'＋'}</div><small class="fcn">${k!=null?CARS[k][0]:''}</small></div>`;};
+ const P=S.pSl.filter(f=>f>=0).map(f=>S.wimg.indexOf(f)).filter(i=>i>=0),D=S.dSl.filter(f=>f>=0).map(f=>S.wimg.indexOf(f)).filter(i=>i>=0);
+ const sec=(t,L)=>`<div class="fsec"><b>${t}</b><div class="frow">${L.length?L.map(col).join(''):'<em>없음</em>'}</div></div>`;
+ const tile=(k,j)=>{const o=S.fOwn[j],oi=o>=0?S.wimg.indexOf(o):-1;return `<div class="ftl${flSel===j?' sel':''}" data-j="${j}"><img src="${cIc(CARS[k])}" alt="">${oi>=0?`<span class="fow"><img src="${wsrc(oi)}" alt=""></span>`:''}${busy.has(j)?'<em>운행</em>':''}<i style="width:${Math.max(0,Math.min(100,flD(j)))}%;background:${flD(j)>50?'#3fe07a':flD(j)>20?'#f2c14e':'#ff5c5c'}"></i><small>${CARS[k][0]}</small></div>`;};
+ const sj=flSel>=0&&S.fleet[flSel]!=null?flSel:-1;
+ modal(`<h2>🚐 법인차 <span class="tag g">${S.fleet.length} / ${fleetMax()}대</span></h2>
+ <div class="fbx"><span class="bwtag">FLEET</span>${sec('🌾 수급팀',P)}${sec('🛵 배달팀',D)}</div>
+ <div class="fpool" data-pool="1"><div class="fph"><b>🚐 보유 법인차</b><span class="tag">${S.fleet.length}대</span><button class="btn mini ${S.fAuto===0?'':'on'}" onclick="mGo(${G(()=>{S.fAuto=S.fAuto===0?1:0;save();flPick();})})">🔄 빈 차 자동 ${S.fAuto===0?'OFF':'ON'}</button><button class="btn mini pri" onclick="mGo(${G(()=>flShop())})">🛒 사기</button></div>
+ <div class="fgrid">${S.fleet.map(tile).join('')||'<em>없음</em>'}</div>
+ ${sj>=0?`<div class="fact"><b>${CARS[S.fleet[sj]][0]}</b>${S.fOwn[sj]>=0?`<button class="btn mini" onclick="mGo(${G(()=>flAsg(sj,-1))})">빼기</button>`:''}<button class="btn mini" onclick="mGo(${G(()=>{flSel=-1;flSell(sj);})})">팔기</button></div>`:''}</div>`,[['닫기',()=>{flSel=-1;},'pri']]);
+ const mb=document.getElementById('mBox');if(mb&&flPick.st!=null){const s=mb.querySelector('#mBody')||mb;s.scrollTop=flPick.st;mb.scrollTop=flPick.st;}};
+/* 끌기·누르기 */
+{let fd=null;const keep=()=>{const mb=document.getElementById('mBox'),s=mb&&(mb.querySelector('#mBody')||mb);flPick.st=s?Math.max(s.scrollTop,mb.scrollTop):null;};
+ document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('#mBody .ftl,#mBody .fsl.on');if(!t||(e.button||0)>0)return;fd={j:+t.dataset.j,x:e.clientX,y:e.clientY,el:t,gh:null};});
+ document.addEventListener('pointermove',e=>{if(!fd)return;const dx=e.clientX-fd.x,dy=e.clientY-fd.y;if(!fd.gh){if(dx*dx+dy*dy<64)return;const g=document.createElement('div');g.className='fghost';g.innerHTML=`<img src="${cIc(CARS[S.fleet[fd.j]])}" alt="">`;document.body.appendChild(g);fd.gh=g;}
+  fd.gh.style.left=(e.clientX-30)+'px';fd.gh.style.top=(e.clientY-22)+'px';const t=document.elementFromPoint(e.clientX,e.clientY),c=t&&t.closest('.fsl,.fpool');document.querySelectorAll('.fsl.over,.fpool.over').forEach(x=>{if(x!==c)x.classList.remove('over');});if(c)c.classList.add('over');e.preventDefault();},{passive:false});
+ const end=(e,cancel)=>{if(!fd)return;const d=fd;fd=null;if(!d.gh)return;d.gh.remove();dragEnd=Date.now();if(cancel)return;const t=document.elementFromPoint(e.clientX,e.clientY),s=t&&t.closest('.fsl'),pl=t&&t.closest('.fpool');keep();
+  if(s)flAsg(d.j,+s.dataset.f);else if(pl&&d.el.classList.contains('fsl'))flAsg(d.j,-1);else flPick();};
+ document.addEventListener('pointerup',e=>end(e,false));document.addEventListener('pointercancel',e=>end(e,true));
+ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#mBody .ftl,#mBody .fsl');if(!t)return;keep();
+  if(t.classList.contains('ftl')){const j=+t.dataset.j;flSel=flSel===j?-1:j;flPick();return;}
+  if(flSel>=0){flAsg(flSel,+t.dataset.f);return;}if(t.dataset.j!=null){flSel=+t.dataset.j;flPick();}});}
+{const st=document.createElement('style');st.textContent=
+`.fbx{position:relative;margin:6px 0 10px;padding:26px 10px 10px;border-radius:12px;border:1px solid rgba(143,211,255,.25);background:radial-gradient(ellipse at 50% 40%,rgba(143,211,255,.08),transparent 70%),#0f1418}
+.fbx>.bwtag{position:absolute;left:10px;top:6px}
+.fsec{margin-top:4px}.fsec>b{font-size:12.5px;color:var(--dim,#9aa)}
+.frow{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 4px;scrollbar-width:thin}.frow>em,.fgrid>em{font-size:12px;color:var(--dim,#9aa);font-style:normal;padding:8px}
+.fcol{flex:none;display:flex;flex-direction:column;align-items:center;width:66px}
+.fcol>small{font-size:10.5px;max-width:66px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}.fcol>small.fcn{color:var(--dim,#9aa);font-size:9.5px;min-height:12px}
+.ffc{position:relative}.ffc img{width:46px;height:46px;border-radius:11px;object-fit:cover;box-shadow:0 0 0 2px var(--gc);display:block}.ffc[data-st]:after{content:attr(data-st);position:absolute;right:-4px;top:-6px;font-size:13px}.ffc[data-st] img{filter:grayscale(1) brightness(.6)}
+.dpcrew{display:block!important;margin:0!important;padding:6px 4px 0!important;min-height:0!important;max-height:none!important;overflow:visible!important;background:none!important;box-shadow:none!important}.dpcrew .wk{margin-bottom:34px}.dpcrew .wk:not(:has(.nm)){margin-bottom:22px}.frow{padding-top:8px}
+.fsl{position:relative;margin-top:0;width:62px;height:46px;border-radius:11px;display:grid;place-items:center;border:1px dashed rgba(255,255,255,.28);color:var(--dim,#9aa);font-size:18px;cursor:pointer;touch-action:none;overflow:hidden;background:#12171a}
+.fsl.on{border:1px solid rgba(143,211,255,.45)}.fsl img{width:58px;height:40px;object-fit:contain;pointer-events:none}
+.fsl i,.ftl i{position:absolute;left:0;bottom:0;height:3px}
+.fsl.over,.fpool.over{box-shadow:0 0 0 2px var(--acc,#3fe07a)}
+.fpool{border-radius:12px;padding:8px;background:var(--pan,#1b1f24);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.fph{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.fph .btn:first-of-type{margin-left:auto}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin-top:8px}
+.ftl{position:relative;display:flex;flex-direction:column;align-items:center;padding:6px 4px 8px;border-radius:11px;background:#12171a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);cursor:grab;touch-action:none;overflow:hidden;user-select:none}
+.ftl.sel{box-shadow:inset 0 0 0 2px var(--acc,#3fe07a)}
+.ftl>img{width:66px;height:44px;object-fit:contain;pointer-events:none}
+.ftl small{font-size:10px;max-width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ftl .fow{position:absolute;right:3px;top:3px}.ftl .fow img{width:20px;height:20px;border-radius:6px;object-fit:cover;box-shadow:0 0 0 1px #000}
+.ftl em{position:absolute;left:4px;top:3px;font-style:normal;font-size:9px;font-weight:900;color:#0c1014;background:#ff9f43;border-radius:4px;padding:0 3px}
+.fact{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08)}.fact b{font-size:13px;margin-right:auto}
+.fghost{position:fixed;z-index:9999;pointer-events:none;width:60px;height:44px;border-radius:10px;background:#12171a;box-shadow:0 0 0 2px var(--acc,#3fe07a),0 6px 18px rgba(0,0,0,.5);display:grid;place-items:center}.fghost img{width:56px;height:40px;object-fit:contain}`;
 document.head.appendChild(st);}
 
 </script>
