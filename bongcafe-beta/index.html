@@ -937,7 +937,7 @@ const NPC_DEF=[
 /* NPC 카드 뒷면 한마디 */
 const NPC_Q={서연:'차분하게… 차분하게… 아 몰라, 밟아!',주유건:'길은 내가 고친다!',강산책:'느긋하게 산책하듯~ 핑크빈은 서두르지 않아요!',김현자:'질서는 내가 지킨다!',주가연:'택시 왔습니다~ 어디로 모실까요?',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.3.1.2',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.3.1.3',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -7301,7 +7301,7 @@ IMG["_오버_집3"]="im/42d7fe671646.png";
 (function(){
  const TW=128,TH=64,BK=8,ZOOMS=[.125,.1875,.25,.375,.5,.75,1,1.5,2],C={fx:0,fy:0,z:1,sel:null,init:false};
  const box=$('cafeBox'),el=document.createElement('div');el.id='ow';
- el.innerHTML=`<canvas id="owCv"></canvas><div class="owHud"><h2>오버월드</h2><span id="owN"></span></div><button class="cft cfb" data-o="out">← 카페로</button><div class="owZm">${[['find','spy','닉네임으로 찾기'],['zin','zin','확대'],['zout','zout','축소'],['home','home','내 카페']].map(([o,i,n])=>`<button data-o="${o}" aria-label="${n}"><img src="${IMG['_오버_'+i]}" alt=""></button>`).join('')}</div><div id="owRing"></div><div id="owSel"></div>`;box.appendChild(el);
+ el.innerHTML=`<canvas id="owCv"></canvas><div class="owHud"><h2>오버월드</h2><span id="owN"></span></div><button class="cft cfb" data-o="out">← 카페로</button><div class="owZm">${[['find','spy','찾기'],['zin','zin','확대'],['zout','zout','축소'],['home','home','내 카페']].map(([o,i,n])=>`<button data-o="${o}" aria-label="${n}"><img src="${IMG['_오버_'+i]}" alt=""></button>`).join('')}</div><div id="owRing"></div><div id="owSel"></div>`;box.appendChild(el);
  const vb=document.createElement('div');vb.id='owV';box.appendChild(vb);
  let open=false,vis=null,raf=0,L=[],LK='',rects=[];
  const im=(()=>{const m=new Map();return u=>{let i=m.get(u);if(!i){i=new Image();i.onload=()=>req();i.src=u;m.set(u,i);}return i;};})();
@@ -7311,18 +7311,19 @@ IMG["_오버_집3"]="im/42d7fe671646.png";
  /* 건물 그림 = PixelLab 256x256 3장(1~10·11~20·21~30레벨, 선이 22:08). 받침 윗면 가운데 = 아포칼립스 거점과 같은 자리 */
  const AN=[127,177],tier=l=>l>20?3:l>10?2:1,HIT={};
  const hit=t=>{if(HIT[t])return HIT[t];const i=im(IMG['_오버_집'+t]);if(!ok(i))return null;const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.drawImage(i,0,0);const d=g.getImageData(0,0,256,256).data;let top=0;while(top<200&&![...Array(256).keys()].some(x=>d[(top*256+x)*4+3]>90))top++;return HIT[t]={d,top};};
- /* 지도 = 128x128 타일(선이 22:09) = 8타일 블록 16x16, 블록 하나에 터 넷. 자리는 개인번호로 정해지고 가운데로 갈수록 촘촘함 */
- const LOT=[2.56,5.44];let N=16;
+ /* 지도 = 64x64 타일(선이 22:46) = 8타일 블록 8x8, 유저가 224명을 넘으면 넓어짐, 블록 하나에 터 넷. 자리는 개인번호로 정해지고 가운데로 갈수록 촘촘함 */
+ const LOT=[2.56,5.44];let N=8;
  function list(){const me=pidOf(),d=rkData||{},P=Object.keys(d).filter(p=>{const o=d[p];return p!==me&&o&&typeof o==='object'&&o.n&&!o.adm&&!RK_BAN.includes(o.n);});P.push(me);P.sort();
   /* 이사한 유저(cf.p=[칸x,칸y,옮긴 때])는 고른 자리, 같은 자리를 둘이 골랐으면 먼저 옮긴 쪽 */
   const Q={};for(const p of P){const v=p===me?S.owP:d[p].cf&&d[p].cf.p;if(Array.isArray(v)&&v.length===3&&v.every(Number.isFinite))Q[p]=v;}
-  const key=P.length+':'+hash(P.join()+JSON.stringify(Q));if(key!==LK){LK=key;N=P.length<=900?16:Math.ceil(Math.sqrt(P.length/3.5));const n=N*N*4,m=N*BK/2,A=[];for(let k=0;k<n;k++){const b=k>>2,bx=b%N,by=b/N|0;A.push({k,x:bx*BK+LOT[k&1],y:by*BK+LOT[k>>1&1]});}
+  const key=P.length+':'+hash(P.join()+JSON.stringify(Q));if(key!==LK){LK=key;N=Math.max(8,Math.ceil(Math.sqrt(P.length/3.5)));const n=N*N*4,m=N*BK/2,A=[];for(let k=0;k<n;k++){const b=k>>2,bx=b%N,by=b/N|0;A.push({k,x:bx*BK+LOT[k&1],y:by*BK+LOT[k>>1&1]});}
    A.forEach(e=>{e.gx=(e.k>>2)%N*2+(e.k&1);e.gy=((e.k>>2)/N|0)*2+(e.k>>1&1);});
    L=[...Object.keys(Q).sort((a,b)=>Q[a][2]-Q[b][2]||(a<b?-1:1)),...P.filter(p=>!Q[p])].map(p=>{let X,Y;if(Q[p]){const c=v=>Math.floor(v/2)*BK+LOT[((v%2)+2)%2|0];X=c(Q[p][0]);Y=c(Q[p][1]);}else{const h=hash(p),r=(h%1009)/1009*(m-4),t=(h>>>12)%3600/1800*Math.PI;X=m+Math.cos(t)*r;Y=m+Math.sin(t)*r;}let B=null,q=1e9;for(const e of A){if(e.p)continue;const d=(e.x-X)**2+(e.y-Y)**2;if(d<q){q=d;B=e;}}B.p=p;B.me=p===me;return B;});
    L.all=A.sort((a,b)=>a.x+a.y-b.x-b.y);
    if(C.sel)C.sel=(C.sel.p?L.find(b=>b.p===C.sel.p):A.find(b=>b.k===C.sel.k&&!b.p))||null;if(open)panel();}
   for(const b of L){const o=b.me?rkMine():d[b.p]||{};b.o=o;b.nm=b.me?(S.nick||'내 카페'):String(o.n);const c=o.cf&&typeof o.cf==='object'?Math.floor(+o.cf.c):0;b.lv=c>0&&c<1000?c:0;}
   return L;}
+ const xy=b=>`${Math.floor(b.x)}, ${Math.floor(b.y)}`;
  const clamp=()=>{const m=N*BK;C.fx=Math.max(0,Math.min(m,C.fx));C.fy=Math.max(0,Math.min(m,C.fy));C.z=Math.max(ZOOMS[0],Math.min(ZOOMS[ZOOMS.length-1],C.z));};
  const cv=el.querySelector('#owCv');
  function req(){if(open&&!raf)raf=requestAnimationFrame(()=>{raf=0;draw();ringPos();});}
@@ -7337,8 +7338,11 @@ IMG["_오버_집3"]="im/42d7fe671646.png";
    rects.push({b,t,x:(X-AN[0]*z)/dpr,y:(Y-AN[1]*z)/dpr,w:w/dpr,h:w/dpr,top:H?H.top/256:0});}
   /* 이름표(화면 크기 고정) */
   const fs=Math.round(12*dpr);g.font=`800 ${fs}px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif`;g.textBaseline='middle';
-  for(const r of rects){const b=r.b,s=C.sel===b;if(r.w<62&&!s&&!b.me)continue;const t1=b.lv?`Lv.${b.lv} `:'',w1=g.measureText(t1).width,w=w1+g.measureText(b.nm).width+16*dpr,h=fs+8*dpr,X=(r.x+r.w/2)*dpr-w/2,Y=Math.max(r.y+r.h*r.top-4,0)*dpr;
-   g.fillStyle=s?'rgba(18,60,44,.95)':'rgba(20,25,23,.88)';g.fillRect(X,Y-h/2,w,h);g.fillStyle=b.me||s?'#3fd99a':'#8a9690';g.fillRect(X,Y-h/2,3*dpr,h);g.fillStyle='#3fd99a';g.fillText(t1,X+9*dpr,Y);g.fillStyle='#e8f2ee';g.fillText(b.nm,X+9*dpr+w1,Y);}
+  /* 건물 아래 둥근 막대: [레벨] 이름 (선이 22:43) */
+  const pill=(x,y,w,h)=>{g.beginPath();g.roundRect?g.roundRect(x,y,w,h,h/2):g.rect(x,y,w,h);g.fill();};
+  for(const r of rects){const b=r.b,s=C.sel===b;if(r.w<62&&!s&&!b.me)continue;const t1=b.lv?'Lv.'+b.lv:'',a=t1?g.measureText(t1).width+12*dpr:0,h=fs+10*dpr,w=a+g.measureText(b.nm).width+(a?17:22)*dpr,X=(r.x+r.w*AN[0]/256)*dpr-w/2,Y=(r.y+r.h*.93)*dpr+3*dpr,m=Y+h/2+dpr*.5;
+   g.fillStyle=b.me||s?'#3fd99a':'rgba(255,255,255,.28)';pill(X-1.5*dpr,Y-1.5*dpr,w+3*dpr,h+3*dpr);g.fillStyle=s?'#123c2c':'#141917';pill(X,Y,w,h);
+   if(a){g.fillStyle='#2f9e70';pill(X+3*dpr,Y+3*dpr,a,h-6*dpr);g.fillStyle='#fff';g.fillText(t1,X+9*dpr,m);}g.fillStyle='#e8f2ee';g.fillText(b.nm,X+(a?a+8*dpr:11*dpr),m);}
   const n='카페 '+F(L.length)+'곳',e=$('owN');if(e.textContent!==n)e.textContent=n;}
  function zoomAt(nz,sx,sy){const W=cv.clientWidth,H=cv.clientHeight,[cx,cy]=w2(C.fx,C.fy),z=C.z;if(sx==null){sx=W/2;sy=H/2;}const wx=cx+(sx-W/2)/z,wy=cy+(sy-H/2)/z;C.z=nz;clamp();[C.fx,C.fy]=c2(wx-(sx-W/2)/C.z,wy-(sy-H/2)/C.z);clamp();req();}
  const near=z=>ZOOMS.reduce((a,v)=>Math.abs(Math.log(v/z))<Math.abs(Math.log(a/z))?v:a,ZOOMS[0]),stepZ=(d,sx,sy)=>zoomAt(ZOOMS[Math.max(0,Math.min(ZOOMS.length-1,ZOOMS.indexOf(near(C.z))+d))],sx,sy);
@@ -7347,14 +7351,14 @@ IMG["_오버_집3"]="im/42d7fe671646.png";
  function go(b,z){if(z)C.z=z;const [wx,wy]=w2(b.x,b.y);[C.fx,C.fy]=c2(wx,wy-cv.clientHeight*.05/C.z);clamp();}
  function select(b){C.sel=b;if(b)go(b);panel();req();}
  function panel(){const p=$('owSel'),r=$('owRing'),b=C.sel;if(!b){p.className='';p.innerHTML='';r.innerHTML='';return;}const o=b.o||{};
-  if(!b.p){const h=lbSug(),no=h<MV;p.className='on mv';p.innerHTML=`<button class="x" data-o="x" aria-label="닫기">✕</button><div class="h"><b>빈터</b><span class="${no?'no':''}">${SUG()}${F(h)} / ${MV}</span></div>`;
+  if(!b.p){const h=lbSug(),no=h<MV;p.className='on mv';p.innerHTML=`<button class="x" data-o="x" aria-label="닫기">✕</button><div class="h"><b>빈터</b><em>${xy(b)}</em><span class="${no?'no':''}">${SUG()}${F(h)} / ${MV}</span></div>`;
    r.innerHTML=`<button class="owRb go" data-o="mv"${no?' disabled':''}><img src="${IMG['_오버_mv']}" alt=""><span>이동</span></button>`;ringPos();return;}
-  p.className='on';p.innerHTML=`<button class="x" data-o="x" aria-label="닫기">✕</button><div class="h"><b>${escH(b.nm)}</b>${b.lv?`<i>Lv.${b.lv}</i>`:''}<span>💰 분당 ${W(+o.r||0)}</span></div>${rsRow(b.me?rsData():o.sh,b.me?'':b.p)}`;
+  p.className='on';p.innerHTML=`<button class="x" data-o="x" aria-label="닫기">✕</button><div class="h"><b>${escH(b.nm)}</b>${b.lv?`<i>Lv.${b.lv}</i>`:''}<em>${xy(b)}</em><span>💰 분당 ${W(+o.r||0)}</span></div>${rsRow(b.me?rsData():o.sh,b.me?'':b.p)}`;
   r.innerHTML=`<button class="owRb go" data-o="go"><img src="${IMG['_오버_go']}" alt=""><span>들어가기</span></button>`;ringPos();}
  const MV=5,SUG=()=>IMG['_돌파_별빛 각설탕']?`<img src="${IMG['_돌파_별빛 각설탕']}" alt="별빛 각설탕">`:'✨';
- /* 빈터로 카페 옮기기: 별빛 각설탕 100개(선이 22:15). S.owP=[칸x,칸y,때] */
+ /* 빈터로 카페 옮기기: 별빛 각설탕 5개(선이 22:35). S.owP=[칸x,칸y,때] */
  function move(b){modal(`<h2>카페 이동</h2><p style="text-align:center">이곳으로 카페를 옮길까요?</p><p class="owC">${SUG()}별빛 각설탕 ${MV}개</p>`,[['취소'],['이동',()=>{if(lbSug()<MV||L.some(x=>x.k===b.k))return;S.lbs=lbSug()-MV;S.owP=[b.gx,b.gy,Date.now()];save();if(RANK_DB&&S.nick)rkSend(1);LK='';C.sel=null;list();select(L.find(x=>x.me));}]]);}
- function ringPos(){const b=C.sel,e=el.querySelector('.owRb');if(!b||!e)return;const [cx,cy]=w2(C.fx,C.fy),[wx,wy]=w2(b.x,b.y);e.style.left=cv.clientWidth/2+(wx-cx)*C.z+'px';e.style.top=Math.max(110,cv.clientHeight/2+(wy-cy)*C.z-(b.p?(AN[1]-((hit(tier(b.lv))||{}).top||16))*C.z+74:46))+'px';}
+ function ringPos(){const b=C.sel,e=el.querySelector('.owRb');if(!b||!e)return;const [cx,cy]=w2(C.fx,C.fy),[wx,wy]=w2(b.x,b.y);e.style.left=cv.clientWidth/2+(wx-cx)*C.z+'px';e.style.top=Math.max(110,cv.clientHeight/2+(wy-cy)*C.z-(b.p?(AN[1]-((hit(tier(b.lv))||{}).top||16))*C.z+56:46))+'px';}
  /* ----- 들어가기: 카페 화면(iframe) 그대로, 직원·인테리어만 그 유저 것으로 ----- */
  function crewOf(o){const R={c:'cook',m:'maid',d:'dlv',f:'free'},out=[],w=o&&o.cf&&o.cf.w;if(w&&typeof w==='object'){for(const k in R)for(const n of String(w[k]||'').split(',').slice(0,24))if(n)out.push([n,R[k]]);return out;}
   /* 아직 새 버전으로 안 들어온 유저: 랭킹에 자랑한 직원만 */return (Array.isArray(o&&o.sh)?o.sh:[]).slice(0,4).map((q,k)=>[String(q&&q.nm||''),['free','cook','maid','cook'][k]]);}
@@ -7363,8 +7367,9 @@ IMG["_오버_집3"]="im/42d7fe671646.png";
  function openW(){if(RANK_DB){rkLive();if(!rkData)rkFetch();if(S.nick)rkSend();}open=true;vis=null;list();if(!C.init){const m=L.find(b=>b.me);C.z=Math.min(innerWidth,innerHeight)<500?.5:.75;C.init=true;show();go(m);}else show();panel();req();}
  function close(){open=false;vis=null;C.sel=null;panel();show();}
  window.cfVis=()=>vis?vis.m:null;window.owOpen=()=>open;
- function find(){const q=()=>{const v=($('owQ').value||'').trim().toLowerCase(),M=L.filter(b=>!b.me&&(!v||b.nm.toLowerCase().includes(v))).sort((a,b)=>(+b.o.r||0)-(+a.o.r||0)).slice(0,30);$('owR').innerHTML=M.map(b=>`<button class="btn" data-p="${escH(b.p)}"><b>${escH(b.nm)}</b>${b.lv?`<small>Lv.${b.lv}</small>`:''}</button>`).join('')||'<p class="sub" style="text-align:center">없음</p>';};
-  modal(`<h2>카페 찾기</h2><input id="owQ" maxlength="10" autocomplete="off" placeholder="닉네임" aria-label="닉네임"><div id="owR"></div>`,[['닫기']]);q();$('owQ').oninput=q;$('owR').onclick=e=>{const t=e.target.closest('[data-p]');if(!t)return;const b=L.find(b=>b.p===t.dataset.p);$('mBg').style.display='none';if(b){C.z=Math.max(C.z,.75);select(b);}};}
+ /* 찾기: 닉네임, 또는 좌표(64, 64 · 64 64 · 64.64). 좌표가 길 위면 가장 가까운 터 */
+ function find(){let first=null;const q=()=>{const v=($('owQ').value||'').trim().toLowerCase(),c=/^\(?\s*(\d{1,3})\s*[\s,.\/]\s*(\d{1,3})\s*\)?$/.exec(v),M=c?[...L.all].map(b=>[b,(b.x-.5-c[1])**2+(b.y-.5-c[2])**2]).sort((a,b)=>a[1]-b[1]).slice(0,1).map(x=>x[0]):L.filter(b=>!b.me&&(!v||b.nm.toLowerCase().includes(v))).sort((a,b)=>(+b.o.r||0)-(+a.o.r||0)).slice(0,30);first=M[0]||null;$('owR').innerHTML=M.map(b=>`<button class="btn" data-k="${b.k}"><b>${b.p?escH(b.nm):'빈터'}</b>${b.p&&b.lv?`<small>Lv.${b.lv}</small>`:''}<em>${xy(b)}</em></button>`).join('')||'<p class="sub" style="text-align:center">없음</p>';},pickB=b=>{$('mBg').style.display='none';if(b){C.z=Math.max(C.z,.75);select(b);}};
+  modal(`<h2>카페 찾기</h2><input id="owQ" maxlength="12" autocomplete="off" placeholder="닉네임 · 좌표" aria-label="닉네임이나 좌표"><div id="owR"></div>`,[['닫기']]);q();$('owQ').oninput=q;$('owQ').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&$('owQ').value.trim())pickB(first);};$('owR').onclick=e=>{const t=e.target.closest('[data-k]');if(t)pickB(L.all.find(b=>b.k===+t.dataset.k));};}
  const act=o=>{if(o==='zin')stepZ(1);else if(o==='zout')stepZ(-1);else if(o==='home'){const m=L.find(b=>b.me);if(m)select(m);}else if(o==='x')select(null);else if(o==='out')close();else if(o==='find')find();else if(o==='go'&&C.sel)enter(C.sel);else if(o==='mv'&&C.sel&&!C.sel.p)move(C.sel);else if(o==='back'){vis=null;open=true;show();}};
  window.owGo=openW;for(const e of [el,vb])e.addEventListener('click',e=>{const t=e.target.closest('[data-o]');if(t)act(t.dataset.o);});
  /* 아래 탭을 누르면 내 카페로 돌아옴. 전환 버튼은 짭인우드로 넘어가지 않고 카페로(선이 22:15) */
@@ -7386,7 +7391,7 @@ IMG["_오버_집3"]="im/42d7fe671646.png";
  const s=document.createElement('style');s.textContent=`#ow{position:absolute;inset:0;display:none;overflow:hidden;background:#23282a;user-select:none;-webkit-user-select:none;z-index:4}#ow.on{display:block}body.cf:not(.cfr) #ow,body.cf:not(.cfr) #owV{display:none}#owCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#owCv.drag{cursor:grabbing!important}
 .owHud{position:absolute;left:50%;top:12px;transform:translateX(-50%);text-align:center;pointer-events:none}.owHud h2{margin:0;color:#fff;font-size:clamp(17px,2.4vw,24px);font-weight:900;letter-spacing:.04em;text-shadow:0 2px 6px #000,0 0 3px #000}#owN{display:inline-block;margin-top:4px;padding:2px 10px;font-weight:800;font-size:13px;color:#e8f2ee;background:rgba(10,14,13,.8);border-left:3px solid #4fd18b}
 .owZm{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}.owZm button{width:48px;height:48px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7));-webkit-tap-highlight-color:transparent}.owZm img{display:block;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}.owZm button:active{transform:scale(.92)}.owZm button:focus-visible{outline:2px solid #4fd18b;border-radius:50%}
-#owSel{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);min-width:min(92%,340px);max-width:94%;padding:11px 14px;background:rgba(16,21,19,.95);border:1px solid rgba(255,255,255,.12);border-left:4px solid #4fd18b;box-shadow:0 6px 20px rgba(0,0,0,.6);display:none}#owSel.on{display:block}#owSel .h{display:flex;align-items:baseline;gap:8px;padding-right:26px}#owSel .h b{font-size:18px;color:#e8f2ee}#owSel .h i{font-style:normal;font-weight:900;color:#4fd18b;font-size:14px}#owSel .h span{margin-left:auto;font-weight:800;font-size:14px;color:#c9d1cd;white-space:nowrap}#owSel .shrw{margin-top:8px}#owSel.mv{min-width:200px}#owSel span img,.owC img{width:26px;height:26px;object-fit:contain;vertical-align:-7px;margin-right:4px}#owSel .no{color:#ff8f7e}.owC{text-align:center;font-weight:900;font-size:17px}.owRb:disabled{filter:grayscale(1) brightness(.7);cursor:default}#owSel .x{position:absolute;right:2px;top:0;width:36px;height:36px;background:none;border:0;color:#9db3a9;font-size:18px;cursor:pointer}
+#owSel{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);min-width:min(92%,340px);max-width:94%;padding:11px 14px;background:rgba(16,21,19,.95);border:1px solid rgba(255,255,255,.12);border-left:4px solid #4fd18b;box-shadow:0 6px 20px rgba(0,0,0,.6);display:none}#owSel.on{display:block}#owSel .h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding-right:26px}#owSel .h b{white-space:nowrap;font-size:18px;color:#e8f2ee}#owSel .h i{font-style:normal;font-weight:900;color:#4fd18b;font-size:14px}#owSel .h em,#owR em{font-style:normal;font-weight:800;font-size:13px;color:#9db3a9;white-space:nowrap}#owR em{margin-left:auto}#owR .btn{gap:8px}#owSel .h span{margin-left:auto;font-weight:800;font-size:14px;color:#c9d1cd;white-space:nowrap}#owSel .shrw{margin-top:8px}#owSel.mv{min-width:200px}#owSel span img,.owC img{width:26px;height:26px;object-fit:contain;vertical-align:-7px;margin-right:4px}#owSel .no{color:#ff8f7e}.owC{text-align:center;font-weight:900;font-size:17px}.owRb:disabled{filter:grayscale(1) brightness(.7);cursor:default}#owSel .x{position:absolute;right:2px;top:0;width:36px;height:36px;background:none;border:0;color:#9db3a9;font-size:18px;cursor:pointer}
 #owRing{position:absolute;inset:0;pointer-events:none}.owRb{position:absolute;transform:translate(-50%,-50%);width:64px;height:64px;pointer-events:auto;cursor:pointer;padding:0;border:0;background:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.7));animation:owPop .18s ease-out both}.owRb img{display:block;width:64px;height:64px;image-rendering:pixelated}.owRb span{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;white-space:nowrap;font-size:13px;font-weight:900;line-height:1;padding:4px 9px;border-radius:9px;background:rgba(10,14,13,.92);border:1px solid rgba(255,255,255,.14);color:#7cf0bd}.owRb:active{transform:translate(-50%,-50%) scale(.92)}@keyframes owPop{from{opacity:0;transform:translate(-50%,-50%) scale(.4)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .owv #cfV,.owv #itrB,.owv #cfTop{display:none!important}
 #owV{position:absolute;inset:0;pointer-events:none;z-index:3}#owV:empty{display:none}#owV button{pointer-events:auto}.owT{position:absolute;left:50%;top:16px;transform:translateX(-50%) skewX(-12deg);font-size:21px;padding:6px 18px 6px 14px;pointer-events:none}
