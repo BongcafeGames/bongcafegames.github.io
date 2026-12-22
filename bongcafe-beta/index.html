@@ -941,7 +941,7 @@ const NPC_Q={서연:'차분하게… 차분하게… 아 몰라, 밟아!',주유
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.3.0.5',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.3.0.6',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -7181,8 +7181,8 @@ function dpCarM(f){f=+f;fOwnFix();MFN=[];const G=fn=>{MFN.push(fn);return MFN.le
 ACT.dpCar=x=>{dpCarM(x);return 'skip';};
 {const st=document.createElement('style');st.textContent=
 `#dpv{display:flex;flex-direction:column;gap:8px}
-#dpv .dph{display:flex;gap:6px;flex-wrap:wrap}
-#dpv .chip{border:0;border-radius:9px;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:700;color:var(--text,#eee);background:var(--pan,#1b1f24);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}#dpv .chip b{margin-left:4px;color:var(--acc,#3fe07a)}
+#dpv .dph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#dpv .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border:0;border-radius:12px;padding:6px 4px;font:inherit;font-size:13px;white-space:nowrap;font-weight:700;color:var(--text,#eee);background:var(--pan,#1b1f24);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}#dpv .chip b{font-size:14px;color:var(--acc,#3fe07a)}
 #dpv button.chip{cursor:pointer}
 #dpv .dpl0{display:flex;flex-direction:column;gap:6px}
 .dpr{position:relative;display:grid;grid-template-columns:50px minmax(0,1fr) auto;grid-template-areas:"l t b" "l p p";align-items:center;gap:6px 8px;padding:8px 10px 8px 10px;background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 40%),var(--pan,#1b1f24);border:1px solid #2c3a35;border-radius:12px;box-shadow:inset 4px 0 0 var(--lc)}
@@ -7192,7 +7192,7 @@ ACT.dpCar=x=>{dpCarM(x);return 'skip';};
 .dpl b{font-size:11.5px;white-space:nowrap}
 .dpic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:23px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--lc) 35%,#1a201e),#101413);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lc) 60%,transparent)}
 .dpt{grid-area:t;display:flex;gap:6px;align-items:flex-start;overflow-x:auto;scrollbar-width:none;min-width:0}.dpt::-webkit-scrollbar{display:none}
-.dpu{display:flex;gap:3px;flex:none}
+.dpu{display:flex;gap:3px;flex:none}.dpu .dpc{display:none}
 .dpf,.dpc{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;width:48px;padding:0;border:0;background:none;color:var(--text,#eee);font:inherit;cursor:pointer}
 .dpf img{width:42px;height:42px;border-radius:10px;object-fit:cover;background:#1a1f24;box-shadow:0 0 0 2px var(--gc)}
 .dpf[data-st]:after{content:attr(data-st);position:absolute;right:-2px;top:-5px;font-size:13px}.dpf[data-st="💀"] img{filter:grayscale(1) brightness(.6)}
