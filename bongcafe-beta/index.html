@@ -937,7 +937,7 @@ const NPC_DEF=[
 /* NPC 카드 뒷면 한마디 */
 const NPC_Q={서연:'차분하게… 차분하게… 아 몰라, 밟아!',주유건:'길은 내가 고친다!',강산책:'느긋하게 산책하듯~ 핑크빈은 서두르지 않아요!',김현자:'질서는 내가 지킨다!',주가연:'택시 왔습니다~ 어디로 모실까요?',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.3.1.3',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.3.1.4',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -3528,7 +3528,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)bgmStop();e
 function menuSub(k){MFN=[];const m=MENU.find(x=>x.k===k)||MENU[1],re=()=>menuSub(k);
  const IT={guide:()=>mB('📝 패치노트',pnShow110)+mB('🖼️ 패치 포스터',()=>ppShow())+mB('📮 문의하기',()=>qsShow())+mB('📘 튜토리얼 다시 보기',()=>tutStart())+mB('🎟️ 직원 뽑기 확률',oddsShow),
   set:()=>mB('✨ 이펙트 '+(FXON?'켜짐':'꺼짐'),()=>{setFx(!FXON);toast(FXON?'✨ 이펙트를 켰습니다':'이펙트를 껐습니다 (카페 애니메이션만 남음)');re();},FXON)+mB('🔊 오디오 · 배경음악 '+(AUD.on?'켜짐':'꺼짐'),audShow,AUD.on)+mB('🛠️ 관리자 모드',admOpen,isAdm()),
-  save:()=>mB('☁️ 서버 저장',cloudMenu)+mB('🗑️ 처음부터 다시',()=>modal('<h2>처음부터 다시 할까요?</h2><p>지금까지 모은 돈과 차가 모두 사라집니다.</p>',[['취소',re],['모두 지우고 다시 시작',()=>{S=fresh();S.fv=2;S.fm200=1;S.rlk=1;S.seen=1;save();R();},'pri']])),
+  save:()=>mB('☁️ 서버 저장',cloudMenu)+mB('🗑️ 처음부터 다시',()=>modal('<h2>처음부터 다시 할까요?</h2><p>지금까지 모은 돈과 차가 모두 사라집니다.</p>',[['취소',re],['모두 지우고 다시 시작',()=>{const q=[...(Array.isArray(S.rkDl)?S.rkDl:[]),S.pid].filter(Boolean);S=fresh();S.rkDl=q;S.fv=2;S.fm200=1;S.rlk=1;S.seen=1;save();rkDl();R();},'pri']])),
   studio:()=>mB('🎮 개발 소개 · 봉다방게임즈',studioShow),
   col:()=>mB('📖 스토리',storyMenu)+mB('📷 사진첩',()=>albumMenu())+mB('📒 직원 도감',imgEditor),
   };const it=m.k==='set'?IT.set()+IT.save()+IT.studio():IT[m.k]();
@@ -7295,16 +7295,20 @@ IMG["_오버_mv"]="im/2642c7014589.png";
 IMG["_오버_집1"]="im/4bb76bb514cf.png";
 IMG["_오버_집2"]="im/a7fb4c00574f.png";
 IMG["_오버_집3"]="im/42d7fe671646.png";
+IMG["_오버_신호등"]="im/4017f8d3f216.png";
+IMG["_오버_가로등"]="im/427cff97025b.png";
+IMG["_오버_차0"]="im/9462cfe51a72.png";
+IMG["_오버_차1"]="im/a85f8aa5c3c9.png";
 /* ===== 오버월드 · 다른 유저 카페 구경(선이 12-22 21:34~21:40). 지도 조작·고르기·동그라미 버튼 = 아포칼립스 봉누도 오버월드와 같은 방식
    랭킹 기록 /r/<개인번호>에 cf:{c:카페 레벨, s:인테리어, w:{c·m·d·f:'이름,이름'}} 을 같이 올림(v130/src/xinv.py의 cfAll, 정식 1.3.0.36부터).
    자리는 개인번호로 정해짐(모두에게 같은 자리). 보기만 함 = 세이브·남의 기록에 아무것도 안 씀 ===== */
 (function(){
  const TW=128,TH=64,BK=8,ZOOMS=[.125,.1875,.25,.375,.5,.75,1,1.5,2],C={fx:0,fy:0,z:1,sel:null,init:false};
  const box=$('cafeBox'),el=document.createElement('div');el.id='ow';
- el.innerHTML=`<canvas id="owCv"></canvas><div class="owHud"><h2>오버월드</h2><span id="owN"></span></div><button class="cft cfb" data-o="out">← 카페로</button><div class="owZm">${[['find','spy','찾기'],['zin','zin','확대'],['zout','zout','축소'],['home','home','내 카페']].map(([o,i,n])=>`<button data-o="${o}" aria-label="${n}"><img src="${IMG['_오버_'+i]}" alt=""></button>`).join('')}</div><div id="owRing"></div><div id="owSel"></div>`;box.appendChild(el);
+ el.innerHTML=`<canvas id="owCv"></canvas><canvas id="owLb"></canvas><div class="owHud"><h2>오버월드</h2><span id="owN"></span></div><button class="cft cfb" data-o="out">← 카페로</button><div class="owZm">${[['find','spy','찾기'],['zin','zin','확대'],['zout','zout','축소'],['home','home','내 카페']].map(([o,i,n])=>`<button data-o="${o}" aria-label="${n}"><img src="${IMG['_오버_'+i]}" alt=""></button>`).join('')}</div><div id="owRing"></div><div id="owSel"></div>`;box.appendChild(el);
  const vb=document.createElement('div');vb.id='owV';box.appendChild(vb);
  let open=false,vis=null,raf=0,L=[],LK='',rects=[];
- const im=(()=>{const m=new Map();return u=>{let i=m.get(u);if(!i){i=new Image();i.onload=()=>req();i.src=u;m.set(u,i);}return i;};})();
+ let stat=[],VW=null;const im=(()=>{const m=new Map();return u=>{let i=m.get(u);if(!i){i=new Image();i.onload=()=>req();i.src=u;m.set(u,i);}return i;};})();
  const ok=i=>i.complete&&i.naturalWidth>0;
  const w2=(x,y)=>[(x-y)*TW/2,(x+y)*TH/2],c2=(X,Y)=>{const a=X/(TW/2),b=Y/(TH/2);return [(a+b)/2,(b-a)/2];};
  const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}h^=h>>>13;h=Math.imul(h,1274126177);return (h^h>>>16)>>>0;};
@@ -7319,6 +7323,7 @@ IMG["_오버_집3"]="im/42d7fe671646.png";
   const key=P.length+':'+hash(P.join()+JSON.stringify(Q));if(key!==LK){LK=key;N=Math.max(8,Math.ceil(Math.sqrt(P.length/3.5)));const n=N*N*4,m=N*BK/2,A=[];for(let k=0;k<n;k++){const b=k>>2,bx=b%N,by=b/N|0;A.push({k,x:bx*BK+LOT[k&1],y:by*BK+LOT[k>>1&1]});}
    A.forEach(e=>{e.gx=(e.k>>2)%N*2+(e.k&1);e.gy=((e.k>>2)/N|0)*2+(e.k>>1&1);});
    L=[...Object.keys(Q).sort((a,b)=>Q[a][2]-Q[b][2]||(a<b?-1:1)),...P.filter(p=>!Q[p])].map(p=>{let X,Y;if(Q[p]){const c=v=>Math.floor(v/2)*BK+LOT[((v%2)+2)%2|0];X=c(Q[p][0]);Y=c(Q[p][1]);}else{const h=hash(p),r=(h%1009)/1009*(m-4),t=(h>>>12)%3600/1800*Math.PI;X=m+Math.cos(t)*r;Y=m+Math.sin(t)*r;}let B=null,q=1e9;for(const e of A){if(e.p)continue;const d=(e.x-X)**2+(e.y-Y)**2;if(d<q){q=d;B=e;}}B.p=p;B.me=p===me;return B;});
+   for(let i=0;i<N;i++)for(let j=1;j<N;j++)A.push({lamp:1,x:i*BK+4,y:j*BK-1.03,k:-1,p:1},{lamp:2,x:j*BK-1.03,y:i*BK+4,k:-1,p:1});
    L.all=A.sort((a,b)=>a.x+a.y-b.x-b.y);
    if(C.sel)C.sel=(C.sel.p?L.find(b=>b.p===C.sel.p):A.find(b=>b.k===C.sel.k&&!b.p))||null;if(open)panel();}
   for(const b of L){const o=b.me?rkMine():d[b.p]||{};b.o=o;b.nm=b.me?(S.nick||'내 카페'):String(o.n);const c=o.cf&&typeof o.cf==='object'?Math.floor(+o.cf.c):0;b.lv=c>0&&c<1000?c:0;}
@@ -7326,17 +7331,22 @@ IMG["_오버_집3"]="im/42d7fe671646.png";
  const xy=b=>`${Math.floor(b.x)}, ${Math.floor(b.y)}`;
  const clamp=()=>{const m=N*BK;C.fx=Math.max(0,Math.min(m,C.fx));C.fy=Math.max(0,Math.min(m,C.fy));C.z=Math.max(ZOOMS[0],Math.min(ZOOMS[ZOOMS.length-1],C.z));};
  const cv=el.querySelector('#owCv');
- function req(){if(open&&!raf)raf=requestAnimationFrame(()=>{raf=0;draw();ringPos();});}
- function draw(){const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
-  const g=cv.getContext('2d'),z=C.z*dpr,[cx,cy]=w2(C.fx,C.fy),ox=cv.width/2-cx*z,oy=cv.height/2-cy*z;g.setTransform(1,0,0,1,0,0);g.fillStyle='#23282a';g.fillRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=z<1;g.imageSmoothingQuality='high';
+ /* 가만히 있는 것(땅·카페·가로등)은 뒤 그림 bk에 한 번만, 차·신호등은 매번(live), 이름표는 맨 위 겹 lb */
+ let dirty=true;const bk=document.createElement('canvas'),lb=el.querySelector('#owLb');
+ function req(){dirty=true;tick();}
+ function tick(){if(open&&!raf)raf=requestAnimationFrame(now=>{raf=0;if(document.hidden)return;if(dirty){dirty=false;draw();ringPos();}live(now);tick();});}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)req();});
+ function draw(){const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}for(const c of [bk,lb])if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height;}
+  let g=bk.getContext('2d');const z=C.z*dpr,[cx,cy]=w2(C.fx,C.fy),ox=cv.width/2-cx*z,oy=cv.height/2-cy*z;g.setTransform(1,0,0,1,0,0);g.fillStyle='#23282a';g.fillRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=z<1;g.imageSmoothingQuality='high';
   const G=im(IMG['_오버_바닥']);if(ok(G)){const p=g.createPattern(G,'repeat');p.setTransform(new DOMMatrix([z,0,0,z,ox,oy]));g.fillStyle=p;const m=N*BK;g.beginPath();[[0,0],[m,0],[m,m],[0,m]].forEach(([x,y],i)=>{const [a,b]=w2(x,y);g[i?'lineTo':'moveTo'](ox+a*z,oy+b*z);});g.closePath();g.fill();}
-  rects=[];
-  for(const b of L.all){const [wx,wy]=w2(b.x,b.y),X=ox+wx*z,Y=oy+wy*z;if(X<-200*z||X>cv.width+200*z||Y<-120*z||Y>cv.height+320*z)continue;
+  rects=[];stat=[];VW={z,ox,oy,dpr};
+  for(const b of L.all){if(b.lamp){lamp(g,b);continue;}const [wx,wy]=w2(b.x,b.y),X=ox+wx*z,Y=oy+wy*z;if(X<-200*z||X>cv.width+200*z||Y<-120*z||Y>cv.height+320*z)continue;
    const s=C.sel===b;if(b.me||s){const hw=TW*1.24*z,hh=TH*1.24*z;g.beginPath();g.moveTo(X,Y-hh);g.lineTo(X+hw,Y);g.lineTo(X,Y+hh);g.lineTo(X-hw,Y);g.closePath();g.fillStyle=s?'rgba(63,217,154,.34)':'rgba(63,217,154,.16)';g.fill();g.lineWidth=(s?3:2)*dpr;g.setLineDash(s?[]:[7*dpr,5*dpr]);g.strokeStyle='#3fd99a';g.stroke();g.setLineDash([]);}
    if(!b.p){const i=im(IMG['_오버_꽃밭']);if(ok(i)&&hash('f'+b.k)%5<2){const w=196*z,h=w*i.naturalHeight/i.naturalWidth;g.drawImage(i,X-w/2,Y-h/2-8*z,w,h);}continue;}
-   const t=tier(b.lv),i=im(IMG['_오버_집'+t]),H=hit(t),w=256*z;if(ok(i))g.drawImage(i,X-AN[0]*z,Y-AN[1]*z,w,w);
+   const t=tier(b.lv),i=im(IMG['_오버_집'+t]),H=hit(t),w=256*z;if(ok(i)){g.drawImage(i,X-AN[0]*z,Y-AN[1]*z,w,w);stat.push({i,x:b.x,y:b.y,h:.95,X:X-AN[0]*z,Y:Y-AN[1]*z,w,H:w});}
    rects.push({b,t,x:(X-AN[0]*z)/dpr,y:(Y-AN[1]*z)/dpr,w:w/dpr,h:w/dpr,top:H?H.top/256:0});}
   /* 이름표(화면 크기 고정) */
+  g=lb.getContext('2d');g.clearRect(0,0,lb.width,lb.height);
   const fs=Math.round(12*dpr);g.font=`800 ${fs}px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif`;g.textBaseline='middle';
   /* 건물 아래 둥근 막대: [레벨] 이름 (선이 22:43) */
   const pill=(x,y,w,h)=>{g.beginPath();g.roundRect?g.roundRect(x,y,w,h,h/2):g.rect(x,y,w,h);g.fill();};
@@ -7344,6 +7354,39 @@ IMG["_오버_집3"]="im/42d7fe671646.png";
    g.fillStyle=b.me||s?'#3fd99a':'rgba(255,255,255,.28)';pill(X-1.5*dpr,Y-1.5*dpr,w+3*dpr,h+3*dpr);g.fillStyle=s?'#123c2c':'#141917';pill(X,Y,w,h);
    if(a){g.fillStyle='#2f9e70';pill(X+3*dpr,Y+3*dpr,a,h-6*dpr);g.fillStyle='#fff';g.fillText(t1,X+9*dpr,m);}g.fillStyle='#e8f2ee';g.fillText(b.nm,X+(a?a+8*dpr:11*dpr),m);}
   const n='카페 '+F(L.length)+'곳',e=$('owN');if(e.textContent!==n)e.textContent=n;}
+/* ----- 도로: 신호등·가로등·차(테일게이터 S·친퀘밀라, 선이 22:49) -----
+    도로 = x나 y가 8의 배수인 줄, 오른쪽 통행. 지도 가장자리 줄은 반쪽이라 안 다님. d: 0 남동(+x) 1 남서(+y) 2 북서(-x) 3 북동(-y) */
+ const CW=112,LN=.37,SG={w:25,h:114,ax:14,ay:108,dw:25},DX=[1,0,-1,0],DY=[0,1,0,-1],CAR=[];let cN=0,tL=0;
+ function spr(g,i,x,y,sx,sw,sh,ax,ay,dw,flip){const {z,ox,oy}=VW,[a,b]=w2(x,y),k=dw/sw,X=ox+(a-(flip?sw-ax:ax)*k)*z,Y=oy+(b-ay*k)*z,w=dw*z,H=sh*k*z;if(X>cv.width||Y>cv.height||X+w<0||Y+H<0)return null;
+  if(flip){g.save();g.translate(X+w,Y);g.scale(-1,1);g.drawImage(i,sx,0,sw,sh,0,0,w,H);g.restore();}else g.drawImage(i,sx,0,sw,sh,X,Y,w,H);return {X,Y,w,H};}
+ function lamp(g,b){if(C.z<.24)return;const i=im(IMG['_오버_가로등']);if(!ok(i))return;const f=b.lamp===2,r=spr(g,i,b.x,b.y,0,41,111,33,106,50,f);if(r)stat.push({i,x:b.x,y:b.y,h:.05,flip:f,...r});}
+ const wrap=d=>(d+4)%4,lane=(d,k)=>k*BK+(d===0||d===3?LN:-LN),pickT=()=>{const r=Math.random();return r<.62?0:r<.81?1:-1;};
+ /* 신호: 한 바퀴 16초, 한쪽 파랑 6.5초 → 노랑 1.5초 → 다른 쪽. 교차로마다 조금씩 어긋남. 2 파랑 1 노랑 0 빨강 */
+ const sig=(i,j,ax,t)=>{const p=(t/1000+(i*5+j*3)%8*2)%16,q=ax?(p+8)%16:p;return q<6.5?2:q<8?1:0;};
+ const cx=c=>c.b?c.x:c.d%2?lane(c.d,c.k):c.s,cy=c=>c.b?c.y:c.d%2?c.s:lane(c.d,c.k);
+ function cars(){if(cN!==N){cN=N;CAR.length=0;}const n=Math.min(110,(N-1)*8);for(let q=0;CAR.length<n&&q<4000;q++){const d=Math.random()*4|0,k=1+(Math.random()*(N-1)|0),s=Math.random()*N*BK,f=((s%BK)+BK)%BK;if(f<2.2||f>BK-2.2||CAR.some(o=>o.d===d&&o.k===k&&Math.abs(o.s-s)<2.2))continue;CAR.push({d,k,s,v:0,m:1.5+Math.random()*.7,i:CAR.length%2,a:1,nx:pickT(),w:0,b:null});}}
+ /* 지도 끝이나 막혔을 때: 다른 길 끝에서 새로 들어옴 */
+ function again(c){const E=N*BK;c.b=null;c.a=0;c.w=0;c.v=1;c.d=Math.random()*4|0;c.k=1+(Math.random()*(N-1)|0);c.nx=pickT();const o=c.d<2?-1:1;c.s=c.d<2?0:E;while(CAR.some(q=>q!==c&&!q.b&&q.d===c.d&&q.k===c.k&&Math.abs(q.s-c.s)<2.2))c.s+=o*1.1;}
+ function step(dt,t){const E=N*BK;for(const c of CAR){
+   if(c.b){const B=c.b;c.v+=(1.1-c.v)*Math.min(1,dt*3);B.u=Math.min(1,B.u+dt*Math.max(.6,c.v)/B.l);const u=B.u,q=1-u,P=B.p;c.x=q*q*P[0]+2*q*u*P[2]+u*u*P[4];c.y=q*q*P[1]+2*q*u*P[3]+u*u*P[5];if(u>=1){c.d=B.d;c.k=B.k;c.s=B.d%2?c.y:c.x;c.b=null;c.nx=pickT();}continue;}
+   const g=c.d<2?1:-1,odd=c.d%2,ki=g>0?Math.floor(c.s/BK)+1:Math.ceil(c.s/BK)-1,inn=ki>0&&ki<N;let lim=99,red=false;
+   if(inn){const D=(ki*BK-c.s)*g,sg=sig(odd?c.k:ki,odd?ki:c.k,odd,t),st=D-2.02;if(st>-.15&&(sg===0||sg===1&&st>c.v*.55)){lim=Math.max(0,st);red=true;}}
+   for(const o of CAR){if(o===c)continue;let h=0;if(!o.b&&o.d===c.d&&o.k===c.k)h=(o.s-c.s)*g;else if(o.b||o.d%2!==odd){const dx=cx(o)-cx(c),dy=cy(o)-cy(c),f=dx*DX[c.d]+dy*DY[c.d],q=Math.abs(dx*DY[c.d])+Math.abs(dy*DX[c.d]);if(f>.2&&f<2.2&&q<.6)h=f;}if(h>0)lim=Math.min(lim,Math.max(0,h-1.6));}
+   const want=lim<=.03?0:Math.min(c.m,Math.sqrt(lim*2.6));c.v=Math.max(0,c.v+Math.max(-6*dt,Math.min(1.6*dt,want-c.v)));if(want===0&&c.v<.05)c.v=0;c.w=c.v||red?0:c.w+dt;if(c.w>20){again(c);continue;}
+   const s=c.s+g*c.v*dt;if(inn&&c.nx){const nd=wrap(c.d+c.nx),tp=lane(nd,ki),r=c.nx>0?.42:.95,p0=tp-g*r;if((s-p0)*g>=0&&(c.s-p0)*g<=.3){const h=lane(c.d,c.k),P=[[p0,h],[tp,h],[tp,h+(nd<2?1:-1)*r]].flatMap(v=>odd?[v[1],v[0]]:v);c.b={u:0,l:r*1.7,p:P,d:nd,k:ki};c.x=P[0];c.y=P[1];continue;}}
+   if(g>0?s>E:s<0){again(c);continue;}c.s=s;c.a=s<0||s>E?0:Math.min(1,c.a+dt*2);}}
+ /* 차 그림 칸: 0~3 = 가는 쪽, 모퉁이를 돌 땐 가운데 방향 4 남 5 서 6 북 7 동 */
+ const face=c=>{if(!c.b||c.b.u<.28)return c.d;if(c.b.u>.72)return c.b.d;return 4+(wrap(c.b.d-c.d)===1?c.d:c.b.d);};
+ function live(now){if(!VW)return;const g=cv.getContext('2d'),t=Date.now(),dt=tL?Math.min(.05,(now-tL)/1000):0;tL=now;cars();step(dt,t);
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(bk,0,0);g.imageSmoothingEnabled=VW.z<1;g.imageSmoothingQuality='medium';const D=[];
+  const si=im(IMG['_오버_신호등']);if(C.z>=.24&&ok(si))for(let a=1;a<N;a++)for(let b=1;b<N;b++)D.push({i:si,x:a*BK+1.03,y:b*BK-1.03,sg:sig(a,b,1,t)},{i:si,x:a*BK-1.03,y:b*BK-1.03,sg:sig(a,b,0,t),flip:1});
+  for(const c of CAR){const i=im(IMG['_오버_차'+c.i]);if(!ok(i)||c.a<=0)continue;const f=face(c);D.push({i,x:cx(c),y:cy(c),f,al:c.a,hx:f>3?.45:f%2?.28:.62,hy:f>3?.45:f%2?.62:.28});}
+  D.sort((a,b)=>a.x+a.y-b.x-b.y);
+  for(const o of D){g.globalAlpha=o.al==null?1:o.al;const r=o.f==null?spr(g,o.i,o.x,o.y,SG.w*o.sg,SG.w,SG.h,SG.ax,SG.ay,SG.dw,o.flip):spr(g,o.i,o.x,o.y,136*o.f,136,136,68,78,CW);g.globalAlpha=1;if(!r)continue;
+   /* 앞에 있는 건물·가로등으로 가림: 이 그림 자리만 다시 그림 */
+   const hx=o.hx||.05,hy=o.hy||.05,F=stat.filter(s=>{if(s.X>r.X+r.w||s.Y>r.Y+r.H||s.X+s.w<r.X||s.Y+s.H<r.Y)return false;const a=s.x-s.h>=o.x+hx||s.y-s.h>=o.y+hy,b=o.x-hx>=s.x+s.h||o.y-hy>=s.y+s.h;return a!==b?a:s.x+s.y>o.x+o.y;});
+   if(F.length){g.save();g.beginPath();g.rect(r.X,r.Y,r.w,r.H);g.clip();for(const s of F){if(s.flip){g.save();g.translate(s.X+s.w,s.Y);g.scale(-1,1);g.drawImage(s.i,0,0,s.w,s.H);g.restore();}else g.drawImage(s.i,s.X,s.Y,s.w,s.H);}g.restore();}}}
+ window.owCar=()=>CAR;
  function zoomAt(nz,sx,sy){const W=cv.clientWidth,H=cv.clientHeight,[cx,cy]=w2(C.fx,C.fy),z=C.z;if(sx==null){sx=W/2;sy=H/2;}const wx=cx+(sx-W/2)/z,wy=cy+(sy-H/2)/z;C.z=nz;clamp();[C.fx,C.fy]=c2(wx-(sx-W/2)/C.z,wy-(sy-H/2)/C.z);clamp();req();}
  const near=z=>ZOOMS.reduce((a,v)=>Math.abs(Math.log(v/z))<Math.abs(Math.log(a/z))?v:a,ZOOMS[0]),stepZ=(d,sx,sy)=>zoomAt(ZOOMS[Math.max(0,Math.min(ZOOMS.length-1,ZOOMS.indexOf(near(C.z))+d))],sx,sy);
  const lotAt=(sx,sy)=>{const [cx,cy]=w2(C.fx,C.fy),[x,y]=c2(cx+(sx-cv.clientWidth/2)/C.z,cy+(sy-cv.clientHeight/2)/C.z);return L.all.find(b=>!b.p&&Math.abs(b.x-x)<1.44&&Math.abs(b.y-y)<1.44)||null;};
@@ -7364,11 +7407,11 @@ IMG["_오버_집3"]="im/42d7fe671646.png";
   /* 아직 새 버전으로 안 들어온 유저: 랭킹에 자랑한 직원만 */return (Array.isArray(o&&o.sh)?o.sh:[]).slice(0,4).map((q,k)=>[String(q&&q.nm||''),['free','cook','maid','cook'][k]]);}
  function enter(b){if(b.me){close();return;}vis={p:b.p,nm:b.nm,lv:b.lv,m:{crew:crewOf(b.o),skin:b.o&&b.o.cf&&b.o.cf.s&&typeof b.o.cf.s==='object'?b.o.cf.s:{}}};open=false;show();}
  function show(){el.classList.toggle('on',open);box.classList.toggle('owv',!!vis);vb.innerHTML=vis?`<button class="cft cfb" data-o="back">← 오버월드</button><div class="owT cft"><b>${vis.lv?'Lv.'+vis.lv:''}</b>${escH(vis.nm)}</div>`:'';if(open)req();cfPush();}
- function openW(){if(RANK_DB){rkLive();if(!rkData)rkFetch();if(S.nick)rkSend();}open=true;vis=null;list();if(!C.init){const m=L.find(b=>b.me);C.z=Math.min(innerWidth,innerHeight)<500?.5:.75;C.init=true;show();go(m);}else show();panel();req();}
+ function openW(){if(RANK_DB){rkLive();if(!rkData)rkFetch();if(S.nick)rkSend();}open=true;tL=0;vis=null;list();if(!C.init){const m=L.find(b=>b.me);C.z=Math.min(innerWidth,innerHeight)<500?.5:.75;C.init=true;show();go(m);}else show();panel();req();}
  function close(){open=false;vis=null;C.sel=null;panel();show();}
  window.cfVis=()=>vis?vis.m:null;window.owOpen=()=>open;
  /* 찾기: 닉네임, 또는 좌표(64, 64 · 64 64 · 64.64). 좌표가 길 위면 가장 가까운 터 */
- function find(){let first=null;const q=()=>{const v=($('owQ').value||'').trim().toLowerCase(),c=/^\(?\s*(\d{1,3})\s*[\s,.\/]\s*(\d{1,3})\s*\)?$/.exec(v),M=c?[...L.all].map(b=>[b,(b.x-.5-c[1])**2+(b.y-.5-c[2])**2]).sort((a,b)=>a[1]-b[1]).slice(0,1).map(x=>x[0]):L.filter(b=>!b.me&&(!v||b.nm.toLowerCase().includes(v))).sort((a,b)=>(+b.o.r||0)-(+a.o.r||0)).slice(0,30);first=M[0]||null;$('owR').innerHTML=M.map(b=>`<button class="btn" data-k="${b.k}"><b>${b.p?escH(b.nm):'빈터'}</b>${b.p&&b.lv?`<small>Lv.${b.lv}</small>`:''}<em>${xy(b)}</em></button>`).join('')||'<p class="sub" style="text-align:center">없음</p>';},pickB=b=>{$('mBg').style.display='none';if(b){C.z=Math.max(C.z,.75);select(b);}};
+ function find(){let first=null;const q=()=>{const v=($('owQ').value||'').trim().toLowerCase(),c=/^\(?\s*(\d{1,3})\s*[\s,.\/]\s*(\d{1,3})\s*\)?$/.exec(v),M=c?L.all.filter(b=>!b.lamp).map(b=>[b,(b.x-.5-c[1])**2+(b.y-.5-c[2])**2]).sort((a,b)=>a[1]-b[1]).slice(0,1).map(x=>x[0]):L.filter(b=>!b.me&&(!v||b.nm.toLowerCase().includes(v))).sort((a,b)=>(+b.o.r||0)-(+a.o.r||0)).slice(0,30);first=M[0]||null;$('owR').innerHTML=M.map(b=>`<button class="btn" data-k="${b.k}"><b>${b.p?escH(b.nm):'빈터'}</b>${b.p&&b.lv?`<small>Lv.${b.lv}</small>`:''}<em>${xy(b)}</em></button>`).join('')||'<p class="sub" style="text-align:center">없음</p>';},pickB=b=>{$('mBg').style.display='none';if(b){C.z=Math.max(C.z,.75);select(b);}};
   modal(`<h2>카페 찾기</h2><input id="owQ" maxlength="12" autocomplete="off" placeholder="닉네임 · 좌표" aria-label="닉네임이나 좌표"><div id="owR"></div>`,[['닫기']]);q();$('owQ').oninput=q;$('owQ').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&$('owQ').value.trim())pickB(first);};$('owR').onclick=e=>{const t=e.target.closest('[data-k]');if(t)pickB(L.all.find(b=>b.k===+t.dataset.k));};}
  const act=o=>{if(o==='zin')stepZ(1);else if(o==='zout')stepZ(-1);else if(o==='home'){const m=L.find(b=>b.me);if(m)select(m);}else if(o==='x')select(null);else if(o==='out')close();else if(o==='find')find();else if(o==='go'&&C.sel)enter(C.sel);else if(o==='mv'&&C.sel&&!C.sel.p)move(C.sel);else if(o==='back'){vis=null;open=true;show();}};
  window.owGo=openW;for(const e of [el,vb])e.addEventListener('click',e=>{const t=e.target.closest('[data-o]');if(t)act(t.dataset.o);});
@@ -7388,7 +7431,7 @@ IMG["_오버_집3"]="im/42d7fe671646.png";
  addEventListener('resize',req);try{new ResizeObserver(req).observe(cv);}catch(e){}
  /* 유저가 새로 들어오거나 나가면 지도도 바뀜 */
  setInterval(()=>{try{if(!S||S.tab!=='co'){if(open||vis)close();return;}if(open&&!document.hidden){list();req();}}catch(e){}},1500);
- const s=document.createElement('style');s.textContent=`#ow{position:absolute;inset:0;display:none;overflow:hidden;background:#23282a;user-select:none;-webkit-user-select:none;z-index:4}#ow.on{display:block}body.cf:not(.cfr) #ow,body.cf:not(.cfr) #owV{display:none}#owCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#owCv.drag{cursor:grabbing!important}
+ const s=document.createElement('style');s.textContent=`#ow{position:absolute;inset:0;display:none;overflow:hidden;background:#23282a;user-select:none;-webkit-user-select:none;z-index:4}#ow.on{display:block}body.cf:not(.cfr) #ow,body.cf:not(.cfr) #owV{display:none}#owCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#owLb{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#owCv.drag{cursor:grabbing!important}
 .owHud{position:absolute;left:50%;top:12px;transform:translateX(-50%);text-align:center;pointer-events:none}.owHud h2{margin:0;color:#fff;font-size:clamp(17px,2.4vw,24px);font-weight:900;letter-spacing:.04em;text-shadow:0 2px 6px #000,0 0 3px #000}#owN{display:inline-block;margin-top:4px;padding:2px 10px;font-weight:800;font-size:13px;color:#e8f2ee;background:rgba(10,14,13,.8);border-left:3px solid #4fd18b}
 .owZm{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}.owZm button{width:48px;height:48px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7));-webkit-tap-highlight-color:transparent}.owZm img{display:block;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}.owZm button:active{transform:scale(.92)}.owZm button:focus-visible{outline:2px solid #4fd18b;border-radius:50%}
 #owSel{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);min-width:min(92%,340px);max-width:94%;padding:11px 14px;background:rgba(16,21,19,.95);border:1px solid rgba(255,255,255,.12);border-left:4px solid #4fd18b;box-shadow:0 6px 20px rgba(0,0,0,.6);display:none}#owSel.on{display:block}#owSel .h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding-right:26px}#owSel .h b{white-space:nowrap;font-size:18px;color:#e8f2ee}#owSel .h i{font-style:normal;font-weight:900;color:#4fd18b;font-size:14px}#owSel .h em,#owR em{font-style:normal;font-weight:800;font-size:13px;color:#9db3a9;white-space:nowrap}#owR em{margin-left:auto}#owR .btn{gap:8px}#owSel .h span{margin-left:auto;font-weight:800;font-size:14px;color:#c9d1cd;white-space:nowrap}#owSel .shrw{margin-top:8px}#owSel.mv{min-width:200px}#owSel span img,.owC img{width:26px;height:26px;object-fit:contain;vertical-align:-7px;margin-right:4px}#owSel .no{color:#ff8f7e}.owC{text-align:center;font-weight:900;font-size:17px}.owRb:disabled{filter:grayscale(1) brightness(.7);cursor:default}#owSel .x{position:absolute;right:2px;top:0;width:36px;height:36px;background:none;border:0;color:#9db3a9;font-size:18px;cursor:pointer}
@@ -7404,6 +7447,9 @@ let owCfNo=0;
 function cfAll(){const w={},use=new Set(),put=(i,k)=>{const n=FIXNM[S.wimg[i]];if(n&&!use.has(n)&&!isDead(i)&&!isVac(i)&&!isJail(i)){use.add(n);(w[k]=w[k]||[]).push(n);}};
  mineW().filter(i=>!isBoss(i)&&!isTeam(i)).slice(0,4).forEach(i=>put(i,'c'));sfIdx('s').slice(0,4).forEach(i=>put(i,'m'));S.ws.forEach((g,i)=>put(i,isTeam(i)?'d':'f'));for(const k in w)w[k]=w[k].join(',');return w;}
 {const _m=rkMine;rkMine=function(){const o=_m();if(!owCfNo)try{o.cf={c:S.co,w:cfAll()};const s=itrSkin();if(Object.keys(s).length)o.cf.s=s;if(Array.isArray(S.owP))o.cf.p=S.owP;}catch(e){}return o;};}
+/* 처음부터 다시 = 옛 개인번호 랭킹 기록 지움(오버월드에 주인 없는 카페가 안 남게, 선이 22:50). 인터넷이 끊겼으면 될 때까지 1분마다 다시 */
+function rkDl(){const q=S&&S.rkDl;if(IS_BETA||!RANK_DB||!Array.isArray(q)||!q.length)return;const p=q[0],out=()=>{S.rkDl=q.filter(x=>x!==p);save();};if(p===S.pid||!/^\d{4}-\d{4}$/.test(p)){out();return;}fetch(RANK_DB+'/r/'+p+'.json',{method:'DELETE'}).then(r=>{if(r.ok){if(rkData)delete rkData[p];out();}}).catch(()=>{});}
+setInterval(()=>{try{rkDl();}catch(e){}},60000);
 </script>
 </body>
 </html>
