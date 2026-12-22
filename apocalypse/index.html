@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1b1f1e"><meta name="mobile-web-app-capable" content="yes"><title>아포칼립스 봉누도</title>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1b1f1e"><meta name="mobile-web-app-capable" content="yes"><title>봉쉘터 타이쿤</title>
 <style>
 
 :root{--acc:#3fd99a;--accT:rgba(63,217,154,.14);--accL:rgba(63,217,154,.55);--bg:#141716;--pan:#1b1f1e;--tile:#232726;--tileB:#383d3b;--text:#e9edeb;--dim:#8d9692;--gold:#f2c14e;--red:#ff7b6b;--fev:#ff9d3c;--c:12px}
@@ -548,7 +548,7 @@ body.fever #tabs button[data-x=sell]{color:var(--fev)}
 </head><body>
 <div id="top">
  <div id="tleft"><a id="homeB" href="https://bongcafegames.github.io/" target="_blank" rel="noopener" title="봉다방게임즈 홈">🏠</a></div>
- <div id="tmid"><h1>아포칼립스 봉누도</h1><div id="curr"></div></div>
+ <div id="tmid"><h1>봉쉘터 타이쿤</h1><div id="curr"></div></div>
  <div id="tright"><div id="wallet"><div id="money">0원</div><div id="rate"></div></div>
  <button id="menuB" class="cut" data-a="menu" title="메뉴">≡</button></div>
 </div>
@@ -755,7 +755,7 @@ const MSG_KEY='apoc_msgs';
 let MSG=(()=>{try{const v=JSON.parse(localStorage.getItem(MSG_KEY));if(v&&v.in)return v;}catch(e){}return {box:'in',in:[
  {id:3,from:'리틀서울',xy:'',t:Date.now()-36e5*2,txt:'근처에 새 거점이 생겼네요. 서로 공격하지 맙시다. 정찰도 사양할게요.',read:false},
  {id:2,from:'항구 관리소',sys:1,t:Date.now()-36e5*20,txt:'항구에 새 입주 희망자가 도착했습니다. 숙소 정원을 확인하세요.',read:false},
- {id:1,from:'시스템',sys:1,t:Date.now()-36e5*48,txt:'아포칼립스 봉누도에 오신 것을 환영합니다. 은신처를 키우고 도시를 되살리세요.',read:true}],out:[]};})();
+ {id:1,from:'시스템',sys:1,t:Date.now()-36e5*48,txt:'봉쉘터 타이쿤에 오신 것을 환영합니다. 은신처를 키우고 도시를 되살리세요.',read:true}],out:[]};})();
 function msgSave(){try{localStorage.setItem(MSG_KEY,JSON.stringify(MSG));}catch(e){}msgDot();}
 function msgDot(){const d=$('msgDot');if(d)d.hidden=!MSG.in.some(m=>!m.read);}
 function msgSend(to,xy,txt){txt=(txt||'').trim();if(!txt){toast('내용을 입력하세요');return false;}MSG.out.unshift({id:Date.now(),to,xy,t:Date.now(),txt});msgSave();toast('메시지를 보냈어요');return true;}
