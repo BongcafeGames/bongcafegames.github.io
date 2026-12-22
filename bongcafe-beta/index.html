@@ -941,7 +941,7 @@ const NPC_Q={서연:'차분하게… 차분하게… 아 몰라, 밟아!',주유
  오토바:'따끈할 때 배달 완료!',금보리:'꼬리 흔들며 달려갈게요!',윤라떼:'라떼아트, 오늘은 하트로 할까요?',여우리:'향이 제일 좋을 때 내려 드릴게요',토슬비:'포인트 적립 도와드릴까요?',판도리:'설거지는 제가 할게요… 냠',
  시라유키:'저, 저기… 주문 받아도 될까요…?',백설기:'마카롱… 다 구우면… 깨워 주세요… zZ',하루토:'형, 누나! 이거 제가 만들었어요!',미캉:'어? 여기가 아니었나? 아무튼 도착!',한다온:'차 한 잔의 여유를 드릴게요',레이카:'따, 딱히 당신을 위해 만든 건 아니거든!',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.3.0.20',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.3.0.21',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -1483,7 +1483,7 @@ function cookTake(m,q){for(const [it,c] of Object.entries(CMENU[m].r)){let w=c*q
 function cook(m,q){q=Math.floor(Math.min(q,cap()-have(m)));if(q<1)return 0;const ok=n=>{const [c]=cookCost(m,n);return c<=0;};
  if(!ok(q)){let lo=0,hi=q;while(lo<hi){const md=Math.ceil((lo+hi)/2);if(ok(md))lo=md;else hi=md-1;}q=lo;}if(q<1)return 0;
  cookTake(m,q);
- const r=CMENU[m].ev?0:rareN(q);try{xmDrop(q);}catch(e){}if(r){S.inv['R_'+m]=have('R_'+m)+r;got('R_'+m,r);S.rares=(S.rares||0)+r;newRare.push(m);}if(q-r>0)addItem(m,q-r);S.made=S.made||{};S.made[m]=(S.made[m]||0)+q;return q;}
+ const r=CMENU[m].ev?0:rareN(q);try{xmMade(m,q);}catch(e){}if(r){S.inv['R_'+m]=have('R_'+m)+r;got('R_'+m,r);S.rares=(S.rares||0)+r;newRare.push(m);}if(q-r>0)addItem(m,q-r);S.made=S.made||{};S.made[m]=(S.made[m]||0)+q;return q;}
 let CK_R={},stDt=1,potRt=0,potRn=0;const potU=[],potH=[],KT_N=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000],ktB=[];let simT=0;const pStopd=k=>!!(S.pStop&&S.pStop[k]);
 /* 바 한 줄에 몇 개: 한 줄이 4초쯤 걸리게 */
 function ktBatch(k,m,u){const o=ktB[k];if(o&&o.m===m&&u>0&&o.n/u>2&&(o.n/u<16||o.n===1))return o.n;const n=u>0?KT_N.find(x=>x/u>=4)||10000:1;ktB[k]={m,n};return n;}
@@ -4069,7 +4069,7 @@ oddsShow=function(){const pc=v=>trim((+v).toFixed(v>=1?2:v>=.01?3:4))+'%',sec=t=
  ${sec('🛡️ 장비 뽑기')}${tb([...EQ_G.map((g,k)=>[`<b style="color:${EQ_C[k]}">${g}</b>`,pc(EQG_P[k]*(1-SET_P*sx))]),...SETK.map(k=>[`<b style="color:${SETD[k].c}">${SETD[k].e} ${SETD[k].n}</b>`,pc(SET_P*100)])])}${ln([['🔟 10번 뽑기','B 이상 1개 보장']])}
  ${sec('🔨 장비·전용장비 강화')}${tb(EQ_P.map((p,k)=>['+'+k+'→+'+(k+1),Math.round(p*100)+'%']),5)}
  ${sec('💠 전용장비 뽑기')}${(()=>{const tb=typeof BWT_P!=='undefined'&&(S.wimg||[]).some(f=>bwOkF(f)),q=tb?1-BWT_P:1;return ln([...(tb?['radio','supply'].map(k=>[XU_K[k][1]+' '+XU_K[k][0],pc(xpu*BWT_P/2*100)]):[]),['🤵 '+XG[0][1],pc(xpu*q/2*100)],...XU_CP.map(k=>['💞 '+XU_K[k][0],pc(xpu*q/2/XU_CP.length*100)]),...XG_POOL().map(d=>[d[2]+' '+d[1]+(XG_LIM[d[0]]?' 🎄':''),pc(xpe*100)]),['🛡️ 일반 장비(위 장비 뽑기 확률)',pc((1-XQ_XP)*100)]]);})()}
- ${sec('🎁 일하다 줍는 것')}${ln([['📇 스카우트 명함 · 직원 1명 4초마다',pc(CD_P*100)+' (🍀 행운 세트 ×'+SET_X.slice(1).map(x=>trim(x.toFixed(1))).join('/×')+')'],['🌟 전설의 원두 · 요리사 1명 4초마다',pc(LOOT_P.lgBean*100)+' (🌟 로스터 세트 ×'+SETD.aq.x.slice(1).join('/×')+')'],['🌟 히든 메뉴 · 메뉴 1개 만들 때',pc(RARE_P*100)+' (값 ×'+RARE_X+')'],['☕ 단골 손님',pc(REG_P*100)+' (테라스 레벨마다 +20%, 메이드 없으면 ×0.3)'],['🍰 단체 주문',pc(GANG_P*100)],['🏢 그중 고르도컴퍼니 대량 주문',pc(CORP_P*100)+' (양 ×'+CORP_Q+' · 보상 ×'+CORP_X+')'],['🛞 차 타이어 탈취 · 🚓 압류',pc(CAR_BAD_P*100)+' (탈취 60% · 압류 40%)'],['🚗 직원 차 사 달라고 함',pc(CARREQ_P*100)]])}
+ ${sec('🎁 일하다 줍는 것')}${ln([['📇 스카우트 명함 · 직원 1명 4초마다',pc(CD_P*100)+' (🍀 행운 세트 ×'+SET_X.slice(1).map(x=>trim(x.toFixed(1))).join('/×')+')'],['🌟 전설의 원두 · 요리사 1명 4초마다',pc(LOOT_P.lgBean*100)+' (🌟 로스터 세트 ×'+SETD.aq.x.slice(1).join('/×')+')'],...(xmOn()?[['🎁 선물 꾸러미 · 이벤트 메뉴 한 줄 만들 때',pc(XM_BP*100)+' (🎄 크리스마스 세트 ×'+SETD.xmas.x.slice(1).join('/×')+')']]:[]),['🌟 히든 메뉴 · 메뉴 1개 만들 때',pc(RARE_P*100)+' (값 ×'+RARE_X+')'],['☕ 단골 손님',pc(REG_P*100)+' (테라스 레벨마다 +20%, 메이드 없으면 ×0.3)'],['🍰 단체 주문',pc(GANG_P*100)],['🏢 그중 고르도컴퍼니 대량 주문',pc(CORP_P*100)+' (양 ×'+CORP_Q+' · 보상 ×'+CORP_X+')'],['🛞 차 타이어 탈취 · 🚓 압류',pc(CAR_BAD_P*100)+' (탈취 60% · 압류 40%)'],['🚗 직원 차 사 달라고 함',pc(CARREQ_P*100)]])}
  ${sec('💀 쓰러짐')}${ln([['🌙 철야근무 뒤 직원마다 쓰러짐',pc(OV_DIE*100)]])}
  </div>`,[['닫기',null,'pri']]);};
 
@@ -4351,6 +4351,7 @@ const XM_GT=1800,LB_T=36000;let xmTk=Date.now();
 setInterval(()=>{const n=Date.now(),dt=Math.min(60,Math.max(0,(n-xmTk)/1000));xmTk=n;try{if(!S||!Array.isArray(S.ws)||(typeof IS_VIEW!=='undefined'&&IS_VIEW))return;
  if(Math.random()<1-Math.exp(-dt/LB_T)){S.lbs=lbSug()+1;S.lbsN=(S.lbsN||0)+1;lbFx(1);}
  if(xmOn()&&Math.random()<1-Math.exp(-dt*xmGift()/XM_GT)){const o=XM();o.g++;o.gN++;xmFx(1);}}catch(e){}},1000);
+const XM_BP=.005/* 이벤트 메뉴 바 한 줄마다 꾸러미 */;function xmMade(m,q){if(!CMENU[m].ev||!xmOn()||!(potRt>0)||!(q>0))return;const b=q*CMENU[m].t/4/(potRt/Math.max(1,potRn))/4;if(Math.random()<1-Math.exp(-b*XM_BP*xmGift())){const o=XM();o.g++;o.gN++;o.mN=(o.mN||0)+1;xmFx(1);}}
 function xmDrop(q){return;if(!S||!(q>0))return;const s=binN(q,LB_P);if(s){S.lbs=lbSug()+s;S.lbsN=(S.lbsN||0)+s;lbFx(s);}if(!xmOn())return;const g=binN(q,XM_GP*xmGift());if(g){const o=XM();o.g+=g;o.gN+=g;xmFx(g);}}
 /* 큰 연출은 10번에 1번(선이 2026-12-10), 알림 토스트는 매번 */let xmFxT=0,xmFxC=0,lbFxC=0;function xmFx(n){if(!document.hidden)toast('🎁 선물 꾸러미'+(n>1?' ×'+n:'')+'!');if(xmFxC++%10!==0||!FXON||document.hidden||Date.now()-xmFxT<8000||(typeof auBusy==='function'&&auBusy()))return;xmFxT=Date.now();
  const e=$('aq');clearTimeout(aqT);e.classList.remove('on','gold');e.classList.add('gold');let h='<div class="ring"></div><div class="ring r2"></div>';for(let i=0;i<20;i++){const a=Math.PI*2*i/20+Math.random()*.3,d=150+Math.random()*190;h+=`<span class="sp" style="--dx:${Math.round(Math.cos(a)*d)}px;--dy:${Math.round(Math.sin(a)*d)}px;animation-delay:${(Math.random()*.25).toFixed(2)}s">${['❄️','✨','🎄','⭐'][i%4]}</span>`;}
@@ -7356,7 +7357,7 @@ window.SPOK=1;
 /* ===== 회사 탭 = 카페 화면(선이 12-22 13:31): 물건 → 창고·업적·수집함·배달·주방·판매대, 좌측·우측전경 = 회사 그림 2장 + 레벨업 창. 나머지 회사 화면은 삭제.
    카페 화면은 cafe/index.html(iframe) — 만드는 법: cafe_room/port/make.py. 세이브에는 아무것도 쓰지 않음 ===== */
 (function(){
- const VER='c752e28f',box=document.createElement('div'),view=$('view');box.id='cafeBox';box.innerHTML='<div id="cfL">카페 문 여는 중</div><div id="cfF"></div><div id="cfTop"></div><section id="cfV"></section>';view.parentNode.insertBefore(box,view);
+ const VER='943d0ccd',box=document.createElement('div'),view=$('view');box.id='cafeBox';box.innerHTML='<div id="cfL">카페 문 여는 중</div><div id="cfF"></div><div id="cfTop"></div><section id="cfV"></section>';view.parentNode.insertBefore(box,view);
  const PN={wh:1,ach:1,bag:1},HOT={'주방':()=>ACT.upInfo('gear'),'판매대':()=>ACT.upInfo('kio'),'창고':()=>go('wh'),'업적':()=>go('ach'),'수집함':()=>go('bag'),'배달':()=>go('dlv'),'일일업무':()=>ACT.dlyOpen()};
  const go=k=>{ACT.tab(k);R();};let fr=null,ready=false,cfv='',sent='',offT=0,made=0;
  VIEW.co=()=>'';delete SEGS.co;UPT.kio.n='판매대';
