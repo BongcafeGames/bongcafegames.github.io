@@ -1783,10 +1783,7 @@ function step(dt){upClamp();S.bm=0;if(!S.cr20)try{cr20Mig();}catch(e){console.er
  {const T=furT();if(!Array.isArray(S.fur.bk))S.fur.bk=[];if(!mailAt)mailFetch(()=>{const n=mailN();if(n)toast('📮 우편이 '+n+'개 왔어요');});bqStep();if(!S.asgV){S.asgV=1;asgFill();}if(!S.trV3){S.trV3=1;trMig3();}if(!S.trS3){S.trS3=1;trMigS3();}if(!S.lgWV){S.lgWV=1;S.lg=Math.max(S.lg||0,S.lgL||0,S.lgE||0);S.lgL=0;S.lgE=0;}foAutoSet();for(let k=0;k<S.furN;k++){const i=furW(k);if(i==null||!S.fo[k]||!sfOn(i)){S.fur.bk[k]=0;continue;}S.fur.bk[k]=(S.fur.bk[k]||0)+sfP1(i)*ovX()*fcX('f')*dt/T;const tried=[];
    for(let z=0;z<4&&S.fur.bk[k]>=1;z++){const o=z?foAlt(tried):S.fo[k];if(!o)break;tried.push(o);const g=FPROD[o],wd=o==='wood';const n=Math.floor(Math.min(S.fur.bk[k],have(o),wd?1e15:have('coal')));
    if(n>=1){S.inv[o]-=n;if(!wd)S.inv.coal-=n;S.fur.bk[k]-=n;const r=wd?0:rareN(n);if(r){S.inv['R_'+g]=have('R_'+g)+r;got('R_'+g,r);S.rares+=r;newRare.push(g);}if(n-r>0)furPut(g,n-r,wd);}}if(S.fur.bk[k]>1)S.fur.bk[k]=1;}}
- {S.fur.b=(S.fur.b||0)+dt/furT();let idle=true;
-  for(const o of furOrder()){if(!S.fur.on[o])continue;const g=PROD[o],k=Math.floor(Math.min(S.fur.b,have(o),have('coal')));
-   if(k>=1){idle=false;S.inv[o]-=k;S.inv.coal-=k;S.fur.b-=k;const r=rareN(k);if(r){S.inv['R_'+g]=have('R_'+g)+r;got('R_'+g,r);S.rares+=r;newRare.push(g);}if(k-r>0)furPut(g,k-r);}}
-  if(idle&&S.fur.b>1)S.fur.b=1;}
+ 
  if(S.cr.u)crAutoSet();if(S.cr.u)for(const [j,sl] of S.cr.slots.entries()){const k=sl.k,r=RECIPE[k],cw=crW(j);if(!r)continue;if(cw==null||!sfOn(cw)||S.strike)continue;sl.p=(sl.p||0)+crRate()*(r.spd||1)*fcX('c')*dpX(cw)*dt;const out=r.out||1;
    while(sl.p>=1){if(S.money>=buyCost(r)&&Object.entries(r.m).every(([it,q])=>have(it)>=q)){for(const it in r.m)S.inv[it]-=r.m[it];S.money-=buyCost(r);{const ov=Math.min(out,have(k)+out-cap());if(ov>0){gain(ov*price(k));S.crOvS=(S.crOvS||0)+ov;if(!crOvTold[k]){crOvTold[k]=1;try{toast('📦 창고에 '+ITEM[k].n+'이(가) 꽉 차서 넘친 건 바로 팔았어요');}catch(e){}}}}addItem(k,out);S.cr.made[k]=(S.cr.made[k]||0)+out;sl.p-=1;}else{sl.p=1;break;}}}
  if(S.ws.length){const d=LOY_DN*dt*(S.strike?4:1);for(let i=S.ws.length-1;i>=0;i--){const p0=S.wloy[i]??LOY_START;S.wloy[i]=isVac(i)?Math.min(100,p0+VAC_LOY*dt):Math.max(0,p0-d);}}
