@@ -1143,15 +1143,15 @@ const axDisOk=e=>!e.lk&&!axWornK(e)&&!axGunOf(e);
 const axMatIm=k=>AXART[AX_MAT.find(x=>x[0]===k)[2]];
 /* 능력치 [라벨, 값] — 짭인우드 bwStat 그대로(D~A 열만) */
 function axStat(e){const u=e.u|0,k=1+.1*u,g=e.g,r=x=>Math.round(x*100)/100,d1=x=>Math.round(x*10)/10;switch(e.t){
- case 'pis':return [['공격력',Math.round([25,35,50,70][g]*k)],['치명타 피해',`+${Math.round(([.10,.12,.15,.18][g]+.02*u)*100)}%`]];
- case 'rif':return [['공격력',Math.round([40,56,78,108][g]*k)],['치명타 피해',`+${Math.round(([.12,.15,.18,.22][g]+.02*u)*100)}%`],['명중',`+${[2,3,4,6][g]}%`],['장전 속도','-15%']];
+ case 'pis':return [['공격력',Math.round([45,60,90,125][g]*k)],['치명타 피해',`+${Math.round(([.10,.12,.15,.18][g]+.02*u)*100)}%`]];
+ case 'rif':return [['공격력',Math.round([70,100,140,190][g]*k)],['치명타 피해',`+${Math.round(([.12,.15,.18,.22][g]+.02*u)*100)}%`],['명중',`+${[2,3,4,6][g]}%`],['장전 속도','-15%']];
  case 'dot':return [['명중',`+${d1([3,5,8,12][g]+u*.5)}%`],['치명타 피해',`+${Math.round(([.05,.08,.12,.16][g]+.01*u)*100)}%`]];
- case 'barr':return [['명중',`+${d1([2,4,6,9][g]+u*.4)}%`],['공격력',`+${Math.round([2,4,7,11][g]*k)}`]];
+ case 'barr':return [['명중',`+${d1([2,4,6,9][g]+u*.4)}%`],['공격력',`+${Math.round([4,7,13,20][g]*k)}`]];
  case 'las':return [['명중',`+${d1([2,3,5,8][g]+u*.3)}%`],['치명타율',`+${d1([1,2,3,5][g]+u*.3)}%`]];
  case 'mq':return [['장전 속도',`+${20+u*2}%`]];
  case 'me':return [['탄창',`+${2+Math.floor(u/3)}발`]];
- case 'bv':return [['체력',`+${Math.round([30,60,100,160][g]*k)}`],['방어력',`+${Math.round([2,4,7,11][g]*k)}`]];
- case 'he':return [['방어력',`+${Math.round([1,3,5,8][g]*k)}`],['회피율',`+${r([.5,1,1.5,2][g]*k)}%`]];
+ case 'bv':return [['체력',`+${Math.round([500,1000,1700,2700][g]*k)}`],['방어력',`+${Math.round([20,40,65,105][g]*k)}`]];
+ case 'he':return [['방어력',`+${Math.round([10,30,45,75][g]*k)}`],['회피율',`+${r([.5,1,1.5,2][g]*k)}%`]];
  case 'ah':return [['10초마다 회복',`${r([2,3,5,8][g]*k)}%`],['범위','주변 2칸']];
  }return [];}
 const axStTxt=e=>axStat(e).map(([a,b])=>`${a} ${b}`).join(' · ');
@@ -1160,8 +1160,8 @@ function axMerge(P){const M=new Map();for(const [k,v] of P){const s=String(v),m=
  return [...M].map(([k,x])=>[k,x.n==null?x.t:(x.p&&x.n>=0?'+':'')+(+x.n.toFixed(2))+x.u]);}
 /* 생존자 능력치: 짭인우드 bwPow에서 직원 특성·레벨만 뺌(기본값 그대로) */
 function axPow(rid){const o=axEqOf(rid==null?axWho():rid),L=x=>x?axById(x):null,w0=L(o.wpn);let atk=0,cr=.03,cd=1.5,acc=.9,hp=100,df=0,ev=0,mag=6,rl=1,heal=0,regen=0;
- const add=e=>{if(!e)return;const u=e.u|0,k=1+.1*u,g=e.g;switch(e.t){case 'pis':atk+=[25,35,50,70][g]*k;cd+=[.10,.12,.15,.18][g]+.02*u;break;case 'rif':atk+=[40,56,78,108][g]*k;cd+=[.12,.15,.18,.22][g]+.02*u;acc+=[2,3,4,6][g]/100;rl-=.15;break;case 'dot':acc+=([3,5,8,12][g]+u*.5)/100;cd+=[.05,.08,.12,.16][g]+.01*u;break;case 'barr':acc+=([2,4,6,9][g]+u*.4)/100;atk+=[2,4,7,11][g]*k;break;case 'las':acc+=([2,3,5,8][g]+u*.3)/100;cr+=([1,2,3,5][g]+u*.3)/100;break;case 'mq':rl+=.2+u*.02;break;case 'me':mag+=2+Math.floor(u/3);break;case 'bv':hp+=[30,60,100,160][g]*k;df+=[2,4,7,11][g]*k;break;case 'he':df+=[1,3,5,8][g]*k;ev+=[.5,1,1.5,2][g]*k/100;break;case 'ah':heal=[.02,.03,.05,.08][g]*k;break;}};
- if(!w0)atk+=15;add(w0);if(w0&&w0.pt)for(const p of AX_PT)add(L(w0.pt[p]));add(L(o.bv));add(L(o.he));add(L(o.acc));
+ const add=e=>{if(!e)return;const u=e.u|0,k=1+.1*u,g=e.g;switch(e.t){case 'pis':atk+=[45,60,90,125][g]*k;cd+=[.10,.12,.15,.18][g]+.02*u;break;case 'rif':atk+=[70,100,140,190][g]*k;cd+=[.12,.15,.18,.22][g]+.02*u;acc+=[2,3,4,6][g]/100;rl-=.15;break;case 'dot':acc+=([3,5,8,12][g]+u*.5)/100;cd+=[.05,.08,.12,.16][g]+.01*u;break;case 'barr':acc+=([2,4,6,9][g]+u*.4)/100;atk+=[4,7,13,20][g]*k;break;case 'las':acc+=([2,3,5,8][g]+u*.3)/100;cr+=([1,2,3,5][g]+u*.3)/100;break;case 'mq':rl+=.2+u*.02;break;case 'me':mag+=2+Math.floor(u/3);break;case 'bv':hp+=[500,1000,1700,2700][g]*k;df+=[20,40,65,105][g]*k;break;case 'he':df+=[10,30,45,75][g]*k;ev+=[.5,1,1.5,2][g]*k/100;break;case 'ah':heal=[.02,.03,.05,.08][g]*k;break;}};
+ add(w0);if(w0&&w0.pt)for(const p of AX_PT)add(L(w0.pt[p]));add(L(o.bv));add(L(o.he));add(L(o.acc));
  return {atk:Math.round(atk),cr:Math.min(.3,cr),cd:Math.min(2.5,cd),acc:Math.min(1.2,acc),hp:Math.round(hp),df:Math.round(df),ev:Math.min(.3,ev),mag,rl,heal,regen};}
 /* 강화(+0→+10, 확률 없음) · 분해 — 짭인우드 수치(돈 비용만 뺌) */
 /* 🔫 무기고 건물 레벨 → 강화 비용 할인(BLDG_LV.fx.armory, admJs bldFx) */
@@ -1527,34 +1527,32 @@ const ST_GO=['EX+','EX','S+','S','A+','A','B+','B','C+','C','D+','D'];
 const ST_RAT={'EX+':11,EX:10,'S+':9,S:8,'A+':7,A:6,'B+':5,B:4,'C+':4,C:3,'D+':3,D:2}; /* 하루 배급(식량) — 봉다방 등급 월급 자리 */
 /* ===== 등급 · 성급 · 특성 (선이 12/20) =====
    등급 = 작전팀(작전 1~3팀)일 때 공격력·방어력·파밍 추가 확률 보너스(🚨 5분대기조는 공격력·방어력만 · 거점 수비). farm은 %(팀원 합계 → 작전실 전리품 확률 ×(1+합/100))
-   성급 = 6개 능력 모두 +ST_STB[★] · 특성 = 레벨업마다 포인트 ST_TPL개, 6개 중 골라서 찍음(1포인트 = +ST_TPV) */
-const GRADE_BONUS={'EX+':{atk:43,def:34,farm:43},EX:{atk:36,def:29,farm:36},'S+':{atk:30,def:24,farm:30},S:{atk:24,def:20,farm:24},'A+':{atk:19,def:16,farm:19},A:{atk:15,def:13,farm:15},'B+':{atk:12,def:10,farm:12},B:{atk:9,def:8,farm:9},'C+':{atk:7,def:6,farm:7},C:{atk:5,def:5,farm:5},'D+':{atk:3,def:3,farm:3},D:{atk:2,def:2,farm:1}};
-/* 특성:성급 = 5:3 · 특성:장비 = 4:5 (선이 12/21)
-   기준 빌드 STAT_REF = Lv60(포인트 59) · 무력/체력에 절반씩(각 30포인트) · ★5 · 장비 A등급 +5(소총A+총구A / 방탄복A+모자A)
-   → 찍은 특성 30×ST_TPV(2)=60 : ★5 성급 36 = 5:3
-   → 특성 몫(포인트+성급) 96 × STAT_K = 장비 몫 × 4/5  (STAT_K는 아래에서 자동 계산)
-   기본 능력치(tr)는 예전대로 공격력·방어력 ÷10, 체력 ×0.5 — STAT_K는 특성 몫(포인트+성급)에만 곱함 */
+   특성 = 레벨업마다 포인트 ST_TPL개, 6개 중 골라서 찍음(1포인트 = +ST_TPV, 능력마다 최대 ST_TRMAX) */
+const GRADE_BONUS={'EX+':{farm:43},EX:{farm:36},'S+':{farm:30},S:{farm:24},'A+':{farm:19},A:{farm:15},'B+':{farm:12},B:{farm:9},'C+':{farm:7},C:{farm:5},'D+':{farm:3},D:{farm:1}};
+/* ===== 능력치 식 (선이 12/23) =====
+   공격력 = ((무력×4 + 무기 공격력)×성급 + 레벨)×계급      최대 1,200
+   방어력 = ((지력×2 + 장비 방어력)×성급 + 레벨)×계급      최대 900
+   체력   = ((체력×30 + 장비 체력)×성급 + 레벨×10)×계급    최대 12,000
+   전투력 = 공격력 + 방어력 + 체력×0.05                    최대 2,700  (특성 120 · 레벨 300 · 성급·계급 배수 1) */
+const ST_F={atk:{tr:5,k:4,lv:1},def:{tr:3,k:2,lv:1},hp:{tr:4,k:30,lv:10},cpHp:.05};
+const ST_SM=[.5,.6,.7,.8,.9,1]; /* 성급 배수 ★0~★5 */
+const ST_GM={D:.45,'D+':.5,C:.55,'C+':.6,B:.65,'B+':.7,A:.75,'A+':.8,S:.85,'S+':.9,EX:.95,'EX+':1}; /* 계급 배수 */
 const ST_TR0=[30,30,30,30,30,30]; /* 모든 캐릭터 초기 특성 6개 = 30 (선이 12/21) */
-const ST_STB=[0,7,14,22,29,36],ST_TPL=1,ST_TPV=2;
-const STAT_REF={pts:30,star:5,eq:{atk:179,def:29,hp:240},ratio:4/5}; /* eq = axPow(소총A+5·총구A+5) atk 179 · (방탄복A+5·모자A+5) df 29 · hp +240 */
-const STAT_K=(()=>{const t=STAT_REF.pts*ST_TPV+ST_STB[STAT_REF.star],r=STAT_REF.ratio,q=STAT_REF.eq;return {atk:q.atk*r/t,def:q.def*r/t,hp:q.hp*r/t};})(); /* ≈ 공1.49 · 방0.24 · 체2.0 / 능력 1 */
+const ST_TPL=1,ST_TPV=2;
 const ST_TR=['매력','손기술','운전','지력','체력','무력'],ST_TI=['😊','🤲','🚗','🧠','💪','👊'],ST_TRMAX=120;
-const ST_PC=[30,60,100,150,200],ST_SMAX=5,ST_LVMAX=60,stNeed=n=>Math.round(13*Math.pow(n,1.5));
+const ST_PC=[30,60,100,150,200],ST_SMAX=5,ST_LVMAX=300,stNeed=n=>Math.round(13*Math.pow(n,1.5));
 const stGB=p=>GRADE_BONUS[p.g]||GRADE_BONUS.D;
-const stStB=p=>ST_STB[Math.max(0,Math.min(ST_STB.length-1,p.s|0))]||0;
+const stSM=p=>ST_SM[Math.max(0,Math.min(ST_SMAX,p.s|0))],stGM=p=>ST_GM[p.g]||ST_GM.D;
 const stTpAll=p=>Math.max(0,((p.lv|0)-1)*ST_TPL);
-/* 능력 6개 최종값 = 기본 + 찍은 특성 × ST_TPV + 성급 보너스 */
-const stTr0=p=>p.tr.map((v,k)=>v+((p.ta&&p.ta[k])|0)*ST_TPV);
-const stTrE=p=>{const b=stStB(p);return stTr0(p).map(v=>v+b);};
+/* 능력 6개 최종값 = 기본 + 찍은 특성 × ST_TPV */
+const stTrE=p=>p.tr.map((v,k)=>Math.min(ST_TRMAX,v+((p.ta&&p.ta[k])|0)*ST_TPV));
+const stTaMax=(p,k)=>Math.floor((ST_TRMAX-p.tr[k])/ST_TPV); /* 능력 하나에 찍을 수 있는 최대 포인트 */
 const stAxP=p=>typeof axPow==='function'?axPow(p.id):null;
-/* 공격력 = 등급 + 무력/10 + 장비 · 방어력 = 등급 + 체력/10 + 장비 (전투는 나중 — 지금은 계산·표시만) */
-/* 특성 몫(능력 단위) = 찍은 포인트×ST_TPV + ★ 성급 보너스 → 스탯으로는 ×STAT_K */
-const stTrP=(p,k)=>(((p.ta&&p.ta[k])|0)*ST_TPV)+stStB(p);
-const stTrS=(p,k,w)=>{const t=((p.ta&&p.ta[k])|0)*ST_TPV,b=stStB(p),K=STAT_K[w],all=Math.round((t+b)*K),pt=Math.round(t*K);return {pt,st:all-pt,all};}; /* 포인트 몫 · 성급 몫 · 합 */
-/* 공격력 = 등급 + 기본무력÷10 + (무력 특성+★)×STAT_K.atk + 장비 · 방어력 = 등급 + 기본체력÷10 + (체력 특성+★)×STAT_K.def + 장비 */
-const stAtk=p=>{const a=stAxP(p);return stGB(p).atk+Math.floor(p.tr[5]/10)+stTrS(p,5,'atk').all+(a?a.atk:0);};
-const stDef=p=>{const a=stAxP(p);return stGB(p).def+Math.floor(p.tr[4]/10)+stTrS(p,4,'def').all+(a?a.df:0);};
-const stTeamB=L=>({atk:L.reduce((a,p)=>a+stAtk(p),0),def:L.reduce((a,p)=>a+stDef(p),0),farm:L.reduce((a,p)=>a+stGB(p).farm,0)});
+/* w = atk·def·hp → 특성 몫 t · 장비 몫 e · 레벨 몫 l · 합계 v */
+const stCalc=(p,w)=>{const F=ST_F[w],a=stAxP(p),t=stTrE(p)[F.tr]*F.k,e=a?(w==='atk'?a.atk:w==='def'?a.df:a.hp-100):0,l=(p.lv|0)*F.lv;return {t,e,l,v:Math.round(((t+e)*stSM(p)+l)*stGM(p))};};
+const stAtk=p=>stCalc(p,'atk').v,stDef=p=>stCalc(p,'def').v;
+const stCP=p=>Math.round(stAtk(p)+stDef(p)+hpMax(p)*ST_F.cpHp);
+const stTeamB=L=>({atk:L.reduce((a,p)=>a+stAtk(p),0),def:L.reduce((a,p)=>a+stDef(p),0),farm:L.reduce((a,p)=>a+stGB(p).farm,0),cp:L.reduce((a,p)=>a+(p.dead?0:stCP(p)),0)});
 /* 부서: 봉다방 사장·팀·대기 → 리더·조·대기 (휴식 부서 없앰, 선이 12/21) */
 /* 🧭 파밍조 → 🧭 작전 1~3팀(각 3명 = 작전실 한 장소 최대 인원, 선이 12/20). 작전실은 팀 단위로 장소에 배정 */
 /* 🔧 정비조 · 🍳 취사조 없앰, 🛡️ 경비조 → 🚨 5분대기조(키 'g' 그대로, 4명 · 선이 12/21 3→4): 작전팀과 같은 줄·같은 팀 공격력/방어력, 단 작전 참가 불가 · 거점 수비 전용 (선이 12/20) */
@@ -1580,7 +1578,7 @@ function stSeed(){const P=(id,nm,f,g,lv,s,pc,d,tr)=>(tr=ST_TR0.slice(),{id,nm,f,
   P(7,'황동만',6,'D+',3,0,30,'w',[36,96,60,54,58,44]),
   P(8,'김몽키',7,'C',5,0,4,'w',[50,66,44,48,64,52])]};}
 /* 옛 저장 옮기기: 🧭 파밍조(d='f') → 작전 1팀부터 3명씩 채우고 넘치면 📋 대기 · 모르는 부서도 대기 */
-function stMig(o){for(const p of o.L){if(!ST_GO.includes(p.g))p.g=((stSeed().L.concat(ST_FAM2)).find(x=>x.f===p.f)||{g:'D'}).g; /* 등급 없는 판(12/23 af977a7)에서 생긴 입주자 */p.tr=ST_TR0.slice(); /* 초기 특성 6개 모두 30(선이 12/21) */delete p.fat;delete p.rest;delete p.loy;delete p.job;delete p.nk; /* 충성도·직업 없앰(선이 12/21) */if(p.d==='v')p.d='w'; /* 피로·휴식 없앰(선이 12/21) */p.s=Math.max(0,Math.min(ST_SMAX,p.s|0));if(!Array.isArray(p.ta)||p.ta.length!==6)p.ta=[0,0,0,0,0,0];p.ta=p.ta.map(v=>Math.max(0,v|0));
+function stMig(o){for(const p of o.L){if(!ST_GO.includes(p.g))p.g=((stSeed().L.concat(ST_FAM2)).find(x=>x.f===p.f)||{g:'D'}).g; /* 등급 없는 판(12/23 af977a7)에서 생긴 입주자 */p.tr=ST_TR0.slice(); /* 초기 특성 6개 모두 30(선이 12/21) */delete p.fat;delete p.rest;delete p.loy;delete p.job;delete p.nk; /* 충성도·직업 없앰(선이 12/21) */if(p.d==='v')p.d='w'; /* 피로·휴식 없앰(선이 12/21) */p.s=Math.max(0,Math.min(ST_SMAX,p.s|0));if(!Array.isArray(p.ta)||p.ta.length!==6)p.ta=[0,0,0,0,0,0];p.ta=p.ta.map((v,k)=>Math.min(stTaMax(p,k),Math.max(0,v|0))); /* 능력 최대 120: 넘게 찍은 포인트는 남은 포인트로 */
   let u=p.ta.reduce((a,v)=>a+v,0);const all=stTpAll(p);if(u>all){p.ta=[0,0,0,0,0,0];u=0;}p.tp=all-u;} /* 특성 포인트: 찍은 것 + 남은 것 = (레벨-1)×ST_TPL (옛 저장은 전부 남은 포인트) */
  const n={};for(const p of o.L){if(ST_D.some(x=>x[0]===p.d)&&(p.d==='b'||p.d==='w'||(n[p.d]|0)<stCap(p.d))){n[p.d]=(n[p.d]|0)+1;continue;}
   if(p.d==='f'){const t=ST_OPS.find(d=>(n[d]|0)<stCap(d));p.d=t||'w';}else p.d='w';n[p.d]=(n[p.d]|0)+1;}
@@ -1656,37 +1654,33 @@ function stCarSlot(p){const c=tcCar(p),W=164,H=76,x0=320-W/2,y0=202,col=c?(gxBro
 /* 직원 창 오른쪽 판 전환(선이 12/21): def 기본 · star ⭐ 성급 · trait 🔸 특성 · stat 📊 능력치 상세 — 세미나 오른쪽 버튼으로 바꿈, 같은 버튼 다시 누르면 기본 */
 let stPan='def';
 function stOpen(id,keep){const p=stBy(id);if(!p)return;if(!keep)stPan='def';if(typeof axS==='function'){const A=axS();A.who=p.id;}
- const c=ST_GR[p.g],nd=stNeed(p.lv),mx=p.lv>=ST_LVMAX,nx=p.s<ST_SMAX?ST_PC[p.s]:0,E=stTrE(p),E0=stTr0(p),best=(m=>E.filter(v=>v===m).length>1?-1:E.indexOf(m))(Math.max(...E)),gb=stGB(p),ops=ST_OPS.includes(p.d),qrf=p.d===ST_QRF,sb=stStB(p),ap=stAxP(p);
+ const c=ST_GR[p.g],nd=stNeed(p.lv),mx=p.lv>=ST_LVMAX,nx=p.s<ST_SMAX?ST_PC[p.s]:0,E=stTrE(p),best=(m=>E.filter(v=>v===m).length>1?-1:E.indexOf(m))(Math.max(...E)),gb=stGB(p),ops=ST_OPS.includes(p.d),qrf=p.d===ST_QRF,ap=stAxP(p);
  const B=(ico,t,a,sm,cls)=>`<button class="btn${cls?' '+cls:''}" data-sa="${a}" data-sx="${p.id}"><i>${ico}</i>${t}${sm?`<small>${sm}</small>`:''}</button>`;
  const pc=x=>Math.round(x*1000)/10+'%';
- const pow=`<div class="smpow"><div><span>⚔️ 공격력</span><b>${stAtk(p)}</b></div><div><span>🛡️ 방어력</span><b>${stDef(p)}</b></div>${qrf?'<div class="na" title="5분대기조는 작전에 못 나가서 파밍 보너스가 없어요"><span>🍀 파밍 보너스</span><b>N/A</b></div>':`<div><span>🍀 파밍 보너스</span><b>+${gb.farm}%</b></div>`}<div><span>❤️ 체력</span><b>${typeof hpMax==='function'?hpMax(p):100}</b></div>${ap?`<div><span>🎯 명중</span><b>${pc(ap.acc)}</b></div><div><span>💥 치명타</span><b>${pc(ap.cr)}</b></div>`:''}</div>
-  <p class="smgbn">${qrf?`<b style="color:${c}">${rkT(p.g)}</b> 거점 수비 보너스 · 공격력 +${gb.atk} · 방어력 +${gb.def} <span class="on">✔ 적용 중</span> · <s class="sub">파밍 추가 확률</s> <span>(작전 불가 · 해당 없음)</span>`:`<b style="color:${c}">${rkT(p.g)}</b> 작전팀 보너스 · 공격력 +${gb.atk} · 방어력 +${gb.def} · 파밍 추가 확률 +${gb.farm}% ${ops?'<span class="on">✔ 적용 중</span>':'<span>(🧭 작전팀일 때 · 🚨 5분대기조는 공격력·방어력만)</span>'}`}<br><span class="sub">공격력 = 계급 + 기본👊무력÷10 + (무력 특성+★)×${Math.round(STAT_K.atk*100)/100} + 장비 · 방어력 = 계급 + 기본💪체력÷10 + (체력 특성+★)×${Math.round(STAT_K.def*100)/100} + 장비</span></p>`;
+ const pow=`<div class="smpow"><div style="grid-column:1/-1"><span>전투력</span><b>${F(stCP(p))}</b></div><div><span>⚔️ 공격력</span><b>${stAtk(p)}</b></div><div><span>🛡️ 방어력</span><b>${stDef(p)}</b></div>${qrf?'<div class="na" title="5분대기조는 작전에 못 나가서 파밍 보너스가 없어요"><span>🍀 파밍 보너스</span><b>N/A</b></div>':`<div><span>🍀 파밍 보너스</span><b>+${gb.farm}%</b></div>`}<div><span>❤️ 체력</span><b>${typeof hpMax==='function'?hpMax(p):100}</b></div>${ap?`<div><span>🎯 명중</span><b>${pc(ap.acc)}</b></div><div><span>💥 치명타</span><b>${pc(ap.cr)}</b></div>`:''}</div>`;
  const Lc=`${stStage(p)}${typeof admVitPanel==='function'?admVitPanel(p):''}${pow}`;
  const on=k=>'smb'+k+(stPan===k?' on':'');
  const act=`<div class="smact">${B('🎓','세미나','pnsemi',SM_TRAIN[p.g]?rkN(p.g)+' ➜ '+rkN(SM_TRAIN[p.g].to):'MAX',on('semi'))}${B('⭐','성급','pnstar',nx?'🧩 '+p.pc+' / '+nx+(p.pc>=nx?' ⬆':''):'MAX',on('star'))}${B('🔸','특성','pntrait','포인트 '+p.tp,on('trait'))}${B('📊','능력치 상세','pnstat','합계 보기',on('stat'))}</div>`;
  const back=`<button class="btn smpb" data-sa="pndef" data-sx="${p.id}">‹ 기본</button>`;
  const lvl=`<div class="sec">📈 레벨 <span class="tag g">Lv.${p.lv}</span>${mx?'<span class="tag" style="color:#ffd84a">MAX</span>':''}</div>${mx?'':`<div class="bar"><i style="width:${Math.min(100,p.xp/nd*100)}%;background:#8fd3ff"></i></div><p class="sub" style="margin:4px 0 0">경험치 <b>${p.xp.toLocaleString('ko-KR')} / ${nd.toLocaleString('ko-KR')}</b></p>`}`;
- const hex=sz=>`<div class="smhexw">${stHex(E,ST_TR.map((n,k)=>ST_TI[k]+n),sz,best,E0)}</div>`;
+ const hex=sz=>`<div class="smhexw">${stHex(E,ST_TR.map((n,k)=>ST_TI[k]+n),sz,best)}</div>`;
  let R='';
  if(stPan==='star'){
-  const rows=ST_PC.map((need,k)=>{const lv=k+1,cls=p.s>=lv?'dn':p.s+1===lv?'nx':'';return `<tr class="${cls}"><td>${'★'.repeat(lv)}</td><td>🧩 ${need}</td><td>전 능력 +${ST_STB[lv]}</td><td>${p.s>=lv?'✔':p.s+1===lv?(p.pc>=need?'돌파 가능':'🧩 '+p.pc+' / '+need):'—'}</td></tr>`;}).join('');
-  R=`<div class="sec">⭐ 성급 <span class="tag" style="color:#ffd84a">★${p.s} · 전 능력 +${sb}</span>${back}</div><div class="smstbx">${stStars(p.s,1)}<span class="smstpc">🧩 <b>${p.pc}</b>${nx?' / '+nx:''}</span><div class="smstbar"><i style="width:${nx?Math.min(100,p.pc/nx*100):100}%"></i></div>${nx?`<small class="sub" style="flex-basis:100%">다음 ★${p.s+1}: 전 능력 +${ST_STB[p.s+1]} · 조각 ${nx}개</small>`:'<small class="sub" style="flex-basis:100%">최고 성급이에요</small>'}</div>${nx?`<div class="row" style="margin-top:6px"><button class="btn${p.pc>=nx?' pri':' no'}" data-sa="star" data-sx="${p.id}" style="width:100%">⭐ 돌파하기${p.pc>=nx?'':' · 조각 '+(nx-p.pc)+'개 모자라요'}</button></div>`:''}
-  <table class="smtbl smsttb"><thead><tr><th>성급</th><th>필요 조각</th><th>보너스</th><th>상태</th></tr></thead><tbody>${rows}</tbody></table><p class="sub smtrl">★ 성급 보너스는 6개 능력 모두에 더해져요 · 🧩 조각은 같은 입주자를 또 뽑으면 생겨요</p>`;}
+  const rows=ST_PC.map((need,k)=>{const lv=k+1,cls=p.s>=lv?'dn':p.s+1===lv?'nx':'';return `<tr class="${cls}"><td>${'★'.repeat(lv)}</td><td>🧩 ${need}</td><td>×${ST_SM[lv]}</td><td>${p.s>=lv?'✔':p.s+1===lv?(p.pc>=need?'돌파 가능':'🧩 '+p.pc+' / '+need):'—'}</td></tr>`;}).join('');
+  R=`<div class="sec">⭐ 성급 <span class="tag" style="color:#ffd84a">★${p.s} · ×${stSM(p)}</span>${back}</div><div class="smstbx">${stStars(p.s,1)}<span class="smstpc">🧩 <b>${p.pc}</b>${nx?' / '+nx:''}</span><div class="smstbar"><i style="width:${nx?Math.min(100,p.pc/nx*100):100}%"></i></div>${nx?`<small class="sub" style="flex-basis:100%">★${p.s+1} ×${ST_SM[p.s+1]} · 조각 ${nx}개</small>`:'<small class="sub" style="flex-basis:100%">최고 성급이에요</small>'}</div>${nx?`<div class="row" style="margin-top:6px"><button class="btn${p.pc>=nx?' pri':' no'}" data-sa="star" data-sx="${p.id}" style="width:100%">⭐ 돌파하기${p.pc>=nx?'':' · 조각 '+(nx-p.pc)+'개 모자라요'}</button></div>`:''}
+  <table class="smtbl smsttb"><thead><tr><th>성급</th><th>필요 조각</th><th>배수</th><th>상태</th></tr></thead><tbody>${rows}</tbody></table>`;}
  else if(stPan==='trait'){
-  const trRows=ST_TR.map((n,k)=>`<div class="smtr${k===best?' hi':''}"><span>${ST_TI[k]} ${n}</span><small>${p.tr[k]}${p.ta[k]?` <em>+${p.ta[k]*ST_TPV}</em>`:''}${sb?` <i>+${sb}</i>`:''}</small><b>${E[k]}</b><button class="btn${p.tp>0?' pri':' no'}" data-sa="tp${k}" data-sx="${p.id}" aria-label="${n} 올리기">＋</button></div>`).join('');
+  const trRows=ST_TR.map((n,k)=>`<div class="smtr${k===best?' hi':''}"><span>${ST_TI[k]} ${n}</span><small>${p.tr[k]}${p.ta[k]?` <em>+${p.ta[k]*ST_TPV}</em>`:''}</small><b>${E[k]}</b><button class="btn${p.tp>0&&p.ta[k]<stTaMax(p,k)?' pri':' no'}" data-sa="tp${k}" data-sx="${p.id}" aria-label="${n} 올리기">＋</button></div>`).join('');
   R=`<div class="sec">🔸 특성 <span class="tag g">Lv.${p.lv}</span>${back}</div>${hex(170)}
-  <div class="smtph"><span>🔸 남은 특성 포인트 <b>${p.tp}</b></span><small>레벨업마다 ${ST_TPL} · 1포인트 = 능력 +${ST_TPV} · 👊무력 1포인트 = 공격력 +${Math.round(ST_TPV*STAT_K.atk*10)/10} · 💪체력 1포인트 = 방어력 +${Math.round(ST_TPV*STAT_K.def*10)/10} · 체력 +${Math.round(ST_TPV*STAT_K.hp*10)/10}</small><button class="btn" data-sa="tpr" data-sx="${p.id}">↺ 무료 초기화</button></div>
-  <div class="smtrs">${trRows}</div><p class="sub smtrl">기본 · <em>찍은 특성</em> · <i>★ 성급</i> → 최종</p>`;}
+  <div class="smtph"><span>🔸 남은 특성 포인트 <b>${p.tp}</b></span><button class="btn" data-sa="tpr" data-sx="${p.id}">↺ 무료 초기화</button></div>
+  <div class="smtrs">${trRows}</div>`;}
  else if(stPan==='stat'){
   const dz=v=>v?(v>0?'+'+v:v):'<span class="z">0</span>',na='<span class="z">—</span>';
-  const ab=ST_TR.map((n,k)=>`<tr><td>${ST_TI[k]} ${n}</td><td>${p.tr[k]}</td><td>${na}</td><td>${dz((p.ta[k]|0)*ST_TPV)}</td><td>${dz(sb)}</td><td>${na}</td><td><b>${E[k]}</b></td></tr>`).join('');
-  const sa=stTrS(p,5,'atk'),sd=stTrS(p,4,'def'),sh=stTrS(p,4,'hp'),eA=ap?ap.atk:0,eD=ap?ap.df:0,eH=ap?ap.hp-100:0,A=stAtk(p),D=stDef(p),H=typeof hpMax==='function'?hpMax(p):100;
-  const prow=(ic,b,g,s,e,t)=>`<tr class="pw"><td>${ic}</td><td>${b}</td><td>${g}</td><td>${dz(s.pt)}</td><td>${dz(s.st)}</td><td>${dz(e)}</td><td><b>${t}</b></td></tr>`;
-  const pw=prow('⚔️ 공격력',A-gb.atk-sa.all-eA,dz(gb.atk),sa,eA,A)+prow('🛡️ 방어력',D-gb.def-sd.all-eD,dz(gb.def),sd,eD,D)+prow('❤️ 체력',H-sh.all-eH,na,sh,eH,H)
-   +`<tr class="pw"><td>🍀 파밍</td><td>${na}</td><td>${qrf?'N/A':'+'+gb.farm+'%'}</td><td>${na}</td><td>${na}</td><td>${na}</td><td><b>${qrf?'N/A':'+'+gb.farm+'%'}</b></td></tr>`
-   +(ap?`<tr class="pw"><td>🎯 명중</td><td>90%</td><td>${na}</td><td>${na}</td><td>${na}</td><td>${dz(Math.round((ap.acc-.9)*1000)/10)}%</td><td><b>${pc(ap.acc)}</b></td></tr><tr class="pw"><td>💥 치명타</td><td>3%</td><td>${na}</td><td>${na}</td><td>${na}</td><td>${dz(Math.round((ap.cr-.03)*1000)/10)}%</td><td><b>${pc(ap.cr)}</b></td></tr>`:'');
-  const k1=v=>Math.round(v*100)/100;
-  R=`<div class="sec">📊 능력치 상세 ${back}</div><table class="smtbl smdt"><thead><tr><th>능력치</th><th>기본</th><th>계급</th><th>특성</th><th>★</th><th>장비</th><th>합계</th></tr></thead><tbody>${ab}${pw}</tbody></table><p class="sub smtrl">공격력 = 기본👊무력÷10 + 계급 + (무력 특성+★)×${k1(STAT_K.atk)} + 장비 · 방어력 = 기본💪체력÷10 + 계급 + (체력 특성+★)×${k1(STAT_K.def)} + 장비 · 체력 = 100 + 기본💪체력×0.5 + (체력 특성+★)×${k1(STAT_K.hp)} + 장비${ops||qrf?'':' · 계급 보너스는 🧭 작전팀·🚨 5분대기조일 때 적용'}</p>`;}
+  const ab=ST_TR.map((n,k)=>`<tr><td>${ST_TI[k]} ${n}</td><td>${p.tr[k]}</td><td>${dz((p.ta[k]|0)*ST_TPV)}</td><td><b>${E[k]}</b></td></tr>`).join('');
+  const prow=(ic,w)=>{const q=stCalc(p,w);return `<tr class="pw"><td>${ic}</td><td>${F(q.t)}</td><td>${q.e?'+'+F(q.e):dz(0)}</td><td>×${stSM(p)}</td><td>+${F(q.l)}</td><td>×${stGM(p)}</td><td><b>${F(q.v)}</b></td></tr>`;};
+  const pw=prow('⚔️ 공격력','atk')+prow('🛡️ 방어력','def')+prow('❤️ 체력','hp')+`<tr class="pw"><td>전투력</td><td colspan="5"></td><td><b>${F(stCP(p))}</b></td></tr>`;
+  const ex=`<tr class="pw"><td>🍀 파밍</td><td><b>${qrf?'N/A':'+'+gb.farm+'%'}</b></td>${ap?`<td>🎯 명중</td><td><b>${pc(ap.acc)}</b></td><td>💥 치명타</td><td><b>${pc(ap.cr)}</b></td>`:''}</tr>`;
+  R=`<div class="sec">📊 능력치 상세 ${back}</div><table class="smtbl smdt"><thead><tr><th></th><th>특성</th><th>장비</th><th>성급</th><th>레벨</th><th>계급</th><th>합계</th></tr></thead><tbody>${pw}</tbody></table><table class="smtbl"><tbody>${ex}</tbody></table><table class="smtbl"><thead><tr><th>특성</th><th>기본</th><th>찍은 특성</th><th>합계</th></tr></thead><tbody>${ab}</tbody></table>`;}
  else if(stPan==='semi')R=smPanH(p,back);
  else R=`${lvl}${hex(160)}
   <p class="sminf">★${p.s} · 🔸 ${p.tp}포인트<br>${typeof ecStaffLine==='function'?ecStaffLine(p):''} · 소속 ${stDN(p.d)}<br><span class="sub">${stState(p)}</span></p>`;
@@ -1705,7 +1699,7 @@ function stAct(a,x){const p=stBy(x);
  else if(a==='open')stOpen(x);
  else if(!p)return;
  else if(a==='star'){const nx=ST_PC[p.s];if(p.s<ST_SMAX&&p.pc>=nx){p.pc-=nx;p.s++;toast('⭐ '+p.nm+' 돌파! '+p.s+'성');stRe(p.id);}}
- else if(/^tp[0-5]$/.test(a)){if(p.tp<1)return toast('🔸 남은 특성 포인트가 없어요 · 레벨업하면 생겨요');const k=+a[2];p.ta[k]=(p.ta[k]|0)+1;p.tp--;stRe(p.id);}
+ else if(/^tp[0-5]$/.test(a)){if(p.tp<1)return toast('🔸 남은 특성 포인트가 없어요 · 레벨업하면 생겨요');const k=+a[2];if((p.ta[k]|0)>=stTaMax(p,k))return toast(ST_TI[k]+' '+ST_TR[k]+' 최대 '+ST_TRMAX);p.ta[k]=(p.ta[k]|0)+1;p.tp--;stRe(p.id);}
  else if(a==='tpr'){const u=p.ta.reduce((q,v)=>q+v,0);if(!u)return toast('찍은 특성이 없어요');p.ta=[0,0,0,0,0,0];p.tp=stTpAll(p);toast('↺ '+p.nm+' 특성 초기화 · 포인트 '+p.tp+' 돌려받음');stRe(p.id);}
  else if(/^pn(def|semi|star|trait|stat)$/.test(a)){const v=a.slice(2);stPan=(v==='def'||v===stPan)?'def':v;stOpen(p.id,1);const m=document.getElementById('mBox');if(m)m.scrollTop=0;}
  else if(a==='eq')toast('🔒 입주자 장비 착용은 준비 중이에요');}
@@ -1754,7 +1748,7 @@ let smSel=-1,smFrom='room';
 const smP=t=>Math.min(.95,t.p);
 const smCash=()=>typeof ecGet==='function'?ecGet('cash'):0;
 const smW=n=>'💵 '+(+n).toLocaleString('ko-KR');
-const smGL=g=>{const b=GRADE_BONUS[g]||GRADE_BONUS.D;return `⚔️+${b.atk} 🛡️+${b.def} 🍀+${b.farm}%`;};
+const smGL=g=>{const b=GRADE_BONUS[g]||GRADE_BONUS.D;return `×${ST_GM[g]||ST_GM.D} 🍀+${b.farm}%`;};
 function smSlot(p){if(!p)return `<div class="semhint"><span style="font-size:40px;font-weight:300;opacity:.6">+</span></div>`;const t=SM_TRAIN[p.g],c=ST_GR[p.g];
  return `<span class="semface" style="--gc:${c}"><img src="${stIm(p)}" alt=""></span><b class="semnm">${rkI(p.g)}${stEsc(p.nm)}</b>${t?`<div class="semup"><b style="color:${c}">${rkT(p.g)}</b> ➜ <b style="color:${ST_GR[t.to]}">${rkT(t.to)}</b></div><div class="semp">성공 확률 <b>${Math.round(smP(t)*100)}%</b> · 계급 보너스 ${smGL(p.g)} → ${smGL(t.to)}</div><button class="btn pri${smCash()<t.c?' no':''}" data-sm="train" data-sx="${p.id}">🎓 교육 시작<small>${smW(t.c)}</small></button>`:'<div class="semp">최고 계급이에요. 더 배울 게 없어요.</div>'}`;}
 /* 직원 창 오른쪽 판(🎓 세미나 버튼) */
@@ -2660,12 +2654,12 @@ function gcShow(out){gcFlipAll=null;let el=$('gcx');if(!el){el=document.createEl
 /* 확률 보기 — NPC 95% / 정식 식구 5% + NPC 등급 확률 + 식구별 확률 + 중복 조각 + 성급 */
 function gcOdds(){const fr=t=>{const ex=ST.L.find(p=>p.f===t.f),c=ST_GR[t.g];
   return `<div class="gcor" style="--gc:${c}"><img src="${gcIm(t.f)}" alt=""><div><b><span style="color:${c}">${rkT(t.g)}</span> ${stEsc(t.nm)}</b><small>${ex?'입주 중 ★'+ex.s+' · 또 나오면 🧩 +'+gcDupN(t.f)+' 조각':'미입주 · 나오면 NEW ★0 📋 대기로'}</small></div><span class="pc">${gcP2(gcFamP(t))}</span></div>`;};
- const gr=g=>`<div class="gcor" style="--gc:${ST_GR[g]}"><img src="${ST_SIL}" alt=""><div><b><span style="color:${ST_GR[g]}">${rkT(g)}</span> NPC</b><small>작전팀 보너스 ⚔️+${GRADE_BONUS[g].atk} 🛡️+${GRADE_BONUS[g].def} 🍀+${GRADE_BONUS[g].farm}%</small></div><span class="pc">${GC_NPCG[g]}% <small style="display:block;font-size:10px;color:var(--dim)">전체 ${gcP2(GC_RATE.npc*GC_NPCG[g]/100)}</small></span></div>`;
- modal(`<h2>📊 입주자 모집 확률</h2><p class="opnote">뽑기 1회 = <img class="tki" src="data:image/png;base64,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" alt="🎫"> 티켓 1장. 새 입주자는 모두 ★0 · Lv.1로 들어와요. 계급은 🧭 작전팀일 때 공격력·방어력·파밍 확률 보너스.</p>
+ const gr=g=>`<div class="gcor" style="--gc:${ST_GR[g]}"><img src="${ST_SIL}" alt=""><div><b><span style="color:${ST_GR[g]}">${rkT(g)}</span> NPC</b><small>능력치 ×${ST_GM[g]} · 🍀+${GRADE_BONUS[g].farm}%</small></div><span class="pc">${GC_NPCG[g]}% <small style="display:block;font-size:10px;color:var(--dim)">전체 ${gcP2(GC_RATE.npc*GC_NPCG[g]/100)}</small></span></div>`;
+ modal(`<h2>📊 입주자 모집 확률</h2><p class="opnote">뽑기 1회 = <img class="tki" src="data:image/png;base64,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" alt="🎫"> 티켓 1장. 새 입주자는 모두 ★0 · Lv.1로 들어와요.</p>
  <div class="gcstt" style="grid-template-columns:1fr 1fr"><div><b>⚓ NPC 입주자</b><br>${gcP2(GC_RATE.npc)}</div><div><b>👑 정식 식구</b><br>${gcP2(GC_RATE.fam)}</div></div>
  <div class="sec">⚓ NPC 입주자 ${gcP2(GC_RATE.npc)} · 계급 확률</div><p class="opnote">${GC_NPC.map(n=>`${n.nm} (초기 특성 6개 모두 ${ST_TR0[0]}, 이름 무작위)`).join(' · ')}</p><div class="gcod">${Object.keys(GC_NPCG).map(gr).join('')}</div>
  <div class="sec">👑 봉누도 정식 식구 ${gcP2(GC_RATE.fam)} · 계급 고정</div><div class="gcod">${GC_FAM.map(fr).join('')}</div>
- <div class="sec">🧩 중복이면 성급 조각</div><p class="opnote">이미 있는 정식 식구가 또 나오면 그 식구의 🧩 성급 조각 +${GC_DUPD}개. ★마다 6개 능력 모두 +(${ST_STB.slice(1).join('/')}).</p>
+ <div class="sec">🧩 중복이면 성급 조각</div><p class="opnote">이미 있는 정식 식구가 또 나오면 그 식구의 🧩 성급 조각 +${GC_DUPD}개.</p>
  <div class="sec">⭐ 성급 돌파에 드는 조각</div><div class="gcstt">${ST_PC.map((p,k)=>`<div><b>${'★'.repeat(k+1)}</b><br>🧩 ${p}</div>`).join('')}</div>
  <p class="opnote" style="margin-top:8px"><img class="tki" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAD4AAAA+CAYAAABzwahEAAAMQUlEQVR4Xu1aa2wU1xU+azv7MNheY4IfNbA28YOn7ZjUpjGYR6sAhWKHCCipyksqbQRNWyIlaqUKVWqVSonStBYtrUhNFUKQCJAQHGgbMIQQUzCY8IhtRGyIsdfGZneNze76wVbfGZ/x7OyscaL+SKX9pNHszNy5c7/zuueeu0QRRBBBBBFEEEEEEUQQQQRfI5gwlmgTBb5GY/qfYzCg8NTCBNKVf/wR30uKsVFgTBJZBn0Unz2VogIevh/wefns91kp0H2b5j/7Mu2reJHMcQMUTQnc3p6VprbraFXaJ4xLHJGE566L25gT7fytB6YEbi/flWuT10ltrU7quxdDsVE+ikuwkd8fRf5oK387Y1Y+dfn8lGS18BnvJ9omcF9tbe1UunxrCPkYGRlIP5qVTolmG7mjwNZD4y1W6vT71HvpCVYaiE+nV3+2hPJnTgwi5SYik9XG95IzbWR/oDyOsVlpwOvjswB9om+rXVGEfVARMJGHv413XX1eipJXrDZKy8ygjsvXFQX4o6jP10sm6iXH9CxyeTsIQ3Z5ic94P9DbwX3JN/RQTf3YG78kx5Q0OvD2TkqyW+huu5smORSp3Wy7R5NT46jH20eli9dT841Wslge0Cenj5DN1Ecun4lyHONorFVhe7WplzIyJlIs3aXaejcV5trV7zpdA+T1B6ggdxy5fRgm0dXPWunJghT6+KKT+5uQksT3x9rjFMFYH1B9k4vG2szU0HyXv9Xh7CKfb5Cm5Y7nPo2Qt3Q9+dwB8nmd9NSq3wZpXfmyBiCdkppE45LtlJObxWSnT03jFvGJiiCO//sMn9E2NiGOCvMn8yAxABwYPEgDeEbWBLpW38nn2+09fP9ivfIcQP8tzl4mj/7SU8bw0dTcyQfaQliCO24/3XQOks2eQD1DwhNAYSw0m5kuVVVSerKNLP2DVL3nJY5lEs/Yxw/veJ7M1jHsp2gM5H1rLl068xFr+OLZKiooWkq1J9+iosUbqaXdSw1ndnPnmXPK6dPj+7jdyaOVfGZXGQJM+o7HpbqLuIC2jQDPxNQFuHZfVywsHFLT09k1MA6MqbB0LY8Fv6G4WQtX8/fbWlqoeyCWvrfu18Mah5njw5DsvPkrVNLoAKRxFpz/sErRZula/hgsIeBz8T09IfgzgqKzW9GY/rnPogQ07TMmO3SMFiAGgCgUBLKieYwRQGxAMARU3ciAbBYTnap+N0iD0Dg0qQX726XDTDo/bw4dO3YopA38C0CAsViVD2oJbtn3Pr3wjz1B5PWAMqAUI9zzeFnbAowRioObQBBQDH7DdQFtP1GY45Y/9zpPRTAX+Ag0LmYrZo6zoPCJPPU3rAGCWrxiAwtPyArkWiK+YPsHJygzKZ62zC8ekbwoBCTDQWtFGAdiAsaPA0HR2dYVJPAgjXtcbpYSAoZoHGQdBQv4DK0i2AG15y7xOSdvOXeO6AmhgaRoFr+h6ZT4kNyBSXd299Ivvj2PHJOmsABG0jyITZiZRbZJw9oFcE9igtY9iss3UJfbT/c998IKSzV1v9fCgwcypuarpE2+ViYPU+51t/KcLBDSAPwYCYloNtz8Kbjv9QWZeH/XXbL6ZT43hrutTUlcHokOEoJRoFy4djMtWb1VnUX0iEJUf2/3b8jUq5gDfHzS5Hw2YVhAt0uR2rT8AnUKSsqcqEZLLZIzx/El3EayPaNBvVRWRkVTc+nlQ4dY0593ddPrP98ahu4w7KmpykXP6DNszi9s5pBxsMYHyaNmbYC7+wafb92sYyH0Nf2Tz4JrdTfYvLV+q9UwUla9TwPaCL5u3pNqf6/88NkgbWvbaSFT4ZcFApz+3Rjk6bGDFoVwFKnRPD6xgbXO5HNWcASHNQArN5SP+G3RvBY7z17hy6w4Mx243Kg+gsnvOHKYxsQp1nK5uZlmOhy0uWiG4TeQqmZPz+IUebRAsCueGtw6av1P/8p37lxvUZ9gSigpmcdzMzQN8ghkAHLuA3/eP9pvqkiwWOhC7QV68z+fMlkABIErLR387Oxn9Xxd6kgx7P9ac1PY72JB88KWV/mQBYpAFAZIIhSSqwuOvvt3WrbmJ/R5fY1KvsvZSk/Mf5pza61WJeP6MoA5P7dzF8XarCGmPhLCZX4grEXl337FyVP7J2+S3R5HlqkrWCDZs1dxzq74eIBMT238HTVeva5GdkjpXPUByswtZo3j3O3qCOo83CAeBryHCA7S0P7DorkeRgFTD5AGmpz9alAW0rivTmeSyHi+cKnk4eP9rjaKz8inzvarVFgwnTs7ffLkw7iNCBl4SU4OtwsXzIwwGtJaQIHFC+aFJFYhqzMED8l7AU+fsoqyx0/hMyT5sOAm2Fi5n45fGw5kerR2to0ooPr2Tk5rR4NXKrapzXbt+r36OzfDuBiiEpdVmhbI2EC4u6kuSNIIbvrUVA/RIiK4RHQjwNyN8HbddaqorjF8ZgStj2/a9KIa4LDGrzlxKiSDZOJa0kgDpVqCQAbyiOztFw8rmkd1wxo9qgE9cv++as5GmstPS1EjvAACG62WBfrABoA8lsRASbEyNTacrFDri5y5Sc0NpIEPD/6Fli5/hoObkMd0drrmCgvlu+VlQcRF+5KtAQhYOdkO8vj9PE0hSdECBE/dvM0a1wY3/Ebb0w0NPN3J1PdVgSIHxi25PLJUcOaaG+ptkhRIpK46vJ8Wlf+YhSBFBpkPq/a+Q0u/v1I1f2VhYgvJ1rAIgcmCXPOtG7wg0ZLEQkVydrkPgRw6e555Yu5/Y/0zYTmjBgdlaf1bC1lXBM3jsh6XaI5CAUhj4YGAANLQuLayIgBpPcL5/Jp8xYpee6eKdp/6mInhQI4uUf351/6kdoc20DYEIu8KQFQOjFUsNByg5dq6m5yr66FWWVGQo3hlEZA5YxFVaTQt5AV1JypZihAOojzn5b7hhYOYvOTrFauXcYCDyeOYkT6BzRhuAPTHxvIMAODZ+PgxtH31Mr5GRoZysVRYBcg52EpD5iUFYrnfSB4bxBklaUD18b5OpQgIwMy1mpaihBZIa+EGEkCAcEUHAIuSH3xzFpt9d/8g34MpG2H7kgXqbZBGzQ01QRyoqcsB8nqBCJrb27jGhnGiMqsHmzrydXQKoCFII2XVkwegYVQ5Ar4eNiEhL6szvbYF8OGF07JZ+7mp6ZybAzKdYZm6o2wlxwU9HpuRyfmFvuAoAjBCfc1RLn9jnOPsoasz1VDQKQoRMGFoGORE01qNw4TeP3iEa9oAhAPyuI9ChEDW5NpIL4DvYv0NXwZ2bN7Eq7FwxYtr5y8zyXCA1vF9OVApBo/yslVcrjYKbjH6xAUlm6fXbA4hLVVWTGfZ2dl0r9PDGwioaKJGBwvJK/wO+X2JQ/4+vFMC8vr1OSwA2kegM/eF5cRVl4dBKxTZENEXRwGtEoJCA9fcTH2GpKWCiSmisbGRKzCPl5TxGTU65MOXav8VVE2Fzwtpo6iPwAXSslcG6Imi6mIeHxyg9JBC5Fu7KyjWZlarqlCGNqJrha9OZ6hlAdgOQslYb+a4FpPJLJjGbREEoW3Z5XjUbhysYIKY68UUBSCs3yB0JKcGmS3eSUi0cxlZW0rWAhpHIEu0KltTSLZAWsaDahGma63w2dQP7t6G+hPDRgP0wOfmgiPISqkZwpBlac2xWtqwbgUXIPfu26NOGdA+ivcoUTtys8nZfIN9DNtG3e4BKirOpub6RrJaoynTkcjrZMGFulv88/H8SeqemgDlYWguymrnPvEulptA5mMldPX8Ef6NbS8A5g7L7fGalL2+IXfB/hmAgK4WIkA+NS2FqvfuJC/FqGSgTURGwBsws//LHAqpsrAsJo4NstkYsCiByORXqrYoWQukr7nzi+mj6hoyWcdShmM8P8bmIDYSUdPDGFAoBM7VdVD54gz+jT02TE9QkEAI6wHS0DSCZtHcLUGbhiHE4eeI7kbFQh7cUFSfvWhp2CgMv1a3m4k46k6bPVNNIbVJx2irN5KQ1F3+guyx0WoiIhua/J0+S1C8kPHmlAaTBlRTj+kd4OpoB8mOhZerr9j4F+DaPWihbX/4gN4rmEPOm738CH8QALRt0Q/yYs6UxiRxuUrbj7RtH7qJvrV9WGxKVifQFhfd9+GXvfwngZZ27XrbYLfFYEMD+Ep/BYGP/D/9fcToryARRBBBBBFEEEEEEUQQQQRfK/wXyJs/f1PAoBoAAAAASUVORK5CYII=" alt="🎫"> 티켓은 🗺️ 작전실 ⚓ 항구 파밍에서 한 회차에 ${gcPct(gcRate())} 확률로 나와요 (팀 파밍 보너스로 최대 ${typeof OP_TCAP!=='undefined'?OP_TCAP*100:2}%).</p>`,[['닫기','pri']]);}
 /* 뽑기 화면 */
@@ -2934,16 +2928,16 @@ function sqFc(p,d,j){const lead=!j,tg=`<i class="tg">${lead?'LEADER':'MEMBER'}</
  return `<div class="ecfc${lead?' ld':''}${p.dead?' ko':''}" ${sl} data-si="${p.id}" style="--gc:${ST_GR[p.g]}"><div class="hd"><span class="wt">${w?`<img src="${axIm(w)}" alt="">${w.t==='rif'?'AR':'HG'}`:'CQC'}</span><span class="gr">${p.s?`<em>★${p.s}</em>`:''}${rkN(p.g)}</span></div>
   <button class="art" data-a="sqMenu" data-x="${p.id}" aria-label="${stEsc(p.nm)}" style="background-image:url('${stStand(p)||stIm(p)}')">${tg}<span class="lv"><small>Lv</small>${p.lv}</span></button>
   <div class="nf"><b class="rn${(p.nm+rkN(p.g)).length>5?' lg':''}">${rkI(p.g)}<span>${stEsc(p.nm)}</span><em>${rkN(p.g)}</em></b><div class="hpl"><span>체력</span><em>${hp}/${mx}</em></div><div class="hpb"><i style="width:${hp/mx*100}%"></i></div><div class="sb">${st}</div></div>${sqCar(p)}
-  <div class="ft"><span class="cp">${p.dead?0:stAtk(p)+stDef(p)}</span><button class="zm" data-a="sqGear" data-x="${p.id}" aria-label="개인장비">🔍</button></div></div>`;}
+  <div class="ft"><span class="cp">${p.dead?0:F(stCP(p))}</span><button class="zm" data-a="sqGear" data-x="${p.id}" aria-label="개인장비">🔍</button></div></div>`;}
 /* 차량 칸 = 낮은 가로 줄(선이 12/23): 그림 왼쪽, 이름·내구도·능력 막대 오른쪽 */
 function sqCar(p){const c=tcCar(p),x=`data-a="tcSlot" data-x="${p.id}"`;if(!c)return `<button class="sqcar em" ${x} aria-label="차량">🚙 ＋</button>`;
  const m=gxCarD(c.model),t=tcTot(c),h=gxHp(c),bk=gxBroken(c),st=[['spd','#ff7a5a'],['dur','#5ce08a'],['off','#6ab8ff']].map(([q,k])=>`<i style="--c:${k};--w:${Math.max(4,Math.min(100,Math.round(t[q]/GX_SMAX*100)))}%"></i>`).join('');
  return `<button class="sqcar${bk?' brk':''}" style="--gc:${bk?'#ff6a5a':gxGC(c)}" ${x} title="${gxCarLbl(c)}"><img src="${tcCarIm(c)}" alt=""><span class="ci"><b>${gxCarLbl(c)}</b><span class="cl"><em>${gxGN(c)}</em><span>📦${TEAM_CAR.bag[m.cl]|0}</span><span class="ch">${bk?'고장':Math.floor(h)+'%'}</span></span><span class="hpb"><i style="width:${h}%;background:${gxHpCol(h)}"></i></span><span class="sb">${st}</span></span></button>`;}
 function stSquad(){const cards=d=>`<div class="sqcs">${sqSlots(d).map((p,j)=>sqFc(p,d,j)).join('')}</div>`;
  const blk=(d,i)=>{const b=stTeamB(sqTeam(d)),w=typeof opTeamLoc==='function'?opTeamLoc(d):null,M=tcMod(d);
-  return `<div class="sqb" style="--lc:${w?w.col:'#4fe0d6'}"><div class="sqh"><span class="sqtag">SQUAD 0${i+1}</span><b>${stOpNm(d)}</b><span class="sqst${w&&w.on?' on':''}">${w?(w.on?'⏳ ':'📍 ')+w.ic+' '+w.nm+(w.on?' 파밍 중':' 배정'):'🏠 은신처 대기'}</span><span class="sqos">⚔ ${b.atk+b.def} · 🍀 +${b.farm}% · 🚙 ${M.n}/${tcNeed(d)}${M.n?` · ⏱×${M.tf.toFixed(2)} · 📦×${M.bag.toFixed(1)}`:''}</span></div>${cards(d)}</div>`;};
+  return `<div class="sqb" style="--lc:${w?w.col:'#4fe0d6'}"><div class="sqh"><span class="sqtag">SQUAD 0${i+1}</span><b>${stOpNm(d)}</b><span class="sqst${w&&w.on?' on':''}">${w?(w.on?'⏳ ':'📍 ')+w.ic+' '+w.nm+(w.on?' 파밍 중':' 배정'):'🏠 은신처 대기'}</span><span class="sqos">⚔ ${F(b.cp)} · 🍀 +${b.farm}% · 🚙 ${M.n}/${tcNeed(d)}${M.n?` · ⏱×${M.tf.toFixed(2)} · 📦×${M.bag.toFixed(1)}`:''}</span></div>${cards(d)}</div>`;};
  const qb=stTeamB(sqTeam(ST_QRF));
- return `<div class="sqw">${ST_OPS.map(blk).join('')}<div class="sqb qrf"><div class="sqh"><span class="sqtag">DEFENSE</span><b>${stOpNm(ST_QRF)}</b><span class="sqst">🏠 거점 수비</span><span class="sqos">⚔ ${qb.atk+qb.def}</span></div>${cards(ST_QRF)}</div></div>`;}
+ return `<div class="sqw">${ST_OPS.map(blk).join('')}<div class="sqb qrf"><div class="sqh"><span class="sqtag">DEFENSE</span><b>${stOpNm(ST_QRF)}</b><span class="sqst">🏠 거점 수비</span><span class="sqos">⚔ ${F(qb.cp)}</span></div>${cards(ST_QRF)}</div></div>`;}
 /* 넣기·교체: 고른 사람을 팀 d의 j번 칸으로 */
 function sqPick(d,j){const o=sqSlots(d)[j],L=ST.L.filter(p=>p.d!==d&&p.d!=='b').sort(stSortG);
  modal(`<h2>⚔️ ${stOpNm(d)}${o?` <small>${stEsc(o.nm)} 교체</small>`:''}</h2><div class="sqpk">${L.map(p=>`<button class="sqfs" style="--gc:${ST_GR[p.g]}" data-a="sqPut" data-x="${p.id}:${d}:${j}"><img src="${stIm(p)}" alt=""><small>${stEsc(p.nm)}</small><i>${p.d==='w'?'대기':stOpNm(p.d)}</i></button>`).join('')||'—'}</div>`,[['닫기']]);}
@@ -3103,8 +3097,7 @@ const HUNGER={max:100,start:100,   /* 배고픔 0~100, 새 입주자 100 */
  offH:8,stepMin:10,                 /* 꺼져 있던 시간 최대 8시간 · 10분 단위로 몰아서 계산(그 사이 취사병·의무병도 일함) */
  btnThr:70,                         /* 살아 있는 입주자 중 누구라도 이 아래면 숙소 위 '🍖 배급하기' 말풍선 */
  foodPerPt:.5};                     /* 배고픔 1 채우는 데 🍖 식량 0.5 (0→100 = 식량 50) */
-const HP_CFG={base:100,perVit:.5,   /* 최대 체력 = 100 + 💪기본 체력×0.5 + (체력 특성포인트+★)×STAT_K.hp(stJs) + 장비 체력 보너스(무기고 axPow hp−100)×equip */
- equip:1,hpPerBand:10};             /* 🩹 붕대 1개 = 체력 10 회복 */
+const HP_CFG={bandB:20,bandK:.015};   /* 🩹 붕대 1개 = 체력 20 + 최대 체력 1.5% · 최대 체력 식은 stJs ST_F */
 const HP_DMG={base:{cvs:1,ems:2,car:2,bld:3,pol:4,port:4},def:2, /* 파밍 한 회차마다 팀원 1명이 받는 기본 피해(장소별) */
  defRef:20,defK:.01,                /* 방어력이 20보다 1 높을 때마다 −1% */
  durRef:40,durK:.005,               /* 팀 차량 평균 내구(🛡️)가 40보다 1 높을 때마다 −0.5% */
@@ -3173,8 +3166,13 @@ hqUp=function(){bldUp('hq');};
 /* ---------- 입주자 배고픔 · 체력 ---------- */
 const alive=p=>p&&!p.dead;
 const hurt=p=>alive(p)&&p.hp<=0;
-function hpMax(p){const a=typeof axPow==='function'?axPow(p.id):null;return Math.max(1,Math.round(HP_CFG.base+p.tr[4]*HP_CFG.perVit+stTrS(p,4,'hp').all+(a?(a.hp-100)*HP_CFG.equip:0)));} /* 최대 체력 = 100 + 기본체력×0.5 + (체력 특성+★)×STAT_K.hp + 장비 */
-function vitInit(){let ch=0;for(const p of ST.L){if(p.hu==null||!isFinite(+p.hu)){p.hu=HUNGER.start;ch=1;}if(p.hp==null||!isFinite(+p.hp)){p.hp=hpMax(p);ch=1;}p.dead=p.dead?1:0;
+function hpMax(p){return Math.max(1,stCalc(p,'hp').v);}
+const hpBand=p=>HP_CFG.bandB+hpMax(p)*HP_CFG.bandK; /* 붕대 1개 회복량 */
+/* 옛 체력 식(12/23 전, 최대 약 115~500) → 새 식: 남은 체력 비율 그대로 한 번만 옮김 */
+function hpMig(){if(ST.hpv===1)return 0;for(const p of ST.L){if(p.dead||p.hp==null||!isFinite(+p.hp))continue;
+  const o=axEqOf(p.id),b=o.bv&&axById(o.bv),old=115+(((p.ta&&p.ta[4])|0)*2+[0,7,14,22,29,36][Math.max(0,Math.min(5,p.s|0))])*2+(b?[30,60,100,160][b.g]*(1+.1*(b.u|0)):0);
+  p.hp=+(Math.max(0,Math.min(1,p.hp/old))*hpMax(p)).toFixed(2);}ST.hpv=1;return 1;}
+function vitInit(){let ch=hpMig();for(const p of ST.L){if(p.hu==null||!isFinite(+p.hu)){p.hu=HUNGER.start;ch=1;}if(p.hp==null||!isFinite(+p.hp)){p.hp=hpMax(p);ch=1;}p.dead=p.dead?1:0;
   const mx=hpMax(p);if(p.hp>mx){p.hp=mx;ch=1;}if(p.dead){p.hp=0;p.hu=0;}}
  if(!ST.huT){ST.huT=ecNow();ch=1;}return ch;}
 /* 사망: 작전팀·5분대기조에서 📋 대기로 빠짐 · 리더·행정반 자리는 유지(역할은 멈춤) */
@@ -3182,7 +3180,7 @@ function starve(p){p.dead=1;p.hu=0;p.hp=0;if(ST_TEAMS.includes(p.d))p.d='w';}
 function feedList(L,budget){L=L.filter(p=>alive(p)&&p.hu<HUNGER.max).sort((a,b)=>a.hu-b.hu);let used=0,n=0;
  for(const p of L){const need=HUNGER.max-p.hu,can=Math.floor((budget-used)/HUNGER.foodPerPt);if(can<=0)break;const pts=Math.min(need,can);used+=Math.ceil(pts*HUNGER.foodPerPt-1e-9);p.hu=Math.min(HUNGER.max,p.hu+pts);n++;}
  if(used)ecAdd('food',-used);return {n,used};}
-function healList(L,budget){let used=0,n=0;for(const p of L){if(!alive(p))continue;const need=hpMax(p)-p.hp;if(need<=0)continue;const nb=Math.ceil(need/HP_CFG.hpPerBand),b=Math.min(nb,budget-used);if(b<=0)break;used+=b;p.hp=Math.min(hpMax(p),p.hp+b*HP_CFG.hpPerBand);n++;}
+function healList(L,budget){let used=0,n=0;for(const p of L){if(!alive(p))continue;const need=hpMax(p)-p.hp;if(need<=0)continue;const nb=Math.ceil(need/hpBand(p)),b=Math.min(nb,budget-used);if(b<=0)break;used+=b;p.hp=Math.min(hpMax(p),p.hp+b*hpBand(p));n++;}
  if(used)ecAdd('band',-used);return {n,used};}
 function revive(p){p.dead=0;p.hp=REVIVE.hp;p.hu=REVIVE.hunger;}
 /* 파밍 한 회차 피해(opJs opRoll이 부름) */
@@ -3197,7 +3195,7 @@ function admTeamBad(d,onlyHurt){const tm=opTeamOf(d);if(!onlyHurt){if(!tm.length
 window.admTeamHurt=admTeamHurt;window.admTeamBad=admTeamBad;
 function admDmgPv(k){const l=OP.L[k],tm=opTeam(k),M=tcMod(l.tk,k),b=dmgBase(k);
  const rows=tm.map(p=>{const d=b*dmgK(p,M),left=d>0?Math.floor(p.hp/d):99;return `<div class="kv"><span>${stEsc(p.nm)} ❤️ ${Math.ceil(p.hp)}/${hpMax(p)} · 🛡️${stDef(p)}</span><b class="${hurt(p)?'r':''}">−${d.toFixed(1)}/회차${hurt(p)?' · 부상':' · 약 '+left+'회차 버팀'}</b></div>`;}).join('');
- return `<div class="oppvx"><div style="grid-column:1/-1"><h5>❤️ 예상 피해 (회차마다 팀원 1명당 · 기본 ${b} × 방어력·차량 내구 보정 ±${Math.round(HP_DMG.rnd*100)}%)</h5>${rows||'<p class="sub" style="margin:0">팀원이 없어요</p>'}<p class="sub" style="margin:4px 0 0">체력 0 = 부상 → 작전 중지 · 🩹 붕대 1개 = 체력 ${HP_CFG.hpPerBand}</p></div></div>`;}
+ return `<div class="oppvx"><div style="grid-column:1/-1"><h5>❤️ 예상 피해 (회차마다 팀원 1명당 · 기본 ${b} × 방어력·차량 내구 보정 ±${Math.round(HP_DMG.rnd*100)}%)</h5>${rows||'<p class="sub" style="margin:0">팀원이 없어요</p>'}<p class="sub" style="margin:4px 0 0">체력 0 = 부상 → 작전 중지 · 🩹 붕대 1개 = 체력 ${HP_CFG.bandB} + 최대 체력 ${HP_CFG.bandK*100}%</p></div></div>`;}
 {const _o=opPvExtra;opPvExtra=function(k){return _o(k)+admDmgPv(k);};window.opPvExtra=opPvExtra;}
 /* 지금 시간당 식량(배급 예상) — 위 자원 띠 표시용(ecJs upRates가 부름, UPKEEP 한 tick 단위) */
 window.admFoodTick=()=>ST.L.filter(alive).length*HUNGER.ratePerH*HUNGER.foodPerPt/(60/UPKEEP.tickMin);
@@ -3287,7 +3285,7 @@ function feedAll(){huTick();const L=ST.L.filter(p=>alive(p)&&p.hu<HUNGER.max);if
  const r=feedList(L,f);stSave();render();toast(`🍖 배급 · ${r.n}명 · 식량 −${r.used}${r.n<L.length||ST.L.some(p=>alive(p)&&p.hu<HUNGER.max)?' (식량이 모자라 일부만)':''}`);}
 function healAll(){const L=ST.L.filter(p=>alive(p)&&p.hp<hpMax(p)).sort((a,b)=>a.hp/hpMax(a)-b.hp/hpMax(b));if(!L.length){toast('🩹 다친 입주자가 없어요');return;}const b=ecGet('band');if(b<=0){toast('🩹 붕대가 없어요');return;}
  const r=healList(L,b);stSave();render();toast(`🩹 치료 · ${r.n}명 · 붕대 −${r.used}`);}
-const healCost=p=>Math.ceil(Math.max(0,hpMax(p)-p.hp)/HP_CFG.hpPerBand);
+const healCost=p=>Math.ceil(Math.max(0,hpMax(p)-p.hp)/hpBand(p));
 function healOne(p){if(!alive(p))return;const c=healCost(p);if(!c){toast('❤️ 체력이 가득해요');return;}if(ecGet('band')<1){toast('🩹 붕대가 없어요');return;}const r=healList([p],ecGet('band'));stSave();toast(`🩹 ${p.nm} 치료 · 붕대 −${r.used}`);}
 function feedOne(p){if(!alive(p))return;huTick();const r=feedList([p],ecGet('food'));stSave();toast(r.used?`🍖 ${p.nm} 배급 · 식량 −${r.used}`:'🍖 식량이 없거나 배불러요');}
 function reviveOne(p){if(!p||!p.dead)return;if(ecGet('band')<REVIVE.band){toast(`🩹 붕대 ${REVIVE.band}개가 필요해요 (보유 ${ecGet('band')})`);return;}ecAdd('band',-REVIVE.band);revive(p);stSave();toast(`💉 ${p.nm} 되살림 · 체력 ${REVIVE.hp} · 배고픔 ${REVIVE.hunger}`);}
@@ -3365,7 +3363,7 @@ function admSet(r){const A=AUTO[r],R=roleOf(r),tg=(k,t)=>`<button class="hqtg${A
   <div class="hqst"><h5>⚙️ 동작</h5><div class="hqtgs">${tg('run','자동 출발·재출발')}${tg('get','전리품 자동 수령')}${tg('skip','부상·고장 팀 건너뛰기')}</div></div>
   <div class="hqst"><h5>🔧 차 수리 (🏭 정비공장 · 내구도 0% 차만)</h5><div class="hqtgs">${tg('repair','고장 차 자동 수리')}${tg('repairAll','팀 밖 차도 수리')}</div>${num('rsv.frag',A.rsv.frag|0,fragIc()+' 부품조각 예비')}<p class="sub">작전팀 차부터 · 수리비를 내고도 부품조각·현금(아래 💵 예비)이 예비 이상 남을 때만</p></div>
   <div class="hqst"><h5>🛑 예비 재화 (이 아래면 출발 안 함 · 진행 중이면 멈춤 · 💵 현금은 수리에도 적용)</h5>${['food','ammo','cash'].map(q=>num('rsv.'+q,A.rsv[q],ecImH(q,'')+' '+EC_NM[q])).join('')}</div>`;
- else if(r==='med')h=`<div class="hqst"><h5>🩹 치료</h5>${num('thr',A.thr,'체력 몇 % 아래면 치료',100)}${num('rsv',A.rsv,ecImH('band','')+' 붕대 예비')}<div class="hqtgs">${tg('rev','💉 아사자 자동 되살리기 (붕대 '+REVIVE.band+')')}</div><p class="sub">작전팀 팀원부터 · 체력이 낮은 순 · 붕대 1개 = 체력 ${HP_CFG.hpPerBand}</p></div>`;
+ else if(r==='med')h=`<div class="hqst"><h5>🩹 치료</h5>${num('thr',A.thr,'체력 몇 % 아래면 치료',100)}${num('rsv',A.rsv,ecImH('band','')+' 붕대 예비')}<div class="hqtgs">${tg('rev','💉 아사자 자동 되살리기 (붕대 '+REVIVE.band+')')}</div><p class="sub">작전팀 팀원부터 · 체력이 낮은 순 · 붕대 1개 = 체력 ${HP_CFG.bandB} + 최대 체력 ${HP_CFG.bandK*100}%</p></div>`;
  else if(r==='cook')h=`<div class="hqst"><h5>🍳 배급</h5>${num('thr',A.thr,'배고픔 몇 아래면 배급',100)}${num('rsv',A.rsv,ecImH('food','')+' 식량 예비')}<p class="sub">배고픈 순서로 ${HUNGER.max}까지 · 배고픔 1 = 식량 ${HUNGER.foodPerPt}</p></div>`;
  else h=`<div class="hqst"><h5>🏗️ 업그레이드 순서 (위부터 · 올릴 수 있는 첫 건물)</h5><div class="hqord">${A.order.map((k,i)=>`<div><b>${i+1}</b><span>${BL_IC[k]} ${bldNm(k)} <small>Lv.${bldLv(k)}${bldCost(k)?'':' MAX'}</small></span><button class="gxbt" data-a="admMv" data-x="${k}:-1"${i?'':' disabled'}>▲</button><button class="gxbt" data-a="admMv" data-x="${k}:1"${i<A.order.length-1?'':' disabled'}>▼</button></div>`).join('')}</div></div>
   <div class="hqst"><h5>🛑 예비 재화 (남겨 둘 양)</h5>${BL_RES.map(q=>num('rsv.'+q,A.rsv[q],ecImH(q,'')+' '+EC_NM[q])).join('')}</div>`;
@@ -3389,7 +3387,7 @@ const ADMACT={admFeedAll(){feedAll();},admHealAll(){healAll();},
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-a]');if(!el)return;const f=ADMACT[el.dataset.a];if(f){e.stopPropagation();e.preventDefault();f(el.dataset.x,el);}},true);
 
 /* 📦 창고: 🩹 붕대도 보이게(저장은 무기고 axS().it.band 한 곳) */
-{const _w=whList;whList=function(){const L=_w(),A=axS();L.push({k:'m:band',c:'con',n:'붕대',im:ecIm('band'),e:'🩹',g:1,d:'깨끗한 천 붕대. 이제 장비가 아니라 재화예요 — 입주자 체력을 회복하고, 아사한 입주자를 되살려요.',f:whFrom('ec:band').join(' · ')||'—',u:`🩹 치료(붕대 1 = 체력 ${HP_CFG.hpPerBand}) · 💉 되살리기(${REVIVE.band}) · 🩹 의무병 자동 치료`,o:'위 자원 띠',to:'',get:()=>A.it.band|0,set:v=>{A.it.band=v;axSave();}});return L;};}
+{const _w=whList;whList=function(){const L=_w(),A=axS();L.push({k:'m:band',c:'con',n:'붕대',im:ecIm('band'),e:'🩹',g:1,d:'깨끗한 천 붕대. 이제 장비가 아니라 재화예요 — 입주자 체력을 회복하고, 아사한 입주자를 되살려요.',f:whFrom('ec:band').join(' · ')||'—',u:`🩹 치료(붕대 1 = 체력 ${HP_CFG.bandB} + 최대 체력 ${HP_CFG.bandK*100}%) · 💉 되살리기(${REVIVE.band}) · 🩹 의무병 자동 치료`,o:'위 자원 띠',to:'',get:()=>A.it.band|0,set:v=>{A.it.band=v;axSave();}});return L;};}
 /* ---------- 그리기 연결 ---------- */
 {const _r=render;render=function(){bldSync();const sc=document.querySelector('#hqv .hqbd'),st=sc?sc.scrollTop:0;_r();
  if(S.tab==='hq'){S.lastMain.co='co';const n=document.querySelector('#hqv .hqbd');if(n&&sc)n.scrollTop=st;}
@@ -3410,17 +3408,17 @@ admSync();vitInit();admTick(1);bldSync();stSave();render();
 const OPLV_CFG={
  maxL:120,
  loc:{cvs:.8,bld:.9,ems:1,car:1,pol:1.15,port:1.2},          /* 장소 난이도 배율 (적 전투력) */
- enemy:{mode:'quad',base:100,a:.08,b:.0012,                    /* quad: E(L) = base × loc × (1 + a·L + b·L²)  → ems: L1 109 · L30 448 · L60 1012 · L90 1792 · L120 2788 */
-  expBase:110,g:1.03},                                       /* exp : E(L) = expBase × loc × g^(L−1)  (mode:'exp'로 바꾸면 사용) */
+ enemy:{mode:'exp',base:100,a:.08,b:.0012,                    /* quad: E(L) = base × loc × (1 + a·L + b·L²)  → ems: L1 109 · L30 448 · L60 1012 · L90 1792 · L120 2788 */
+  expBase:175,g:1.0331},                                       /* exp : E(L) = expBase × loc × g^(L−1)  (mode:'exp'로 바꾸면 사용) */
  rec:1.15,                                                   /* 권장 팀 전투력 = E(L) × rec (이 정도면 승률 ≈ 93%) */
- pow:{wA:1,wD:1.5,wL:2},                                     /* 팀원 전투력 CP = 공격력×wA + 방어력×wD + 레벨×wL (공격력·방어력 = stAtk/stDef: 등급·★·특성·무기·파츠·장비) */
+ /* 팀원 전투력 = stCP (공격력 + 방어력 + 체력×0.05) */
  car:{durRef:40,durK:.004,offRef:30,offK:.002,gK:.5,min:.85,max:1.8,none:.8}, /* 차량 계수 = 1 + (평균 내구−40)×.004 + (평균 험지−30)×.002 + (평균 CAR_GRADE_MUL−1)×.5, .85~1.8 (내구·험지 = 등급 배율·부품 포함된 tcTot) · 배정된 차 전부 */
  out:{noise:.15,win:1,hard:.7},                              /* 회차 r' = r × (1 ± 0.15 균등) · r' ≥ 1 승리 · ≥ .7 고전 · 그 아래 패배 */
  loot:{win:1,hard:.6,lose:0},                                /* 결과별 전리품 확률 배수 */
  dmg:{loc:{cvs:1,ems:2,car:2,bld:3,pol:4,port:4},def:2,      /* 기본 피해(장소) */
-  a:.04,b:.0004,                                             /* × (1 + a·L + b·L²) */
+  a:.04,b:.0004,hA:1.7,hB:.045,hC:.00033,                                             /* × (1 + a·L + b·L²) × (hA + hB·L + hC·L²) — 뒤쪽은 새 체력 크기에 맞춘 배수 */
   k:2,fMin:.25,fMax:4,                                       /* × f(r') = clamp(1/r'^k, fMin, fMax) */
-  defBase:30,defPerL:1,mitMax:.75,                           /* × (1 − 방어 경감) · 경감 = 방어력 / (방어력 + 30 + L×1), 최대 .75 */
+  defBase:90,defG:1.02,mitMax:.75,                           /* × (1 − 방어 경감) · 경감 = 방어력 / (방어력 + 90×1.02^L), 최대 .75 */
   carDurRef:40,carDurK:.003,carMitMax:.3,                    /* × (1 − 차 경감) · 차 경감 = (평균 내구 − 40)×.003, 0~.3 */
   rnd:.3},                                                   /* ±30% 흔들림 · 체력 0 = 부상 → 작전 중지(기존 규칙) */
  wear:{perL:.005,out:{win:1,hard:1.25,lose:1.6}},            /* 차 내구도 닳음 = 기존 CAR_WEAR × (1 + L×.005) × 결과 배수 */
@@ -3441,15 +3439,15 @@ for(const L of OP_LOC){const ex=OPLV_CFG.extra[L[0]];if(ex)for(const e of ex)if(
 const OPLV={
  clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),
  E(k,L){const C=OPLV_CFG,m=C.loc[k]||1,e=C.enemy;return e.mode==='exp'?e.expBase*m*Math.pow(e.g,L-1):e.base*m*(1+e.a*L+e.b*L*L);},
- cp(p){const W=OPLV_CFG.pow;return stAtk(p)*W.wA+stDef(p)*W.wD+(p.lv|0)*W.wL;},
+ cp(p){return stCP(p);},
  carF(M,cars){const C=OPLV_CFG.car;if(!M||!M.n)return C.none;const gm=cars&&cars.length?cars.reduce((a,c)=>a+gxGMul(c),0)/cars.length:1;return OPLV.clamp(1+(M.avg.dur-C.durRef)*C.durK+(M.avg.off-C.offRef)*C.offK+(gm-1)*C.gK,C.min,C.max);},
  team(k){const l=OP.L[k],tm=opTeam(k).filter(p=>!p.dead),M=tcMod(l.tk,k),s=tm.reduce((a,p)=>a+OPLV.cp(p),0),cf=OPLV.carF(M,l.tk?tcCars(l.tk):[]);return {tm,M,sum:s,cf,tp:s*cf};},
  above(r,t){const s=OPLV_CFG.out.noise;if(s<=0)return r>=t?1:0;return OPLV.clamp((s-(t/r-1))/(2*s),0,1);}, /* P(r×(1+U(−s,s)) ≥ t) */
  chance(r){const O=OPLV_CFG.out;if(!(r>0))return {win:0,hard:0,lose:1};const w=OPLV.above(r,O.win),h=OPLV.above(r,O.hard);return {win:w,hard:h-w,lose:1-h};},
  out(re){const O=OPLV_CFG.out;return re>=O.win?'win':re>=O.hard?'hard':'lose';},
  f(re){const D=OPLV_CFG.dmg;return OPLV.clamp(1/Math.pow(Math.max(1e-3,re),D.k),D.fMin,D.fMax);},
- dBase(k,L){const D=OPLV_CFG.dmg,b=D.loc[k]!=null?D.loc[k]:D.def;return b*(1+D.a*L+D.b*L*L);},
- mit(p,L){const D=OPLV_CFG.dmg,d=Math.max(0,stDef(p));return Math.min(D.mitMax,d/(d+D.defBase+D.defPerL*L));},
+ dBase(k,L){const D=OPLV_CFG.dmg,b=D.loc[k]!=null?D.loc[k]:D.def;return b*(1+D.a*L+D.b*L*L)*(D.hA+D.hB*L+D.hC*L*L);},
+ mit(p,L){const D=OPLV_CFG.dmg,d=Math.max(0,stDef(p));return Math.min(D.mitMax,d/(d+D.defBase*Math.pow(D.defG,L)));},
  carMit(M){const D=OPLV_CFG.dmg;return M&&M.n?OPLV.clamp((M.avg.dur-D.carDurRef)*D.carDurK,0,D.carMitMax):0;},
  dmg(p,k,L,re,M){return OPLV.dBase(k,L)*OPLV.f(re)*(1-OPLV.mit(p,L))*(1-OPLV.carMit(M));},
  eF(r){const s=OPLV_CFG.out.noise,n=40;let a=0;for(let i=0;i<=n;i++)a+=OPLV.f(r*(1+s*(2*i/n-1)));return a/(n+1);}, /* 흔들림 평균 f */
@@ -3530,7 +3528,7 @@ function oplvPvH(k){const l=OP.L[k],L=oplvL(k),mx=oplvMax(k),c=oplvCalc(k,L),C=O
 /* 예상 피해(팀원 1명당 · 회차마다) */
 admDmgPv=function(k){const l=OP.L[k],L=oplvL(k),c=oplvCalc(k,L),M=c.M,ef=c.r>0?OPLV.eF(c.r):OPLV_CFG.dmg.fMax,cm=OPLV.carMit(M),D=OPLV_CFG.dmg;
  const rows=c.tm.map(p=>{const d=OPLV.dBase(k,L)*ef*(1-OPLV.mit(p,L))*(1-cm),left=d>0?Math.floor(p.hp/d):99;return `<div class="kv"><span>${stEsc(p.nm)} ❤️ ${Math.ceil(p.hp)}/${hpMax(p)} · ⚔️${stAtk(p)} 🛡️${stDef(p)} · 전투력 ${F(OPLV.cp(p))} · 경감 ${oplvPc(OPLV.mit(p,L))}</span><b class="${hurt(p)?'r':left<5?'r':''}">−${d.toFixed(1)}/회차${hurt(p)?' · 부상':' · 약 '+left+'회차 버팀'}</b></div>`;}).join('');
- return `<div class="oppvx"><div style="grid-column:1/-1"><h5>❤️ 예상 피해 (회차마다 팀원 1명당 · 기본 ${OPLV.dBase(k,L).toFixed(1)} × 전투 f(r) 평균 ${ef.toFixed(2)} × (1−방어 경감) × (1−차 경감 ${oplvPc(cm)}) ±${Math.round(D.rnd*100)}%)</h5>${rows||'<p class="sub" style="margin:0">팀원이 없어요</p>'}<p class="sub" style="margin:4px 0 0">체력 0 = 부상 → 작전 중지 · 🩹 붕대 1개 = 체력 ${HP_CFG.hpPerBand}</p></div></div>`;};
+ return `<div class="oppvx"><div style="grid-column:1/-1"><h5>❤️ 예상 피해 (회차마다 팀원 1명당 · 기본 ${OPLV.dBase(k,L).toFixed(1)} × 전투 f(r) 평균 ${ef.toFixed(2)} × (1−방어 경감) × (1−차 경감 ${oplvPc(cm)}) ±${Math.round(D.rnd*100)}%)</h5>${rows||'<p class="sub" style="margin:0">팀원이 없어요</p>'}<p class="sub" style="margin:4px 0 0">체력 0 = 부상 → 작전 중지 · 🩹 붕대 1개 = 체력 ${HP_CFG.bandB} + 최대 체력 ${HP_CFG.bandK*100}%</p></div></div>`;};
 /* 지도: 핀·목록 이름판에 Lv · 옆 패널에 레벨 단추 */
 const oplvTag=(h,L)=>{const i=h.indexOf(`<em>${L[2]}</em>`);return i<0?h:h.slice(0,i)+`<em>${L[2]}</em><i class="oplvt">Lv.${oplvL(L[0])}</i>`+h.slice(i+L[2].length+9);};
 {const _a=tmPinH;tmPinH=function(k){return oplvTag(_a(k),opLoc(k));};}
