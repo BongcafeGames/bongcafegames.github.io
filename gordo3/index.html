@@ -947,7 +947,7 @@ const ITEM={
  plast:{n:'플라스틱',e:'🫧',raw:1},alum:{n:'알루미늄',e:'⚪',raw:1},wood:{n:'나무',e:'🪵',raw:1},
  /* 2.0.0: 채광 중 드롭(못 팖) */
  drillP:{n:'드릴 부품',e:'🔩',loot:1},pistolBP:{n:'피스톨 설계도',e:'📜',loot:1},lgAq:{n:'전설의 아쿠아마린',e:'💎',loot:1}};
-const DROPS=[['coal',.20/.9],['iron',.34/.9],['sulfur',.10/.9],['copper',.19/.9],['gold',.07/.9]];
+const DROPS=[['coal',.20/.9],['iron',1-.20/.9-.0225-.045-.135],['sulfur',.0225],['copper',.045],['gold',.135]];
 const ORES=DROPS.map(d=>d[0]);
 /* 석탄은 나올 때 2개(50%) 또는 3개(50%) */
 const COAL_AVG=(1-DROPS[0][1])/DROPS[0][1];
