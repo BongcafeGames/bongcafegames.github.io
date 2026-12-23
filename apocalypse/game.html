@@ -1530,17 +1530,17 @@ const ST_RAT={'EX+':11,EX:10,'S+':9,S:8,'A+':7,A:6,'B+':5,B:4,'C+':4,C:3,'D+':3,
    특성 = 레벨업마다 포인트 ST_TPL개, 6개 중 골라서 찍음(1포인트 = +ST_TPV, 능력마다 최대 ST_TRMAX) */
 const GRADE_BONUS={'EX+':{farm:43},EX:{farm:36},'S+':{farm:30},S:{farm:24},'A+':{farm:19},A:{farm:15},'B+':{farm:12},B:{farm:9},'C+':{farm:7},C:{farm:5},'D+':{farm:3},D:{farm:1}};
 /* ===== 능력치 식 (선이 12/23) =====
-   공격력 = ((무력×4 + 무기 공격력)×성급 + 레벨)×계급      최대 1,200
-   방어력 = ((지력×2 + 장비 방어력)×성급 + 레벨)×계급      최대 900
-   체력   = ((체력×30 + 장비 체력)×성급 + 레벨×10)×계급    최대 12,000
-   전투력 = 공격력 + 방어력 + 체력×0.05                    최대 2,700  (특성 120 · 레벨 300 · 성급·계급 배수 1) */
-const ST_F={atk:{tr:5,k:4,lv:1},def:{tr:3,k:2,lv:1},hp:{tr:4,k:30,lv:10},cpHp:.05};
+   공격력 = ((무력×4 + 무기 공격력)×성급 + 레벨×2)×계급      최대 1,200
+   방어력 = ((지력×2 + 장비 방어력)×성급 + 레벨×2)×계급      최대 900
+   체력   = ((체력×30 + 장비 체력)×성급 + 레벨×20)×계급    최대 12,000
+   전투력 = 공격력 + 방어력 + 체력×0.05                    최대 2,700  (특성 120 · 레벨 150 · 성급·계급 배수 1) */
+const ST_F={atk:{tr:5,k:4,lv:2},def:{tr:3,k:2,lv:2},hp:{tr:4,k:30,lv:20},cpHp:.05};
 const ST_SM=[.5,.6,.7,.8,.9,1]; /* 성급 배수 ★0~★5 */
 const ST_GM={D:.45,'D+':.5,C:.55,'C+':.6,B:.65,'B+':.7,A:.75,'A+':.8,S:.85,'S+':.9,EX:.95,'EX+':1}; /* 계급 배수 */
 const ST_TR0=[30,30,30,30,30,30]; /* 모든 캐릭터 초기 특성 6개 = 30 (선이 12/21) */
 const ST_TPL=1,ST_TPV=2;
 const ST_TR=['매력','손기술','운전','지력','체력','무력'],ST_TI=['😊','🤲','🚗','🧠','💪','👊'],ST_TRMAX=120;
-const ST_PC=[30,60,100,150,200],ST_SMAX=5,ST_LVMAX=300,stNeed=n=>Math.round(13*Math.pow(n,1.5));
+const ST_PC=[30,60,100,150,200],ST_SMAX=5,ST_LVMAX=150,stNeed=n=>Math.round(13*Math.pow(n,1.5));
 const stGB=p=>GRADE_BONUS[p.g]||GRADE_BONUS.D;
 const stSM=p=>ST_SM[Math.max(0,Math.min(ST_SMAX,p.s|0))],stGM=p=>ST_GM[p.g]||ST_GM.D;
 const stTpAll=p=>Math.max(0,((p.lv|0)-1)*ST_TPL);
@@ -3169,9 +3169,10 @@ const hurt=p=>alive(p)&&p.hp<=0;
 function hpMax(p){return Math.max(1,stCalc(p,'hp').v);}
 const hpBand=p=>HP_CFG.bandB+hpMax(p)*HP_CFG.bandK; /* 붕대 1개 회복량 */
 /* 옛 체력 식(12/23 전, 최대 약 115~500) → 새 식: 남은 체력 비율 그대로 한 번만 옮김 */
-function hpMig(){if(ST.hpv===1)return 0;for(const p of ST.L){if(p.dead||p.hp==null||!isFinite(+p.hp))continue;
+function hpMig(){if(ST.hpv===2)return 0;for(const p of ST.L){if(p.dead||p.hp==null||!isFinite(+p.hp))continue;
+  if(ST.hpv===1){const q=stCalc(p,'hp');p.hp=+(Math.min(1,p.hp/Math.round(((q.t+q.e)*stSM(p)+q.l/2)*stGM(p)))*q.v).toFixed(2);continue;} /* 레벨 1당 체력 10이던 판 */
   const o=axEqOf(p.id),b=o.bv&&axById(o.bv),old=115+(((p.ta&&p.ta[4])|0)*2+[0,7,14,22,29,36][Math.max(0,Math.min(5,p.s|0))])*2+(b?[30,60,100,160][b.g]*(1+.1*(b.u|0)):0);
-  p.hp=+(Math.max(0,Math.min(1,p.hp/old))*hpMax(p)).toFixed(2);}ST.hpv=1;return 1;}
+  p.hp=+(Math.max(0,Math.min(1,p.hp/old))*hpMax(p)).toFixed(2);}ST.hpv=2;return 1;}
 function vitInit(){let ch=hpMig();for(const p of ST.L){if(p.hu==null||!isFinite(+p.hu)){p.hu=HUNGER.start;ch=1;}if(p.hp==null||!isFinite(+p.hp)){p.hp=hpMax(p);ch=1;}p.dead=p.dead?1:0;
   const mx=hpMax(p);if(p.hp>mx){p.hp=mx;ch=1;}if(p.dead){p.hp=0;p.hu=0;}}
  if(!ST.huT){ST.huT=ecNow();ch=1;}return ch;}
@@ -3416,7 +3417,7 @@ const OPLV_CFG={
  out:{noise:.15,win:1,hard:.7},                              /* 회차 r' = r × (1 ± 0.15 균등) · r' ≥ 1 승리 · ≥ .7 고전 · 그 아래 패배 */
  loot:{win:1,hard:.6,lose:0},                                /* 결과별 전리품 확률 배수 */
  dmg:{loc:{cvs:1,ems:2,car:2,bld:3,pol:4,port:4},def:2,      /* 기본 피해(장소) */
-  a:.04,b:.0004,hA:1.7,hB:.045,hC:.00033,                                             /* × (1 + a·L + b·L²) × (hA + hB·L + hC·L²) — 뒤쪽은 새 체력 크기에 맞춘 배수 */
+  a:.04,b:.0004,hA:2.5,hB:.045,hC:.00033,                                             /* × (1 + a·L + b·L²) × (hA + hB·L + hC·L²) — 뒤쪽은 새 체력 크기에 맞춘 배수 */
   k:2,fMin:.25,fMax:4,                                       /* × f(r') = clamp(1/r'^k, fMin, fMax) */
   defBase:90,defG:1.02,mitMax:.75,                           /* × (1 − 방어 경감) · 경감 = 방어력 / (방어력 + 90×1.02^L), 최대 .75 */
   carDurRef:40,carDurK:.003,carMitMax:.3,                    /* × (1 − 차 경감) · 차 경감 = (평균 내구 − 40)×.003, 0~.3 */
