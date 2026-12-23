@@ -889,6 +889,8 @@ document.documentElement.classList.add('apoc');
 
 .tmhd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 8px}
 .tmhd .chip{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;box-sizing:border-box}
+.tmdph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 8px}.tmdph .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:60px;box-sizing:border-box;border-radius:12px;padding:6px 4px;font-size:13px;font-weight:700;white-space:nowrap;background:var(--pan);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}.tmdph .chip b{font-size:14px;color:var(--acc)}@media (max-width:600px){.tmdph .chip{height:54px;font-size:12px}}
+.dpo .dpi.z{opacity:.35}.dpp small.tme{color:#7fe0a0}.dpp small.tme b{color:#7fe0a0}
 .tmld{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:0 0 8px;border-radius:12px;background:var(--pan);border:1px solid #2c3a35;box-shadow:inset 4px 0 0 var(--lc)}
 .tmld img{width:40px;height:40px;border-radius:10px;object-fit:cover}
 .tmld .grow small{display:block;color:var(--dim);font-size:12px}
@@ -1342,7 +1344,9 @@ function ordStep(dt){govStep(dt);fcStep(dt);wsStep(dt);}
 const robotP=()=>1+.25*((S.co||1)-1);
 const tmMem=r=>[...S.ws.map((g,i)=>i).filter(i=>S.wrole[i]===r&&!isVac(i)),...(crLead(r)>=0&&!isVac(crLead(r))?[crLead(r)]:[])];
 const tmRate=i=>{const r=S.wrole[i],k=r==='L'?'l':r==='J'?'j':r;return sfOn(i)?sfP1(i)*crLX(k)*ovX()/TM_T[k]:0;};
-function tmGive(k,n){for(let c=0;c<n;c++){const pay=TM_PAY[k];S.money+=pay;S.tmPaid=(S.tmPaid||0)+pay;S.tmN=(S.tmN||0)+1;for(const [it,p] of TM_DROP[k])if(Math.random()<p)addItem(it,1);}}
+/* 선이 12-23 13:40: 벌목·환경미화도 직원마다 가방. 수당은 바로, 주운 물건은 가방(S.lbag[얼굴]) → 다 차면 창고 */
+function lbagFlush(f){const b=S.lbag&&S.lbag[f];if(!b)return;for(const k in b.it)if(b.it[k]>=1)addItem(k,Math.floor(b.it[k]));delete S.lbag[f];}
+function tmGive(k,n,f){if(!S.lbag)S.lbag={};const b=f!=null?(S.lbag[f]||(S.lbag[f]={n:0,it:{}})):null;for(let c=0;c<n;c++){const pay=TM_PAY[k];S.money+=pay;S.tmPaid=(S.tmPaid||0)+pay;S.tmN=(S.tmN||0)+1;for(const [it,p] of TM_DROP[k])if(Math.random()<p){if(b){b.it[it]=(b.it[it]||0)+1;b.n++;}else addItem(it,1);}}if(b&&b.n>=BAG_CAP){lbagFlush(f);S.bagN=(S.bagN||0)+1;}}
 /* 광산조(선이 12-23 12:49): 가방이 꽉 차면 캐기를 멈추고 가방 석탄으로 광석을 구움(광석 1 + 석탄 1 → 주괴 1, 주괴 하나당 15초 고정, 선이 12:51), 다 구우면 주괴·남은 것을 창고(생산조)로 */
 const SM_T=15,smRate=i=>1/SM_T,smOre=b=>FUR_ORDER.find(o=>(b.it[o]||0)>=1&&(b.it.coal||0)>=1);
 function bagFlush(f){const b=S.bag&&S.bag[f];if(!b)return;for(const k in b.it)if(b.it[k]>=1)addItem(k,Math.floor(b.it[k]));for(const k in (b.out||{})){const n=b.out[k];if(!(n>0))continue;if(k.startsWith('R_')){S.inv[k]=have(k)+n;got(k,n);S.rares=(S.rares||0)+n;}else furPut(k,n);}delete S.bag[f];}
@@ -1354,7 +1358,7 @@ function teamStep(dt){if(!S.tp)S.tp={};if(!S.bag)S.bag={};const mm=[...crMem('m'
   if(b.sm){let q=(b.sp||0)+dt*smRate(i),k=Math.floor(q);b.sp=q-k;if(!b.out)b.out={};while(k-->0){const o=smOre(b);if(!o)break;b.it[o]-=1;b.it.coal-=1;const g=PROD[o],rr=Math.random()<RARE_P?'R_'+g:g;b.out[rr]=(b.out[rr]||0)+1;b.sd=(b.sd||0)+1;}if(!smOre(b)){bagFlush(f);S.bagN=(S.bagN||0)+1;}continue;}
   let p=(S.tp[f]||0)+dt*mineRate(i);const n=Math.floor(p);p-=n;S.tp[f]=p;if(!n)continue;
   for(let c=0;c<n;c++){if(Math.random()<failP())continue;let x=Math.random(),it=DROPS[DROPS.length-1][0];for(const [k,q] of DROPS){if(x<q){it=k;break;}x-=q;}const q=it==='coal'?COAL_AVG:1;b.it[it]=(b.it[it]||0)+q;b.n+=1;}
-  if(b.n>=BAG_CAP){const st=FUR_ORDER.reduce((a,o)=>a+Math.floor(b.it[o]||0),0);b.sm=1;b.sd=0;b.sp=0;b.st=Math.min(st,Math.floor(b.it.coal||0));if(b.st<1){bagFlush(f);S.bagN=(S.bagN||0)+1;}}}for(const k of ['l','j'])for(const i of S.ws.map((g,i)=>i).filter(i=>S.wrole[i]===k||S.wrole[i]===(k==='l'?'L':'J'))){const f=S.wimg[i],v=tmRate(i)*dt;if(!v)continue;let p=(S.tp[f]||0)+v;if(p>=1){const n=Math.floor(p);p-=n;tmGive(k,n);}S.tp[f]=p;}}
+  if(b.n>=BAG_CAP){const st=FUR_ORDER.reduce((a,o)=>a+Math.floor(b.it[o]||0),0);b.sm=1;b.sd=0;b.sp=0;b.st=Math.min(st,Math.floor(b.it.coal||0));if(b.st<1){bagFlush(f);S.bagN=(S.bagN||0)+1;}}}if(!S.lbag)S.lbag={};const lf=new Set();for(const k of ['l','j'])for(const i of S.ws.map((g,i)=>i).filter(i=>S.wrole[i]===k||S.wrole[i]===(k==='l'?'L':'J'))){const f=S.wimg[i];lf.add(f);const v=tmRate(i)*dt;if(!v)continue;let p=(S.tp[f]||0)+v;if(p>=1){const n=Math.floor(p);p-=n;tmGive(k,n,f);}S.tp[f]=p;}for(const f in S.lbag)if(!lf.has(+f))lbagFlush(f);}
 function jailStep(dt){if(S.jail)for(const f in S.jail){S.jail[f]-=dt;if(S.jail[f]<=0){delete S.jail[f];const i=S.wimg.indexOf(+f);toast('🔓 '+(i>=0&&wNm(i)||'직원')+'이(가) 풀려나 회사로 돌아왔어요');}}}
 /* 옛 세이브 정리(한 번): 배송 운행·주문·항구 짐 없앰(싣고 오던 물건은 창고로), 직원은 센 사람부터 새 자리에, 남으면 대기 */
 function cr20Mig(){if(S.cr20)return;S.cr20=1;
@@ -1823,22 +1827,46 @@ function workScene(k){const S0=k==='s',F=S0?sfIdx('s').filter(sfOn):furStaff().f
  const cap=n?(S0?`판매 직원 ${F.length}명이 파는 중`:`주조팀 ${F.length}명이 단조 중`)+(S.ov>0?' · 🌙 철야 ×'+OV_X:''):S.strike?'월급을 못 받아 파업 중… ✊':S.ovR>0?'철야 뒤 푹 쉬는 중… 😴':S0?'판매 직원이 없어요 · 판매 버튼을 눌러 팔아요':'주조팀이 없어요 · 사장님이 기본 화로만 돌려요';
  return `<div class="mbox"><div class="wscene ${S0?'shop':'forge'}" id="${S0?'sellsc':'forgesc'}" data-sig="${wsSig(k)}"><div class="wbg" style="background-image:url(${IMG[S0?'_판매_배경':'_화로_배경']||''})"></div>${h}<div class="cap">${cap}</div></div></div>`;}
 const wsSig=k=>(k==='s'?sfIdx('s').filter(sfOn).slice(0,5):furStaff().filter(sfOn).slice(0,4)).join('.')+(S.strike?'x':'')+(S.ov>0?'o':'')+(S.ovR>0?'r':'');
-/* 시즌3 업무 탭 행(봉다방 1.3.0 배달 행 모양): 탭마다 4행 = 한 명당 한 행. 일러스트·4프레임 애니 없음 */
+/* 시즌3 업무 탭 행(봉다방 1.3.0 배달 행 모양): 탭마다 4행 = 한 명당 한 행. 일러스트·4프레임 애니 없음
+   선이 12-23 13:40: 직원마다 가방 속 자원 수량, 벌목·환경미화도 가방(확률 대신 가진 수량), 봉다방처럼 얼마 버는지(분당) */
 const TM_DEF={m:{n:'광산조',e:'⛏️',c:'#7fb6ff',L:'M'},l:{n:'벌목',e:'🪓',c:'#7ed87a',L:'L'},j:{n:'환경미화',e:'♻️',c:'#5fd3c4',L:'J'},f:{n:'생산조',e:'🔥',c:'#ff9f43',L:'M'}};
 function tmCard(i){const g=S.ws[i],vc=isVac(i),rs=S.wrest[i]||S.wforce[i];return `<div class="crew dpcrew"><span class="wk g${g.replace('+','p')} ${vc||rs||isDead(i)?'tired':''}" style="--gc:${GRADE[g].c}"><img src="${wsrc(i)}" alt=""><b class="gr" style="color:${GRADE[g].c}">${g}</b>${stars(stOf(i))}<span class="fb"><i data-wf="${i}"></i></span>${isDead(i)?'<span class="zzz">💀</span>':rs?'<span class="zzz">☕</span>':''}${wNm(i)?`<small class="nm">${escH(wNm(i))}</small>`:''}</span></div>`;}
 function tmSt(i){return isDead(i)?'💀 쓰러짐':S.strike?'✊ 파업 중':S.ovR>0?'😴 철야 뒤 휴식':S.wforce[i]||S.wrest[i]?'☕ 쉬는 중':'';}
-const tmIc=k=>`<span class="dpi" title="${ITEM[k].n}">${ic(k)}</span>`;
+const tmK=r=>r==='L'?'l':r==='J'?'j':r==='M'?'m':r;
+const tmWork=i=>!S.wforce[i]&&!S.wrest[i]&&!isDead(i)&&!S.strike&&(isSF(i)?sfOn(i):!offSh(i));
+const tmMine=()=>[...crMem('m'),crLead('m')].filter(i=>i!=null&&i>=0);
+const mbag=i=>S.bag&&S.bag[S.wimg[i]],lbag=i=>S.lbag&&S.lbag[S.wimg[i]];
+const smVal=b=>{const o=b&&smOre(b);return o?price(PROD[o]):0;};
+/* 한 명이 1분에 하는 일(개수)과 버는 돈(원). 광산은 캔 광석을 주괴로 쳤을 때 값, 굽는 중이면 주괴 값 */
+function tmPer(i){const r=tmK(S.wrole[i]);if(!S.ws[i]||!tmWork(i))return [0,0];
+ if(r==='m'){const b=mbag(i);if(b&&b.sm)return [60/SM_T,60/SM_T*smVal(b)];const n=mineRate(i)*60*(1-failP());return [n,n*oreV()];}
+ if(r==='l'||r==='j'){const n=tmRate(i)*60;return [n,n*TM_PAY[r]];}
+ if(r==='f'){let n=0,v=0;const T=furT();for(let k=0;k<S.furN;k++)if(furW(k)===i&&S.fo[k]&&sfOn(i)){const q=sfP1(i)*ovX()*fcX('f')/T*60;n+=q;v+=q*price(FPROD[S.fo[k]]);}return [n,v];}
+ return [0,0];}
+const tmN=x=>x>=10?F(Math.round(x)):trim(x.toFixed(1));
+const TMV={
+ te:x=>{const [n,v]=tmPer(+x);return v>0?'💵 분당 +'+W(Math.round(v)):'';},
+ mb:x=>{const [f,k]=x.split(':'),b=S.bag&&S.bag[f];return F(Math.floor((b&&b.it&&b.it[k])||0));},
+ mo:x=>{const b=S.bag&&S.bag[x];let n=0;if(b&&b.out)for(const k in b.out)n+=b.out[k];return F(n);},
+ lb:x=>{const [f,k]=x.split(':'),b=S.lbag&&S.lbag[f];return F(Math.floor((b&&b.it&&b.it[k])||0));},
+ lbag:x=>{const b=S.lbag&&S.lbag[x];return '🎒 '+F((b&&b.n)||0)+' / '+F(BAG_CAP);},
+ th:x=>{const [r,k]=x.split(':'),L=tmMem2(r),P=L.map(tmPer);
+  if(k==='n')return L.length+'명';if(k==='c')return tmN(P.reduce((a,p)=>a+p[0],0))+(r==='l'||r==='j'?'회':'개');if(k==='v')return '+'+W(Math.round(P.reduce((a,p)=>a+p[1],0)));
+  if(k==='b'){if(r==='f')return S.furN+'개';return F(L.reduce((a,i)=>{const b=r==='m'?mbag(i):lbag(i);return a+((b&&b.n)||0);},0));}return '';}
+};
+const tmMem2=r=>r==='m'?tmMine():S.ws.map((g,i)=>i).filter(i=>tmK(S.wrole[i])===r&&!isVac(i));
+const tmIc=(k,v)=>`<span class="dpi" title="${ITEM[k].n}">${ic(k)}${v?`<b data-v="${v}"></b>`:''}</span>`;
 function tmRow(r,i,n){const D=TM_DEF[r];if(i==null)return `<div class="dvrow emp" style="--lc:${D.c}"><div class="dvhead"><span class="dpic">${D.e}</span><div><b>${D.n} ${n+1}</b><small>빈 자리</small></div></div><button class="dpt" data-a="tab" data-x="staff"><span class="dpadd">＋</span></button><div class="dpp"><div class="dpbar"><i style="width:0"></i></div><small>—</small></div><div class="dpo"><em>—</em></div></div>`;
- const st=tmSt(i),on=!st&&sfOn(i);let bar,txt,out;
- if(r==='m'){const x=skP(i),w=!S.wforce[i]&&!S.wrest[i]&&!offSh(i)&&!isDead(i)&&!S.strike;bar=`data-w="bag:${S.wimg[i]}"`;const sm=S.bag&&S.bag[S.wimg[i]]&&S.bag[S.wimg[i]].sm;txt=`<b data-v="bag:${S.wimg[i]}"></b> · `+(w?(sm?`🔥 1개 <b>${trim((1/smRate(i)).toFixed(1))}</b>초`:`⛏️ 1회 <b>${trim((1/mineRate(i)).toFixed(1))}</b>초`):(st||'☕ 쉬는 중'));out=ORES.slice(0,6).map(tmIc).join('');}
- else if(r==='f'){const F=[],C=[];for(let k=0;k<S.furN;k++)if(furW(k)===i)F.push(k);if(S.cr.u)for(let j=0;j<S.cr.slots.length;j++)if(crW(j)===i)C.push(j);bar=`data-w="fkp:${F.join('.')||'-1'}"`;txt=st||(F.length||C.length?`🔥 화로 <b>${F.length}</b>개${C.length?` · 🛠️ 제작 <b>${C.length}</b>칸`:''}`:'⏳ 맡을 화로 없음');out=F.map(k=>tmIc(FPROD[S.fo[k]])).join('')+C.map(j=>RECIPE[S.cr.slots[j].k]?tmIc(S.cr.slots[j].k):'').join('')||'<em>—</em>';}
- else{const f=S.wimg[i],rt=tmRate(i);bar=`data-w="tp:${f}"`;txt=st||(rt>0?`${TM_DEF[r].e} 일하는 중 · 1회 <b>${trim((1/rt).toFixed(1))}</b>초 · 수당 <b>${W(TM_PAY[r])}</b>`:'☕ 쉬는 중');out=TM_DROP[r].map(([it,p])=>`<span class="dpi" title="${ITEM[it].n}">${ic(it)}<b>${Math.round(p*100)}%</b></span>`).join('');}
- return `<div class="dvrow${on?' run':''}" style="--lc:${D.c}"><div class="dvhead"><span class="dpic">${D.e}</span><div><b>${D.n} ${n+1}</b><small>${escH(wNm(i)||'')} ${S.ws[i]}등급</small></div></div><button class="dpt" data-a="fireW" data-x="${i}">${tmCard(i)}</button><div class="dpp"><div class="dpbar"><i ${bar} style="width:0"></i></div><small>${txt}</small></div><div class="dpo">${out}</div></div>`;}
-function tmView(r){const D=TM_DEF[r],L=crMem(r).sort((a,b)=>S.wimg[a]-S.wimg[b]).slice(0,4),li=crLead(r),lon=li>=0&&sfOn(li);
- const chips=r==='m'?ORES:r==='l'?['wood']:r==='j'?['plast','alum']:[];
- const lead=1?'':`<div class="tmld" style="--lc:${D.c}">${li>=0?`<img src="${wsrc(li)}" alt=""><div class="grow"><b>👷 ${CR20_N[D.L]} · ${escH(wNm(li)||S.ws[li]+'등급')}</b><small>${lon?'팀 전체 ×'+LEAD_BX:tmSt(li)||'쉬는 중'}</small></div><button class="btn mini" data-a="fireW" data-x="${li}">보기</button>`:`<div class="grow"><b>👷 ${CR20_N[D.L]} 없음</b></div><button class="btn mini" data-a="tab" data-x="staff">👥 직원 관리</button>`}</div>`;
-  const boss='';
- return `${chips.length?`<div class="tmhd">${chips.map(it=>`<span class="chip rchip" data-chip="${it}" data-a="info" data-x="${it}" title="${ITEM[it].n}">${ic(it)}<b data-v="inv:${it}"></b></span>`).join('')}</div>`:''}${boss}${lead}<div class="dpl0">${[0,1,2,3].map(n=>tmRow(r,L[n]??null,n)).join('')}</div>`;}
+ const st=tmSt(i),on=!st&&sfOn(i),f=S.wimg[i];let bar,txt,out;
+ if(r==='m'){const w=tmWork(i),b=mbag(i),sm=b&&b.sm;bar=`data-w="bag:${f}"`;txt=`<b data-v="bag:${f}"></b> · `+(w?(sm?`🔥 주괴 1개 <b>${trim((1/smRate(i)).toFixed(1))}</b>초`:`⛏️ 1회 <b>${trim((1/mineRate(i)).toFixed(1))}</b>초`):(st||'☕ 쉬는 중'));
+  out=DROPS.map(([k])=>tmIc(k,`mb:${f}:${k}`)).join('')+(sm?`<span class="dpi" title="구운 주괴">🔥<b data-v="mo:${f}"></b></span>`:'');}
+ else if(r==='f'){const F0=[],C=[];for(let k=0;k<S.furN;k++)if(furW(k)===i)F0.push(k);if(S.cr.u)for(let j=0;j<S.cr.slots.length;j++)if(crW(j)===i)C.push(j);bar=`data-w="fkp:${F0.join('.')||'-1'}"`;txt=st||(F0.length||C.length?`🔥 화로 <b>${F0.length}</b>개${C.length?` · 🛠️ 제작 <b>${C.length}</b>칸`:''}`:'⏳ 맡을 화로 없음');out=F0.map(k=>tmIc(FPROD[S.fo[k]],`inv:${FPROD[S.fo[k]]}`)).join('')+C.map(j=>RECIPE[S.cr.slots[j].k]?tmIc(S.cr.slots[j].k,`inv:${S.cr.slots[j].k}`):'').join('')||'<em>—</em>';}
+ else{const rt=tmRate(i);bar=`data-w="tp:${f}"`;txt=`<b data-v="lbag:${f}"></b> · `+(st||(rt>0?`${TM_DEF[r].e} 1회 <b>${trim((1/rt).toFixed(1))}</b>초`:'☕ 쉬는 중'));out=TM_DROP[r].map(([it])=>tmIc(it,`lb:${f}:${it}`)).join('');}
+ return `<div class="dvrow${on?' run':''}" style="--lc:${D.c}"><div class="dvhead"><span class="dpic">${D.e}</span><div><b>${D.n} ${n+1}</b><small>${escH(wNm(i)||'')} ${S.ws[i]}등급</small></div></div><button class="dpt" data-a="fireW" data-x="${i}">${tmCard(i)}</button><div class="dpp"><div class="dpbar"><i ${bar} style="width:0"></i></div><small>${txt}</small><small class="tme" data-v="te:${i}"></small></div><div class="dpo">${out}</div></div>`;}
+function tmView(r){const D=TM_DEF[r],L=crMem(r).sort((a,b)=>S.wimg[a]-S.wimg[b]).slice(0,4);
+ const chips=r==='m'?ORES:r==='l'?['wood']:r==='j'?['wood','alum','plast']:[];
+ const H=r==='f'?[['👥',D.n,'n'],['🔥','화로','b'],['📦','분당 생산','c'],['💵','분당 버는 돈','v']]:[['👥',D.n,'n'],['🎒',r==='m'?'가방 속 광석':'가방 속 물건','b'],[D.e,r==='m'?'분당 채굴':'분당 작업','c'],['💵','분당 버는 돈','v']];
+ return `<div class="tmdph">${H.map(([e,t,k])=>`<span class="chip"><span>${e} ${t}</span><b data-v="th:${r}:${k}"></b></span>`).join('')}</div>${chips.length?`<div class="tmhd">${chips.map(it=>`<span class="chip rchip" data-chip="${it}" data-a="info" data-x="${it}" title="${ITEM[it].n}">${ic(it)}<b data-v="inv:${it}"></b></span>`).join('')}</div>`:''}<div class="dpl0">${[0,1,2,3].map(n=>tmRow(r,L[n]??null,n)).join('')}</div>`;}
 
 let semSel=-1;
 const costB=(label,cost,a,x,cls)=>`<button class="btn ${cls||''}" data-a="${a}" data-x="${x??''}" data-c="${cost}">${label}<small>${W(cost)}</small></button>`;
@@ -2385,7 +2413,7 @@ function monHtml(){const L=S.ws.map((g,i)=>i).filter(i=>S.ws[i]),dep=i=>isBoss(i
 setInterval(()=>{if(S.tab!=='mon'||document.hidden||$('mBg').style.display==='flex')return;const c=$('monCard');if(c)c.outerHTML=monHtml();},1000);
 function R(){if(!S.aav)aaMig();if(drg&&drg.gh)return;{const b=$('bossImg'),u=bossSrc();if(b&&b.getAttribute('src')!==u)b.setAttribute('src',u);}if(!VIEW[S.tab])S.tab='work';document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.x===GROUP[S.tab]));
  const v=$('view'),st=tabJump?0:v.scrollTop;tabJump=0;v.innerHTML=segBar()+VIEW[S.tab]();v.scrollTop=st;chart();grab();U();}
-function val(k){const [a,b]=k.split(':');if(a==='bag'){const g=S.bag&&S.bag[b];if(g&&g.sm)return '🔥 '+F(g.sd||0)+' / '+F(g.st||0);return '🎒 '+F(Math.floor((g&&g.n)||0))+' / '+F(BAG_CAP);}switch(a){
+function val(k){const [a,b]=k.split(':');if(typeof TMV!=='undefined'&&TMV[a])return TMV[a](k.slice(a.length+1));if(a==='bag'){const g=S.bag&&S.bag[b];if(g&&g.sm)return '🔥 '+F(g.sd||0)+' / '+F(g.st||0);return '🎒 '+F(Math.floor((g&&g.n)||0))+' / '+F(BAG_CAP);}switch(a){
  case 'loy':return Math.floor(S.wloy[+b]??0)+'';
  case 'inv':return K(have(b))+'/'+K(cap());
  case 'have':return F(have(b));
