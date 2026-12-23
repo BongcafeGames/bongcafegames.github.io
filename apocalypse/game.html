@@ -1639,7 +1639,7 @@ function stStage(p){if(typeof axEqOf!=='function')return '';const o=axEqOf(p.id)
 /* 직원 창 오른쪽 판 전환(선이 12/21): def 기본 · star ⭐ 성급 · trait 🔸 특성 · stat 📊 능력치 상세 — 세미나 오른쪽 버튼으로 바꿈, 같은 버튼 다시 누르면 기본 */
 let stPan='def';
 function stOpen(id,keep){const p=stBy(id);if(!p)return;if(!keep)stPan='def';if(typeof axS==='function'){const A=axS();A.who=p.id;}
- const c=ST_GR[p.g],nd=stNeed(p.lv),mx=p.lv>=ST_LVMAX,nx=p.s<ST_SMAX?ST_PC[p.s]:0,E=stTrE(p),E0=stTr0(p),best=E.indexOf(Math.max(...E)),gb=stGB(p),ops=ST_OPS.includes(p.d),qrf=p.d===ST_QRF,sb=stStB(p),ap=stAxP(p);
+ const c=ST_GR[p.g],nd=stNeed(p.lv),mx=p.lv>=ST_LVMAX,nx=p.s<ST_SMAX?ST_PC[p.s]:0,E=stTrE(p),E0=stTr0(p),best=(m=>E.filter(v=>v===m).length>1?-1:E.indexOf(m))(Math.max(...E)),gb=stGB(p),ops=ST_OPS.includes(p.d),qrf=p.d===ST_QRF,sb=stStB(p),ap=stAxP(p);
  const B=(ico,t,a,sm,cls)=>`<button class="btn${cls?' '+cls:''}" data-sa="${a}" data-sx="${p.id}"><i>${ico}</i>${t}${sm?`<small>${sm}</small>`:''}</button>`;
  const pc=x=>Math.round(x*1000)/10+'%';
  const pow=`<div class="smpow"><div><span>⚔️ 공격력</span><b>${stAtk(p)}</b></div><div><span>🛡️ 방어력</span><b>${stDef(p)}</b></div>${qrf?'<div class="na" title="5분대기조는 작전에 못 나가서 파밍 보너스가 없어요"><span>🍀 파밍 보너스</span><b>N/A</b></div>':`<div><span>🍀 파밍 보너스</span><b>+${gb.farm}%</b></div>`}<div><span>❤️ 체력</span><b>${typeof hpMax==='function'?hpMax(p):100}</b></div>${ap?`<div><span>🎯 명중</span><b>${pc(ap.acc)}</b></div><div><span>💥 치명타</span><b>${pc(ap.cr)}</b></div>`:''}</div>
