@@ -545,10 +545,37 @@ body.fever #tabs button[data-x=sell]{color:var(--fev)}
  .fgcr2{flex:none}.fgmat{gap:3px}.fgmat span{padding:3px 0;font-size:10.5px}.fgmat img{width:16px;height:16px;margin:0}.fgmat span i{font-size:9px}.fgbtn{min-height:32px;font-size:13px}.fgbt .gxbt{min-height:32px}.fgst{flex:0 0 auto}.fgmats{font-size:11px;gap:2px 7px}.fgmats img{width:15px;height:15px}#fg .gxtag{display:none}}
 @media (max-aspect-ratio:1/1){#fg{display:flex;flex-direction:column}#fg .fgtop{flex:none}.fgban{max-height:30vh}#fg .gxh{flex-wrap:wrap;white-space:normal}.fgmats{flex-basis:100%;justify-content:flex-start;margin:2px 0 0}.fgside{flex:none}}
 </style>
+<style id="topCss">
+/* ===== 상단바 구성 · 하단바 높이 = 봉다방 타이쿤 1.3.1.9 잰 값 그대로 (선이 12/24) =====
+   상단바: [홈 52][프로필 52] | 제목 20px | 돈 20px + 두 줄 12px · ≡ 38  → 높이 PC 74 · 폰(≤420) 60 / 하단바: 아이콘 34 · 버튼 최소 58 → 68 */
+#top{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center!important;column-gap:8px;row-gap:8px;padding:6px 12px;padding-top:calc(6px + env(safe-area-inset-top));min-height:56px;background:linear-gradient(180deg,#141b19,#111715);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#tleft{display:flex;align-items:center;gap:8px;justify-self:start;min-width:0}
+#homeB{width:52px!important;height:52px!important;min-width:0;min-height:0;align-self:center!important;flex:none;font-size:30px!important;border-radius:12px!important;box-shadow:0 0 0 2px #3a4642!important}
+#bossB{display:block!important;flex:none;width:52px!important;height:52px!important;padding:0;border:0;border-radius:14px!important;background:#1a1f24;box-shadow:0 0 0 2px var(--gold);overflow:hidden;cursor:pointer}#bossB[hidden]{display:none!important}
+#tmid{flex:none!important;width:140px!important;max-width:none!important;display:flex!important;flex-direction:column;align-items:center;gap:5px}
+#top h1{font-size:20px;line-height:1.1;letter-spacing:.04em;color:#e8f6ef}
+#tright{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+#wallet{display:block!important;flex:none!important;min-width:0;text-align:right}
+#money{font-size:20px!important;line-height:1.45}#money.warn{color:#ff6a5a}#money img{width:20px;height:20px;object-fit:contain;image-rendering:pixelated;vertical-align:-3px;margin-right:4px}
+#rate{font-size:12px;line-height:1.35;white-space:nowrap}
+#menuB{width:38px;height:38px;min-width:0;min-height:0;align-self:center}
+@media (max-width:480px){#money{font-size:18px!important}#rate{font-size:10.5px}}
+@media (max-width:420px){#top{column-gap:4px;padding-left:8px;padding-right:8px}#money{font-size:15px!important}#money img{width:15px;height:15px;vertical-align:-2px;margin-right:3px}#rate{font-size:9.5px}#tmid{width:118px!important}#top h1{font-size:17px}#homeB,#bossB{width:46px!important;height:46px!important}#tleft{gap:5px}#menuB{width:30px}}
+#tabs button{min-height:58px}#tabs button i{line-height:1.05}#tabs button i img{width:34px;height:34px}
+/* 은신처 장면 위 재화 칩 = 봉다방 카페 화면 #cfTop 그대로 */
+#ecTop{position:absolute;left:0;right:0;top:12px;z-index:6;padding:0 8px;transform:skewX(-12deg);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;pointer-events:none}
+#ecTop span{display:flex;align-items:center;gap:7px;padding:3px 13px 3px 8px;background:linear-gradient(90deg,rgba(20,25,23,.95),rgba(20,25,23,.8));border-left:4px solid #4fd18b;color:#e8f2ee;font-size:17px;white-space:nowrap}
+#ecTop img{width:30px;height:30px;object-fit:contain;image-rendering:pixelated;transform:skewX(12deg)}
+#ecTop b{font-weight:800;font-variant-numeric:tabular-nums}#ecTop span.warn{border-left-color:#ff6a5a}#ecTop span.warn b{color:#ff6a5a}
+@media(max-width:760px){#ecTop{top:8px;gap:4px}#ecTop span{font-size:12px;gap:3px;padding:2px 6px 2px 4px;border-left-width:3px}#ecTop img{width:20px;height:20px}}
+@media(max-width:400px){#ecTop{gap:3px}#ecTop span{font-size:11.5px;gap:2px;padding:2px 5px 2px 3px}#ecTop img{width:18px;height:18px}}
+@media(max-width:350px){#ecTop span{font-size:10px;padding:2px 3px 2px 2px;border-left-width:2px}#ecTop img{width:15px;height:15px}}
+</style>
 </head><body>
 <div id="top">
- <div id="tleft"><a id="homeB" href="https://bongcafegames.github.io/" target="_blank" rel="noopener" title="봉다방게임즈 홈">🏠</a></div>
- <div id="tmid"><h1>봉쉘터 타이쿤</h1><div id="curr"></div></div>
+ <div id="tleft"><a id="homeB" href="https://bongcafegames.github.io/" target="_blank" rel="noopener" title="봉다방게임즈 홈">🏠</a>
+ <button id="bossB" data-a="ldOpen" title="리더" hidden><img id="bossImg" alt=""></button></div>
+ <div id="tmid"><h1>봉쉘터 타이쿤</h1></div>
  <div id="tright"><div id="wallet"><div id="money">0원</div><div id="rate"></div></div>
  <button id="menuB" class="cut" data-a="menu" title="메뉴">≡</button></div>
 </div>
@@ -613,7 +640,7 @@ const BLD={ /* [이름, 설명, 그림, x%, y%(바닥 접점), 레벨, 폭%] —
 const BAN={"hq": [52.9, 70.6], "ops": [48.5, 68.8], "armory": [52.6, 70.4], "garage": [50.7, 69.1], "storage": [31.1, 77.7], "dorm": [50.4, 72.2], "factory": [50.7, 71.7], "forge": [51.1, 67.8]}; /* 스프라이트 앵커(x%,y%) = 바닥 접점 */
 const scene=()=>{
  const o=Object.entries(BLD).sort((a,b)=>a[1][4]-b[1][4]).map(([k,v])=>`<button class="bld" data-a="bld" data-x="${v[7]||k}" style="left:${v[3]}%;top:${v[4]}%;width:${v[6]}%;transform:translate(-${BAN[k][0]}%,-${BAN[k][1]}%)" aria-label="${v[0]}"><img src="${ART[v[2]]}" alt="">${v[7]?'':`<span class="tagL"><b>LV.${String(v[5]).padStart(2,'0')}</b>${v[0]}</span>`}</button>`).join('');
- return `<div id="scn"><div id="stg"><img class="bgi" src="${ART.base}" alt="">${o}</div></div>`;
+ return `<div id="scn"><div id="stg"><img class="bgi" src="${ART.base}" alt="">${o}</div><div id="ecTop">${typeof ecTopH==='function'?ecTopH():''}</div></div>`;
 };
 
 /* 은신처 장면: 화면을 빈틈없이 채우고(cover), 넘치는 부분은 끌어서 둘러본다. 처음엔 건물들이 모인 곳을 가운데에 */
@@ -2689,16 +2716,6 @@ if(S.tab==='gacha')render();
 </script>
 <style id="ecCss">
 /* ===== 경제 개편(선이 12/20) — 재화 띠 · 유지비 · 작전 비용 · 작전팀 차량 · 본부 생산 · 숙소 작전팀(짭인우드 SQUAD) 화면 ===== */
-#wallet{display:none!important}
-#curr.ecbar{align-self:center!important;margin:0 auto;display:flex!important;flex-wrap:nowrap;align-items:center;justify-content:center;gap:3px 10px;max-width:none!important;width:auto!important;grid-template-columns:none!important;font-size:12px}
-#curr.ecbar .ecc{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;position:relative}
-#curr.ecbar .ecc img{width:18px;height:18px;object-fit:contain;image-rendering:pixelated}
-#curr.ecbar .ecc b{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
-#curr.ecbar .ecc.warn b{color:#ff6a5a}#curr.ecbar .ecc.warn::after{content:'!';position:absolute;right:-7px;top:-5px;width:11px;height:11px;border-radius:50%;background:#ff4d4d;color:#fff;font-size:9px;font-weight:900;line-height:11px;text-align:center}
-#curr.ecbar .ecup{font-size:10.5px;color:var(--dim);white-space:nowrap;padding-left:6px;border-left:1px solid rgba(255,255,255,.12)}
-#curr.ecbar .ecup b{color:#ffb4a8;font-weight:800;margin:0}
-@media (max-width:900px){#curr.ecbar{gap:2px 7px;font-size:11px}#curr.ecbar .ecc img{width:15px;height:15px}#top h1{font-size:13px}}
-@media (max-width:700px){#curr.ecbar .ecup{display:none}}
 .eci{width:18px;height:18px;object-fit:contain;image-rendering:pixelated;vertical-align:-4px}
 .opx{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:3px;font-size:11px;color:var(--dim)}
 .opx .opcost{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.opx .opcost span{display:inline-flex;align-items:center;gap:2px}.opx .opcost span.no b{color:#ff6a5a}
@@ -2813,11 +2830,17 @@ function ecUpkeep(quiet){const now=ecNow(),T=UP_T();if(now<UP.t){UP.t=now;upSave
 window.ecUpkeep=ecUpkeep;
 function ecStaffLine(p){const f=UPKEEP.food.resident*UP_PH(),s=upSal(p)*UP_PH();return `식사 🍖 ${f}/시간${s?` · 월급 💵 ${s}/시간`:''}`;}
 
-/* ===== 위 자원 띠 ===== */
-function ecBar(){const el=$('curr');if(!el)return;el.classList.add('ecbar');const r=upRates();
- const warn=k=>(k==='food'&&ecHungry())||(k==='cash'&&UP.broke);
- el.innerHTML=EC_RES.map(([k,n])=>{const v=ecGet(k);return `<span class="ecc${warn(k)?' warn':''}" title="${n} ${F(v)}${k==='food'?' · 🍖 −'+r.foodH+'/시간':k==='cash'?' · 💵 −'+r.cashH+'/시간 (정비비·월급)':''}">${ecImH(k,'')}<b>${ecN(v)}</b></span>`;}).join('')
-  +`<span class="ecup" title="${ecUpTxt()} · ${UPKEEP.tickMin}분마다 빠져요">🍖 <b>−${r.foodH}</b> · 💵 <b>−${r.cashH}</b> /시간</span>`;}
+/* ===== 재화 표시 (선이 12/24: 봉다방 타이쿤과 같은 구성) =====
+   상단바 오른쪽 지갑 = 💵 현금 + 시간당 식량·유지비 두 줄(봉다방의 돈 + 분당 수입·월급 자리) · 왼쪽 = 홈 · 리더 프로필
+   나머지 재화 6개 = 은신처 장면 위 가운데 칩 #ecTop(봉다방 카페 화면 #cfTop 모양 그대로) — 은신처 장면에서만 보임 */
+const EC_TOP=EC_RES.filter(([k])=>k!=='cash');
+const ecWarn=k=>(k==='food'&&ecHungry())||(k==='cash'&&!!UP.broke);
+function ecTopH(){const r=upRates();return EC_TOP.map(([k,n])=>{const v=ecGet(k);return `<span class="${ecWarn(k)?'warn':''}" title="${n} ${F(v)}${k==='food'?' · −'+r.foodH+'/시간':''}">${ecImH(k,'')}<b>${ecN(v)}</b></span>`;}).join('');}
+function ecBar(){const r=upRates(),m=$('money'),rt=$('rate'),tp=$('ecTop'),bb=$('bossB'),set=(el,h)=>{if(el&&el._h!==h){el.innerHTML=h;el._h=h;}};
+ if(m){const c=ecGet('cash');set(m,ecImH('cash','')+(c<1e6?F(c):ecN(c)));m.classList.toggle('warn',ecWarn('cash'));m.title='현금 '+F(c);}
+ if(rt){set(rt,`식량 시간당 −${F(r.foodH)}<br>유지비 시간당 −${F(r.cashH)}`);rt.title=ecUpTxt()+' · '+UPKEEP.tickMin+'분마다 빠져요';}
+ if(tp)set(tp,ecTopH());
+ if(bb){const ld=ST.L.find(p=>p.d==='b'),im=$('bossImg');bb.hidden=!ld;if(ld){const u=stIm(ld);if(im.getAttribute('src')!==u)im.src=u;bb.title=ld.nm;}}}
 window.ecBar=ecBar;
 
 /* ===== 직원 차량 (선이 12/23: 팀이 아니라 직원에게 귀속) — p.car = 차 uid(없으면 0). 팀 차량 = 살아 있는 팀원들의 차 ===== */
@@ -2951,7 +2974,7 @@ function sqGear(id){axV='gear';axS().who=+id;axSave();S.tab='armory';render();}
 function sqPut(x){const [id,d,j]=x.split(':');closeM();sqMove(id,d,j);}
 
 /* ===== 클릭 ===== */
-const ECACT={tcSlot(x,el){tcFrom=el.closest('#mBox')?1:0;tcPick(x);},tcSet(x){const [id,u]=x.split(':');tcSet(id,u);},
+const ECACT={ldOpen(){const p=ST.L.find(p=>p.d==='b');if(p)stOpen(p.id);},tcSlot(x,el){tcFrom=el.closest('#mBox')?1:0;tcPick(x);},tcSet(x){const [id,u]=x.split(':');tcSet(id,u);},
  stMode(x){stMode=ST_MODES.includes(x)?x:'staff';axM={mode:null,sel:{}};try{localStorage.setItem(ST_MODE_KEY,stMode);}catch(e){}render();},
  sqPick(x){const [d,j]=x.split(':');sqPick(d,+j);},sqPut,sqMenu,sqGear};
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-a]');if(!el)return;const f=ECACT[el.dataset.a];if(f&&Date.now()-stDgEnd<350&&el.closest('#stf')){e.stopPropagation();return;}if(f){e.stopPropagation();f(el.dataset.x,el);}},true);
