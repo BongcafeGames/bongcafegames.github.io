@@ -1845,7 +1845,6 @@ const TMV={
  ms:x=>{const i=+x,b=mbag(i);if(!tmWork(i))return tmSt(i)||'☕ 쉬는 중';return b&&b.sm?'🔥 주괴 굽는 중 · 1개 '+trim(SM_T.toFixed(1))+'초':'⛏️ 1회 '+trim((1/mineRate(i)).toFixed(1))+'초';},
  te:x=>{const [n,v]=tmPer(+x);return v>0?'💵 분당 +'+W(Math.round(v)):'';},
  mb:x=>{const [f,k]=x.split(':'),b=S.bag&&S.bag[f];return F(Math.floor((b&&b.it&&b.it[k])||0));},
- mo:x=>{const b=S.bag&&S.bag[x];let n=0;if(b&&b.out)for(const k in b.out)n+=b.out[k];return F(n);},
  lb:x=>{const [f,k]=x.split(':'),b=S.lbag&&S.lbag[f];return F(Math.floor((b&&b.it&&b.it[k])||0));},
  lbag:x=>{const b=S.lbag&&S.lbag[x];return '🎒 '+F((b&&b.n)||0)+' / '+F(BAG_CAP);},
  th:x=>{const [r,k]=x.split(':'),L=tmMem2(r),P=L.map(tmPer);
@@ -1857,7 +1856,7 @@ const tmIc=(k,v)=>`<span class="dpi" title="${ITEM[k].n}">${ic(k)}${v?`<b data-v
 function tmRow(r,i,n){const D=TM_DEF[r];if(i==null)return `<div class="dvrow emp" style="--lc:${D.c}"><div class="dvhead"><span class="dpic">${D.e}</span><div><b>${D.n} ${n+1}</b><small>빈 자리</small></div></div><button class="dpt" data-a="tab" data-x="staff"><span class="dpadd">＋</span></button><div class="dpp"><div class="dpbar"><i style="width:0"></i></div><small>—</small></div><div class="dpo"><em>—</em></div></div>`;
  const st=tmSt(i),on=!st&&sfOn(i),f=S.wimg[i];let bar,txt,out;
  if(r==='m'){const w=tmWork(i),b=mbag(i),sm=b&&b.sm;bar=`data-w="mp:${f}"`;txt=`<b data-v="bag:${f}"></b> · <b data-v="ms:${i}"></b>`;
-  out=DROPS.map(([k])=>tmIc(k,`mb:${f}:${k}`)).join('')+(sm?`<span class="dpi" title="구운 주괴">🔥<b data-v="mo:${f}"></b></span>`:'');}
+  out=DROPS.map(([k])=>tmIc(k,`mb:${f}:${k}`)).join('');}
  else if(r==='f'){const F0=[],C=[];for(let k=0;k<S.furN;k++)if(furW(k)===i)F0.push(k);if(S.cr.u)for(let j=0;j<S.cr.slots.length;j++)if(crW(j)===i)C.push(j);bar=`data-w="fkp:${F0.join('.')||'-1'}"`;txt=st||(F0.length||C.length?`🔥 화로 <b>${F0.length}</b>개${C.length?` · 🛠️ 제작 <b>${C.length}</b>칸`:''}`:'⏳ 맡을 화로 없음');out=F0.map(k=>tmIc(FPROD[S.fo[k]],`inv:${FPROD[S.fo[k]]}`)).join('')+C.map(j=>RECIPE[S.cr.slots[j].k]?tmIc(S.cr.slots[j].k,`inv:${S.cr.slots[j].k}`):'').join('')||'<em>—</em>';}
  else{const rt=tmRate(i);bar=`data-w="tp:${f}"`;txt=`<b data-v="lbag:${f}"></b> · `+(st||(rt>0?`${TM_DEF[r].e} 1회 <b>${trim((1/rt).toFixed(1))}</b>초`:'☕ 쉬는 중'));out=TM_DROP[r].map(([it])=>tmIc(it,`lb:${f}:${it}`)).join('');}
  return `<div class="dvrow${on?' run':''}" style="--lc:${D.c}"><div class="dvhead"><span class="dpic">${D.e}</span><div><b>${D.n} ${n+1}</b><small>${escH(wNm(i)||'')} ${S.ws[i]}등급</small></div></div><button class="dpt" data-a="fireW" data-x="${i}">${tmCard(i)}</button><div class="dpp"><div class="dpbar"><i ${bar} style="width:0"></i></div><small>${txt}</small><small class="tme" data-v="te:${i}"></small></div><div class="dpo">${out}</div></div>`;}
