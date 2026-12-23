@@ -1357,9 +1357,10 @@ const tmRate=i=>{const r=S.wrole[i],k=r==='L'?'l':r==='J'?'j':r;return sfOn(i)?1
 /* 선이 12-23 13:40: 벌목·환경미화도 직원마다 가방. 수당은 바로, 주운 물건은 가방(S.lbag[얼굴]) → 다 차면 창고 */
 function lbagFlush(f){const b=S.lbag&&S.lbag[f];if(!b)return;for(const k in b.it)if(b.it[k]>=1)addItem(k,Math.floor(b.it[k]));delete S.lbag[f];}
 function tmGive(k,n,f){if(!S.lbag)S.lbag={};const wi=f!=null?S.wimg.indexOf(+f):-1;const b=f!=null?(S.lbag[f]||(S.lbag[f]={n:0,it:{}})):null;for(let c=0;c<n;c++){const pay=tmPay(k,wi);S.money+=pay;S.tmPaid=(S.tmPaid||0)+pay;S.tmN=(S.tmN||0)+1;for(const [it,p] of TM_DROP[k])if(Math.random()<tmDP(k,it,wi)){if(b){b.it[it]=(b.it[it]||0)+1;b.n++;}else addItem(it,1);}}if(b&&b.n>=BAG_CAP){lbagFlush(f);S.bagN=(S.bagN||0)+1;}}
-/* 광산조(선이 12-23 12:49): 가방이 꽉 차면 캐기를 멈추고 가방 석탄으로 광석을 구움(광석 1 + 석탄 1 → 주괴 1, 주괴 하나당 15초 고정, 선이 12:51), 다 구우면 주괴·남은 것을 창고(생산팀)로 */
-const SM_T=15,smRate=i=>1/SM_T,smOre=b=>FUR_ORDER.find(o=>(b.it[o]||0)>=1&&(b.it.coal||0)>=1);
+/* 광산조: 광석 1 + 석탄 1 → 주괴 1, 주괴 하나당 5초 고정(선이 12-23 22:10: 채광보다 약간 빠르게), 짝 없는 쪽이 50개 넘으면 넘친 만큼 생산팀·창고로 */
+const SM_T=5,SM_SPARE=50,smRate=i=>1/SM_T,smOre=b=>FUR_ORDER.find(o=>(b.it[o]||0)>=1&&(b.it.coal||0)>=1);
 const smN=b=>{let n=0;for(const k in (b&&b.out)||{})n+=b.out[k];return n;};
+function smSpill(b){const C=Math.floor(b.it.coal||0);let O=0;for(const o of FUR_ORDER)O+=Math.floor(b.it[o]||0);if(C-O>SM_SPARE){const x=C-O-SM_SPARE;b.it.coal-=x;b.n=Math.max(0,b.n-x/COAL_AVG);addItem('coal',x);}else if(O-C>SM_SPARE){let x=O-C-SM_SPARE;while(x>0){const o=FUR_ORDER.reduce((a,k)=>(b.it[k]||0)>(b.it[a]||0)?k:a,FUR_ORDER[0]),q=Math.min(x,Math.floor(b.it[o]||0));if(q<=0)break;b.it[o]-=q;b.n=Math.max(0,b.n-q);addItem(o,q);x-=q;}}}
 function smPut(b){if(!b||!b.out)return;let n=0;for(const k in b.out){const c=b.out[k];if(!(c>0))continue;n+=c;if(k.startsWith('R_')){S.inv[k]=have(k)+c;got(k,c);S.rares=(S.rares||0)+c;}else addItem(k,c);}b.out={};b.n=Math.max(0,b.n-n);S.smPut=(S.smPut||0)+n;}
 function bagFlush(f){const b=S.bag&&S.bag[f];if(!b)return;for(const k in b.it)if(b.it[k]>=1)addItem(k,Math.floor(b.it[k]));for(const k in (b.out||{})){const n=b.out[k];if(!(n>0))continue;if(k.startsWith('R_')){S.inv[k]=have(k)+n;got(k,n);S.rares=(S.rares||0)+n;}else furPut(k,n);}delete S.bag[f];}
 const mineRate=i=>1/TM_T.m;
@@ -1370,7 +1371,7 @@ function teamStep(dt){if(!S.tp)S.tp={};if(!S.bag)S.bag={};const mm=crMem('m').fi
   /* 선이 15:03: 캐기와 굽기를 같이 함. 21:40: 구운 주괴가 가방의 50%가 되면 팔지 않고 생산팀·창고로 */
   if(b.sm){delete b.sm;delete b.st;}if(!b.out)b.out={};
   if(smOre(b)){let q=(b.sp||0)+dt*smRate(i),k=Math.floor(q);b.sp=q-k;while(k-->0){const o=smOre(b);if(!o){b.sp=0;break;}b.it[o]-=1;b.it.coal-=1;b.n=Math.max(0,b.n-1/COAL_AVG);const g=PROD[o],rr=Math.random()<RARE_P?'R_'+g:g;b.out[rr]=(b.out[rr]||0)+1;b.sd=(b.sd||0)+1;}}else b.sp=0;
-  if(smN(b)>=BAG_CAP/2)smPut(b);
+  smSpill(b);if(smN(b)>=BAG_CAP/2)smPut(b);
   if(b.n>=BAG_CAP){S.tp[f]=0;if(!smOre(b)){smPut(b);bagFlush(f);S.bagN=(S.bagN||0)+1;}continue;}
   let p=(S.tp[f]||0)+dt*mineRate(i);const n=Math.floor(p);p-=n;S.tp[f]=p;if(!n)continue;
   for(let c=0;c<n;c++){if(Math.random()<mFail(i))continue;for(const k in LOOT_P)if(Math.random()<LOOT_P[k]*(k==='lgAq'?setXk(i,'aq'):setXk(i,'loot'))){addItem(k,1);S.lootN=(S.lootN||0)+1;}let x=Math.random(),it=DROPS[DROPS.length-1][0];for(const [k,q] of DROPS){if(x<q){it=k;break;}x-=q;}const t3=Math.random()<m3P(i)?3:1,q=(it==='coal'?COAL_AVG:1)*t3;b.it[it]=(b.it[it]||0)+q;b.n+=t3;}
