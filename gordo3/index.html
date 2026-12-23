@@ -1798,7 +1798,7 @@ function step(dt){upClamp();if(S.cr20&&!S.cr21)try{cr21Mig();}catch(e){console.w
   if(nM()&&!S.strike){S.mgr.t=(S.mgr.t||0)+dt;if(S.mgr.t>=1){S.mgr.t=0;for(let n=0;n<nM()&&mgrBuy();n++);S.mgr.ct=(S.mgr.ct||0)+1;if(S.mgr.ct>=10){S.mgr.ct=0;mgrChores();}}}
   if(!S.strike){if(S.shift3){S.shiftT=(S.shiftT||0)+dt;if(S.shiftT>=SHIFT_LEN){S.shiftT-=SHIFT_LEN;S.shiftCur=((S.shiftCur||0)+1)%NSH;shiftRot=1;}}let ap=0;for(let i=0;i<S.ws.length;i++){if(isSF(i)||isOut(i))continue;const off=S.wforce[i]||offSh(i);if(!off&&!S.wrest[i]){S.wfat[i]=(S.wfat[i]||0)+FATIG_UP*gfFat(i)*dt;if(S.wfat[i]>=restTh(i)){S.wrest[i]=1;if(S.wfat[i]>=100){S.wfat[i]=100;S.wburn[i]=(S.wburn[i]||0)+1;S.burnN=(S.burnN||0)+1;}}else ap+=GRADE[S.ws[i]].x*loyX(i)*starX(i)*wsX(i)*dpX(i);}else{S.wfat[i]=(S.wfat[i]||0)-FATIG_DN*dt;if(S.wfat[i]<=0){S.wfat[i]=0;S.wrest[i]=0;}if((S.wfat[i]||0)<30)S.wburn[i]=Math.max(0,(S.wburn[i]||0)-BURN_DECAY*dt);}}for(let i=S.ws.length-1;i>=0;i--)if((S.wburn[i]||0)>=BURN_MAX){S.wburn[i]=0;S.wfat[i]=100;S.wrest[i]=1;S.wloy[i]=Math.max(0,(S.wloy[i]??LOY_START)-32);burnQuit=1;}
    if(S.cr20)ap=0;const r=ap*fcX('m')*(S.cr20?ovX()*crLX('m'):SH_X)*almX()*(1+gearEff())/(S.cr20?TM_T.m:WORK_T)*dt*(1-failP());for(const [it,p] of DROPS)addItem(it,r*p*(it==='coal'?COAL_AVG:1));
-   if(S.cr20){teamStep(dt);prStep(dt);jailStep(dt);evFlush();}sfStep(dt);if(!S.cr20&&S.sw){for(const c of SCAT){const p=scIdx(c.k).filter(sfOn).reduce((a,i)=>a+sfP1(i),0);if(p)sellBud(p*SELL_R*sellK()*dt*ovX()*fcX('s'),scL(c));}}
+   if(S.cr20){teamStep(dt);prStep(dt);if(window.SVOK)svSell(dt);jailStep(dt);evFlush();}sfStep(dt);if(!S.cr20&&S.sw){for(const c of SCAT){const p=scIdx(c.k).filter(sfOn).reduce((a,i)=>a+sfP1(i),0);if(p)sellBud(p*SELL_R*sellK()*dt*ovX()*fcX('s'),scL(c));}}
    S.payT+=dt;if(S.payT>=PAY_T)payWage();}
  }
  S.playT=(S.playT||0)+dt;gfStep(dt);cdStep(dt);rsStep(dt);lvStep(dt);mcStep(dt);gmStep(dt);
@@ -1874,7 +1874,7 @@ const TMV={
  lbag:x=>{const b=S.lbag&&S.lbag[x];return '🎒 '+F((b&&b.n)||0)+' / '+F(BAG_CAP);},
  th:x=>{const [r,k]=x.split(':'),L=tmMem2(r),P=L.map(tmPer);
   if(k==='n')return L.length+'명';if(k==='c')return tmN(P.reduce((a,p)=>a+p[0],0))+(r==='l'||r==='j'?'회':'개');if(k==='s')return tmN(L.reduce((a,i)=>a+smPer(i),0))+'개';if(k==='p')return F(L.filter(i=>prK(S.wimg[i])).length)+'명';if(k==='v')return '+'+W(Math.round(P.reduce((a,p)=>a+p[1],0)));
-  if(k==='b'){if(r==='f'||r==='v')return trim(L.reduce((a,i)=>a+stF(i),0).toFixed(1));return F(L.reduce((a,i)=>{const b=r==='m'?mbag(i):lbag(i);return a+((b&&b.n)||0);},0));}return '';}
+  if(k==='b'){if(r==='f')return trim(L.reduce((a,i)=>a+stF(i),0).toFixed(1));return F(L.reduce((a,i)=>{const b=r==='m'?mbag(i):lbag(i);return a+((b&&b.n)||0);},0));}return '';}
 };
 const tmMem2=r=>r==='m'?tmMine():tmTeam(r);
 const tmIc=(k,v)=>`<span class="dpi" title="${ITEM[k].n}">${ic(k)}${v?`<b data-v="${v}"></b>`:''}</span>`;
@@ -1883,9 +1883,8 @@ function tmRow(r,i,n,lb){const D=TM_DEF[r];if(i==null)return `<div class="dvrow 
  if(r==='m'){const w=tmWork(i),b=mbag(i),sm=b&&b.sm;bar=`data-w="mtp:${f}"`;txt=`<b data-v="bag:${f}"></b> · <b data-v="ms:${i}"></b>`;sm2=`<div class="dpbar smb"><i data-w="msp:${f}" style="width:0"></i></div><small>🔥 주조 <b data-v="smt:${i}"></b></small>`;
   out=DROPS.map(([k])=>tmIc(k,`mb:${f}:${k}`)).join('');}
  else if(r==='f')return prRow(i,n,on);
- else if(r==='v'){bar='';txt=st||'⏳ 할 일 없음';out='<em>—</em>';}
  else{const rt=tmRate(i);bar=`data-w="tp:${f}"`;txt=`<b data-v="lbag:${f}"></b> · `+(st||(rt>0?`${TM_DEF[r].e} 1회 <b>${trim((1/rt).toFixed(1))}</b>초`:'☕ 쉬는 중'));out=TM_DROP[r].map(([it])=>tmIc(it,`lb:${f}:${it}`)).join('');}
- return `<div class="dvrow${on?' run':''}" style="--lc:${D.c}"><div class="dvhead"><span class="dpic">${D.e}</span><div><b>${lb||D.n+' '+(n+1)}</b><small>${escH(wNm(i)||'')} ${S.ws[i]}등급</small><small>${TPW_N[r]} <span data-v="st:${i}"></span></small></div></div><button class="dpt" data-a="fireW" data-x="${i}">${tmCard(i)}</button><div class="dpp"><div class="dpbar"><i ${bar} style="width:0"></i></div><small>${txt}</small>${sm2}${r==='f'||r==='v'?'':`<small class="tfx" data-v="fx:${i}"></small>`}<small class="tme" data-v="te:${i}"></small></div><div class="dpo">${out}</div></div>`;}
+ return `<div class="dvrow${on?' run':''}" style="--lc:${D.c}"><div class="dvhead"><span class="dpic">${D.e}</span><div><b>${lb||D.n+' '+(n+1)}</b><small>${escH(wNm(i)||'')} ${S.ws[i]}등급</small><small>${TPW_N[r]} <span data-v="st:${i}"></span></small></div></div><button class="dpt" data-a="fireW" data-x="${i}">${tmCard(i)}</button><div class="dpp"><div class="dpbar"><i ${bar} style="width:0"></i></div><small>${txt}</small>${sm2}${r==='f'?'':`<small class="tfx" data-v="fx:${i}"></small>`}<small class="tme" data-v="te:${i}"></small></div><div class="dpo">${out}</div></div>`;}
 
 /* 생산팀(선이 12-23 21:40·21:41): 직원마다 만들 제작품(S.fpk[얼굴]), 재료함(S.fin[얼굴]), 진행(S.fp[얼굴]). 1개 10초 고정(spd 2는 5초), 판매 안 함 */
 const PR_T=10,PR_BUF=10,prT=k=>PR_T/(RECIPE[k].spd||1),prK=f=>S.fpk&&RECIPE[S.fpk[f]]?S.fpk[f]:'';
@@ -1912,7 +1911,7 @@ function prRow(i,n,on){const D=TM_DEF.f,f=S.wimg[i],k=prK(f),R=k&&RECIPE[k];
  return `<div class="dvrow prw${on?' run':''}" style="--lc:${D.c}"><div class="dvhead"><span class="dpic">${D.e}</span><div><b>${D.n} ${n+1}</b><small>${escH(wNm(i)||'')} ${S.ws[i]}등급</small><small>${TPW_N.f} <span data-v="st:${i}"></span></small></div></div><button class="dpt" data-a="fireW" data-x="${i}">${tmCard(i)}</button><div class="dpp prp"><div class="dpbar"><i data-w="fpp:${f}" style="width:0"></i></div><div class="prs"><div class="prm">${mats}</div><button class="prb" data-a="fpkOpen" data-x="${f}">${R?`<span class="ic big">${ic(k).replace(/^<span class="ic">|<\/span>$/g,'')}</span><b>${R.n}</b>`:'<span class="ic big">＋</span><b>제작품 고르기</b>'}</button><div class="prar"><span class="pra0">››››››</span><small data-v="ps:${i}"></small></div><div class="dpo">${R?tmIc(k,`po:${k}`):'<em>—</em>'}</div></div></div></div></div>`;}
 function tmView(r){const D=TM_DEF[r],N=CR20_CAP[r]||4,L=crMem(r).sort((a,b)=>S.wimg[a]-S.wimg[b]).slice(0,N);
  const chips=r==='m'?[]:r==='l'?['wood']:r==='j'?['alum','plast']:[];
- const H=r==='v'?[['👥',D.n,'n'],['💰','판매력 합계','b']]:r==='f'?[['👥',D.n,'n'],['🔥','생산력 합계','b'],['🏭','만드는 중','p']]:[['👥',D.n,'n'],['🎒',r==='m'?'가방 속 광석':'가방 속 물건','b'],[D.e,r==='m'?'분당 채굴':'분당 작업','c'],r==='m'?['🔥','분당 주괴','s']:['💵','분당 버는 돈','v']];
+ const H=r==='f'?[['👥',D.n,'n'],['🔥','생산력 합계','b'],['🏭','만드는 중','p']]:[['👥',D.n,'n'],['🎒',r==='m'?'가방 속 광석':'가방 속 물건','b'],[D.e,r==='m'?'분당 채굴':'분당 작업','c'],r==='m'?['🔥','분당 주괴','s']:['💵','분당 버는 돈','v']];
  return `<div class="tmdph">${H.map(([e,t,k])=>`<span class="chip"><span>${e} ${t}</span><b data-v="th:${r}:${k}"></b></span>`).join('')}</div>${chips.length?`<div class="tmhd">${chips.map(it=>`<span class="chip rchip" data-chip="${it}" data-a="info" data-x="${it}" title="${ITEM[it].n}">${ic(it)}<b data-v="inv:${it}"></b></span>`).join('')}</div>`:''}<div class="dpl0">${tmLd(r)?tmRow(r,tmLdI(r)>=0?tmLdI(r):null,0,CR20_N[tmLd(r)].split(' ').slice(1).join(' ')):''}${Array.from({length:N},(x,n)=>tmRow(r,L[n]??null,n)).join('')}</div>`;}
 
 let semSel=-1;
@@ -1991,7 +1990,7 @@ const VIEW={
   
   <div class="card"><h3>👑 사장님 <span class="tag g">채굴 ×${bossX()}</span></h3><div class="bossmine"><img src="${bossSrc()}" alt=""><div class="grow">${S.bm?`<b>${escH(bTitle())} 직접 채굴 중</b><div class="sub">채굴 ×${bossX()} (회사 레벨로 올라감) · 월급 0원 · 피로·교대 없이 늘 캠</div>`:`<b>사장님은 쉬는 중</b><div class="sub">다시 들어가면 채굴 ×${bossX()}, 월급 0원</div>`}</div><button class="btn mini ${S.bm?'':'pri'}" data-a="bmTog">${S.bm?'빠지기':'들어가기'}</button><button class="btn mini" data-a="bName" title="사장님 이름" style="margin-left:4px">✏️</button></div></div>
 `;},
- sell(){return tmView('v');},
+ sell(){return '';},
  make(){return tmView('f');},
  co(){const nx=S.co<CO_MAX;
   return `<div class="card"><div class="bosscard" data-a="boss"><img src="${bossSrc()}" alt=""><div><h3 style="margin:0">👑 ${escH(bTitle())}</h3><div class="sub">🚘 모은 차 ${S.cars.length}대 · 직원 ${nW()}명</div></div></div></div>
@@ -2446,7 +2445,6 @@ function val(k){const [a,b]=k.split(':');if(typeof TMV!=='undefined'&&TMV[a])ret
  case 'price':return F(price(b));
  case 'priceH':return (S.fever>0?'피버가':'판매가')+(S.ev.t>0?' '+EVENTS[S.ev.k].e:'');
  case 'sellNote':return S.ev.t>0?EVENTS[S.ev.k].e+' '+EVENTS[S.ev.k].n+': 제작품 '+(EVENTS[S.ev.k].x>1?EVENTS[S.ev.k].x+'배':'절반')+' 가격'+(S.fever>0?' · 🔥 피버타임':''):S.fever>0?'🔥 피버타임! 지금 팔면 비싸게 팔립니다.':'';
- case 'sellAll':return W(sellAllValue()*bonus());
  case 'rawCd':return rawCd(b)>0?'⏳ '+Math.ceil(rawCd(b))+'초 뒤 다시 구매':'✅ 지금 살 수 있어요';
  case 'scCnt':{const c=SCAT.find(q=>q.k===b);return c?K(scL(c).reduce((a,k)=>a+Math.floor(have(k)),0)):'';}
  case 'sellCat':{const c=SCAT.find(q=>q.k===b);let v=0;if(c)for(const k of scL(c))if(!S.lock[k])v+=Math.floor(have(k))*price(k);return W(v*bonus());}
@@ -2487,7 +2485,6 @@ function U(){if(ADMON){S.money=ADM_M;S.tk=ADM_T;}$('money').textContent=W(S.mone
  
  if(S.tab==='ws')wsUpd();
  EL.wf.forEach(e=>{const i=+e.dataset.wf,w=Math.round(S.wfat[i]||0)+'%';if(e.style.width!==w)e.style.width=w;const sp=e.closest('.wk');if(sp)sp.classList.toggle('tired',!isBoss(i)&&(isGov(i)?isDead(i):!!(S.wrest[i]||S.wforce[i]||isVac(i)||isOut(i)||(!isSF(i)&&!isVac(i)&&offSh(i)))));});}
-function sellAllValue(){let v=0;for(const k of SELLS.concat(RARES))if(!S.lock[k])v+=Math.floor(have(k))*price(k);return v;}
 let toastT;function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',2400);}
 
 /* ===== 360도 복셀 보기 (차 정보창, 46대 전부). 끌 때만 다시 그림, 계속 도는 애니메이션 없음. 차고 테크트리·광산은 2D 그림 ===== */
@@ -2663,7 +2660,6 @@ const ACT={
  info(x){const it=ITEM[x],g=S.got[x]>0;modal(`<h2>${g||!it.rare?it.n:'???'}</h2><div style="display:flex;gap:14px;align-items:center"><span class="ic" style="width:96px;height:96px;font-size:48px">${IMG[it.n]?`<img src="${IMG[it.n]}" alt="">`:it.e}</span><p style="margin:0">${it.npc?'판매가 '+W(it.npc)+'<br>피버가 '+W(feverPrice(x))+'<br>':'팔 수 없음<br>'}지금 ${F(have(x))}개<br>지금까지 얻은 수 ${F(S.got[x]||0)}개</p></div>${have(x)>=1?`<div class="dropr"><span class="sub">🗑️ 버리기</span>${[1,10,100].filter(n=>n<have(x)).map(n=>`<button class="btn mini" onclick="dropIt('${x}',${n})">${n}개</button>`).join('')}<button class="btn mini" onclick="dropIt('${x}',-1)">전부 (${F(have(x))}개)</button></div>`:''}`);return 'skip';},
  gear(){if(bBusy('gear')||upCapd(S.gear,upMaxK()))return;if(pay(COST.gear(S.gear)))bStart('gear',S.gear);},
  sell(x){const n=Math.floor(have(x));if(n<1)return;S.inv[x]-=n;toast(ITEM[x].n+' '+F(n)+'개 판매 +'+W(gain(n*price(x))));},
- sellAll(){let v=0;for(const k of SELLS.concat(RARES))if(!S.lock[k]){const n=Math.floor(have(k));v+=n*price(k);S.inv[k]=have(k)-n;}if(v)toast((S.fever>0?'🔥 피버 판매 +':'모두 판매 +')+W(gain(v)));else toast('팔 것이 없습니다');},
  lock(x){S.lock[x]=S.lock[x]?0:1;},
  furOn(x){S.fur.on[x]=S.fur.on[x]?0:1;},
  furLv(){if(bBusy('fur')||upCapd(S.fur.lv,upMaxK()))return;if(pay(COST.fur(S.fur.lv)))bStart('fur',S.fur.lv);},
@@ -4134,6 +4130,103 @@ span.eqpc{cursor:inherit}.eqpc:not(.on){border-style:dashed;opacity:.6}.eqpc .iv
 .eqpb{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0 2px;width:100%}.eqg4 .eqpb{grid-column:1/-1;margin:2px 0 0}.eqg4 .eqpb .btn{flex:1;white-space:nowrap;font-size:12px;padding:6px 4px}.eqpb.bw{margin:10px 8px 0;width:auto}.bwlh .eqbbw{margin-left:6px}`;document.head.appendChild(st);})();
 
 (()=>{const st=document.createElement("style");st.textContent=".wmac .eqpb{display:contents}";document.head.appendChild(st);})();
+
+try{R();}catch(e){}
+
+/* ===== 시즌3 업무 › 판매 = 봉다방 타이쿤 업무 › 메이드 화면·기능 그대로 (선이 2026-12-24 00:10) =====
+   위 4칸(판매팀 · 판매력 합계 · 🌟 최상급 팔기 · 모두 판매) → 판매 줄 4개(판매팀 1명 = 줄 1개).
+   줄 = 파는 물건 아이콘(누르면 바꿈, 기본 자동) · 맡은 직원 프로필 · 진행 바 · 재고·값 · 멈추기/시작하기.
+   봉다방과 다른 점: 판매대 레벨·이벤트 탭 없음(고르도에 없는 것). 1회 SV_T초 고정, 한 번에 파는 수 = 물건 기본 수 × (SV_Q0 → SV_Q1, 판매력 0 → 최대 일직선).
+   물건 기본 수 = 생산팀 1명이 같은 시간에 만드는 수(총알 24·전자제어부품 2·나머지 1) → 판매 1명 ≈ 광산조 1명 주괴 ≈ 생산팀 1명.
+   세이브: S.sPots [물건|''(자동)] · S.sStop {줄:1} · S.hsel {최상급 키:1}(최상급 팔기에서 마지막에 고른 것) · S.sellN 판매팀이 판 개수 */
+const SV_T=10,SV_Q0=.75,SV_Q1=1.75,SV_C='#ffd166',svU={};let svAsg={},svClk=0;
+const svN=()=>CR20_CAP.v||4,svIds=()=>Array.from({length:svN()},(_,k)=>k);
+const svOk=k=>SELLS.includes(k)&&!(gangOn()&&(k==='ammo'||k==='pistol'));
+const svStop=id=>!!(S.sStop&&S.sStop[id]),svFixM=id=>(S.sPots&&S.sPots[id])||'';
+function svFix(){if(!Array.isArray(S.sPots))S.sPots=[];for(let k=0;k<svN();k++)if(!SELLS.includes(S.sPots[k]))S.sPots[k]='';if(!S.sStop||typeof S.sStop!=='object')S.sStop={};}
+const svB=k=>RECIPE[k]?(RECIPE[k].out||1)*(RECIPE[k].spd||1):1,svQ=i=>SV_Q0+(SV_Q1-SV_Q0)*stR(i);
+const svRem=k=>k&&svOk(k)?Math.floor(have(k)):0,svX=()=>bonus()*(almNone()?ALM_NONE_X:1);
+/* 줄 순서: 물건을 정한 줄 → 자동 줄. 팔 재고가 있는 줄에 먼저 앉음 */
+const svPr=id=>svFixM(id)?id*.1:1+id*.1;
+/* 판매팀 1명 = 줄 1개(봉다방 spSell). svAsg = {줄: 직원 칸}. 정한 물건이 2초 넘게 없으면 그 줄은 비우고 다른 줄로.
+   자동 줄 = 값 × 재고가 큰 물건을 길어도 20초 팔고 다시 고름 */
+function svSell(dt){svFix();svClk+=dt;const L=crMem('v').filter(tmWork),ids=svIds().filter(id=>!svStop(id));
+ for(const id of svIds())svU[id]=svU[id]||{m:'',p:0,a:0,t:-99,dry:0};
+ for(const id in svAsg)if(!L.includes(svAsg[id])||!ids.some(q=>String(q)===id))delete svAsg[id];
+ if(!L.length||!ids.length)return;
+ const tk=new Set(ids.map(svFixM).filter(Boolean)),seat=id=>svAsg[id]!=null,set=(u,m)=>{if(u.m===m)return;u.m=m;u.p=0;u.a=0;u.t=svClk;u.dry=0;};
+ for(const id of ids){const f=svFixM(id),u=svU[id];if(f)set(u,f);u.dry=u.m&&svRem(u.m)<1?u.dry+dt:0;if(seat(id)&&f&&u.dry>=2)delete svAsg[id];}
+ const free=L.filter(i=>!Object.values(svAsg).includes(i)),want=ids.filter(id=>!seat(id)&&(!svFixM(id)||svRem(svFixM(id))>=1)).sort((a,b)=>svPr(a)-svPr(b));
+ for(const id of want){if(free.length)svAsg[id]=free.shift();else{const q=ids.filter(x=>seat(x)&&svPr(x)>svPr(id)).sort((a,b)=>svPr(b)-svPr(a))[0];if(q==null)break;svAsg[id]=svAsg[q];delete svAsg[q];}}
+ const au=[];
+ for(const id of ids){const u=svU[id];if(svFixM(id))continue;if(!seat(id)){u.m='';u.p=0;u.a=0;continue;}
+  if(u.m&&!tk.has(u.m)&&svOk(u.m)&&svClk<u.t+20&&u.dry<=0)tk.add(u.m);else au.push(u);}
+ for(const u of au){let b='',bv=0;for(const k of SELLS){if(tk.has(k))continue;const r=svRem(k),v=r>=1?price(k)*Math.min(r,svB(k)*8):0;if(v>bv){bv=v;b=k;}}
+  if(!b&&u.m&&!tk.has(u.m))b=u.m;if(b===u.m)u.t=svClk;set(u,b);if(b)tk.add(b);}
+ for(const id of ids){if(!seat(id))continue;const u=svU[id],k=u.m;if(!k||svRem(k)<1){u.p=0;continue;}
+  u.p+=dt/SV_T;const c=Math.floor(u.p);if(!c)continue;u.p-=c;
+  const x=u.a+c*svB(k)*svQ(svAsg[id]);let n=Math.floor(x);u.a=x-n;n=Math.min(n,svRem(k));
+  if(n>0){S.inv[k]=have(k)-n;gain(n*price(k));S.sellN=(S.sellN||0)+n;}}}
+/* ----- 화면 ----- */
+const svSec=v=>{v=Math.max(0,Math.ceil(v));return Math.floor(v/60)+':'+String(v%60).padStart(2,'0');};
+const svPic=m=>m?(IMG[ITEM[m].n]?`<img src="${IMG[ITEM[m].n]}" alt="">`:ITEM[m].e):'＋',svCnt=n=>n>=10000?Math.floor(n/1000)+'k':F(n);
+function svRow(id,M,rest){const fm=svFixM(id),stop=svStop(id),u=svU[id]||{},m=fm||u.m||'',seat=svAsg[id]!=null&&M.includes(svAsg[id]);
+ const i=seat?svAsg[id]:rest.length?rest.shift():-1,hv=svRem(m),st=i>=0?tmSt(i):'',run=!stop&&seat&&!st&&!!m&&hv>=1,f=run?Math.min(1,u.p||0):0;
+ const per=run?svB(m)*svQ(i)*60/SV_T:0,pr=m?price(m):0;
+ const txt=stop?'⏸ 멈춤':i<0?'👤 맡을 직원 없음':st?st:!m||hv<1?(m&&Math.floor(have(m))>=1?'🔒 지금은 팔 수 없음':'📦 재고 기다리는 중'):!seat?'⏳ 준비 중':`⏳ <b>${svSec((1-f)*SV_T)}</b> 남음 · 분당 <b>${trim(per.toFixed(1))}</b>개`;
+ const mt=run?`💵 분당 <b>+${W(Math.round(per*pr*svX()))}</b>`:'',pw=i>=0?trim(stF(i).toFixed(1)):'';
+ return {sig:[id,stop,m,fm?1:0,run,i,i>=0?S.ws[i]+stOf(i)+(isDead(i)?1:0)+st+pw:'',pr].join('|'),txt,mt,q:m?svCnt(hv):'',lack:!!m&&hv<1,w:(f*100).toFixed(1),
+  html:`<div class="dvrow${run?' run':''}" style="--lc:${SV_C}"><div class="dvhead"><button class="dpic ktic" data-a="svPick" data-x="${id}" aria-label="팔 물건 바꾸기">${svPic(m)}<i>⇄</i></button><div><b>판매 ${id+1}${fm?'':'<em>자동</em>'}</b><small>${m?ITEM[m].n:'—'}</small>${i>=0?`<small>${TPW_N.v} ${pw}</small>`:''}</div></div>
+ ${i>=0?`<button class="dpt" data-a="fireW" data-x="${i}">${tmCard(i)}</button>`:'<button class="dpt" data-a="tab" data-x="staff"><span class="dpadd">＋</span></button>'}
+ <div class="dpp"><div class="dpbar"><i data-dpb style="width:${(f*100).toFixed(1)}%"></i></div><small data-dpt>${txt}</small><small data-kts>${mt}</small></div>
+ <div class="dpo${stop?' next':''}">${m?`<span class="dpi${hv<1?' lack':''}" title="${ITEM[m].n}">${svPic(m)}<b data-spq>${svCnt(hv)}</b></span><span class="spp">개당 <b>${W(pr)}</b></span>`:'<em>—</em>'}</div>
+ <div class="dpb"><button class="btn ${stop?'pri':'stop'}" data-a="svGo" data-x="${id}">${stop?'▶ 시작하기':'⏹ 멈추기'}</button></div></div>`};}
+function svRows(){svFix();const M=crMem('v').sort((a,b)=>S.wimg[a]-S.wimg[b]),sat=svIds().map(id=>svAsg[id]).filter(i=>i!=null&&M.includes(i)),rest=M.filter(i=>!sat.includes(i));return svIds().map(id=>svRow(id,M,rest));}
+const svHN=()=>RARES.reduce((a,k)=>a+Math.floor(have(k)),0),svAllV=()=>SELLS.reduce((a,k)=>a+svRem(k)*price(k),0);
+const svVals=()=>{const M=crMem('v');return {n:M.length+'명',b:trim(M.reduce((a,i)=>a+stF(i),0).toFixed(1)),h:F(svHN())+'개',a:W(Math.round(svAllV()*svX()))};};
+function svHd(){const v=svVals(),ch=(a,t,k)=>`<${a?'button':'span'} class="chip" ${a}><span>${t}</span><b data-svv="${k}">${v[k]}</b></${a?'button':'span'}>`;
+ return `<div class="tmdph">${ch('data-a="tab" data-x="staff"','👥 판매팀','n')}${ch('','💰 판매력 합계','b')}${ch('data-a="svHid"','🌟 최상급 팔기','h')}${ch('data-a="svAll"','💰 모두 판매','a')}</div>`;}
+let svSig=[];
+VIEW.sell=function(){const R0=svRows();svSig=R0.map(x=>x.sig);return `<div id="svv">${svHd()}<div class="dpl0">${R0.map(x=>x.html).join('')}</div></div>`;};
+setInterval(()=>{try{if(S.tab!=='sell'||document.hidden)return;const v=document.getElementById('svv');if(!v)return;const box=v.querySelector('.dpl0'),R0=svRows();if(box.children.length!==R0.length){R();return;}
+ const V=svVals();v.querySelectorAll('[data-svv]').forEach(e=>{const t=V[e.dataset.svv];if(e.textContent!==t)e.textContent=t;});
+ R0.forEach((r,n)=>{const el=box.children[n];if(svSig[n]!==r.sig){svSig[n]=r.sig;el.outerHTML=r.html;return;}
+  const b=el.querySelector('[data-dpb]');if(+r.w<parseFloat(b.style.width)){b.style.transition='none';b.style.width='0%';void b.offsetWidth;b.style.transition='';}b.style.width=r.w+'%';
+  const s=el.querySelector('[data-spq]');if(s&&s.textContent!==r.q){s.textContent=r.q;s.parentNode.classList.toggle('lack',r.lack);}
+  for(const [q,t] of [['[data-dpt]',r.txt],['[data-kts]',r.mt]]){const e=el.querySelector(q);if(e.dataset.h!==t){e.dataset.h=t;e.innerHTML=t;}}});}catch(e){}},500);
+ACT.svGo=x=>{svFix();if(S.sStop[x])delete S.sStop[x];else S.sStop[x]=1;};
+ACT.svAll=()=>{let v=0;for(const k of SELLS){const n=svRem(k);if(n<1)continue;v+=n*price(k);S.inv[k]=have(k)-n;}if(v)toast((S.fever>0?'🔥 피버 판매 +':'모두 판매 +')+W(gain(v)));else toast('팔 것이 없습니다');};
+/* 팔 물건 고르기(봉다방 tierPick): 자동 · 주괴 · 2차 · 3차 */
+const SV_GRP=[['주괴',Object.values(PROD)],['2차 생산품',CRAFTS.filter(k=>!Object.keys(RECIPE[k].m).some(q=>RECIPE[q]))],['3차 생산품',CRAFTS.filter(k=>Object.keys(RECIPE[k].m).some(q=>RECIPE[q]))]];
+function svPick(x){svFix();MFN=[];const cur=S.sPots[x]||'',G=fn=>{MFN.push(fn);return MFN.length-1;},b=(m,img,nm,sm,on)=>`<button class="${cur===m?'sel':''}" ${on?`onclick="mGo(${G(()=>{S.sPots[x]=m;save();R();})})"`:'disabled'}>${img}<b>${nm}</b><small>${sm}</small></button>`;
+ const c=m=>b(m,IMG[ITEM[m].n]?`<img src="${IMG[ITEM[m].n]}" alt="">`:`<span class="kta">${ITEM[m].e}</span>`,ITEM[m].n,`${W(price(m))} · 재고 ${F(Math.floor(have(m)))}`,svOk(m));
+ modal(`<h2>판매 ${x+1}</h2><div class="ktm">${b('','<span class="kta">🔄</span>','자동','',true)}</div>${SV_GRP.map(([t,A],n)=>A.length?`<div class="ktt t${n+1}">${t}</div><div class="ktm">${A.map(c).join('')}</div>`:'').join('')}`,[['닫기',null,'pri']]);}
+ACT.svPick=x=>{svPick(+x);return 'skip';};
+/* ----- 🌟 최상급 팔기 창(봉다방 히든 팔기): 고른 종류를 가진 만큼 전부. 고른 것은 S.hsel 에 기억 ----- */
+const hsN=k=>Math.floor(have(k)),hsV=k=>Math.round(price(k)*svX()),hsOn=k=>!!(S.hsel&&S.hsel[k]);
+function hsSell(){let v=0;for(const k of RARES){if(!hsOn(k))continue;const n=hsN(k);if(n<1)continue;v+=n;S.inv[k]=have(k)-n;gain(n*price(k));S.sellN=(S.sellN||0)+n;}if(v){save();R();}return v;}
+function svHid(){if(!S.hsel||typeof S.hsel!=='object')S.hsel={};MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;},sum=RARES.reduce((a,k)=>a+(hsOn(k)?hsN(k)*hsV(k):0),0),cnt=RARES.reduce((a,k)=>a+(hsOn(k)?hsN(k):0),0);
+ const t=k=>{const see=S.got[k]>0||hsN(k)>=1,nm=see?ITEM[k].n:'???',im=see&&IMG[nm],n=hsN(k);return `<button class="${hsOn(k)?'sel':''}${n<1?' z':''}" ${see?`onclick="mGo(${G(()=>{if(S.hsel[k])delete S.hsel[k];else S.hsel[k]=1;save();svHid();})})"`:'disabled'}>${im?`<img src="${im}" alt="">`:`<span class="kta">${see?ITEM[k].e:'❔'}</span>`}<b>${nm}</b><small>${see?`<em>${F(n)}개</em> · ${W(hsV(k))}`:'—'}</small></button>`;};
+ modal(`<h2>🌟 최상급 팔기</h2><div class="ktm hsm">${RARES.map(t).join('')}</div>`,[['닫기'],[`${F(cnt)}개 팔기 · +${W(sum)}`,cnt?()=>{hsSell();svHid();}:svHid,cnt?'pri':'no']]);}
+ACT.svHid=()=>{svHid();return 'skip';};
+{const st=document.createElement('style');st.textContent=
+`#svv button.chip{border:0;font:inherit;font-size:13px;font-weight:700;color:inherit;cursor:pointer}#svv button.chip:hover{box-shadow:inset 0 0 0 1px var(--acc)}
+#svv .dvrow{grid-template-columns:minmax(0,1.1fr) 84px minmax(0,1.25fr) 126px auto}#svv .dpb .btn{min-width:84px;padding:0 10px}
+@media (min-width:1001px){#svv .spp{display:flex;flex-direction:column;line-height:1.3}#svv .dpo{padding:6px}}
+#svv .dvhead b{overflow:hidden;text-overflow:ellipsis}#svv .dpo{flex-wrap:nowrap}#svv .dpi.lack{opacity:.5}
+.ktic{position:relative;border:0;padding:0;font:inherit;font-size:23px;color:inherit;cursor:pointer;width:54px;height:54px;border-radius:14px}.ktic img{width:44px;height:44px}
+.ktic i{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900;color:#0c1014;background:var(--lc)}
+.ktic:hover{box-shadow:inset 0 0 0 2px var(--lc)}
+.spp{font-size:12.5px;color:var(--dim);white-space:nowrap}.spp b{color:var(--text)}
+.ktm{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:6px;margin:8px 0}
+.ktm button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border:0;border-radius:12px;font:inherit;color:inherit;background:var(--tile,#232726);box-shadow:inset 0 0 0 1px var(--tileB,#383d3b);cursor:pointer;word-break:keep-all}
+.ktm button.sel{box-shadow:inset 0 0 0 2px var(--acc)}.ktm button:disabled{opacity:.4;cursor:default}
+.ktm img,.ktm .kta{width:52px;height:52px;object-fit:contain;display:grid;place-items:center;font-size:30px}
+.ktm b{font-size:12.5px;text-align:center}.ktm small{font-size:11px;color:var(--dim)}
+.ktt{margin:12px 0 0;font-size:12.5px;font-weight:900;color:var(--acc);letter-spacing:.5px}.ktm.hsm button.z{opacity:.5}.ktm.hsm small em{font-style:normal;color:var(--text);font-weight:800}
+@media (max-width:1000px){#svv .dvrow{grid-template-columns:84px minmax(0,1fr) auto}#svv .dpo{display:flex}#svv .dpi{width:38px;height:38px}}
+@media (max-width:600px){#svv .dvhead b{font-size:14px}}`;document.head.appendChild(st);}
+window.SVOK=1;
 
 try{R();}catch(e){}
 </script>
