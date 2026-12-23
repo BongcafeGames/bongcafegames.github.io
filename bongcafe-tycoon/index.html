@@ -937,7 +937,7 @@ const NPC_DEF=[
 /* NPC 카드 뒷면 한마디 */
 const NPC_Q={서연:'차분하게… 차분하게… 아 몰라, 밟아!',주유건:'길은 내가 고친다!',강산책:'느긋하게 산책하듯~ 핑크빈은 서두르지 않아요!',김현자:'질서는 내가 지킨다!',주가연:'택시 왔습니다~ 어디로 모실까요?',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.3.1.8',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.3.1.9',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-c1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -7226,8 +7226,8 @@ window.SPOK=1;
 /* ===== 회사 탭 = 카페 화면(선이 12-22 13:31): 물건 → 창고·업적·수집함·배달·주방·판매대, 좌측·우측전경 = 회사 그림 2장 + 레벨업 창. 나머지 회사 화면은 삭제.
    카페 화면은 cafe/index.html(iframe) — 만드는 법: cafe_room/port/make.py. 세이브에는 아무것도 쓰지 않음 ===== */
 (function(){
- const VER='d05ad68d',box=document.createElement('div'),view=$('view');box.id='cafeBox';box.innerHTML='<div id="cfL">카페 문 여는 중</div><div id="cfF"></div><div id="cfTop"></div><section id="cfV"></section>';view.parentNode.insertBefore(box,view);
- const PN={wh:1,ach:1,bag:1},HOT={'주방':()=>ACT.upInfo('gear'),'판매대':()=>ACT.upInfo('kio'),'창고':()=>go('wh'),'업적':()=>go('ach'),'수집함':()=>go('bag'),'배달':()=>go('dlv'),'일일업무':()=>ACT.dlyOpen(),'오버월드':()=>window.owGo&&owGo()};
+ const VER='57708d9c',box=document.createElement('div'),view=$('view');box.id='cafeBox';box.innerHTML='<div id="cfL">카페 문 여는 중</div><div id="cfF"></div><div id="cfTop"></div><section id="cfV"></section>';view.parentNode.insertBefore(box,view);
+ const PN={wh:1,ach:1,bag:1},HOT={'주방':()=>ACT.upInfo('gear'),'판매대':()=>ACT.upInfo('kio'),'창고':()=>go('wh'),'업적':()=>go('ach'),'수집함':()=>go('bag'),'배달':()=>go('dlv'),'일일업무':()=>ACT.dlyOpen(),'오버월드':()=>window.owGo&&owGo(),'우편함':()=>mailBox(),'문의하기':()=>qsShow()};
  const go=k=>{ACT.tab(k);R();};let fr=null,ready=false,cfv='',sent='',offT=0,made=0;
  VIEW.co=()=>'';delete SEGS.co;UPT.kio.n='판매대';
  for(const k in PN){const v=VIEW[k];VIEW[k]=function(){return '<button class="btn" id="cfB" data-a="tab" data-x="co">← 카페로</button>'+v.apply(this,arguments);};}
@@ -7247,7 +7247,7 @@ window.SPOK=1;
  let topH='';
  function top(){const im=(u,e)=>u?`<img src="${u}" alt="">`:`<em>${e}</em>`,q=(n,p,v)=>`<span title="${n}">${p}<b>${F(v)}</b></span>`,h=q('원두',im(IMG[ITEM.bean.n],'🫘'),Math.floor(have('bean')))+q('전설의 원두',im(IMG[ITEM.lgBean.n],'🌟'),Math.floor(have('lgBean')))+q('별빛 각설탕',im(IMG['_돌파_별빛 각설탕'],'✨'),lbSug())+q('스카우트 명함',im(IMG['_탭_card'],'📇'),S.tk||0)+q('어트렉션 티켓',im(IMG['_탭_atk'],'🎟️'),S.atk||0);if(h!==topH){topH=h;$('cfTop').innerHTML=h;}}
  window.cfCrew=crew;window.cfPush=()=>{try{push();}catch(e){}};
- function push(){if(!ready||!fr)return;const vs=window.cfVis&&cfVis(),m=vs?{cafe:1,vis:1,run:S.tab==='co',crew:vs.crew,skin:vs.skin}:{cafe:1,vis:0,run:S.tab==='co'&&!cfv&&!(window.owOpen&&owOpen()),lv:lv(),bz:{'주방':bBusy('gear')?1:0,'판매대':bBusy('kio')?1:0},crew:crew(),skin:typeof itrSkin==='function'?itrSkin():{}},j=JSON.stringify(m);if(j===sent)return;sent=j;fr.contentWindow.postMessage(m,'*');}
+ function push(){if(!ready||!fr)return;const vs=window.cfVis&&cfVis(),m=vs?{cafe:1,vis:1,run:S.tab==='co',crew:vs.crew,skin:vs.skin}:{cafe:1,vis:0,run:S.tab==='co'&&!cfv&&!(window.owOpen&&owOpen()),ml:mailN(),lv:lv(),bz:{'주방':bBusy('gear')?1:0,'판매대':bBusy('kio')?1:0},crew:crew(),skin:typeof itrSkin==='function'?itrSkin():{}},j=JSON.stringify(m);if(j===sent)return;sent=j;fr.contentWindow.postMessage(m,'*');}
  addEventListener('message',e=>{const d=e.data;if(!d||d.cafe!==1||!fr||e.source!==fr.contentWindow)return;
   if(d.ev==='ready'){ready=true;sent='';box.classList.add('rd');push();}else if(d.ev==='act')dispatchEvent(new Event('pointerdown'));
   else if(on()&&S.tab==='co'&&!(window.cfVis&&cfVis())){if(d.ev==='hot'&&HOT[d.k])HOT[d.k]();else if(d.ev==='view')ACT.cfView(d.k);try{window.focus();}catch(x){}}});
@@ -7268,7 +7268,7 @@ window.SPOK=1;
   if(o){offT=0;fitB();top();if(S.tab==='co')open();if(cfv)draw();}else{if(cfv){cfv='';draw();}if(fr&&!offT)offT=Date.now();}push();}
  const _r=R;R=function(){const v=_r.apply(this,arguments);try{sync();}catch(e){}return v;};
  /* 1초마다 자리 확인. 폰은 다른 탭에 30초 있으면 카페 그림을 메모리에서 내림 */
- setInterval(()=>{try{if(on()){top();push();if(cfv)draw();}else if(fr&&offT&&Date.now()-offT>30000&&Math.min(innerWidth,innerHeight)<=600)shut();}catch(e){}},1000);
+ setInterval(()=>{try{if(on()){if(S.tab==='co'&&!document.hidden&&Date.now()-mailAt>6e5)mailFetch();top();push();if(cfv)draw();}else if(fr&&offT&&Date.now()-offT>30000&&Math.min(innerWidth,innerHeight)<=600)shut();}catch(e){}},1000);
  const st=document.createElement('style');st.textContent=`#cafeBox{display:none;position:fixed;left:0;right:0;z-index:0;background:#0d1413;overflow:hidden}body.cf #cafeBox{display:block}#cfI{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 #cfL,#cfF{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:var(--dim);pointer-events:none}#cfF{display:flex;flex-wrap:wrap;gap:8px;align-content:center;justify-content:center;padding:16px}#cfF:empty,.rd #cfL,.rd #cfF{display:none}#cfF .btn{pointer-events:auto}#cfF:not(:empty){background:#0d1413}
 body.cf #view{position:relative;z-index:1}body.cfr #view{visibility:hidden}body.cf:not(.cfr) #cafeBox::after{content:'';position:absolute;inset:0;background:rgba(7,13,11,.62)}body.cf:not(.cfr) #view{background:rgba(13,20,18,.78)}#cfB{position:sticky;top:0;z-index:5;margin:0 0 10px;min-height:42px}
