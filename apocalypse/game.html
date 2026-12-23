@@ -2992,12 +2992,22 @@ render();
 .hqpd>i{position:absolute;left:3px;right:3px;bottom:2px;height:2px;background:#0a0c0b}.hqpd>i>i{display:block;height:100%;background:var(--acc)}
 #hqv .gxh .gxbt{flex:none;min-height:32px}
 .hqbd{position:relative;flex:1 1 0;min-height:0;overflow:auto;background:#0b1311;box-shadow:0 0 0 1px rgba(63,217,154,.35),0 0 0 4px #121816,0 0 0 5px rgba(127,163,150,.25);
- display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ops med" "cook eng";gap:14px;padding:14px}
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,230px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ops core med" "cook core eng";gap:14px 22px;padding:14px}
 .hqbd::before,.hqbd::after{content:"";position:absolute;width:18px;height:18px;z-index:6;pointer-events:none;border:2px solid var(--acc)}
 .hqbd::before{left:4px;top:4px;border-right:0;border-bottom:0}.hqbd::after{right:4px;bottom:4px;border-left:0;border-top:0}
 .hqgrid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(63,217,154,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(63,217,154,.07) 1px,transparent 1px),radial-gradient(circle at 50% 50%,rgba(63,217,154,.10),transparent 60%);background-size:40px 40px,40px 40px,100% 100%}
 .hqscan{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px)}
 .hqscan::after{content:"";position:absolute;left:50%;top:50%;width:160%;aspect-ratio:1;translate:-50% -50%;background:conic-gradient(from 0deg,rgba(63,217,154,.10),rgba(63,217,154,0) 22%,transparent);border-radius:50%;animation:tmSweep 8s linear infinite;mix-blend-mode:screen}
+.hqln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.hqln path{fill:none;stroke:var(--rc);stroke-width:2px;vector-effect:non-scaling-stroke;opacity:.55;stroke-dasharray:6 5}
+.hqln path.run{opacity:1;stroke-dasharray:none;filter:drop-shadow(0 0 3px var(--rc))}.hqln path.bad{stroke:#ff6a5a;opacity:.8}
+.hqcore{grid-area:core;position:relative;z-index:2;align-self:center;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.hqcmp{position:absolute;top:-6px;right:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:900 12px ui-monospace,monospace;color:var(--acc);box-shadow:inset 0 0 0 1.5px rgba(63,217,154,.6);background:conic-gradient(from -8deg,rgba(63,217,154,.5) 0 16deg,transparent 16deg)}
+.hqhq{position:relative;width:min(100%,170px);aspect-ratio:1;display:grid;place-items:center}
+.hqhq img{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.7)) sepia(.3) hue-rotate(110deg) saturate(.8)}
+.hqhq .pu{position:absolute;left:50%;top:58%;width:70%;aspect-ratio:2/1;translate:-50% -50%;border-radius:50%;box-shadow:0 0 0 2px var(--acc);animation:hqPu 1.8s ease-out infinite}
+@keyframes hqPu{from{transform:scale(.7);opacity:.9}to{transform:scale(1.35);opacity:0}}
+.hqcore>b{font-size:15px;letter-spacing:.3em;color:#cfeee0}.hqcore>small{font-size:10.5px;color:#7f958d;text-align:center}
 .hqrc{--rc:var(--acc);position:relative;z-index:3;min-width:0;display:flex;flex-direction:column;gap:6px;padding:8px 10px 9px 12px;background:linear-gradient(180deg,rgba(18,30,34,.96),rgba(8,13,14,.96));border-left:4px solid var(--rc);box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 0 0 1px color-mix(in srgb,var(--rc) 40%,transparent);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
 .hqrc[data-r=ops]{grid-area:ops}.hqrc[data-r=med]{grid-area:med}.hqrc[data-r=cook]{grid-area:cook}.hqrc[data-r=eng]{grid-area:eng}
 .hqrc.run{box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 0 0 1px color-mix(in srgb,var(--rc) 75%,transparent),inset 0 0 22px color-mix(in srgb,var(--rc) 14%,transparent)}
@@ -3048,12 +3058,14 @@ render();
 .hqord b{width:18px;color:var(--acc);text-align:center}.hqord span{flex:1;font-size:12.5px}.hqord small{color:var(--dim)}.hqord .gxbt{flex:0 0 36px;min-height:30px;padding:0}
 @media (max-height:460px),(max-width:900px){
  #hqv{padding:4px 6px;gap:5px}
- .hqbd{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:"ops med" "cook eng";gap:8px;padding:8px}
+ .hqbd{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"core core" "ops med" "cook eng";gap:8px;padding:8px}
+ .hqln,.hqcmp{display:none}
+ .hqcore{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px 10px}.hqhq{width:54px}.hqcore>b{font-size:12px}
  .hqprod{margin-left:0}.hqpd{font-size:11px}
  .hqpa{height:64px}.hqpf{flex-basis:84px}
 }
-@media (max-width:620px){.hqbd{grid-template-columns:1fr;grid-template-rows:none;grid-auto-rows:auto;grid-template-areas:"ops" "med" "cook" "eng"}}
-@media (prefers-reduced-motion:reduce){.hqscan::after,.hqlt i,.admbub{animation:none}}
+@media (max-width:620px){.hqbd{grid-template-columns:1fr;grid-template-rows:none;grid-auto-rows:auto;grid-template-areas:"core" "ops" "med" "cook" "eng"}}
+@media (prefers-reduced-motion:reduce){.hqscan::after,.hqhq .pu,.hqlt i,.admbub{animation:none}}
 </style>
 <script id="admJs">
 'use strict';
@@ -3314,11 +3326,14 @@ function hqCard(r){const R=roleOf(r),p=admWho(r),st=roleStat(r),on=AUTO[r].on,st
  <div class="hqrb"><button class="hqpf${p?'':' em'}${p&&p.dead?' dead':''}" data-a="admPick" data-x="${r}" title="눌러서 담당 지정"><span class="hqpa${stand?' stand':''}" style="background-image:url('${p?(stand||stIm(p)):ST_SIL}')"></span>${p?`<b style="color:${ST_GR[p.g]}">${stEsc(p.nm)}</b><small>${p.g} · Lv.${p.lv}</small>${admVitH(p)}`:'<b>＋ 담당 지정</b><small>비어 있음</small>'}</button>
  <div class="hqnow">${now}</div></div>
  <div class="hqrf"><button class="hqtg${on?' on':''}" data-a="admTog" data-x="${r}" role="switch" aria-checked="${on?'true':'false'}"><i></i>${on?'자동 ON':'자동 OFF'}</button><button class="gxbt" data-a="admSet" data-x="${r}">⚙ 설정</button><button class="gxbt" data-a="admPick" data-x="${r}">👤 담당</button></div></div>`;}
-function hqView(){hqAccrue();admSync();const c=bldCost('hq');
+function hqView(){hqAccrue();admSync();const c=bldCost('hq'),r=upRates();
  const prod=HQ_RK.map(k=>{const a=Math.floor(HQ.acc[k]),cap=hqRate(k)*HQ_CAPH;return `<span class="hqpd" title="${EC_NM[k]} · 최대 ${F(cap)}">${ecImH(k,'')}<b>${ecN(a)}</b><small>+${hqRate(k)}/h</small><i><i style="width:${Math.min(100,HQ.acc[k]/cap*100).toFixed(0)}%"></i></i></span>`;}).join('');
+ const lines=`<svg class="hqln" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${[['ops',27,22],['med',73,22],['cook',27,78],['eng',73,78]].map(([q,x,y])=>{const st=roleStat(q).c,mx=x<50?40:60;return `<path class="${st}" style="--rc:${roleOf(q)[4]}" d="M50,50 L${mx},${y} L${x},${y}"/>`;}).join('')}</svg>`;
+ const nAdm=ADM_ROLES.filter(([q])=>admWorks(q)).length;
  return `<div id="hqv"><div class="gxtop"><div class="gxh"><button class="gxback" data-a="hqBack">‹ 은신처</button><span class="gxtag">HEADQUARTERS</span><b class="gxcn">🏚️ 은신처 본부 <em class="hqlv">LV.${String(HQ.lv).padStart(2,'0')}</em></b>
  <span class="hqprod">${prod}</span><span class="chip" title="본부 생산품은 자동으로 들어와요">🔄 자동 수령</span>${c?`<button class="gxbt hqup" data-a="bldUpAsk" data-x="hq">⬆️ Lv.${HQ.lv+1}</button>`:'<span class="chip">⭐ MAX</span>'}</div></div>
- <div class="hqbd"><div class="hqgrid"></div><div class="hqscan"></div>
+ <div class="hqbd"><div class="hqgrid"></div><div class="hqscan"></div>${lines}
+  <div class="hqcore"><div class="hqcmp">N</div><div class="hqhq"><i class="pu"></i><img src="${ART.hq}" alt=""></div><b>COMMAND</b><small>🗃️ 행정반 가동 ${nAdm}/4 · 💵 −${r.cashH}/h</small></div>
   ${ADM_ROLES.map(([q])=>hqCard(q)).join('')}</div></div>`;}
 hqPanel=function(){S.tab='hq';render();};window.hqPanel=hqPanel;
 GROUP.hq='co';FVIEW.hq=()=>hqView();
