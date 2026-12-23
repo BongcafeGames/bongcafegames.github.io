@@ -893,17 +893,16 @@ document.documentElement.classList.add('apoc');
 .tmld img{width:40px;height:40px;border-radius:10px;object-fit:cover}
 .tmld .grow small{display:block;color:var(--dim);font-size:12px}
 .dvrow.emp{opacity:.55}
-.c20 .mteam.t20{grid-column:1/-1}
-.c20 .mteam.t20 .shq{display:grid;grid-template-columns:minmax(90px,.6fr) 1fr 1fr;gap:6px}
+.c20 .mteam.t20{grid-column:1/-1}.c20 .ldr .shq>.shcol{grid-column:auto!important;min-width:0}.c20 .c20h{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:inherit}.c20 .c20h>.mteam.t20{grid-column:auto;min-width:0}
+.c20 .mteam.t20 .shq{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.c20 .ldr .bsc .emp{font-size:11px}
 .c20 .mteam.t20 .shq>.shcol:first-child:nth-last-child(2){}
-.c20 .mteam.t20 .shq>.shcol:first-child:nth-last-child(2)~.shcol{grid-column:2/4}
 </style>
 <style id="s3mdt">#mdt .mdS.por{width:540px;display:flex;flex-direction:column;overflow-y:auto;gap:8px}
 #mdt .mdS.por>.tbl{flex:none;overflow:visible;max-height:none}
 #mdt .mdS.por .mdTabs{flex-direction:row;flex-wrap:wrap;align-items:center}
 #mdt .mdS.por .mdTabs .grow{display:none}
 #mdt .mdS.por .mdLogo{width:100%;margin:0}</style>
-<style id="s3tg">#tabs #tgTab{position:relative;color:var(--acc);border-left:1px solid rgba(255,255,255,.08)}#tabs #tgTab .tgsw{position:absolute;top:6px;right:10px;font-size:11px;color:var(--acc);opacity:.75}body.owon #view,body.owon #segBar{visibility:hidden}#tabs #tgTab.ow{border-top-color:var(--acc);background:linear-gradient(180deg,var(--accT,rgba(63,224,122,.12)),transparent)}</style>
+<style id="s3tg">#tabs .tgsw{position:absolute;top:4px;right:6px;font-style:normal;font-size:11px;opacity:.7}#tabs #tgTab{position:relative}html:not(.apoc) #tabs .tgsw{position:static;margin-left:3px}#tabs #tgTab{color:var(--acc);border-left:1px solid rgba(255,255,255,.08)}#tabs #tgTab i.ti{filter:none}#tabs #tgTab .tgsw{top:6px;right:10px;font-size:11px;color:var(--acc);opacity:.75}html.apoc #tabs #tgTab.on{border-top-color:var(--acc);background:linear-gradient(180deg,var(--accT),transparent)}#tabs #tgTab.bw,#tabs #tgTab.bw .tgsw{color:#6fd3ef}html.apoc #tabs #tgTab.bw.on{border-top-color:#6fd3ef;background:linear-gradient(180deg,rgba(111,211,239,.14),transparent)}body.owon #view,body.owon #segBar{visibility:hidden}</style>
 </head>
 <body>
 <div id="top">
@@ -915,7 +914,7 @@ document.documentElement.classList.add('apoc');
 </div>
 <div id="fever" data-a="tab" data-x="sell"></div><div id="evBar" data-a="tab" data-x="sell"></div>
 <div id="tabs">
- <button data-a="mtab" data-x="work">업무</button><button data-a="mtab" data-x="staff">직원</button><button data-a="mtab" data-x="shop">상점</button><button data-a="mtab" data-x="co" id="tgTab">광산<span class="tgsw">⇄</span></button>
+ <button data-a="mtab" data-x="work">업무</button><button data-a="mtab" data-x="staff">직원</button><button data-a="mtab" data-x="shop">상점</button><button data-a="mtab" data-x="tg" id="tgTab"><i class="ti">⛏️</i>광산<em class="tgsw">⇄</em></button>
 </div>
 <div id="view"></div>
 <div id="evFx"></div><div id="embers"></div><div id="fv"></div>
@@ -2297,10 +2296,10 @@ function crew20(){const ord=(a,b)=>GORD.indexOf(S.ws[a])-GORD.indexOf(S.ws[b]);
  const one=i=>{const g=S.ws[i],vc=isVac(i),rs=S.wrest[i]||S.wforce[i],l=S.wloy[i]??LOY_START,off=!isSF(i)&&offSh(i)&&!vc;return `<span class="wk g${g.replace('+','p')} ${vc||rs||isDead(i)||off?'tired':''}" style="--gc:${GRADE[g].c}" data-a="fireW" data-x="${i}" title="${wNm(i)?escH(wNm(i))+' · ':''}${g}등급 ${wJob(i)}"><img src="${wsrc(i)}" alt=""><b class="gr" style="color:${GRADE[g].c}">${g}</b>${stars(stOf(i))}<span class="fb"><i data-wf="${i}"></i></span>${isDead(i)?'<span class="zzz">💀</span>':isGov(i)?'<span class="zzz">'+(govK(i)==='e'?'🚑':'🚧')+'</span>':vc?'<span class="zzz">🏖️</span>':rs?'<span class="zzz">☕</span>':''}${l<LOY_LOW?'<span class="lh">💔</span>':l>=LOY_HIGH?'<span class="lh">💖</span>':''}${wNm(i)?`<small class="nm">${escH(wNm(i))}</small>`:''}</span>`;};
  const col=(r,ttl,cls)=>{const L=r==='w'?S.ws.map((g,i)=>i).filter(i=>!isBoss(i)&&!isSF(i)&&S.wshift[i]<0&&!isVac(i)&&!isLup(i)&&!isGov(i)).sort(ord):crMem(r).sort(ord);return `<div class="shcol ${cls||'sfc'}" data-x="${r}"><h4>${ttl} <small>${L.length}${r==='w'?'명':' / '+crCap(r)+'명'}</small></h4><div class="crew ${S.strike?'rest':''}">${L.map(one).join('')||'<em class="emp">비어 있음</em>'}</div></div>`;};
  const bi=bossI(),bbox=`<div class="shcol bsc" data-x="b"><h4>👑 사장</h4><div class="crew">${bi>=0?one(bi).replace(' tired','').replace(/<span class=.zzz.>[^<]*<\/span>/,''):`<span class="wk bdef" style="--gc:var(--gold)" data-a="boss"><img src="${fsrc(-1)}" alt=""><b class="gr" style="color:var(--gold)">👑</b></span>`}<em class="emp" style="align-self:center">${escH(fnm(bi))} · 채굴 ×${bossX()}<br><button class="btn mini" data-a="gmSet">📱 MDT</button></em></div></div>`;
- const team=(ttl,cols)=>`<div class="shcol mteam t20" data-x="${cols[0][0]}"><h4>${ttl}</h4><div class="shq">${cols.map(([r,n])=>col(r,n,'shs')).join('')}</div></div>`;
+ const team=(ttl,cols)=>`<div class="shcol mteam t20" data-x="${cols[0][0]}"><h4>${ttl}</h4><div class="shq" style="grid-template-columns:repeat(${cols.length},minmax(0,1fr))">${cols.map(([r,n])=>col(r,n,'shs')).join('')}</div></div>`;
  const vac=S.ws.map((g,i)=>i).filter(i=>isVac(i)&&!isBoss(i)).sort(ord),vbox=`<div class="vacbox"><h4>🏖️ 유급 휴가 <small>${vac.length} / ${VAC_MAX}명 · 월급 ×${vacX()}</small></h4><div class="crew">${vac.map(one).join('')||'<em class="emp">휴가 간 직원이 없어요</em>'}</div></div>`;
  const lup=S.ws.map((g,i)=>i).filter(isLup).sort(ord),lbox=`<div class="shcol lupbox" data-x="lup"><h4>🛋️ 월급루팡 <small>${lup.length}명 · ${W(LUP_W)}</small></h4><div class="crew">${lup.map(one).join('')||'<em class="emp">월급루팡 중인 직원이 없어요</em>'}</div></div>`;
- return `<div class="pwr">⛏️ 채굴력 합계 ×${trim(power().toFixed(1))}</div><div class="shgrid g3 c20">${bbox}${team('⛏️ 광산팀',[['M','👷 팀장'],['m','⛏️ 광산조'],['f','🔥 생산조']])}${team('🪓 벌목팀',[['L','👷 팀장'],['l','🪓 벌목']])}${team('♻️ 환경미화팀',[['J','👷 팀장'],['j','♻️ 환경미화']])}${col('w','📋 대기','un')}</div>${vbox}${lbox}`;}
+ return `<div class="pwr">⛏️ 채굴력 합계 ×${trim(power().toFixed(1))}</div><div class="shgrid g3 c20"><div class="shcol mteam t20 ldr" data-x="M"><h4>👑 사장 · 팀장</h4><div class="shq" style="grid-template-columns:repeat(4,minmax(0,1fr))">${bbox}${col('M','⛏️ 광산팀장','shs')}${col('L','🪓 벌목팀장','shs')}${col('J','♻️ 환경미화팀장','shs')}</div></div>${team('⛏️ 광산팀',[['m','⛏️ 광산조'],['f','🔥 생산조']])}<div class="c20h">${team('🪓 벌목팀',[['l','🪓 벌목']])}${team('♻️ 환경미화팀',[['j','♻️ 환경미화']])}</div>${col('w','📋 대기','un')}</div>${vbox}${lbox}`;}
 function sfCrew(k){const L=sfIdx(k).filter(i=>!isVac(i)).sort((a,b)=>GORD.indexOf(S.ws[a])-GORD.indexOf(S.ws[b]));if(!L.length)return '';return `<div class="crew ${S.strike?'rest':''}">${L.map(i=>{const g=S.ws[i],vc=isVac(i),rs=S.wrest[i]||S.wforce[i],l=S.wloy[i]??LOY_START,ot=isOut(i),dd=isTeam(i)&&dlOf(i)&&dlOf(i).ph>0;return `<span class="wk g${g.replace('+','p')} ${vc||rs||ot?'tired':''}" style="--gc:${GRADE[g].c}" data-a="fireW" data-x="${i}" title="${wNm(i)?escH(wNm(i))+' · ':''}${g}등급 ${wJob(i)}${vc?' · 유급 휴가 중':rs?' · 쉬는 중':''}"><img src="${wsrc(i)}" alt=""><b class="gr" style="color:${GRADE[g].c}">${g}</b>${stars(stOf(i))}<span class="fb"><i data-wf="${i}"></i></span>${ot||dd?'<span class="zzz">🚚</span>':vc?'<span class="zzz">🏖️</span>':rs?'<span class="zzz">☕</span>':''}${l<LOY_LOW?'<span class="lh">💔</span>':l>=LOY_HIGH?'<span class="lh">💖</span>':''}${wNm(i)?`<small class="nm">${escH(wNm(i))}</small>`:''}</span>`;}).join('')}<em class="zz">💤 월급을 못 받아 쉬는 중</em></div>`;}
 function sfCard(k){const s=k==='s',n=s?S.sw:(S.fw||0),mx=s?sMax():fMax(),a=s?'hireS':'hireF',c=s?COST.sworker(S.sw):COST.fworker(S.fw||0);
  return `<div class="card"><h3>${s?'🧑‍💼 판매 직원':'🧑‍🏭 주조 직원'} <span class="tag g">${n} / ${mx}명</span><span class="tag">일하는 중 ${sfWork(k)}명</span></h3>
@@ -3907,19 +3906,19 @@ IMG["_오버_차1"]="ow/a85f8aa5c3c9.png";
  /* ----- 들어가기: 카페 화면(iframe) 그대로, 직원·인테리어만 그 유저 것으로 ----- */
  function crewOf(o){const R={c:'cook',m:'maid',d:'dlv',f:'free'},out=[],w=o&&o.cf&&o.cf.w;if(w&&typeof w==='object'){for(const k in R)for(const n of String(w[k]||'').split(',').slice(0,24))if(n)out.push([n,R[k]]);return out;}
   /* 아직 새 버전으로 안 들어온 유저: 랭킹에 자랑한 직원만 */return (Array.isArray(o&&o.sh)?o.sh:[]).slice(0,4).map((q,k)=>[String(q&&q.nm||''),['free','cook','maid','cook'][k]]);}
- function enter(b){if(b.me){close();return;}}
+ function enter(b){if(b.me){S.tgl='co';close();return;}}
  function fit(){const v=$('view'),tb=$('tabs');const top=v?Math.max(0,v.getBoundingClientRect().top):0,bot=tb?Math.max(0,innerHeight-tb.getBoundingClientRect().top):0;el.style.top=top+'px';el.style.bottom=bot+'px';}
- function show(){fit();el.classList.toggle('on',open);document.body.classList.toggle('owon',open);const tg=$('tgTab');if(tg)tg.classList.toggle('ow',open);if(open)req();}
+ function show(){fit();el.classList.toggle('on',open);document.body.classList.toggle('owon',open);try{tgFix();}catch(x){}if(open)req();}
  function openW(){if(RANK_DB){rkLive();if(!rkData)rkFetch();if(S.nick)rkSend();}open=true;tL=0;vis=null;list();if(!C.init){const m=L.find(b=>b.me);C.z=Math.min(innerWidth,innerHeight)<500?.5:.75;C.init=true;show();go(m);}else show();panel();req();}
  function close(){open=false;vis=null;C.sel=null;panel();show();}
  window.owOpen=()=>open;
  /* 찾기: 닉네임, 또는 좌표(64, 64 · 64 64 · 64.64). 좌표가 길 위면 가장 가까운 터 */
  function find(){let first=null;const q=()=>{const v=($('owQ').value||'').trim().toLowerCase(),c=/^\(?\s*(\d{1,3})\s*[\s,.\/]\s*(\d{1,3})\s*\)?$/.exec(v),M=c?L.all.filter(b=>!b.lamp).map(b=>[b,(b.x-.5-c[1])**2+(b.y-.5-c[2])**2]).sort((a,b)=>a[1]-b[1]).slice(0,1).map(x=>x[0]):L.filter(b=>!b.me&&(!v||b.nm.toLowerCase().includes(v))).sort((a,b)=>(+b.o.r||0)-(+a.o.r||0)).slice(0,30);first=M[0]||null;$('owR').innerHTML=M.map(b=>`<button class="btn" data-k="${b.k}"><b>${b.p?escH(b.nm):'빈터'}</b>${b.p&&b.lv?`<small>Lv.${b.lv}</small>`:''}<em>${xy(b)}</em></button>`).join('')||'<p class="sub" style="text-align:center">없음</p>';},pickB=b=>{$('mBg').style.display='none';if(b){C.z=Math.max(C.z,.75);select(b);}};
   modal(`<h2>광산 찾기</h2><input id="owQ" maxlength="12" autocomplete="off" placeholder="닉네임 · 좌표" aria-label="닉네임이나 좌표"><div id="owR"></div>`,[['닫기']]);q();$('owQ').oninput=q;$('owQ').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&$('owQ').value.trim())pickB(first);};$('owR').onclick=e=>{const t=e.target.closest('[data-k]');if(t)pickB(L.all.find(b=>b.k===+t.dataset.k));};}
- const act=o=>{if(o==='zin')stepZ(1);else if(o==='zout')stepZ(-1);else if(o==='home'){const m=L.find(b=>b.me);if(m)select(m);}else if(o==='x')select(null);else if(o==='out')close();else if(o==='find')find();else if(o==='go'&&C.sel)enter(C.sel);else if(o==='mv'&&C.sel&&!C.sel.p)move(C.sel);};
+ const act=o=>{if(o==='zin')stepZ(1);else if(o==='zout')stepZ(-1);else if(o==='home'){const m=L.find(b=>b.me);if(m)select(m);}else if(o==='x')select(null);else if(o==='out'){S.tgl='co';close();}else if(o==='find')find();else if(o==='go'&&C.sel)enter(C.sel);else if(o==='mv'&&C.sel&&!C.sel.p)move(C.sel);};
  window.owGo=openW;for(const e of [el,vb])e.addEventListener('click',e=>{const t=e.target.closest('[data-o]');if(t)act(t.dataset.o);});
  /* 아래 탭을 누르면 내 카페로 돌아옴. 전환 버튼은 짭인우드로 넘어가지 않고 카페로(선이 22:15) */
- document.addEventListener('click',e=>{const tg=e.target.closest('#tgTab');if(tg){e.stopImmediatePropagation();e.preventDefault();if(open){close();return;}if(S.tab!=='co'&&!['wh','ach','bag'].includes(S.tab)){S.tab='co';try{tabJump=Date.now();}catch(x){}R();}setTimeout(openW,0);return;}if(!open||!e.target.closest('#tabs button,#bossB,#rankB'))return;close();},true);
+ document.addEventListener('click',e=>{if(!open||!e.target.closest('#tabs button,#bossB,#rankB')||e.target.closest('#tgTab'))return;close();},true);window.owSet=v=>{if(v){if(!open)openW();}else if(open)close();};
 
  const P=new Map();let st=null;const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
  const pin=()=>{const [a,b]=[...P.values()],[cx,cy]=w2(C.fx,C.fy),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;st={m:2,d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,z:C.z,wx:cx+(mx-cv.clientWidth/2)/C.z,wy:cy+(my-cv.clientHeight/2)/C.z};};
@@ -3944,6 +3943,20 @@ IMG["_오버_차1"]="ow/a85f8aa5c3c9.png";
 #owQ{width:100%;box-sizing:border-box;font-size:18px;padding:10px;background:#101312;color:#fff;border:1px solid var(--tileB);border-radius:8px}#owR{display:grid;gap:6px;margin-top:8px;max-height:44vh;overflow:auto}#owR .btn{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px}
 @media(max-width:760px){.owT{top:60px;font-size:16px}.owHud{top:10px}#owSel{bottom:76px}}`;document.head.appendChild(s);
 })();
+
+/* 전환 버튼(봉다방 v130b.js 그대로): 마지막에 고른 쪽(S.tgl: co 광산 / ow 오버월드)을 보여 줌. 그쪽에 있을 때 누르면 반대쪽으로.
+   창고·업적·수집함을 보다가 누르면 반대쪽으로 넘어가지 않고 광산 화면으로 */
+const TG={co:['⛏️','광산'],ow:['🗺️','오버월드']};
+const _m=ACT.mtab;ACT.mtab=function(x){if(x==='tg'){const o=!!(window.owOpen&&owOpen());
+  if(!o&&GROUP[S.tab]==='co'&&S.tab!=='co'){S.tgl='co';return ACT.tab('co');}
+  const g=o?'ow':(GROUP[S.tab]==='co'?'co':''),cur=S.tgl==='ow'?'ow':'co',to=g===cur?(cur==='co'?'ow':'co'):cur;
+  S.tgl=to;if(S.tab!=='co')ACT.tab('co');owSet(to==='ow');return;}
+ if(window.owOpen&&owOpen())owSet(false);return _m.call(this,x);};
+function tgFix(){const b=document.getElementById('tgTab');if(!b||!S)return;const o=!!(window.owOpen&&owOpen()),g=GROUP[S.tab],cur=o?'ow':g==='co'?'co':(S.tgl==='ow'?'ow':'co');
+ b.classList.toggle('on',g==='co');b.classList.toggle('bw',cur==='ow');if(b.dataset.k!==cur){b.dataset.k=cur;b.innerHTML=`<i class="ti">${TG[cur][0]}</i>${TG[cur][1]}<em class="tgsw">⇄</em>`;}}
+window.tgFix=tgFix;
+{const _r=R;R=function(){const v=_r.apply(this,arguments);try{tgFix();}catch(e){}return v;};}
+setTimeout(()=>{try{if(S&&S.tgl==='ow'&&S.tab==='co')owSet(true);tgFix();}catch(e){}},300);
 
 {const _rkm=rkMine;rkMine=function(){const r=_rkm();r.cf={c:S.co||1};return r;};}
 
