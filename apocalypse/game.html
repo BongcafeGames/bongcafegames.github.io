@@ -1602,7 +1602,7 @@ function stOpRow(d){const L=ST.L.filter(p=>p.d===d).sort(stSortG),cap=stCap(d),w
  return `<div class="smcol smop${L.length>=cap?' full':''}${w&&w.on?' out':''}" data-sd="${d}"${w?` style="--lc:${w.col}"`:''}><h4>${stDN(d)} <small>${L.length} / ${cap}명</small>${L.length?(b=>`<i class="smtb" title="팀 공격력 · 방어력 · 파밍 추가 확률(등급)">⚔️${b.atk} 🛡️${b.def} 🍀+${b.farm}%</i>`)(stTeamB(L.slice(0,cap))):''}<em>${w?(w.on?'⏳ ':'📍 ')+w.ic+' '+w.nm+(w.on?' 파밍 중':' 배정'):'🏠 은신처 대기'}</em></h4><div class="smcrew">${L.map(stTile).join('')||'<em class="emp">비어 있음 · 입주자를 끌어 놓아요</em>'}</div></div>`;}
 function stBoard(){const ld=ST.L.find(p=>p.d==='b');
  const lbox=`<div class="smcol ldr" data-sd="b"><h4>👑 리더</h4><div class="smldr">${ld?stTile(ld):''}<em class="emp">${ld?stEsc(ld.nm)+' · 지휘 Lv.'+ld.lv:'비어 있음 · 입주자를 끌어 놓아요'}</em></div></div>`;
- return `<div class="smboard"><div class="smgrid top duo">${lbox}${typeof admBoxH==='function'?admBoxH():stCol(ST_ADM,'adm')}</div><div class="smops">${ST_OPS.map(stOpRow).join('')}${stQrfRow()}</div><div class="smgrid bot">${stCol('w','wait')}</div></div><p class="smhint">입주자를 눌러 직원 창을 열고, 끌어서 다른 조로 옮겨요. 리더 칸에 놓으면 리더가 바뀌어요(전 리더는 대기로). 🧭 작전팀은 🗺️ 작전실에서 파밍 장소에 보내요. 🚨 5분대기조는 작전에 못 나가고 거점 수비만 해요.</p>`;}
+ return `<div class="smboard"><div class="smgrid top duo">${lbox}${stCol(ST_ADM,'adm')}</div><div class="smops">${ST_OPS.map(stOpRow).join('')}${stQrfRow()}</div><div class="smgrid bot">${stCol('w','wait')}</div></div><p class="smhint">입주자를 눌러 직원 창을 열고, 끌어서 다른 조로 옮겨요. 리더 칸에 놓으면 리더가 바뀌어요(전 리더는 대기로). 🧭 작전팀은 🗺️ 작전실에서 파밍 장소에 보내요. 🚨 5분대기조는 작전에 못 나가고 거점 수비만 해요.</p>`;}
 /* 직원 한눈에 보기(봉다방 monHtml) */
 function stMon(){const so=ST.so,ft=ST.ft,pr=p=>p.s<ST_SMAX?p.pc/ST_PC[p.s]:-1;
  const key={pc:p=>-pr(p),gr:p=>ST_GO.indexOf(p.g),st:p=>-(p.s*1000+p.lv),lv:p=>-p.lv}[so]||(p=>ST_GO.indexOf(p.g));
@@ -2967,16 +2967,6 @@ render();
 .admvb b{flex:none;font-variant-numeric:tabular-nums;min-width:62px;text-align:right}.admvb em{font-style:normal;font-size:10.5px;color:var(--dim)}.admvb em.r{color:#ff6a5a;font-weight:900}
 .admvbt{display:flex;gap:6px}.admvbt .btn{flex:1;min-height:34px;font-size:12px}
 .btn.admhb{min-height:32px;font-size:12px;padding:0 10px}.btn.admhb b{margin-left:3px;color:#0c1014;background:var(--gold);border-radius:8px;padding:0 5px;font-size:11px}
-/* 숙소 배치판 행정반(역할 4칸 · 끌어 놓기 자리) */
-.smcol.admro h4{display:flex;align-items:center;gap:6px}.smcol.admro .admgo{margin-left:auto;border:0;background:var(--tile);box-shadow:inset 0 0 0 1px var(--tileB);border-radius:8px;color:var(--acc);font-weight:800;font-size:11px;padding:3px 8px;cursor:pointer}
-.admrl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.admrs{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 2px 0;background:rgba(0,0,0,.18);box-shadow:inset 0 2px 0 var(--rc);min-height:118px}
-.admrs>em{font-style:normal;font-size:10.5px;font-weight:900;color:var(--rc);white-space:nowrap}.admrs .emp{font-size:10px;margin-top:20px}
-/* 행정반 역할 칸 = 끌어 놓기 자리(선이 12/21) */
-.admrs{border-radius:6px;transition:background .12s,box-shadow .12s}.admrs .emp.add{font-style:normal;cursor:pointer;color:var(--rc);opacity:.8;border:1px dashed var(--rc);border-radius:7px;padding:10px 4px;margin-top:10px;text-align:center;line-height:1.3}
-body.admdg:not(.admno) .admrs{box-shadow:inset 0 2px 0 var(--rc),inset 0 0 0 2px rgba(120,220,160,.45);background:rgba(40,120,80,.16)}
-body.admdg:not(.admno) .admrs.over{box-shadow:inset 0 2px 0 var(--rc),inset 0 0 0 3px var(--acc);background:#163a2a}
-body.admdg.admno .admrs.over{box-shadow:inset 0 2px 0 var(--rc),inset 0 0 0 3px #e2574c;background:rgba(120,30,25,.25)}
 /* 은신처 장면: 숙소 위 말풍선 */
 .admbubw{position:absolute;z-index:30;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
 .admbub{pointer-events:auto;position:relative;border:0;cursor:pointer;font:inherit;font-weight:900;font-size:clamp(11px,1.4vw,14px);color:#1a1206;background:linear-gradient(180deg,#ffe08a,#f2c14e);padding:5px 12px;border-radius:14px;box-shadow:0 3px 0 #9b7420,0 6px 14px rgba(0,0,0,.55);white-space:nowrap;animation:admBob 1.3s ease-in-out infinite}
@@ -3002,25 +2992,12 @@ body.admdg.admno .admrs.over{box-shadow:inset 0 2px 0 var(--rc),inset 0 0 0 3px 
 .hqpd>i{position:absolute;left:3px;right:3px;bottom:2px;height:2px;background:#0a0c0b}.hqpd>i>i{display:block;height:100%;background:var(--acc)}
 #hqv .gxh .gxbt{flex:none;min-height:32px}
 .hqbd{position:relative;flex:1 1 0;min-height:0;overflow:auto;background:#0b1311;box-shadow:0 0 0 1px rgba(63,217,154,.35),0 0 0 4px #121816,0 0 0 5px rgba(127,163,150,.25);
- display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,230px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ops core med" "cook core eng";gap:14px 22px;padding:14px}
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ops med" "cook eng";gap:14px;padding:14px}
 .hqbd::before,.hqbd::after{content:"";position:absolute;width:18px;height:18px;z-index:6;pointer-events:none;border:2px solid var(--acc)}
 .hqbd::before{left:4px;top:4px;border-right:0;border-bottom:0}.hqbd::after{right:4px;bottom:4px;border-left:0;border-top:0}
 .hqgrid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(63,217,154,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(63,217,154,.07) 1px,transparent 1px),radial-gradient(circle at 50% 50%,rgba(63,217,154,.10),transparent 60%);background-size:40px 40px,40px 40px,100% 100%}
 .hqscan{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px)}
 .hqscan::after{content:"";position:absolute;left:50%;top:50%;width:160%;aspect-ratio:1;translate:-50% -50%;background:conic-gradient(from 0deg,rgba(63,217,154,.10),rgba(63,217,154,0) 22%,transparent);border-radius:50%;animation:tmSweep 8s linear infinite;mix-blend-mode:screen}
-.hqln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.hqln path{fill:none;stroke:var(--rc);stroke-width:2px;vector-effect:non-scaling-stroke;opacity:.55;stroke-dasharray:6 5}
-.hqln path.run{opacity:1;stroke-dasharray:none;filter:drop-shadow(0 0 3px var(--rc))}.hqln path.bad{stroke:#ff6a5a;opacity:.8}
-.hqcore{grid-area:core;position:relative;z-index:2;align-self:center;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:ui-monospace,Menlo,Consolas,monospace}
-.hqcmp{position:absolute;top:-6px;right:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:900 12px ui-monospace,monospace;color:var(--acc);box-shadow:inset 0 0 0 1.5px rgba(63,217,154,.6);background:conic-gradient(from -8deg,rgba(63,217,154,.5) 0 16deg,transparent 16deg)}
-.hqhq{position:relative;width:min(100%,170px);aspect-ratio:1;display:grid;place-items:center}
-.hqhq img{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.7)) sepia(.3) hue-rotate(110deg) saturate(.8)}
-.hqhq .pu{position:absolute;left:50%;top:58%;width:70%;aspect-ratio:2/1;translate:-50% -50%;border-radius:50%;box-shadow:0 0 0 2px var(--acc);animation:hqPu 1.8s ease-out infinite}
-@keyframes hqPu{from{transform:scale(.7);opacity:.9}to{transform:scale(1.35);opacity:0}}
-.hqcore>b{font-size:15px;letter-spacing:.3em;color:#cfeee0}.hqcore>small{font-size:10.5px;color:#7f958d;text-align:center}
-.hqbls{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;margin-top:4px}
-.hqbl{border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:2px;padding:3px 0;background:rgba(9,15,13,.9);box-shadow:inset 0 0 0 1px rgba(127,163,150,.45);color:#cfeee0;font:800 11px ui-monospace,monospace;clip-path:polygon(0 0,calc(100% - 5px) 0,100% 5px,100% 100%,5px 100%,0 calc(100% - 5px))}
-.hqbl.pr{box-shadow:inset 0 0 0 1.5px #b99bff}.hqbl b{color:var(--acc)}
 .hqrc{--rc:var(--acc);position:relative;z-index:3;min-width:0;display:flex;flex-direction:column;gap:6px;padding:8px 10px 9px 12px;background:linear-gradient(180deg,rgba(18,30,34,.96),rgba(8,13,14,.96));border-left:4px solid var(--rc);box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 0 0 1px color-mix(in srgb,var(--rc) 40%,transparent);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
 .hqrc[data-r=ops]{grid-area:ops}.hqrc[data-r=med]{grid-area:med}.hqrc[data-r=cook]{grid-area:cook}.hqrc[data-r=eng]{grid-area:eng}
 .hqrc.run{box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 0 0 1px color-mix(in srgb,var(--rc) 75%,transparent),inset 0 0 22px color-mix(in srgb,var(--rc) 14%,transparent)}
@@ -3071,14 +3048,12 @@ body.admdg.admno .admrs.over{box-shadow:inset 0 2px 0 var(--rc),inset 0 0 0 3px 
 .hqord b{width:18px;color:var(--acc);text-align:center}.hqord span{flex:1;font-size:12.5px}.hqord small{color:var(--dim)}.hqord .gxbt{flex:0 0 36px;min-height:30px;padding:0}
 @media (max-height:460px),(max-width:900px){
  #hqv{padding:4px 6px;gap:5px}
- .hqbd{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"core core" "ops med" "cook eng";gap:8px;padding:8px}
- .hqln,.hqcmp{display:none}
- .hqcore{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px 10px}.hqhq{width:54px}.hqcore>b{font-size:12px}.hqbls{width:auto;grid-template-columns:repeat(8,auto)}.hqbl{padding:2px 6px}
+ .hqbd{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:"ops med" "cook eng";gap:8px;padding:8px}
  .hqprod{margin-left:0}.hqpd{font-size:11px}
  .hqpa{height:64px}.hqpf{flex-basis:84px}
 }
-@media (max-width:620px){.hqbd{grid-template-columns:1fr;grid-template-areas:"core" "ops" "med" "cook" "eng"}}
-@media (prefers-reduced-motion:reduce){.hqscan::after,.hqhq .pu,.hqlt i,.admbub{animation:none}}
+@media (max-width:620px){.hqbd{grid-template-columns:1fr;grid-template-rows:none;grid-auto-rows:auto;grid-template-areas:"ops" "med" "cook" "eng"}}
+@media (prefers-reduced-motion:reduce){.hqscan::after,.hqlt i,.admbub{animation:none}}
 </style>
 <script id="admJs">
 'use strict';
@@ -3086,7 +3061,7 @@ body.admdg.admno .admrs.over{box-shadow:inset 0 2px 0 var(--rc),inset 0 0 0 3px 
    숫자는 전부 아래 설정표에 — 밸런스는 나중에 RL로 조정
    저장: 입주자 배고픔·체력·사망 = apocStaff1 (p.hu · p.hp · p.dead, ST.huT 마지막 계산 시각, ST.adm 역할 → 입주자 id)
          자동화 설정 = apocAuto1 · 건물 레벨 = apocBldg1 (은신처 본부만 apocHq1 HQ.lv 그대로)
-   행정반 4역할(🧭 작전참모 · 🩹 의무병 · 🍳 취사병 · 🛠️ 공병)은 🏚️ 은신처 본부 화면(S.tab='hq')에서 또는 👥 숙소 배치판 행정반 역할 칸에 끌어 놓기로 지정(같은 admAssign 규칙 · 행정반끼리는 맞바꿈)
+   행정반 4역할(🧭 작전참모 · 🩹 의무병 · 🍳 취사병 · 🛠️ 공병)은 🏚️ 은신처 본부 화면(S.tab='hq')에서 행정반 4인 중에서 지정(admAssign · 이미 담당이 있으면 맞바꿈) · 👥 숙소 배치판은 행정반 박스 하나에 4인까지
    역할은 살아 있고 부상이 아닌 담당자가 있고 켜져 있을 때만 일함 · AUTO_CFG.tickSec마다(꺼져 있던 시간은 배고픔만 HUNGER.offH까지 몰아서) */
 
 /* ---------- 설정표 ---------- */
@@ -3199,46 +3174,27 @@ ecStaffLine=function(p){const s=upSal(p)*UP_PH();return `배고픔 −${HUNGER.r
 const roleOf=r=>ADM_ROLES.find(x=>x[0]===r);
 function admSync(){let ch=0;if(!ST.adm||typeof ST.adm!=='object'){ST.adm={};ch=1;}
  for(const [r] of ADM_ROLES){const p=stBy(ST.adm[r]);if(!p||p.d!==ST_ADM){if(ST.adm[r]){ST.adm[r]=0;ch=1;}}}
- const held=new Set(Object.values(ST.adm).filter(Boolean));
- for(const p of stAdm()){if(held.has(p.id))continue;const e=ADM_ROLES.find(([r])=>!ST.adm[r]);if(e){ST.adm[e[0]]=p.id;held.add(p.id);}else p.d='w';ch=1;} /* 옛 행정반 팀원 → 빈 역할에 차례로 */
  if(ch)stSave();return ch;}
 const admWho=r=>{const p=stBy((ST.adm||{})[r]);return p&&p.d===ST_ADM?p:null;};
 const admRoleOf=p=>{if(!p||!ST.adm)return null;const e=ADM_ROLES.find(([r])=>ST.adm[r]===p.id);return e||null;};
-window.admStateTxt=p=>{const e=admRoleOf(p);return e?`🗃️ 행정반 · ${e[1]} ${e[2]}${p.dead?' (사망 · 멈춤)':hurt(p)?' (부상 · 멈춤)':AUTO[e[0]].on?' · 자동 가동':' · 꺼짐'}`:'🗃️ 행정반';};
+window.admStateTxt=p=>{const e=admRoleOf(p);return e?`🗃️ 행정반 · ${e[1]} ${e[2]}${p.dead?' (사망 · 멈춤)':hurt(p)?' (부상 · 멈춤)':AUTO[e[0]].on?' · 자동 가동':' · 꺼짐'}`:'🗃️ 행정반 · 담당 없음';};
 /* 담당자 상태: 일할 수 있으면 '' */
 function admBlock(r){const p=admWho(r);if(!p)return '담당 없음';if(p.dead)return '사망';if(hurt(p))return '부상';return '';}
 const admWorks=r=>!admBlock(r)&&AUTO[r].on;
-function admAssign(r,id){const p=stBy(id);if(!p||p.dead||p.d==='b')return;
- const w=ST_OPS.includes(p.d)&&opTeamLoc(p.d);if(w&&w.on){toast('⏳ '+stOpNm(p.d)+'이 파밍 중이라 뺄 수 없어요');return;}
- for(const [q] of ADM_ROLES)if(ST.adm[q]===p.id)ST.adm[q]=0;
- const old=admWho(r);if(old&&old!==p)old.d='w';p.d=ST_ADM;ST.adm[r]=p.id;stSave();opClean();closeM();render();toast(`${roleOf(r)[1]} ${roleOf(r)[2]} → ${p.nm}`);}
-function admClear(r){const p=admWho(r);if(!p)return;p.d='w';ST.adm[r]=0;stSave();closeM();render();toast(`${roleOf(r)[1]} ${roleOf(r)[2]} 비움 · ${p.nm} → 📋 대기`);}
+function admAssign(r,id){const p=stBy(id);if(!p||p.dead||p.d!==ST_ADM)return; /* 행정반 4인 중에서만(선이 12/23) · 이미 다른 담당이면 서로 맞바꿈 */
+ const a=admRoleOf(p),q=admWho(r);if(a&&a[0]===r){closeM();return;}
+ if(a)ST.adm[a[0]]=q?q.id:0;ST.adm[r]=p.id;stSave();closeM();render();toast(a&&q?`🔁 ${roleOf(r)[1]} ${p.nm} ⇄ ${a[1]} ${q.nm}`:`${roleOf(r)[1]} ${roleOf(r)[2]} → ${p.nm}`);}
+function admClear(r){const p=admWho(r);if(!p)return;ST.adm[r]=0;stSave();closeM();render();toast(`${roleOf(r)[1]} ${roleOf(r)[2]} 비움`);}
 function admPick(r){const R=roleOf(r),cur=admWho(r);
- const L=ST.L.filter(p=>p.d!=='b').sort((a,b)=>(a.dead-b.dead)||(b.d===ST_ADM)-(a.d===ST_ADM)||stSortG(a,b));
- const row=p=>{const w=ST_OPS.includes(p.d)&&opTeamLoc(p.d),busy=p.dead||(w&&w.on),e=admRoleOf(p);
-  return `<button class="${cur&&cur.id===p.id?'on':''}${busy?' off':''}" data-a="admPut" data-x="${r}:${p.id}"${busy?' disabled':''}><img src="${stIm(p)}" alt="" style="width:40px;height:40px;border-radius:6px;object-fit:cover"><span><b style="color:${ST_GR[p.g]}">${stEsc(p.nm)}</b><small>${p.g} · Lv.${p.lv} · ${stDN(p.d)}${e?' · '+e[1]+' '+e[2]:''}</small><small>${p.dead?'💀 사망':w&&w.on?'⏳ 파밍 중':`❤️ ${Math.ceil(p.hp)}/${hpMax(p)} · 🍖 ${Math.round(p.hu)}`}</small></span></button>`;};
- modal(`<h2>${R[1]} ${R[2]} 지정</h2><p class="sub">고른 입주자는 🗃️ 행정반으로 옮겨져요(전 담당자는 📋 대기로) · 👑 리더·사망자·파밍 중인 팀원은 못 골라요</p><div class="tcpk">${L.map(row).join('')}</div>`,
-  [...(cur?[['비우기','',()=>admClear(r)]]:[]),['닫기','pri']]);}
-/* 숙소 배치판 행정반 칸: 역할 4칸 · 칸마다 끌어 놓기로 지정(빈 칸 누르면 본부와 같은 고르기 창) */
-function admBoxH(){admSync();const n=stN(ST_ADM);
- return `<div class="smcol adm admro" data-sd="${ST_ADM}"><h4>🗃️ 행정반 <small>${n} / 4명</small><button class="admgo" data-a="admGoHq">🏚️ 본부에서 지정</button></h4><div class="admrl">${ADM_ROLES.map(([r,ic,nm,,col])=>{const p=admWho(r);return `<div class="admrs" data-adr="${r}" style="--rc:${col}"><em>${ic} ${nm}${p&&admBlock(r)?' ⚠':''}</em>${p?stTile(p):`<i class="emp add" data-a="admPick" data-x="${r}">＋ 끌어다<br>놓기</i>`}</div>`;}).join('')}</div></div>`;}
-window.admBoxH=admBoxH;
-/* 배치판 끌어 놓기 → 역할 칸(data-adr) · 본부와 같은 규칙(admAssign) · 행정반끼리는 역할 맞바꿈 */
+ const L=stAdm();
+ const row=p=>{const busy=p.dead,e=admRoleOf(p);
+  return `<button class="${cur&&cur.id===p.id?'on':''}${busy?' off':''}" data-a="admPut" data-x="${r}:${p.id}"${busy?' disabled':''}><img src="${stIm(p)}" alt="" style="width:40px;height:40px;border-radius:6px;object-fit:cover"><span><b style="color:${ST_GR[p.g]}">${stEsc(p.nm)}</b><small>${p.g} · Lv.${p.lv} · ${e?e[1]+' '+e[2]:'담당 없음'}</small><small>${p.dead?'💀 사망':`❤️ ${Math.ceil(p.hp)}/${hpMax(p)} · 🍖 ${Math.round(p.hu)}`}</small></span></button>`;};
+ modal(`<h2>${R[1]} ${R[2]} 지정</h2>${L.length?`<div class="tcpk">${L.map(row).join('')}</div>`:'<p class="sub">행정반이 비어 있어요</p>'}`,
+  [...(cur?[['비우기','',()=>admClear(r)]]:[]),...(L.length?[]:[['👥 숙소로','',()=>{closeM();S.tab='dorm';render();}]]),['닫기','pri']]);}
+/* 숙소 배치판: 행정반 = 4인 박스 하나(다른 조와 같은 끌어 놓기) · 담당은 본부 화면에서 고름(선이 12/23) */
 function admWhyNot(p){if(!p)return '?';if(p.d==='b')return '👑 리더는 행정반에 들어갈 수 없어요';if(p.dead)return '💀 사망한 입주자는 배치할 수 없어요 · 🩹 붕대로 되살리세요';
  const w=ST_OPS.includes(p.d)&&opTeamLoc(p.d);if(w&&w.on)return '⏳ '+stOpNm(p.d)+'이 파밍 중이라 뺄 수 없어요';return '';}
-function admDropRole(p,r){if(!p||!roleOf(r))return;const why=admWhyNot(p);if(why){toast(why);return;}
- const a=admRoleOf(p),q=admWho(r);if(a&&a[0]===r)return;
- if(a&&q&&q!==p){ST.adm[a[0]]=q.id;ST.adm[r]=p.id;stSave();toast(`🔁 ${roleOf(r)[1]} ${p.nm} ⇄ ${a[1]} ${q.nm}`);return;}
- admAssign(r,p.id);}
-let admOverR=null;
-const admSlotAt=(x,y)=>{const t=document.elementFromPoint(x,y),s=t&&t.closest&&t.closest('#stf .admrs[data-adr]');return s||null;};
-document.addEventListener('pointermove',e=>{if(typeof stDg==='undefined'||!stDg||!stDg.gh)return;const B=document.body;
- if(!B.classList.contains('admdg')){B.classList.add('admdg');B.classList.toggle('admno',!!admWhyNot(stBy(stDg.id)));}
- const s=admSlotAt(e.clientX,e.clientY);document.querySelectorAll('#stf .admrs.over').forEach(x=>{if(x!==s)x.classList.remove('over');});if(s)s.classList.add('over');});
-document.addEventListener('pointerup',e=>{admOverR=null;if(typeof stDg==='undefined'||!stDg||!stDg.gh)return;const s=admSlotAt(e.clientX,e.clientY);if(s)admOverR=s.dataset.adr;},true);
-const admDgOff=()=>{document.body.classList.remove('admdg','admno');admOverR=null;};
-document.addEventListener('pointerup',admDgOff);document.addEventListener('pointercancel',admDgOff);
-{const _d=stDrop;stDrop=function(p,d){if(d===ST_ADM){const r=admOverR;admOverR=null;if(!p)return;if(r)admDropRole(p,r);else if(p.d!==ST_ADM)toast('🗃️ 행정반 역할 칸(🧭·🩹·🍳·🛠️) 위에 놓아 주세요');return;}
+{const _d=stDrop;stDrop=function(p,d){if(d===ST_ADM&&p&&p.d!==ST_ADM){const why=admWhyNot(p);if(why){toast(why);return;}}
  if(p&&p.dead&&d!=='w'&&d!=='semi'&&d!=='seminv'){toast('💀 사망한 입주자는 배치할 수 없어요 · 🩹 붕대로 되살리세요');return;}_d(p,d);admSync();};}
 
 /* ---------- 자동화 일 ---------- */
@@ -3358,15 +3314,11 @@ function hqCard(r){const R=roleOf(r),p=admWho(r),st=roleStat(r),on=AUTO[r].on,st
  <div class="hqrb"><button class="hqpf${p?'':' em'}${p&&p.dead?' dead':''}" data-a="admPick" data-x="${r}" title="눌러서 담당 지정"><span class="hqpa${stand?' stand':''}" style="background-image:url('${p?(stand||stIm(p)):ST_SIL}')"></span>${p?`<b style="color:${ST_GR[p.g]}">${stEsc(p.nm)}</b><small>${p.g} · Lv.${p.lv}</small>${admVitH(p)}`:'<b>＋ 담당 지정</b><small>비어 있음</small>'}</button>
  <div class="hqnow">${now}</div></div>
  <div class="hqrf"><button class="hqtg${on?' on':''}" data-a="admTog" data-x="${r}" role="switch" aria-checked="${on?'true':'false'}"><i></i>${on?'자동 ON':'자동 OFF'}</button><button class="gxbt" data-a="admSet" data-x="${r}">⚙ 설정</button><button class="gxbt" data-a="admPick" data-x="${r}">👤 담당</button></div></div>`;}
-function hqView(){hqAccrue();admSync();const c=bldCost('hq'),any=HQ_RK.some(k=>HQ.acc[k]>=1),r=upRates();
+function hqView(){hqAccrue();admSync();const c=bldCost('hq');
  const prod=HQ_RK.map(k=>{const a=Math.floor(HQ.acc[k]),cap=hqRate(k)*HQ_CAPH;return `<span class="hqpd" title="${EC_NM[k]} · 최대 ${F(cap)}">${ecImH(k,'')}<b>${ecN(a)}</b><small>+${hqRate(k)}/h</small><i><i style="width:${Math.min(100,HQ.acc[k]/cap*100).toFixed(0)}%"></i></i></span>`;}).join('');
- const lines=`<svg class="hqln" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${[['ops',27,22],['med',73,22],['cook',27,78],['eng',73,78]].map(([q,x,y])=>{const st=roleStat(q).c,mx=x<50?40:60;return `<path class="${st}" style="--rc:${roleOf(q)[4]}" d="M50,50 L${mx},${y} L${x},${y}"/>`;}).join('')}</svg>`;
- const bl=BL_KEYS.map(k=>`<button class="hqbl${AUTO.eng.order[0]===k?' pr':''}" data-a="bldUpAsk" data-x="${k}" title="${bldNm(k)} · ${bldFxTxt(k)}"><span>${BL_IC[k]}</span><b>${bldLv(k)}</b></button>`).join('');
- const nAdm=ADM_ROLES.filter(([q])=>admWorks(q)).length;
  return `<div id="hqv"><div class="gxtop"><div class="gxh"><button class="gxback" data-a="hqBack">‹ 은신처</button><span class="gxtag">HEADQUARTERS</span><b class="gxcn">🏚️ 은신처 본부 <em class="hqlv">LV.${String(HQ.lv).padStart(2,'0')}</em></b>
  <span class="hqprod">${prod}</span><span class="chip" title="본부 생산품은 자동으로 들어와요">🔄 자동 수령</span>${c?`<button class="gxbt hqup" data-a="bldUpAsk" data-x="hq">⬆️ Lv.${HQ.lv+1}</button>`:'<span class="chip">⭐ MAX</span>'}</div></div>
- <div class="hqbd"><div class="hqgrid"></div><div class="hqscan"></div>${lines}
-  <div class="hqcore"><div class="hqcmp">N</div><div class="hqhq"><i class="pu"></i><img src="${ART.hq}" alt=""></div><b>COMMAND</b><small>🗃️ 행정반 가동 ${nAdm}/4 · 💵 −${r.cashH}/h</small><div class="hqbls">${bl}</div></div>
+ <div class="hqbd"><div class="hqgrid"></div><div class="hqscan"></div>
   ${ADM_ROLES.map(([q])=>hqCard(q)).join('')}</div></div>`;}
 hqPanel=function(){S.tab='hq';render();};window.hqPanel=hqPanel;
 GROUP.hq='co';FVIEW.hq=()=>hqView();
@@ -3396,7 +3348,7 @@ function bldHdr(){const k=BL_TAB[S.tab];if(!k)return;const h=document.querySelec
 /* ---------- 클릭 ---------- */
 const ADMACT={admFeedAll(){feedAll();},admHealAll(){healAll();},
  admHeal(x){const p=stBy(x);healOne(p);render();stOpen(x,1);},admFeed(x){const p=stBy(x);feedOne(p);render();stOpen(x,1);},admRev(x){reviveOne(stBy(x));render();stOpen(x,1);},
- admPick(x){admPick(x);},admPut(x){const [r,id]=x.split(':');admAssign(r,id);},admGoHq(){S.tab='hq';render();},
+ admPick(x){admPick(x);},admPut(x){const [r,id]=x.split(':');admAssign(r,id);},
  admTog(x){AUTO[x].on=AUTO[x].on?0:1;autoSave();if(AUTO[x].on)admTick();else render();},
  admSet(x){admSet(x);},admSetT(x){const [r,k]=x.split('.');AUTO[r][k]=AUTO[r][k]?0:1;autoSave();admSet(r);},
  admMv(x){const [k,d]=x.split(':'),O=AUTO.eng.order,i=O.indexOf(k),j=i+(+d);if(i<0||j<0||j>=O.length)return;[O[i],O[j]]=[O[j],O[i]];autoSave();admSet('eng');},
