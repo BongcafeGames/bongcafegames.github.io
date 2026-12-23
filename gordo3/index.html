@@ -999,7 +999,7 @@ const WIMGS=[];for(let i=1;i<=60;i++){if(IMG['_알바_'+i])WIMGS.push(IMG['_알�
 function wPush(g,role){role=role||'m';const wt=role==='w';if(wt)role='m';S.wrole.push(role);S.wcarDur.push(100);S.wcarDead.push(0);S.wloy.push(LOY_START);S.ws.push(g);S.wname.push('');S.wimg.push(wRnd());S.wfat.push(0);S.wrest.push(0);S.wforce.push(0);S.wburn.push(0);S.wshift.push(wt?-1:role==='m'?autoShift():SFSH);S.wcarOwn.push(-1);sfCount();}
 function wSplice(i){S.wcarDur.splice(i,1);S.wcarDead.splice(i,1);S.wloy.splice(i,1);S.ws.splice(i,1);S.wname.splice(i,1);S.wimg.splice(i,1);S.wfat.splice(i,1);S.wrest.splice(i,1);S.wforce.splice(i,1);S.wburn.splice(i,1);S.wshift.splice(i,1);S.wcarOwn.splice(i,1);S.wrole.splice(i,1);sfCount();if(S.wcar&&S.wcar.who)S.wcar.who=S.wcar.who.filter(j=>j!==i).map(j=>j>i?j-1:j);}
 /* 시즌3 20명 체제 */
-const CR20_SF=new Set(['M','f','L','l','J','j']),CR20_N={M:'⛏️ 광산팀장',m:'⛏️ 광산조',f:'🔥 생산팀',L:'🪓 벌목팀장',l:'🪓 벌목팀',J:'♻️ 환경미화팀장',j:'♻️ 환경미화팀'},CR20_LEAD={M:1,L:1,J:1},CR20_CAP={M:1,m:4,f:4,L:1,l:4,J:1,j:4},CR20_ORD=['M','m','f','L','l','J','j'],LEAD_WX=1.5,LEAD_BX=1.1,BAG_CAP=36*15/* 선이 10:39: 광부 가방 36×15칸, 다 차면 생산팀(창고)로 옮김 */,TM_T={l:5,j:360,m:8},TM_PAY={l:4000,j:40000}/* 선이 10:35: 채광 1회 8초, 환경미화 1회 6분 4만원, 벌목 1회 5초 4000원 (D등급 기준, 등급·별·충성도가 높을수록 빨라짐) */,TM_DROP={l:[['wood',.1]],j:[['alum',.1],['plast',.05]]};/* 선이 10:33: 1회 작업마다 수당 + 확률 아이템 1개 */
+const CR20_SF=new Set(['M','f','L','l','J','j']),CR20_N={M:'⛏️ 광산팀장',m:'⛏️ 광산조',f:'🔥 생산팀',L:'🪓 벌목팀장',l:'🪓 벌목팀',J:'♻️ 환경미화팀장',j:'♻️ 환경미화팀'},CR20_LEAD={M:1,L:1,J:1},CR20_CAP={M:1,m:4,f:4,L:1,l:4,J:1,j:4},CR20_ORD=['M','m','f','L','l','J','j'],LEAD_WX=1.5,LEAD_BX=1.1,BAG_CAP=36*15/* 선이 10:39: 광부 가방 36×15칸, 다 차면 생산팀(창고)로 옮김 */,TM_T={l:5,j:180,m:8},TM_PAY={l:4000,j:40000}/* 선이 10:35: 채광 1회 8초, 환경미화 1회 6분 4만원, 벌목 1회 5초 4000원 (D등급 기준, 등급·별·충성도가 높을수록 빨라짐) */,TM_DROP={l:[['wood',.1]],j:[['alum',.2],['plast',.1]]};/* 선이 10:33: 1회 작업마다 수당 + 확률 아이템 1개 */
 const crN=r=>r==='m'?S.ws.filter((g,i)=>S.wrole[i]==='m'&&!isVac(i)&&S.wshift[i]>=0).length:S.ws.filter((g,i)=>S.wrole[i]===r&&!isVac(i)).length,crCap=r=>(typeof admNoCap==='function'&&admNoCap())?999:CR20_CAP[r]||0;
 const crMem=r=>S.ws.map((g,i)=>i).filter(i=>S.wrole[i]===r&&!isVac(i)&&(r!=='m'||S.wshift[i]>=0)),crLead=r=>{const k={m:'M',f:'M',l:'L',j:'J'}[r]||r;const i=S.wrole?S.wrole.indexOf(k):-1;return i;},crLeadOn=r=>{const i=crLead(r);return i>=0&&sfOn(i);},crLX=r=>1,isLead=i=>!!(S.wrole&&CR20_LEAD[S.wrole[i]]);
 const VAC=-2,LUP=-4,LUP_W=1000000,NSH=4,SH_CAP=4,SH_X=4/3,VAC_MAX=6,VAC_LOY=.05;/* 1.4.0: 4교대, 조마다 5명. 한 번에 일하는 사람이 1/3→1/4로 줄어든 만큼 한 명이 캐는 양 ×4/3 (같은 인원이면 예전과 같은 양) */
@@ -1345,7 +1345,7 @@ function ordStep(dt){govStep(dt);fcStep(dt);wsStep(dt);}
 const robotP=()=>1+.25*((S.co||1)-1);
 const tmMem=r=>[...S.ws.map((g,i)=>i).filter(i=>S.wrole[i]===r&&!isVac(i)),...(crLead(r)>=0&&!isVac(crLead(r))?[crLead(r)]:[])];
 /* 능력치(선이 14:07): 개인(skP, 워크숍 % 포함) + 팀장 개인/4(광산·벌목·환미 팀원) + 사장 개인/16(팀장 뺀 16명). 효과는 0 → 최대 32.8에 일직선 */
-const ST_MAX=25*(1+1/4+1/16),TM_DMAX={l:{wood:.5},j:{alum:.2,plast:.1}},M3_MAX=.5,MF_0=.2,MF_MIN=.05,PAY_MAX=1.5;
+const ST_MAX=25*(1+1/4+1/16),TM_DMAX={l:{wood:.5},j:{alum:.4,plast:.2}},M3_MAX=.5,MF_0=.2,MF_MIN=.05,PAY_MAX=1.5;
 const bossIdx=()=>S.ws.findIndex((g,i)=>g&&isBoss(i));
 function stLd(i){const r=S.wrole[i];if(r!=='m'&&r!=='l'&&r!=='j')return 0;const L=crLead(r);return L!=null&&L>=0&&!isVac(L)&&!isDead(L)?skP(L)/4:0;}
 function stBs(i){const r=S.wrole[i];if(!['m','f','l','j'].includes(r))return 0;const b=bossIdx();return b>=0?skP(b)/16:0;}
@@ -1963,9 +1963,9 @@ const VIEW={
   return `<div class="card"><h3>🧩 전용 조각 <span class="tag g">🧩 ${F(c)}</span></h3><div class="pcg">${L.map(f=>{if(own.has(f)){const o=fst(f),nx=o.s<STAR_MAX?STAR_PC[o.s]:0;
    return `<button class="pcc" data-a="pcQty" data-x="${f}"><img src="${wface(f)}" alt=""><b>${escH(eqWN(f))}</b><span class="pcs">${'★'.repeat(o.s)}<i>${'★'.repeat(STAR_MAX-o.s)}</i></span><small>🧩 ${F(o.pc)}${nx?' / '+nx:''}</small></button>`;}
    return `<button class="pcc no" data-a="pcNew" data-x="${f}"><img src="${wface(f)}" alt=""><b>?</b><span class="pcs"><i>★★★★★</i></span><small>&nbsp;</small><small>🧩 ${F(PC_NEW)}</small></button>`;}).join('')}</div></div>`;},
- inv(){const inv=eqInv().slice().sort((a,b)=>(b.set|0)-(a.set|0)||b.g-a.g||b.p-a.p||a.id-b.id);
+ inv(){const inv=eqInv().slice().sort(ivSortF());
   return `<div class="row" style="margin:0 0 8px"><button class="btn" data-a="tab" data-x="staff">← 👥 직원 관리</button><button class="btn" data-a="tab" data-x="mon">📊 한눈에 보기</button></div><div class="card"><h3>🎒 장비 인벤토리 <span class="tag g">💎 강화석 ${F(S.stone||0)}개</span><span class="tag">${inv.length}개</span></h3>
-  <div class="row" style="margin-top:8px"><button class="btn pri" data-a="tab" data-x="gacha">🎟️ 장비 뽑기</button><button class="btn" data-a="tab" data-x="shop">💎 강화석 사기</button><button class="btn" data-a="eqDis">🔨 분해</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn pri" data-a="tab" data-x="gacha">🎟️ 장비 뽑기</button><button class="btn" data-a="tab" data-x="shop">💎 강화석 사기</button><button class="btn" data-a="eqDis">🔨 분해</button><button class="btn" data-a="eqLkAll">🔒 일괄 잠금</button>${ivSortBtn()}</div>
   ${inv.length?`<div class="ivg6">${inv.map(e=>ivCell(e,1)).join('')}</div>`:'<p class="sub" style="margin-top:10px">아직 장비가 없어요. 🎟️ 뽑기의 🛡️ 장비 뽑기로 얻어요.</p>'}</div>`;},
  mon(){return `<div class="row" style="margin:0 0 8px"><button class="btn" data-a="tab" data-x="staff">← 👥 직원 관리</button><button class="btn" data-a="tab" data-x="inv">🎒 인벤토리</button></div>`+restCard()+monHtml();},
  ws(){return wsView();},
@@ -2104,7 +2104,7 @@ function workerMenu(i){i=+i;const g=S.ws[i];if(!g)return;if(i!==wmWho){wmPan='de
  const f=S.wimg[i],c=GRADE[g].c,sf=isSF(i),vc=isVac(i),nm=wNm(i)?escH(wNm(i)):g+'등급 '+wJob(i),t=TRAIN[g],fat=Math.round(S.wfat[i]||0),loy=S.wloy[i]??LOY_START,o=fst(f),cap=STAR_MAX,nx=o.s<cap?STAR_PC[o.s]:0,lo=lvO(f),mx=lo.l>=LV_MAX,nd=lvNeed(lo.l),b=skB(i),n2=n=>trim(n.toFixed(2)),r=S.wrole[i],v=skP(i),pt=ptN(f);
  const G=fn=>(MFN.push(fn),MFN.length-1),B=(ico,tx,fn,sm,cls)=>`<button class="btn${cls?' '+cls:''}" onclick="mGo(${G(fn)})">${ico} ${tx}${sm?`<small>${sm}</small>`:''}</button>`,re=()=>{save();R();workerMenu(i);};
  /* 왼쪽 */
- const eq=eqSlots(i).replace(/<\/div>$/,'<div class="eqsw"><span class="eqsl" style="--ec:#3a4240"></span></div><div class="eqsw"><span class="eqsl" style="--ec:#3a4240"></span></div></div>');
+ let eq=eqSlots(i),pb='';eq=eq.replace(/<div class="eqpb">[\s\S]*?<\/div>/,x=>{pb=x;return '';});eq=eq.replace(/<\/div>$/,'<div class="eqsw"><span class="eqsl" style="--ec:#3a4240"></span></div><div class="eqsw"><span class="eqsl" style="--ec:#3a4240"></span></div></div>');
  const cw=S.wcarOwn&&S.wcarOwn[i]>=0&&CARS[S.wcarOwn[i]],du=Math.round(S.wcarDur[i]??100),wg=wOne(i);
  const bar=(l,p,col,tx,em)=>`<div class="admvb"><span>${l}</span><i><i style="width:${Math.max(0,Math.min(100,p))}%;background:${col}"></i></i><b>${tx}</b>${em?`<em>${em}</em>`:''}</div>`;
  const vit=isDead(i)?`<div class="admvp dead"><b>💀 쓰러졌어요</b>${B('🚑','바로 소생',()=>{if(revDo(i))re();},W(revC()),'pri')}</div>`:`<div class="admvp">${bar('😮‍💨 피로',fat,fat<60?'#4fd17a':fat<85?'#f2c14e':'#ff5d73',fat+' / 100')}${bar('💗 충성도',loy,'#ff6fa8',Math.floor(loy)+' / 100',loyTxt(loy).split(' · ')[0]+gfTxt(f))}${bar('🚗 개인차',cw?du:0,du>50?'#5fe08a':du>20?'#f2c14e':'#ff5d73',cw?du+' / 100':'없음',cw?escH(cw[0]):'')}
@@ -2126,7 +2126,7 @@ function workerMenu(i){i=+i;const g=S.ws[i];if(!g)return;if(i!==wmWho){wmPan='de
  else if(wmPan==='stat'){const z=x=>x?'+'+x:'<span class="z">0</span>',ab=TR_N.map((n,k)=>{const [b0,q,s]=wmTrB(f,k);return `<tr><td>${TR_IC[k]} ${trLbl(f,k)}</td><td>${b0}</td><td>${z(q)}</td><td>${z(Math.max(0,s-b0-q))}</td><td><b>${s}</b></td></tr>`;}).join(''),row=(l,x)=>`<tr class="pw"><td colspan="4">${l}</td><td>${x}</td></tr>`;
   P=`<div class="sec">📊 능력치 상세 ${back}</div><table class="smtbl smdt"><thead><tr><th>능력치</th><th>기본</th><th>특성</th><th>효과</th><th>합계</th></tr></thead><tbody>${ab}${b?row('등급 '+g,'+'+n2(b.g))+row('⭐ 성급 ★'+o.s,'+'+n2(b.s))+row(TR_IC[roleTr(r)[0]]+' 특성','+'+n2(b.t))+row('💗 충성도','+'+n2(b.l))+row('🛡️ prj.X','+'+n2(b.e))+(b.w>1?row('공방','×'+n2(b.w)):'')+row('<b>'+skl+'</b>',`<b>${n2(v)}</b>`):''}</tbody></table>`;}
  else{const cd=SCARD[f]?B('🃏','카드 보기',()=>sCardShow(i)):'',fm=FORM2[f]!=null?B('👗','이격',()=>{if(formTog(f))workerMenu(i);}):'';
-  P=`<div class="sec">📈 레벨 <span class="tag g">Lv.${lo.l}</span>${mx?'<span class="tag" style="color:#ffd84a">MAX</span>':''}</div>${mx?'':`<div class="bar"><i style="width:${Math.min(100,lo.x/nd*100)}%;background:#8fd3ff"></i></div><p class="sub" style="margin:4px 0 0">경험치 <b>${F(Math.floor(lo.x))} / ${F(nd)}</b></p>`}${hex(175)}<p class="sminf">★${o.s} · 🔸 ${pt}포인트<br>소속 ${wmDep(i)}<br><span class="sub">${wmOut(i)}</span></p>${setT?`<div class="wmst">${setT}</div>`:''}<div class="wmac">${cd}${fm}</div>`;}
+  P=`<div class="sec">📈 레벨 <span class="tag g">Lv.${lo.l}</span>${mx?'<span class="tag" style="color:#ffd84a">MAX</span>':''}</div>${mx?'':`<div class="bar"><i style="width:${Math.min(100,lo.x/nd*100)}%;background:#8fd3ff"></i></div><p class="sub" style="margin:4px 0 0">경험치 <b>${F(Math.floor(lo.x))} / ${F(nd)}</b></p>`}${hex(175)}<p class="sminf">★${o.s} · 🔸 ${pt}포인트<br>소속 ${wmDep(i)}<br><span class="sub">${wmOut(i)}</span></p>${setT?`<div class="wmst">${setT}</div>`:''}<div class="wmac">${cd}${fm}${pb}</div>`;}
  modal(`<div class="smx wmx"><h2><span class="smgd" style="--gc:${c}">${g}</span>${nm} <span class="smh2s">${stars(o.s,0,cap)}</span> <span class="tag g">Lv.${lo.l}</span><span class="tag">${wmDep(i)}</span>${ttlOf(f).length?ttlTag(f):''}</h2><div class="smg"><div>${wmStage(i,eq)}${vit}${pow}</div><div class="smpan">${act}${P}</div></div></div>`,[['닫기',null,'pri']]);}
 {const st=document.createElement('style');st.textContent=`#mBox:has(.smx){width:min(500px,100%)}.smx h2 .tag{vertical-align:middle;margin-left:4px}.smx .sec{margin:14px 0 8px}
 .smgd{display:inline-grid;place-items:center;min-width:30px;height:26px;padding:0 5px;margin-right:7px;border-radius:7px;background:#0f1211;color:var(--gc);box-shadow:0 0 0 2px var(--gc),0 0 10px color-mix(in srgb,var(--gc) 50%,transparent);font-weight:900;font-size:15px;vertical-align:1px}
@@ -2754,10 +2754,7 @@ ACT.eqPrev=()=>{modal(`<h2>👀 장비 미리보기</h2><div class="gtab">${EQ_G
 const DIS_ST=[.02,.04,.1,.3,1,3],DIS_UP=.5;let disSel={};
 const disOk=e=>!e.set&&!e.lk&&eqWho(e.id)<0;
 const disVal=e=>DIS_ST[e.g]+DIS_UP*EQ_ST[e.g]*e.p;
-function eqDisOpen(){const L=eqInv().filter(disOk),pick=L.filter(e=>disSel[e.g]),v=pick.reduce((a,e)=>a+disVal(e),0)+(S.stoneF||0);MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;};
- modal(`<h2>🔨 장비 분해</h2><div class="disg">${EQ_G.map((g,k)=>{const n=L.filter(e=>e.g===k).length;return `<button class="disc${disSel[k]?' on':''}${n?'':' no'}" style="--ec:${EQ_C[k]}" onclick="mGo(${G(()=>{if(n){disSel[k]=!disSel[k];}eqDisOpen();})})"><b>${g}</b><small>${n}개</small></button>`;}).join('')}</div>
- <div class="disr"><span>${pick.length}개</span><b>💎 +${Math.floor(v)}</b></div>`,[[`🔨 분해`,()=>{if(!pick.length){eqDisOpen();return;}const ids=new Set(pick.map(e=>e.id));S.eqI=eqInv().filter(e=>!ids.has(e.id));const got=Math.floor(v);S.stoneF=v-got;S.stone=(S.stone||0)+got;S.disN=(S.disN||0)+pick.length;disSel={};save();R();toast('🔨 장비 '+pick.length+'개 분해 · 💎 강화석 +'+got);},'pri'],['닫기']]);}
-ACT.eqDis=()=>{disSel={};eqDisOpen();return 'skip';};
+
 function pidOf(){if(!S.pid||!/^\d{4}-\d{4}$/.test(S.pid)){const a=new Uint32Array(2);try{crypto.getRandomValues(a);}catch(e){a[0]=Math.random()*1e9;a[1]=Math.random()*1e9;}S.pid=String(1000+a[0]%9000)+'-'+String(a[1]%10000).padStart(4,'0');try{save();}catch(e){}}return S.pid;}
 function pidCopy(){const v=pidOf(),ok=()=>toast('📋 개인식별번호 '+v+' 복사했어요');const fb=()=>{try{const ta=document.createElement('textarea');ta.value=v;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();ok();}catch(e){toast('🆔 '+v);}};try{navigator.clipboard.writeText(v).then(ok,fb);}catch(e){fb();}}
 ACT.dlyGet=()=>{const o=dlyO();if(o.got){toast('오늘 보상은 이미 받았어요');return 'skip';}if(!dlyDone()){toast('📋 일일업무를 '+DLY_NEED+'개 하면 받을 수 있어요');return 'skip';}o.got=1;$('mBg').style.display='none';S.tk=(S.tk||0)+DLY_MC;S.dlyN=(S.dlyN||0)+1;toast('📋 일일업무 완료! 📇 명함 '+DLY_MC+'장');};
@@ -4039,6 +4036,115 @@ function gfTxt(f){const o=S.gfx&&S.gfx[f];if(!o)return '';const L=Object.keys(o)
 .gcs button{flex:1;padding:8px 6px;border:0;border-radius:999px;background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
 .gcs button.on{background:#ffd86a;color:#2a1d05}
 .pcq{display:flex;align-items:center;gap:6px;margin:8px 0;padding:0 10px;border-radius:12px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}.pcq input{flex:1;min-width:0;border:0;background:transparent;color:inherit;font:inherit;font-size:16px;padding:10px 0;outline:0}.pcq input::-webkit-search-cancel-button{display:none}.pcq button{border:0;background:transparent;color:inherit;font-size:16px;cursor:pointer;padding:4px}.pck{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.pck button{border:0;border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.07);color:inherit;font:inherit;font-size:13px;font-weight:700;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}.pck button.on{background:#3fd9c4;color:#08201c;box-shadow:none}`;document.head.appendChild(st);}
+
+try{R();}catch(e){}
+
+/* 시즌3 인벤토리 = 봉다방 타이쿤 1.3.1 장비 인벤토리 그대로(선이 2026-12-23 22:28): 정렬(등급·종류·강화), 일괄 잠금, 분해(하나씩·등급 묶음), 📋 프리셋. 전용장비는 시즌3에 없어서 🔧 부품 몫만 뺌 */
+const disSetOk=e=>e.set&&!e.lk&&eqWho(e.id)<0;
+function mStay(i){const f=MFN[i];if(f)f();}
+const IV_SO=[['g','등급순'],['t','종류순'],['p','강화순']];
+function ivSortF(){const m=S.ivSo||'g',T=e=>e.set?9:['h','c','t','a'].indexOf(e.s),SO=e=>['h','c','t','a'].indexOf(e.s);
+ /* 선이 12/15: 등급순 = ① 낀 장비 먼저(같은 직원 것끼리) ② 세트끼리(같은 세트 → 머리·옷·도구·액세서리) ③ 등급 */
+ const W=new Map();for(const f in (S.weq||{})){const o=S.weq[f],k=S.wimg.indexOf(+f);if(!o||k<0)continue;for(const v of Object.values(o))if(typeof v==='number'&&!W.has(v))W.set(v,k);}
+ const wr=e=>W.has(e.id)?W.get(e.id):1e9;
+ /* 같은 세트가 여러 벌이면 한 벌씩(머리·옷·도구·액세서리 → 다음 벌) */
+ const NI=new Map(),cnt={};eqInv().filter(e=>e.set).sort((a,b)=>b.g-a.g||b.p-a.p||a.id-b.id).forEach(e=>{const k=(e.sk||'luck')+'|'+e.s;cnt[k]=(cnt[k]||0);NI.set(e.id,cnt[k]++);});const ni=e=>NI.get(e.id)||0;
+ return m==='t'?(a,b)=>T(a)-T(b)||b.g-a.g||b.p-a.p||a.id-b.id:m==='p'?(a,b)=>b.p-a.p||b.g-a.g||T(a)-T(b)||a.id-b.id:(a,b)=>wr(a)-wr(b)||(b.set?1:0)-(a.set?1:0)||(a.set&&b.set?String(a.sk||'luck').localeCompare(String(b.sk||'luck')):0)||(a.set&&b.set?ni(a)-ni(b)||SO(a)-SO(b):0)||b.g-a.g||T(a)-T(b)||b.p-a.p||a.id-b.id;}
+const ivSortBtn=()=>`<button class="btn" data-a="ivSo">↕️ ${IV_SO.find(x=>x[0]===(S.ivSo||'g'))[1]}</button>`;
+ACT.ivSo=()=>{const k=IV_SO.findIndex(x=>x[0]===(S.ivSo||'g'));S.ivSo=IV_SO[(k+1)%IV_SO.length][0];};
+function eqLkOpen(){const L=eqInv();MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;};
+ modal(`<h2>🔒 일괄 잠금</h2><div class="disg">${EQ_G.map((g,k)=>{const A=L.filter(e=>e.g===k),n=A.length,lk=A.filter(e=>e.lk).length,all=n&&lk===n;return `<button class="disc${all?' on':''}${n?'':' no'}" style="--ec:${EQ_C[k]}" onclick="mGo(${G(()=>{if(n){const v=all?0:1;for(const e of A)e.lk=v;save();R();}eqLkOpen();})})"><b>${all?'🔒 ':''}${g}</b><small>${lk} / ${n}</small></button>`;}).join('')}${(()=>{const A=L.filter(e=>e.set),n=A.length,lk=A.filter(e=>e.lk).length,all=n&&lk===n;return `<button class="disc${all?' on':''}${n?'':' no'}" style="--ec:#ffb02e" onclick="mGo(${G(()=>{if(n){const v=all?0:1;for(const e of A)e.lk=v;save();R();}eqLkOpen();})})"><b>${all?'🔒 ':''}세트</b><small>${lk} / ${n}</small></button>`;})()}</div>`,[['닫기',null,'pri']]);}
+ACT.eqLkAll=()=>{eqLkOpen();return 'skip';};
+function eqDisOpen(){const L=eqInv().filter(e=>disOk(e)||disSetOk(e)).sort(ivSortF()),has=new Set(L.map(e=>String(e.id)));for(const id in disSel)if(!has.has(id))delete disSel[id];
+ const pick=L.filter(e=>disSel[e.id]),v=pick.reduce((a,e)=>a+disVal(e),0)+(S.stoneF||0);MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;};
+ const keep=()=>{const s=document.querySelector('#mBox .disl');return s?s.scrollTop:0;},re=y=>{eqDisOpen();const s=document.querySelector('#mBox .disl');if(s)s.scrollTop=y;};
+ const all=(A,n,c)=>{const on=A.length&&A.every(e=>disSel[e.id]);return `<button class="disc${on?' on':''}${A.length?'':' no'}" style="--ec:${c}" onclick="mStay(${G(()=>{const y=keep();for(const e of A){if(on)delete disSel[e.id];else disSel[e.id]=1;}re(y);})})"><b>${n}</b><small>${A.length}개</small></button>`;};
+ modal(`<h2>🔨 장비 분해</h2><div class="disg d7">${EQ_G.map((g,k)=>all(L.filter(e=>!e.set&&e.g===k),g,EQ_C[k])).join('')}${all(L.filter(e=>e.set),'세트','#ffb02e')}</div>
+ <div class="disl">${L.map(e=>`<button class="ivc${disSel[e.id]?' dsel':''}" style="--ec:${eqCol(e)}" title="${eqNm(e)}" onclick="mStay(${G(()=>{const y=keep();if(disSel[e.id])delete disSel[e.id];else disSel[e.id]=1;re(y);})})"><span class="ivi">${eqIc(e)}</span><b class="ivg" style="color:${eqCol(e)}">${e.set?'세트':EQ_G[e.g]}</b>${e.p?`<em class="ivp">+${e.p}</em>`:''}${disSel[e.id]?'<em class="dck">✔</em>':''}</button>`).join('')}</div>
+ <div class="disr"><span>${pick.length}개</span><b>💎 +${Math.floor(v)}</b></div>`,[[`🔨 분해`,()=>{if(!pick.length){eqDisOpen();return;}const ids=new Set(pick.map(e=>e.id));S.eqI=eqInv().filter(e=>!ids.has(e.id));const got=Math.floor(v);S.stoneF=v-got;S.stone=(S.stone||0)+got;S.disN=(S.disN||0)+pick.length;disSel={};save();R();toast('🔨 장비 '+pick.length+'개 분해 · 💎 강화석 +'+got);},'pri'],['닫기']]);}
+ACT.eqDis=()=>{disSel={};eqDisOpen();return 'skip';};
+(()=>{const st=document.createElement('style');st.textContent=`#mBox .disg.d7{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#mBox .d7 .disc{padding:7px 0;min-width:0}#mBox .d7 .disc b{font-size:15px}#mBox .d7 .disc small{font-size:11px}#mBox .disl{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:46vh;overflow-y:auto;margin:8px 0;padding:2px}#mBox .disl .ivc{position:relative;width:auto;aspect-ratio:1}#mBox .disl .ivc.dsel{box-shadow:0 0 0 3px #ff6a5a;filter:brightness(.8)}#mBox .disl .dck{position:absolute;right:3px;top:2px;font-style:normal;font-weight:900;color:#fff;background:#ff6a5a;border-radius:50%;width:18px;height:18px;line-height:18px;font-size:11px;text-align:center}`;document.head.appendChild(st);})();
+/* ===== 1.2.2 장비 프리셋(선이 2026-12-18) =====
+   프리셋 = 한 명이 낄 장비 4개 한 줄(봉다방 머리·옷·도구·액세서리 / ).
+   📋 프리셋 설정 창: 줄마다 장비 4칸 + 👤 대상, ✔ 전체 장착(대상 있는 줄 전부), ⬇ 전체 벗기, 📥 지금 장비로 추가.
+   직원 창(봉다방) · 개인장비 화면(짭인우드): 📋 프리셋 장착 · ⬇ 일괄 벗기.
+   저장 S.eqPr / bwS().eqPr = [{it:{칸:종류 키}}] (12-18 11:21 도면 방식으로 바꿈) */
+const EQP_MAX=60;
+/* 선이 12-18 11:21: 프리셋 = 도면. 칸마다 '장비 종류'(전체 목록에서 고름), 누구 것도 아님.
+   입힐 때 그 종류 중 내가 가진(아무도 안 낀) 것 가운데 제일 좋은 것만 입힘. 없거나 빈 칸이면 그 칸은 그대로.
+   저장 p.it[칸] = 종류 키 (봉다방 'g0'~'g5' 등급 / 'x'+세트키, 짭인우드 't:g') */
+const EQP={
+ eq:{sl:()=>EQO,who:()=>S.wimg.slice(),cur:f=>eqOf(f),inv:()=>eqInv(),val:e=>eqVal(e),byId:id=>eqById(+id),
+  key:e=>e.set?'x'+(e.sk||'luck'):'g'+e.g,
+  cat:s=>[0,1,2,3,4,5].map(g=>'g'+g).concat(SETK.map(k=>'x'+k)),
+  fake:(s,K)=>K[0]==='x'?{s,g:5,p:0,set:1,sk:K.slice(1)}:{s,g:+K.slice(1),p:0},
+  ok:(s,K)=>typeof K==='string'&&(/^g[0-5]$/.test(K)||(K[0]==='x'&&SETK.includes(K.slice(1)))),
+  has:(e,s)=>e.s===s,free:(e,f)=>{const w=eqWho(e.id);return w<0||w===f;},
+  wear:(f,s,e)=>{if(!S.weq)S.weq={};const o=Object.assign({},eqOf(f));if(e){eqOff(e.id);o[s]=e.id;}else delete o[s];S.weq[f]=o;},
+  cell:e=>`<span class="ivi">${eqIc(e)}</span><b style="color:${eqCol(e)}">${e.set?'세트':EQ_G[e.g]}</b>`,col:e=>eqCol(e),nm:e=>eqNm(e),
+  ps:()=>{if(!Array.isArray(S.eqPr))S.eqPr=[];return S.eqPr;},F:()=>MFN,go:'mGo'}};
+/* 옛 프리셋(장비 id 저장)은 그 장비의 종류로 바꿈, 없는 장비는 빈 칸 */
+function eqpPs(k){const D=EQP[k],P=D.ps();for(const p of P){if(!p||typeof p!=='object')continue;if(!p.it||typeof p.it!=='object')p.it={};delete p.f;
+ for(const [s] of D.sl()){const v=p.it[s];if(v==null)continue;if(typeof v==='number'){const e=D.byId(v);if(e&&D.has(e,s))p.it[s]=D.key(e);else delete p.it[s];}else if(!D.ok(s,v))delete p.it[s];}}
+ for(let i=P.length-1;i>=0;i--)if(!P[i]||typeof P[i]!=='object')P.splice(i,1);return P;}
+
+const eqpNm=f=>{try{return eqWN(+f);}catch(e){return '';}};
+/* 이 사람이 이 종류로 입을 수 있는 장비: 지금 낀 게 그 종류면 그대로, 아니면 아무도 안 낀 것 중 제일 좋은 것 */
+function eqpFind(k,f,s,K){const D=EQP[k],c=D.cur(f)[s],ce=c!=null?D.byId(c):null;if(ce&&D.key(ce)===K)return ce;let b=null;
+ for(const e of D.inv())if(D.has(e,s)&&D.key(e)===K&&D.free(e,f)&&(!b||D.val(e)>D.val(b)))b=e;return b;}
+const eqpCnt=(k,s,K)=>{const D=EQP[k];let n=0;for(const e of D.inv())if(D.has(e,s)&&D.key(e)===K)n++;return n;};
+function eqpApply(k,p,f){const D=EQP[k];f=+f;if(!D.who().includes(f))return 0;let n=0;
+ for(const [s] of D.sl()){const K=p.it[s];if(!K)continue;const e=eqpFind(k,f,s,K);if(e&&D.cur(f)[s]!==e.id){D.wear(f,s,e);n++;}}return n;}
+function eqpOff(k,f){const D=EQP[k];for(const [s] of D.sl())if(D.cur(+f)[s]!=null)D.wear(+f,s,null);}
+/* 칸 그림. f 있으면 그 사람이 못 입는 칸은 흐리게 */
+function eqpCells(k,p,i,ed,G,f){const D=EQP[k];return D.sl().map(([s,lb])=>{const K=p.it[s],e=K?D.fake(s,K):null,no=e&&f!=null&&!eqpFind(k,+f,s,K);
+  const inner=e?D.cell(e):`<span class="pl">＋</span><small>${escH(String(lb))}</small>`,st=`style="--ec:${e?D.col(e):'#4a5963'}"`,cl=`eqpc${e?' on':''}${no?' no':''}`;
+  return ed?`<button class="${cl}" ${st} title="${e?escH(D.nm(e)):''}" onclick="${D.go}(${G(()=>eqpPickIt(k,i,s))})">${inner}</button>`:`<span class="${cl}" ${st}>${inner}</span>`;}).join('');}
+/* 프리셋 설정 창 */
+function eqpOpen(k){const D=EQP[k],P=eqpPs(k),F=D.F();F.length=0;const G=fn=>{F.push(fn);return F.length-1;},on=fn=>`onclick="${D.go}(${G(()=>{fn();save();R();eqpOpen(k);})})"`;
+ const rows=P.map((p,i)=>`<div class="eqpr"><b class="eqpn">P${i+1}</b><div class="eqp4">${eqpCells(k,p,i,1,G)}</div><button class="eqpw on" onclick="${D.go}(${G(()=>eqpPickWho(k,i,[]))})"><span class="pl">👥</span><small>입히기</small></button><button class="eqpx" ${on(()=>{P.splice(i,1);})}>✕</button></div>`).join('');
+ modal(`<h2>📋 프리셋 설정</h2><div class="eqph"><button class="btn mini pri" ${on(()=>{if(P.length<EQP_MAX)P.push({it:{}});})}${P.length>=EQP_MAX?' disabled':''}>＋ 추가</button><button class="btn mini" onclick="${D.go}(${G(()=>eqpFrom(k))})"${P.length>=EQP_MAX?' disabled':''}>📥 직원 장비로 추가</button><span class="tag">${P.length}/${EQP_MAX}</span></div>
+ <div class="eqpl">${rows}</div>
+ <div class="eqpa one"><button class="btn" ${on(()=>{for(const f of D.who())eqpOff(k,f);})}>⬇ 전체 벗기</button></div>`,[['닫기',()=>{save();R();},'pri']]);}
+/* 칸 고르기 = 전체 장비 목록(등급별). 숫자 = 가진 개수 */
+function eqpPickIt(k,i,s){const D=EQP[k],p=eqpPs(k)[i];if(!p)return;const F=D.F();F.length=0;const G=fn=>{F.push(fn);return F.length-1;},back=fn=>`onclick="${D.go}(${G(()=>{fn();save();eqpOpen(k);})})"`;
+ const lb=(D.sl().find(q=>q[0]===s)||[])[1]||'';
+ modal(`<h2>📋 P${i+1} · ${escH(String(lb))}</h2><div class="eqpg">${D.cat(s).map(K=>{const e=D.fake(s,K),n=eqpCnt(k,s,K);return `<button class="eqpc on${p.it[s]===K?' sel':''}${n?'':' no'}" style="--ec:${D.col(e)}" ${back(()=>{p.it[s]=K;})} title="${escH(D.nm(e))}">${D.cell(e)}<small class="eqpnm">${escH(D.nm(e))}</small><i class="eqpk">${n}</i></button>`;}).join('')}</div>`,
+  [p.it[s]!=null?['비우기',()=>{delete p.it[s];save();eqpOpen(k);}]:null,['← 돌아가기',()=>eqpOpen(k),'pri']].filter(Boolean));}
+/* 👥 여러 명 골라 입히기 */
+function eqpPickWho(k,i,sel){const D=EQP[k],p=eqpPs(k)[i];if(!p)return;const F=D.F();F.length=0;const G=fn=>{F.push(fn);return F.length-1;},L=D.who();
+ modal(`<h2>📋 P${i+1} 👥</h2><div class="eqp4 hd">${eqpCells(k,p,i,0,G)}</div><div class="eqph"><button class="btn mini" onclick="${D.go}(${G(()=>eqpPickWho(k,i,sel.length===L.length?[]:L.slice()))})">${sel.length===L.length?'선택 해제':'전체 선택'}</button><span class="tag">${sel.length}명</span></div><div class="eqbg">${L.map(f=>{const j=S.wimg.indexOf(f);return `<button class="eqbf${sel.includes(f)?' on':''}" style="--gc:${GRADE[S.ws[j]].c}" onclick="${D.go}(${G(()=>eqpPickWho(k,i,sel.includes(f)?sel.filter(x=>x!==f):sel.concat(f)))})"><img src="${wsrc(j)}" alt=""><b>${escH(eqpNm(f))}</b><small>Lv.${lvOf(j)}</small></button>`;}).join('')}</div>`,
+  [['← 돌아가기',()=>eqpOpen(k)],[`✔ 입히기 ${sel.length}명`,()=>{let n=0;for(const f of sel)n+=eqpApply(k,p,f);save();R();eqpOpen(k);toast('📋 P'+(i+1)+' · '+sel.length+'명');},'pri']]);}
+/* 📥 한 사람의 지금 장비를 도면으로 */
+function eqpFrom(k){const D=EQP[k],P=eqpPs(k),F=D.F();F.length=0;const G=fn=>{F.push(fn);return F.length-1;};
+ modal(`<h2>📥 직원 장비로 추가</h2><div class="eqbg">${D.who().map(f=>{const j=S.wimg.indexOf(f);return `<button class="eqbf" style="--gc:${GRADE[S.ws[j]].c}" onclick="${D.go}(${G(()=>{const o=D.cur(f),it={};for(const [s] of D.sl()){const e=o[s]!=null&&D.byId(o[s]);if(e)it[s]=D.key(e);}if(P.length<EQP_MAX)P.push({it});save();eqpOpen(k);})})"><img src="${wsrc(j)}" alt=""><b>${escH(eqpNm(f))}</b><small>Lv.${lvOf(j)}</small></button>`;}).join('')}</div>`,[['← 돌아가기',()=>eqpOpen(k),'pri']]);}
+/* 한 사람에게 프리셋 장착 */
+function eqpWear(k,f,back){const D=EQP[k],P=eqpPs(k),F=D.F();F.length=0;const G=fn=>{F.push(fn);return F.length-1;};
+ const rows=P.map((p,i)=>`<button class="eqpr pk" onclick="${D.go}(${G(()=>{eqpApply(k,p,f);save();R();back();})})"><b class="eqpn">P${i+1}</b><div class="eqp4">${eqpCells(k,p,i,0,G,f)}</div></button>`).join('');
+ modal(`<h2>📋 프리셋 장착 · ${escH(eqpNm(f))}</h2><div class="eqpl">${rows||'<div class="sub">—</div>'}</div>`,[['📋 프리셋 설정',()=>eqpOpen(k)],['← 돌아가기',()=>back(),'pri']]);}
+ACT.eqPrSet=()=>{eqpOpen('eq');return 'skip';};
+/* 봉다방: 장비 인벤토리 버튼 + 직원 창 장비 칸 아래 버튼 */
+{const _v=VIEW.inv;VIEW.inv=function(){return _v.apply(this,arguments).replace('<button class="btn" data-a="eqLkAll">🔒 일괄 잠금</button>','<button class="btn" data-a="eqLkAll">🔒 일괄 잠금</button><button class="btn pri" data-a="eqPrSet">📋 프리셋 설정</button>');};}
+{const _e=eqSlots;eqSlots=function(i){const h=_e.apply(this,arguments),f=S.wimg[+i];if(f==null)return h;const P=n=>{MFN.push(n);return MFN.length-1;};
+ if(!h.endsWith('</div>'))return h;return h.slice(0,-6)+`<div class="eqpb"><button class="btn mini pri" onclick="mGo(${P(()=>eqpWear('eq',f,()=>workerMenu(S.wimg.indexOf(f))))})">📋 프리셋 장착</button><button class="btn mini" onclick="mGo(${P(()=>{eqpOff('eq',f);save();R();workerMenu(S.wimg.indexOf(f));})})">⬇ 일괄 벗기</button></div></div>`;};}
+(()=>{const st=document.createElement('style');st.textContent=`.eqph{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}.eqph .tag{margin-left:auto}
+.eqpl{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto;padding:2px}
+.eqpr{display:flex;align-items:center;gap:6px;padding:6px;border-radius:12px;background:rgba(128,128,128,.1);border:1px solid rgba(128,128,128,.2);font:inherit;color:inherit;text-align:left}.eqpr.pk{cursor:pointer;width:100%}.eqpr.pk:active{background:rgba(46,196,214,.18)}
+.eqpn{flex:none;width:28px;font-size:13px;text-align:center}.eqp4{flex:1;min-width:0;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.eqpc{position:relative;aspect-ratio:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:10px;border:2px solid var(--ec,#4a5963);background:rgba(0,0,0,.25);font:inherit;color:inherit;padding:2px;cursor:pointer;overflow:hidden}
+span.eqpc{cursor:inherit}.eqpc:not(.on){border-style:dashed;opacity:.6}.eqpc .ivi{font-size:24px;line-height:1}.eqpc .ivi img,.eqpc img{max-width:30px;max-height:30px;object-fit:contain}.eqpc b{font-size:10px;white-space:nowrap}.eqpc small{font-size:9px;opacity:.7;white-space:nowrap}.eqpc .pl{font-size:18px;opacity:.6}
+.eqpc.sel{box-shadow:0 0 0 2px #fff,0 0 10px var(--ec)}.eqpwf{position:absolute;right:2px;top:2px}.eqpwf img{width:18px;height:18px;border-radius:50%;object-fit:cover;object-position:top;border:1px solid #fff}
+.eqpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:52vh;overflow-y:auto;padding:2px}
+.eqpw{flex:none;width:52px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px;border-radius:10px;border:1px dashed rgba(128,128,128,.5);background:none;font:inherit;color:inherit;cursor:pointer}.eqpw.on{border:1px solid #f5a623}.eqpw img{width:36px;height:36px;border-radius:8px;object-fit:cover;object-position:top}.eqpw small{font-size:9px;max-width:50px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eqpw .pl{font-size:20px;opacity:.6;line-height:36px}span.eqpw{border:0;cursor:inherit}
+.eqpx{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,120,120,.4);background:none;color:#ff8f7a;font:inherit;cursor:pointer;padding:0}
+.eqpa{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.eqpa button:disabled,.eqph button:disabled{opacity:.35}
+.eqbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;max-height:52vh;overflow-y:auto;padding:2px}
+.eqbf{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px;border-radius:10px;border:2px solid rgba(128,128,128,.25);background:rgba(128,128,128,.08);font:inherit;color:inherit;cursor:pointer;min-width:0}
+.eqbf.on{border-color:var(--gc,#f5a623);box-shadow:0 0 8px rgba(245,166,35,.35)}.eqbf img{width:44px;height:44px;border-radius:8px;object-fit:cover;object-position:top}.eqbf b{font-size:11px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eqbf small{font-size:10px;opacity:.75;white-space:nowrap}
+.eqpc.no{opacity:.35;filter:grayscale(.6)}.eqpk{position:absolute;right:3px;top:1px;font-style:normal;font-size:10px;font-weight:700;opacity:.85}.eqpnm{font-size:8px!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}.eqp4.hd{margin-bottom:8px}.eqpa.one{grid-template-columns:1fr}
+.eqpb{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0 2px;width:100%}.eqg4 .eqpb{grid-column:1/-1;margin:2px 0 0}.eqg4 .eqpb .btn{flex:1;white-space:nowrap;font-size:12px;padding:6px 4px}.eqpb.bw{margin:10px 8px 0;width:auto}.bwlh .eqbbw{margin-left:6px}`;document.head.appendChild(st);})();
+
+(()=>{const st=document.createElement("style");st.textContent=".wmac .eqpb{display:contents}";document.head.appendChild(st);})();
 
 try{R();}catch(e){}
 </script>
