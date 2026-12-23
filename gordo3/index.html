@@ -897,7 +897,7 @@ document.documentElement.classList.add('apoc');
 .tmld img{width:40px;height:40px;border-radius:10px;object-fit:cover}
 .tmld .grow small{display:block;color:var(--dim);font-size:12px}
 .dvrow.emp{opacity:.55}
-.c20 .mteam.t20{grid-column:1/-1}.c20 .c20l{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:inherit}.c20 .c20l>.shcol{grid-column:auto!important;min-width:0}.c20 .c20l .bsc .emp{font-size:11px}.c20 .c20h{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:inherit}.c20 .c20h>.mteam.t20{grid-column:auto;min-width:0}
+.c20 .mteam.t20{grid-column:1/-1}.c20 .c20l{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:inherit}.c20 .c20l>.shcol{grid-column:auto!important;min-width:0}.c20 .c20l .bsc .emp{font-size:11px}.c20 .c20h{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:inherit}.c20 .c20h>.mteam.t20{grid-column:auto;min-width:0}.c20h.c20v{grid-template-columns:1fr}
 .c20 .mteam.t20 .shq{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.c20 .ldr .bsc .emp{font-size:11px}
 .c20 .mteam.t20 .shq>.shcol:first-child:nth-last-child(2){}
 </style>
@@ -2055,7 +2055,7 @@ function crew20(){const ord=(a,b)=>GORD.indexOf(S.ws[a])-GORD.indexOf(S.ws[b]);
  const bi=bossI(),bbox=`<div class="shcol bsc" data-x="b"><h4>👑 사장</h4><div class="crew">${bi>=0?one(bi).replace(' tired','').replace(/<span class=.zzz.>[^<]*<\/span>/,''):`<span class="wk bdef" style="--gc:var(--gold)" data-a="boss"><img src="${fsrc(-1)}" alt=""><b class="gr" style="color:var(--gold)">👑</b></span>`}<em class="emp" style="align-self:center">${escH(fnm(bi))} · 능력치 ${trim(skP(bi).toFixed(2))}<br>직원마다 +${trim((skP(bi)/16).toFixed(2))}<br><button class="btn mini" data-a="gmSet">📱 MDT</button></em></div></div>`;
  const vac=S.ws.map((g,i)=>i).filter(i=>isVac(i)&&!isBoss(i)).sort(ord),vbox=`<div class="vacbox"><h4>🏖️ 유급 휴가 <small>${vac.length} / ${VAC_MAX}명 · 월급 ×${vacX()}</small></h4><div class="crew">${vac.map(one).join('')||'<em class="emp">휴가 간 직원이 없어요</em>'}</div></div>`;
  const lup=S.ws.map((g,i)=>i).filter(isLup).sort(ord),lbox=`<div class="shcol lupbox" data-x="lup"><h4>🛋️ 월급루팡 <small>${lup.length}명 · ${W(LUP_W)}</small></h4><div class="crew">${lup.map(one).join('')||'<em class="emp">월급루팡 중인 직원이 없어요</em>'}</div></div>`;
- return `<div class="shgrid g3 c20"><div class="c20l">${bbox}${col('M','⛏️ 광산팀장')}${col('L','🪓 벌목팀장')}${col('J','♻️ 환경미화팀장')}</div><div class="c20h">${col('m','⛏️ 광산조','shs mteam t20')}${col('f','🔥 생산팀','shs mteam t20')}</div><div class="c20h">${col('l','🪓 벌목팀','shs mteam t20')}${col('j','♻️ 환경미화팀','shs mteam t20')}</div><div class="c20h">${col('v','💰 판매팀','shs mteam t20')}</div>${col('w','📋 대기','un')}</div>${vbox}${lbox}`;}
+ return `<div class="shgrid g3 c20"><div class="c20l">${bbox}${col('M','⛏️ 광산팀장')}${col('L','🪓 벌목팀장')}${col('J','♻️ 환경미화팀장')}</div><div class="c20h">${col('m','⛏️ 광산조','shs mteam t20')}${col('f','🔥 생산팀','shs mteam t20')}</div><div class="c20h">${col('l','🪓 벌목팀','shs mteam t20')}${col('j','♻️ 환경미화팀','shs mteam t20')}</div><div class="c20h c20v">${col('v','💰 판매팀','shs mteam t20')}</div>${col('w','📋 대기','un')}</div>${vbox}${lbox}`;}
 
 function sfCard(k){const s=k==='s',n=s?S.sw:(S.fw||0),mx=s?sMax():fMax(),a=s?'hireS':'hireF',c=s?COST.sworker(S.sw):COST.fworker(S.fw||0);
  return `<div class="card"><h3>${s?'🧑‍💼 판매 직원':'🧑‍🏭 주조 직원'} <span class="tag g">${n} / ${mx}명</span><span class="tag">일하는 중 ${sfWork(k)}명</span></h3>
