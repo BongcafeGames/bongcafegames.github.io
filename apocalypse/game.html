@@ -595,7 +595,7 @@ const MODE_KEY='apoc_mode';const S={mode:(()=>{try{return localStorage.getItem(M
 /* ===== 봉다방 1.3.0 화면 틀: 큰 탭 3개(공통) + 그 안의 작은 탭 ===== */
 const GROUP={ow:'ow',msg:'msg',garage:'co',armory:'co',forge:'co',map:'map',staff:'staff',semi:'staff',ws:'staff',co:'co',gacha:'shop',pcs:'shop',shop:'shop'};
 const SEGS={
- staff:[['staff','👥 직원 관리'],['semi','🎓 세미나'],['ws','🏕️ 워크숍']],
+ staff:[['staff','👥 직원 관리'],['semi','🎓 진급심사'],['ws','🏕️ 워크숍']],
  shop:[['gacha','🎟️ 뽑기'],['pcs','🧩 조각'],['shop','🛒 일반상점']]};
 const segBar=()=>{const g=SEGS[GROUP[S.tab]];return g?`<div id="segBar">${g.map(([k,n])=>`<button class="${S.tab===k?'on':''}" data-a="tab" data-x="${k}">${n}</button>`).join('')}</div>`:'';};
 /* 각 작은 탭의 내용 — 지금은 자리표시. 필요한 건 여기 채우고, 필요 없는 탭은 SEGS에서 지우면 됨 */
@@ -1638,7 +1638,7 @@ function stMon(){const so=ST.so,ft=ST.ft,pr=p=>p.s<ST_SMAX?p.pc/ST_PC[p.s]:-1;
 /* 숙소 머리(선이 12/23): 1행 전원 치료·세미나·배급 / 2행 직원 관리·작전팀 상세·한눈에 보기·인벤토리 */
 function stView(dorm){const L=ST.L.filter(p=>alive(p)),hu=L.filter(p=>p.hu<HUNGER.btnThr).length,hr=L.filter(p=>p.hp<hpMax(p)).length;
  const tab=(k,n,s)=>`<button class="${stMode===k?'on':''}" data-a="stMode" data-x="${k}">${n}${s?`<small>${s}</small>`:''}</button>`;
- return `<div id="stf" class="${dorm?'dorm':''}"><div class="smtop"><div class="smh">${dorm?'<button class="gxback" data-sa="back">‹ 은신처</button>':''}<button class="btn admhb" data-a="admHealAll">🩹 전원 치료${hr?` <b>${hr}</b>`:''}</button><button class="btn smsemb" data-sm="room">🎓 세미나</button><button class="btn admhb${hu?' pri':''}" data-a="admFeedAll">🍖 배급${hu?` <b>${hu}</b>`:''}</button></div>
+ return `<div id="stf" class="${dorm?'dorm':''}"><div class="smtop"><div class="smh">${dorm?'<button class="gxback" data-sa="back">‹ 은신처</button>':''}<button class="btn admhb" data-a="admHealAll">🩹 전원 치료${hr?` <b>${hr}</b>`:''}</button><button class="btn smsemb" data-sm="room">🎓 진급심사</button><button class="btn admhb${hu?' pri':''}" data-a="admFeedAll">🍖 배급${hu?` <b>${hu}</b>`:''}</button></div>
   <div class="smvt">${tab('staff','👥 직원 관리',`${stOnN()} / ${stCapN}명`)}${tab('squad','⚔️ 작전팀 상세')}${tab('mon','📊 한눈에 보기')}${tab('inv','🎒 인벤토리',`장비 ${axS().g.length}개`)}</div></div>
   <div class="smbody">${({squad:stSquad,mon:stMon,inv:stInv}[stMode]||stBoard)()}</div></div>`;}
 /* 🎒 인벤토리 = 봉다방 장비 인벤토리(VIEW.inv): 무기고 장비 전부, 분해·강화·잠금·정렬은 무기고와 같은 동작 */
@@ -1670,7 +1670,7 @@ function stOpen(id,keep){const p=stBy(id);if(!p)return;if(!keep)stPan='def';if(t
  const pow=`<div class="smpow"><div style="grid-column:1/-1"><span>전투력</span><b>${F(stCP(p))}</b></div><div><span>⚔️ 공격력</span><b>${stAtk(p)}</b></div><div><span>🛡️ 방어력</span><b>${stDef(p)}</b></div>${qrf?'<div class="na" title="5분대기조는 작전에 못 나가서 파밍 보너스가 없어요"><span>🍀 파밍 보너스</span><b>N/A</b></div>':`<div><span>🍀 파밍 보너스</span><b>+${gb.farm}%</b></div>`}<div><span>❤️ 체력</span><b>${typeof hpMax==='function'?hpMax(p):100}</b></div>${ap?`<div><span>🎯 명중</span><b>${pc(ap.acc)}</b></div><div><span>💥 치명타</span><b>${pc(ap.cr)}</b></div>`:''}</div>`;
  const Lc=`${stStage(p)}${typeof admVitPanel==='function'?admVitPanel(p):''}${pow}`;
  const on=k=>'smb'+k+(stPan===k?' on':'');
- const act=`<div class="smact">${B('🎓','세미나','pnsemi',SM_TRAIN[p.g]?rkN(p.g)+' ➜ '+rkN(SM_TRAIN[p.g].to):'MAX',on('semi'))}${B('⭐','성급','pnstar',nx?'🧩 '+p.pc+' / '+nx+(p.pc>=nx?' ⬆':''):'MAX',on('star'))}${B('🔸','특성','pntrait','포인트 '+p.tp,on('trait'))}${B('📊','능력치 상세','pnstat','합계 보기',on('stat'))}</div>`;
+ const act=`<div class="smact">${B('🎓','진급심사','pnsemi',SM_TRAIN[p.g]?rkN(p.g)+' ➜ '+rkN(SM_TRAIN[p.g].to):'MAX',on('semi'))}${B('⭐','성급','pnstar',nx?'🧩 '+p.pc+' / '+nx+(p.pc>=nx?' ⬆':''):'MAX',on('star'))}${B('🔸','특성','pntrait','포인트 '+p.tp,on('trait'))}${B('📊','능력치 상세','pnstat','합계 보기',on('stat'))}</div>`;
  const back=`<button class="btn smpb" data-sa="pndef" data-sx="${p.id}">‹ 기본</button>`;
  const lvl=`<div class="sec">📈 레벨 <span class="tag g">Lv.${p.lv}</span>${mx?'<span class="tag" style="color:#ffd84a">MAX</span>':''}</div>${mx?'':`<div class="bar"><i style="width:${Math.min(100,p.xp/nd*100)}%;background:#8fd3ff"></i></div><p class="sub" style="margin:4px 0 0">경험치 <b>${p.xp.toLocaleString('ko-KR')} / ${nd.toLocaleString('ko-KR')}</b></p>`}`;
  const hex=sz=>`<div class="smhexw">${stHex(E,ST_TR.map((n,k)=>ST_TI[k]+n),sz,best)}</div>`;
@@ -1746,7 +1746,7 @@ if(S.tab==='staff'||S.tab==='dorm')render();
 </script>
 <script id="smJs">
 'use strict';
-/* ===== 🎓 세미나 — 봉다방 타이쿤 v1.2.2.3 세미나(TRAIN · trainAsk · trainDo · trainFx · trainRes · semi 화면) 그대로 이식 (선이 12/21)
+/* ===== 🎓 진급심사(선이 12/24: 화면 용어만 세미나 → 진급심사, 교육 → 심사. 코드 이름 sm*·semi·trainN은 그대로) — 봉다방 타이쿤 v1.2.2.3 세미나(TRAIN · trainAsk · trainDo · trainFx · trainRes · semi 화면) 그대로 이식 (선이 12/21)
    규칙(봉다방 그대로): 등급 한 단계씩 교육. 교육비를 내는 순간 성공/실패가 정해지고(성공 확률 p, 최대 95%), 1.7초 교육 모션 뒤 결과 창.
    성공 = 등급 +1 · 실패 = 교육비만 나가고 등급 그대로. 시간 걸리는 교육·쿨타임·인원 제한 없음(바로 다시 가능).
    바꾼 것: 봉다방 돈 ₩ → 💵 현금(₩1,000 = 💵1) · 사장 → 👑 리더 · 직원 → 입주자(ST.L, p.g).
@@ -1760,25 +1760,25 @@ const smCash=()=>typeof ecGet==='function'?ecGet('cash'):0;
 const smW=n=>'💵 '+(+n).toLocaleString('ko-KR');
 const smGL=g=>{const b=GRADE_BONUS[g]||GRADE_BONUS.D;return `×${ST_GM[g]||ST_GM.D} 🍀+${b.farm}%`;};
 function smSlot(p){if(!p)return `<div class="semhint"><span style="font-size:40px;font-weight:300;opacity:.6">+</span></div>`;const t=SM_TRAIN[p.g],c=ST_GR[p.g];
- return `<span class="semface" style="--gc:${c}"><img src="${stIm(p)}" alt=""></span><b class="semnm">${rkI(p.g)}${stEsc(p.nm)}</b>${t?`<div class="semup"><b style="color:${c}">${rkT(p.g)}</b> ➜ <b style="color:${ST_GR[t.to]}">${rkT(t.to)}</b></div><div class="semp">성공 확률 <b>${Math.round(smP(t)*100)}%</b> · 계급 보너스 ${smGL(p.g)} → ${smGL(t.to)}</div><button class="btn pri${smCash()<t.c?' no':''}" data-sm="train" data-sx="${p.id}">🎓 교육 시작<small>${smW(t.c)}</small></button>`:'<div class="semp">최고 계급이에요. 더 배울 게 없어요.</div>'}`;}
+ return `<span class="semface" style="--gc:${c}"><img src="${stIm(p)}" alt=""></span><b class="semnm">${rkI(p.g)}${stEsc(p.nm)}</b>${t?`<div class="semup"><b style="color:${c}">${rkT(p.g)}</b> ➜ <b style="color:${ST_GR[t.to]}">${rkT(t.to)}</b></div><div class="semp">성공 확률 <b>${Math.round(smP(t)*100)}%</b> · 계급 보너스 ${smGL(p.g)} → ${smGL(t.to)}</div><button class="btn pri${smCash()<t.c?' no':''}" data-sm="train" data-sx="${p.id}">🎓 심사 시작<small>${smW(t.c)}</small></button>`:'<div class="semp">최고 계급이에요. 더 오를 계급이 없어요.</div>'}`;}
 /* 직원 창 오른쪽 판(🎓 세미나 버튼) */
-function smPanH(p,back){return `<div class="sec">🎓 세미나 <span class="tag">교육 ${ST.trainN|0}번</span>${back}</div><div class="semslot smsemi"><div class="semin">${smSlot(p)}</div></div>
- <p class="sub smtrl">교육비를 내면 바로 결과가 정해져요 · 실패하면 교육비만 나가고 계급은 그대로예요 · 💵 현금 ${smCash().toLocaleString('ko-KR')}</p><div class="row" style="margin-top:6px"><button class="btn" data-sm="room" data-sx="${p.id}" style="width:100%">🏫 세미나실로 (입주자 전체)</button></div>`;}
+function smPanH(p,back){return `<div class="sec">🎓 진급심사 <span class="tag">심사 ${ST.trainN|0}번</span>${back}</div><div class="semslot smsemi"><div class="semin">${smSlot(p)}</div></div>
+ <p class="sub smtrl">심사비를 내면 바로 결과가 정해져요 · 탈락하면 심사비만 나가고 계급은 그대로예요 · 💵 현금 ${smCash().toLocaleString('ko-KR')}</p><div class="row" style="margin-top:6px"><button class="btn" data-sm="room" data-sx="${p.id}" style="width:100%">🏫 진급심사장으로 (입주자 전체)</button></div>`;}
 /* 세미나실 화면(봉다방 직원 › 🎓 세미나 탭): 왼쪽 교육 칸, 오른쪽 부서별 입주자 — 눌러서 고르거나 끌어 놓기 */
 function smView(){if(smSel>=0&&!stBy(smSel))smSel=-1;const p=smSel>=0?stBy(smSel):null;
  const L=ST.L.slice().sort((a,b)=>ST_GO.indexOf(b.g)-ST_GO.indexOf(a.g)||a.id-b.id);
  const G=ST_D.map(([k,n])=>{const D=L.filter(q=>q.d===k||(k==='w'&&!ST_D.some(x=>x[0]===q.d)));return D.length?`<div class="semdep">${n} <small>${D.length}</small></div><div class="smcol semgrp" data-sd="seminv"><div class="smcrew">${D.map(q=>stTile(q).replace('class="smk','class="smk'+(p&&q.id===p.id?' sel':''))).join('')}</div></div>`:'';}).join('');
- return `<div id="stf" class="dorm smsemv"><div class="smtop"><div class="smh"><button class="gxback" data-sm="back">‹ 은신처</button><span class="gxtag">SEMINAR</span><b>🎓 세미나</b><span class="tag g">교육 ${ST.trainN|0}번</span><span class="tag">💵 ${smCash().toLocaleString('ko-KR')}</span><span class="sp"></span><button class="btn" data-sm="board">👥 직원 관리</button></div></div>
- <div class="smbody"><div class="semi"><div class="smcol semslot" data-sd="semi"><div class="semin">${smSlot(p)}</div></div><div class="seminv"><h4>👥 입주자 <small>${L.length}명</small></h4>${G||'<em class="emp">교육할 입주자가 없어요</em>'}</div></div></div></div>`;}
+ return `<div id="stf" class="dorm smsemv"><div class="smtop"><div class="smh"><button class="gxback" data-sm="back">‹ 은신처</button><span class="gxtag">PROMOTION</span><b>🎓 진급심사</b><span class="tag g">심사 ${ST.trainN|0}번</span><span class="tag">💵 ${smCash().toLocaleString('ko-KR')}</span><span class="sp"></span><button class="btn" data-sm="board">👥 직원 관리</button></div></div>
+ <div class="smbody"><div class="semi"><div class="smcol semslot" data-sd="semi"><div class="semin">${smSlot(p)}</div></div><div class="seminv"><h4>👥 입주자 <small>${L.length}명</small></h4>${G||'<em class="emp">심사할 입주자가 없어요</em>'}</div></div></div></div>`;}
 function smAsk(id){const p=stBy(id);if(!p)return;const t=SM_TRAIN[p.g];if(!t)return;if(smCash()<t.c){toast('💵 현금이 '+(t.c-smCash()).toLocaleString('ko-KR')+' 모자라요');return;}
  ecAdd('cash',-t.c);const g=p.g,ok=Math.random()<smP(t);if(ok)p.g=t.to;else ST.trainF=(ST.trainF|0)+1;ST.trainN=(ST.trainN|0)+1;stSave();if(typeof ecBar==='function')ecBar();render();smFx(p,g,t.to,()=>smRes(p,g,t,ok,t.to));}
 /* 교육 중 모션(봉다방 trainFx): 얼굴 둘레 점선 고리 · 📚✏️💡📝 · 등급 바 1.7초. 결과는 이미 정해짐 */
 function smFx(p,g,to,done){const gc=ST_GR[g],gn=ST_GR[to];
- modal(`<h2>📚 ${stEsc(p.nm)} 교육 중…</h2><div class="trn" style="--gc:${gc};--gn:${gn}"><div class="trf"><img src="${stIm(p)}" alt=""><i class="rg"></i></div><span class="te a">📚</span><span class="te b">✏️</span><span class="te c">💡</span><span class="te d">📝</span></div><div class="trg"><b style="color:${gc}">${rkT(g)}</b><span class="trb"><i></i></span><b style="color:${gn}">${rkT(to)}</b></div><p class="sub" style="text-align:center;margin:10px 0 0">열심히 배우는 중이에요…</p>`,[]);
- const box=document.querySelector('#mBody .trn');setTimeout(()=>{if(box&&box.isConnected&&document.getElementById('mBg').style.display!=='none')done();else toast('📚 교육 결과가 나왔어요. 입주자 얼굴을 눌러 확인하세요');},SM_FX);}
+ modal(`<h2>📚 ${stEsc(p.nm)} 심사 중…</h2><div class="trn" style="--gc:${gc};--gn:${gn}"><div class="trf"><img src="${stIm(p)}" alt=""><i class="rg"></i></div><span class="te a">📚</span><span class="te b">✏️</span><span class="te c">💡</span><span class="te d">📝</span></div><div class="trg"><b style="color:${gc}">${rkT(g)}</b><span class="trb"><i></i></span><b style="color:${gn}">${rkT(to)}</b></div><p class="sub" style="text-align:center;margin:10px 0 0">심사를 받는 중이에요…</p>`,[]);
+ const box=document.querySelector('#mBody .trn');setTimeout(()=>{if(box&&box.isConnected&&document.getElementById('mBg').style.display!=='none')done();else toast('📚 심사 결과가 나왔어요. 입주자 얼굴을 눌러 확인하세요');},SM_FX);}
 function smRes(p,g,t,ok,to){const t2=SM_TRAIN[p.g],back=()=>{if(smFrom==='pan'){stPan='semi';stOpen(p.id,1);}};
- modal(`<h2>${ok?`🎓 진급! <span style="color:${ST_GR[to]}">${rkT(to)}</span>`:'📚 교육 실패...'}</h2><div class="hiw"><img src="${stIm(p)}" alt=""></div><div class="say">“${ok?'리더님! 저 이제 '+rkN(to)+'입니다! 배급도 올려 주시는 거죠? 헤헤':'죄송해요 리더님... 졸았어요... 한 번만 더 가르쳐 주세요...'}”</div><p class="sub" style="margin:10px 0 0">${ok?'작전팀 보너스 '+smGL(to)+' · 하루 배급 🍖 '+ST_RAT[to]:'교육비 '+smW(t.c)+'만 나갔습니다. 계급은 '+rkN(g)+' 그대로입니다.'}</p>`,
- [...(t2?[['한 번 더 교육 '+smW(t2.c),'',()=>smAsk(p.id)]]:[]),['확인','pri',back]]);}
+ modal(`<h2>${ok?`🎓 진급! <span style="color:${ST_GR[to]}">${rkT(to)}</span>`:'📚 심사 탈락...'}</h2><div class="hiw"><img src="${stIm(p)}" alt=""></div><div class="say">“${ok?'리더님! 저 이제 '+rkN(to)+'입니다! 배급도 올려 주시는 거죠? 헤헤':'죄송해요 리더님... 졸았어요... 한 번만 더 가르쳐 주세요...'}”</div><p class="sub" style="margin:10px 0 0">${ok?'작전팀 보너스 '+smGL(to)+' · 하루 배급 🍖 '+ST_RAT[to]:'심사비 '+smW(t.c)+'만 나갔습니다. 계급은 '+rkN(g)+' 그대로입니다.'}</p>`,
+ [...(t2?[['한 번 더 심사 '+smW(t2.c),'',()=>smAsk(p.id)]]:[]),['확인','pri',back]]);}
 function smAct(a,x){
  if(a==='train'){smFrom=document.querySelector('#mBody .smsemi')?'pan':'room';smAsk(x);}
  else if(a==='room'){if(x!=null&&x!=='')smSel=+x;closeM();S.tab='semi';render();}
@@ -2735,8 +2735,7 @@ if(S.tab==='gacha')render();
 .ecfc .nf{padding:4px 6px 5px}.ecfc .nf b{display:block;text-align:center;font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ecfc .nf b.rn{display:flex;justify-content:center;align-items:center}.ecfc .rn span{overflow:hidden;text-overflow:ellipsis}.ecfc .rn em{flex:none;font-style:normal;margin-left:4px;color:var(--gc)}
 .ecfc .hpl{display:flex;justify-content:space-between;font-size:10px;color:#8fa4b0;margin-top:2px}.ecfc .hpl em{font-style:normal;color:#ffd45a;font-weight:800}
-.ecfc .hpb{height:4px;background:#0b0b10;margin:2px 0 4px}.ecfc .hpb i{display:block;height:100%;width:100%;background:#ffd45a}
-.ecfc .eb{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}.ecfc .eb i{height:5px;background:var(--c,#2a333a)}
+.ecfc .eb{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:3px 0 4px}.ecfc .eb i{height:5px;background:var(--eqc,#2f3a42)}
 .ecfc .ft{display:flex;align-items:stretch;margin-top:auto;border-top:1px solid #222c33}.ecfc .cp{flex:1;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#ffd45a;background:#0a0e11;letter-spacing:.5px}
 .ecfc .zm{flex:none;width:38%;border:0;padding:4px 6px;cursor:pointer;background:linear-gradient(180deg,#ffe07a,#ffb020);clip-path:polygon(8px 0,100% 0,100% 100%,0 100%,0 8px)}.ecfc .zm svg{display:block;width:20px;height:20px;margin:0 auto}
 .ecfc.em{align-items:center;justify-content:center;min-height:240px;border-style:dashed;border-top-width:1px;background:rgba(13,17,21,.7);cursor:pointer;color:#8fa4b0}.ecfc.em .pl{font-size:34px;opacity:.5}
@@ -2929,10 +2928,10 @@ function sqMove(id,d,j){const p=stBy(id);j=+j;if(!p||p.d==='b'||!ST_TEAMS.includ
  toast(o?p.nm+' ⇄ '+o.nm:s===d?p.nm+' 자리 이동':p.nm+' → '+stOpNm(d));stSave();render();}
 function sqFc(p,d,j){const lead=!j,tg=`<i class="tg">${lead?'LEADER':'MEMBER'}</i>`,sl=`data-slot="${d}:${j}"`;if(!p)return `<button class="ecfc em" ${sl} data-a="sqPick" data-x="${d}:${j}">${tg}<span class="pl">＋</span></button>`;
  const o=axEqOf(p.id),w=o.wpn&&axById(o.wpn),mx=hpMax(p),hp=p.dead?0:Math.min(mx,Math.max(0,Math.round(p.hp==null?mx:p.hp))),s=Math.max(0,Math.min(5,p.s|0)),
-  eq=AX_SL.map(([k,n])=>{const q=o[k]&&axById(o[k]);return q?`<i title="${n} · ${axNm(q)} ${AX_G[q.g]}" style="--c:${AX_C[q.g]}"></i>`:`<i title="${n} 비어 있음"></i>`;}).join('');
+  eq=AX_SL.map(([k,n])=>{const q=o[k]&&axById(o[k]);return q?`<i title="${n} · ${axNm(q)} ${AX_G[q.g]}" style="--eqc:${AX_C[q.g]}"></i>`:`<i title="${n} 비어 있음"></i>`;}).join('');
  return `<div class="ecfc${lead?' ld':''}${p.dead?' ko':''}" ${sl} data-si="${p.id}" style="--gc:${ST_GR[p.g]}"><div class="hd"><span class="wt">${w?`<img src="${axIm(w)}" alt="">${w.t==='rif'?'AR':'HG'}`:'CQC'}</span><span class="sr" aria-label="${s}성">${'★'.repeat(s)}<s>${'★'.repeat(5-s)}</s></span></div>
   <button class="art" data-a="sqMenu" data-x="${p.id}" aria-label="${stEsc(p.nm)}" style="--im:url('${stStand(p)||stIm(p)}')">${tg}<span class="lv"><small>Lv</small>${p.lv}</span></button>
-  <div class="nf"><b class="rn${(p.nm+rkN(p.g)).length>5?' lg':''}">${rkI(p.g)}<span>${stEsc(p.nm)}</span><em>${rkN(p.g)}</em></b>${sqCar(p)}<div class="hpl"><span>체력</span><em>${hp}/${mx}</em></div><div class="hpb"><i style="width:${hp/mx*100}%"></i></div><div class="eb">${eq}</div></div>
+  <div class="nf"><b class="rn${(p.nm+rkN(p.g)).length>5?' lg':''}">${rkI(p.g)}<span>${stEsc(p.nm)}</span><em>${rkN(p.g)}</em></b>${sqCar(p)}<div class="hpl"><span>체력</span><em>${hp}/${mx}</em></div><div class="eb">${eq}</div></div>
   <div class="ft"><span class="cp">${p.dead?0:F(stCP(p))}</span><button class="zm" data-a="sqGear" data-x="${p.id}" aria-label="개인장비"><svg viewBox="0 0 24 24" fill="none" stroke="#2b1d00" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.6 15.6 21 21M10.5 7.8v5.4M7.8 10.5h5.4"/></svg></button></div></div>`;}
 /* 차량 = 이름 아래 작은 글씨 한 줄(선이 12/24). 누르면 차량 고르기 */
 function sqCar(p){const c=tcCar(p),x=`data-a="tcSlot" data-x="${p.id}"`;if(!c)return `<button class="sqcar em" ${x} aria-label="차량">차량 ＋</button>`;
