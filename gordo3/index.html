@@ -937,20 +937,20 @@ const TICK_MAX=90; /* 한 번에 계산하는 최대 초: 절전·멈춤 뒤 몰
  임시 값(실제 값 받으면 교체): 석탄·유황 NPC가, 속도·비용·월급·피버 길이, 제련 1:1 */
 const ITEM={
  coal:{n:'석탄',e:'⚫'},iron:{n:'철',e:'⚙️'},sulfur:{n:'유황',e:'🟡'},copper:{n:'구리',e:'🟠'},
- gold:{n:'금',e:'🪙'},dia:{n:'다이아몬드',e:'💎'},sapph:{n:'사파이어',e:'💗'},aqua:{n:'아쿠아마린',e:'💠'},
+ gold:{n:'금',e:'🪙'},
  /* 원석은 못 팖(사용자). 판매가(npc)는 전부 사용자가 준 값(1.0.1). 금 주괴 피버 4만 */
  feI:{n:'철 주괴',e:'⬜',npc:3000},suP:{n:'정제 유황',e:'🧪',npc:1000},cuI:{n:'구리 주괴',e:'🟧',npc:2500},auI:{n:'금 주괴',e:'🟨',npc:5000,mk:40000},
- diP:{n:'세공 다이아몬드',e:'💍',npc:6000},saP:{n:'세공 사파이어',e:'🩷',npc:15000},aqP:{n:'세공 아쿠아마린',e:'🧿',npc:100000},
+ 
  /* 1.7.0 재료: 광산·제작소에서 안 나옴. 데이비스 환경미화에 주문하거나 직접 환경미화. 못 팖 */
  plast:{n:'플라스틱',e:'🫧',raw:1},alum:{n:'알루미늄',e:'⚪',raw:1},wood:{n:'나무',e:'🪵',raw:1},char:{n:'숯',e:'⚫',raw:1},
  /* 2.0.0: 채광 중 드롭(못 팖) */
  drillP:{n:'드릴 부품',e:'🔩',loot:1},pistolBP:{n:'피스톨 설계도',e:'📜',loot:1},lgAq:{n:'전설의 아쿠아마린',e:'💎',loot:1}};
-const DROPS=[['coal',.20],['iron',.34],['sulfur',.10],['copper',.19],['gold',.07],['dia',.065],['sapph',.025],['aqua',.01]];
+const DROPS=[['coal',.20/.9],['iron',.34/.9],['sulfur',.10/.9],['copper',.19/.9],['gold',.07/.9]];
 const ORES=DROPS.map(d=>d[0]);
 /* 석탄은 나올 때 2개(50%) 또는 3개(50%) */
 const COAL_AVG=(1-DROPS[0][1])/DROPS[0][1];
 /* 가공: 광석 1 + 석탄 1 → 제품 1. 아주 낮은 확률(RARE_P)로 최상급 제품이 나오고 RARE_X배에 팔림 */
-const PROD={iron:'feI',sulfur:'suP',copper:'cuI',gold:'auI',dia:'diP',sapph:'saP',aqua:'aqP'};
+const PROD={iron:'feI',sulfur:'suP',copper:'cuI',gold:'auI'};
 const RARE_P=.001, RARE_X=50;
 for(const o in PROD){const g=PROD[o];ITEM['R_'+g]={n:'최상급 '+ITEM[g].n,e:'🌟',npc:ITEM[g].npc*RARE_X,mk:(ITEM[g].mk||0)*RARE_X,rare:1};}
 const RARES=Object.values(PROD).map(g=>'R_'+g);
@@ -1231,10 +1231,10 @@ const SPRW={"_단조_시트": 41, "_단조시트_김현자": 42, "_단조시트_
 const SPR_N={28:'나늘보',48:'강산책',47:'백로즈',46:'월현',45:'아아멘',37:'주가연',44:'김현자',14:'갠차나',31:'고만해',3:'광순덕',15:'김몽키',23:'김바리',32:'나졸려',33:'나졸려2',2:'신재민',6:'주유건',7:'박대갈',29:'배나온',10:'사고요',8:'여린',20:'이개모',21:'이개모',5:'이에르',18:'이일원',9:'정유이',30:'최휘',34:'황동만',22:'앵무새',25:'앵무새'};
 const sprNm=f=>f==null?'아아멘':(fOn(f)&&typeof FORM2[f]==='number')?SPR_N[FORM2[f]]:SPR_N[f];const sprOf=f=>{const n=sprNm(f);return n&&IMG['_직원시트_'+n]?[IMG['_직원시트_'+n],SPRW['_직원시트_'+n]||41]:null;};
 /* 판매 카테고리: 판매 직원은 칸마다 배정. 배정 없는 칸은 '판매'를 눌러야 팔림 */
-const SCAT=[{k:'proc',n:'🔥 가공 품목',d:'주괴·정제 유황',L:['feI','suP','cuI','auI']},{k:'gem',n:'💎 보석 품목',d:'세공 보석',L:['diP','saP','aqP']},{k:'craft',n:'🛠️ 제작품',d:'제작소에서 만든 것',L:null},{k:'rare',n:'🌟 최상급',d:'가공 중 아주 드물게',L:null}];
+const SCAT=[{k:'proc',n:'🔥 가공 품목',d:'주괴·정제 유황',L:['feI','suP','cuI','auI']},{k:'craft',n:'🛠️ 제작품',d:'제작소에서 만든 것',L:null},{k:'rare',n:'🌟 최상급',d:'가공 중 아주 드물게',L:null}];
 const scOf=i=>S.cr20?'':(S.scat&&S.scat[S.wimg[i]])||'',scIdx=c=>sfIdx('s').filter(i=>scOf(i)===c),saN=c=>scIdx(c).length, saSum=()=>sfIdx('s').filter(i=>scOf(i)).length;
 function saFix(){if(!S.scat)S.scat={};const ok=new Set(sfIdx('s').map(i=>S.wimg[i]));for(const f in S.scat)if(!ok.has(+f))delete S.scat[f];}
-function saAdd(n,want){if(!S.scat)S.scat={};if(!S.scOff||typeof S.scOff!=='object')S.scOff={};const ord=S.cr&&S.cr.u?['proc','gem','craft']:['proc','gem'];for(const i of sfIdx('s')){if(n<=0)break;if(scOf(i)||(!want&&S.scOff[S.wimg[i]]))continue;let b=ord[0];if(want){b=ord.concat('rare').find(k=>(want[k]||0)>saN(k));if(!b)break;}else for(const k of ord)if(saN(k)<saN(b))b=k;S.scat[S.wimg[i]]=b;n--;}}
+function saAdd(n,want){if(!S.scat)S.scat={};if(!S.scOff||typeof S.scOff!=='object')S.scOff={};const ord=S.cr&&S.cr.u?['proc','craft']:['proc'];for(const i of sfIdx('s')){if(n<=0)break;if(scOf(i)||(!want&&S.scOff[S.wimg[i]]))continue;let b=ord[0];if(want){b=ord.concat('rare').find(k=>(want[k]||0)>saN(k));if(!b)break;}else for(const k of ord)if(saN(k)<saN(b))b=k;S.scat[S.wimg[i]]=b;n--;}}
 /* 화로: 산 화로 개수 = 주조팀 정원. 화로마다 구울 원석을 정하고 주조팀 직원이 한 명씩 붙음 */
 const furMax=()=>fCapL(S.co);
 /* 2.0.0p 밸런스 표(회사 레벨 L에서 업그레이드를 L단계까지 했을 때 채광=화로=제작+판매, 배송=제작 재료가 되게 맞춘 값). 인덱스 = 업그레이드 단계−1(판매는 회사 레벨−1) */
@@ -1252,7 +1252,7 @@ function upClamp(){const m=upMax();let r=0;const cut=(cur,mx,fn)=>{let v=0;for(l
  if((S.lgL||0)>m)S.lgL=cut(S.lgL,m,COST.lgL);if((S.lgE||0)>m)S.lgE=cut(S.lgE,m,COST.lgE);if((S.lg||0)>m)S.lg=cut(S.lg,m,COST.lg);
  if(S.cr&&S.cr.slots.length>slotMax()){for(let k=slotMax();k<S.cr.slots.length;k++)r+=COST.crSlot(k);S.cr.slots.length=slotMax();}
  if(r>0){S.money+=r;toast('🏢 업그레이드는 회사 레벨까지만 돼요. 넘친 단계 값 '+W(r)+'을 돌려드렸어요');}}
-const FUR_DEF=['gold','iron','copper','dia','sulfur','sapph','aqua'],furNew=()=>FUR_DEF.find(o=>!(S.fo||[]).includes(o))||FUR_DEF[0];
+const FUR_DEF=['gold','iron','copper','sulfur'],furNew=()=>FUR_DEF.find(o=>!(S.fo||[]).includes(o))||FUR_DEF[0];
 const furStaff=()=>sfIdx('f').filter(i=>!isVac(i));
 function foFix(){if(!Array.isArray(S.fo))S.fo=[];S.furN=Math.max(1,S.furN||1);while(S.fo.length<S.furN)S.fo.push(furNew()),(S.foA=S.foA||[]).push(1);S.fo.length=S.furN;S.fa={};for(const o of S.fo)if(o)S.fa[o]=(S.fa[o]||0)+1;if(!Array.isArray(S.fur.bk))S.fur.bk=[];}
 /* 철야근무: OV_T초 동안 1~4조 모두 캐고 판매·가공 ×OV_X. 끝나면 직원 모두 OV_REST초 쉼(피로가 0이 될 때까지 푹). 시작 뒤 OV_CD초 지나야 다시 */
@@ -1591,7 +1591,7 @@ function fcEnd(win){const F=FCT;FCT=null;let dead=0;const killed=[];
 
 /* ===== 상태 ===== */
 function fresh(){return {v:3,fleet:[],dl:{},ord:[],lg:0,lgL:0,lgE:0,sites:{e1:1,c1:1},dTgt:{},dw:0,pw:0,cw:0,fst:{},scoutN:0,starN:0,tk:10,dtk:0,lvd:{},eq:{},stone:0,mcT:0,mcN:0,eqN:0,lvMs:0,total:0,inv:{},w:0,fw:0,fa:{},ws:[],wname:[],bname:'',bimg:'',wimg:[],wfat:[],wrest:[],wforce:[],wburn:[],wshift:[],wcarOwn:[],wloy:[],gift:{},wcarDur:[],wcarDead:[],cdur:{},shift3:1,sh4:1,shiftCur:0,shiftT:0,ms:[],sw:0,wrole:[],co:1,mgr:{on:0,dir:'all',log:[],t:0,keep:0,fix:1,gift:1,ct:0},got:{},hist:[],gear:0,pick:0,cap:0,payT:0,strike:0,wages:0,autoU:0,auto:{},lock:{},fever:0,fevers:0,ev:{k:'',t:0},evN:{cop:0,mob:0},
- fur:{lv:0,on:{iron:1,sulfur:1,copper:1,gold:1,dia:1,sapph:1,aqua:1},b:0,bk:[]},furN:1,fo:[],sa:{},scat:{},scSel:'proc',swK:0,fwK:0,ov:0,ovR:0,ovCd:0,rares:0,cr:{u:0,lv:0,on:{},p:{},made:{},slots:[]},
+ fur:{lv:0,on:{iron:1,sulfur:1,copper:1,gold:1},b:0,bk:[]},furN:1,fo:[],sa:{},scat:{},scSel:'proc',swK:0,fwK:0,ov:0,ovR:0,ovCd:0,rares:0,cr:{u:0,lv:0,on:{},p:{},made:{},slots:[]},
  bm:1,ach:{},cars:[],car:-1,wcar:{want:0,t:0},carBad:0,tab:'work',last:Date.now(),seen:0,money:START_MONEY};}
 let S=fresh();
 /* 1.7 성장도(%) = 회사 25 + 직원 등급 25 + 차 수집 15 + 업적 35. 1.7 세이브 칸(co·ws·cars·ach)만 씀. 1.7.6과 2.0.0이 같은 식 */
@@ -1773,6 +1773,12 @@ function thrDefend(i){const o=bossI();if(o<0||!S.ws[i]||isBoss(i))return;$('mBg'
   else{S.thrW=(S.thrW||0)+1;toast('🛡️ '+fnm(o)+'이(가) 사장 자리를 지켰어요');wcarLose(i);}
   save();R();}});}
 function wPark(){if(!S.wPark)S.wPark={};for(let i=0;i<S.ws.length;i++){const f=S.wimg[i];if(isBoss(i)){if(S.wcarOwn[i]>=0){S.wPark[f]={k:S.wcarOwn[i],d:S.wcarDur[i]??100};S.wcarOwn[i]=-1;S.wcarDur[i]=100;S.wcarDead[i]=0;}}else if(S.wPark[f]&&!(S.wcarOwn[i]>=0)){const p=S.wPark[f];S.wcarOwn[i]=p.k;S.wcarDur[i]=p.d;S.wcarDead[i]=0;delete S.wPark[f];}}}
+const GEM3_V={dia:6000,sapph:15000,aqua:100000,diP:6000,saP:15000,aqP:100000,R_diP:300000,R_saP:750000,R_aqP:5000000};
+function gem3Mig(){if(S.gem3)return;S.gem3=1;let m=0;const take=o=>{if(!o)return;for(const k in GEM3_V)if(o[k]>0){m+=Math.floor(o[k])*GEM3_V[k];delete o[k];}else delete o[k];};
+ take(S.inv);for(const f in (S.bag||{})){const b=S.bag[f];take(b.it);take(b.out);}if(S.lock)for(const k in GEM3_V)delete S.lock[k];if(S.got)for(const k in GEM3_V)delete S.got[k];if(S.fur&&S.fur.on)for(const k of ['dia','sapph','aqua'])delete S.fur.on[k];
+ if(Array.isArray(S.fo))S.fo=S.fo.map(o=>['dia','sapph','aqua'].includes(o)?null:o);if(S.scat)for(const f in S.scat)if(S.scat[f]==='gem')delete S.scat[f];if(S.scSel==='gem')S.scSel='proc';
+ try{foFix();for(let k=0;k<(S.fo||[]).length;k++)if(!S.fo[k])S.fo[k]=furNew();}catch(e){}
+ if(m>0){S.money+=m;toast('💎 다이아몬드·핑크 사파이어·아쿠아마린이 없어져서 가진 것을 '+W(m)+'으로 바꿔 드렸어요');}try{save();}catch(e){}}
 function step(dt){upClamp();S.bm=0;if(!S.cr20)try{cr20Mig();}catch(e){console.error(e);}
  bossHp(dt);if(S.bdown)return;gangStep(dt);
  if(staff()){
@@ -1951,7 +1957,7 @@ const VIEW={
   <div class="card"><h3>👑 사장님 <span class="tag g">채굴 ×${bossX()}</span></h3><div class="bossmine"><img src="${bossSrc()}" alt=""><div class="grow">${S.bm?`<b>${escH(bTitle())} 직접 채굴 중</b><div class="sub">채굴 ×${bossX()} (회사 레벨로 올라감) · 월급 0원 · 피로·교대 없이 늘 캠</div>`:`<b>사장님은 쉬는 중</b><div class="sub">다시 들어가면 채굴 ×${bossX()}, 월급 0원</div>`}</div><button class="btn mini ${S.bm?'':'pri'}" data-a="bmTog">${S.bm?'빠지기':'들어가기'}</button><button class="btn mini" data-a="bName" title="사장님 이름" style="margin-left:4px">✏️</button></div></div>
 `;},
  sell(){const free=(S.sw||0)-saSum(),c=SCAT.find(q=>q.k===S.scSel)||SCAT[0],L0=scL(c),L=c.k==='rare'?L0.filter(k=>S.got[k]>0||have(k)>=1):L0,mine=scIdx(c.k);
-  const icn={proc:'feI',gem:'diP',craft:'ecu',rare:'R_auI'};
+  const icn={proc:'feI',craft:'ecu',rare:'R_auI'};
   const btn=q=>{const A=scIdx(q.k);return `<button class="scb ${q.k===c.k?'on':''}" data-a="scTab" data-x="${q.k}" title="${q.n}">${ic(icn[q.k])}<b data-v="scCnt:${q.k}"></b><span class="scf">${A.slice(0,4).map(i=>`<img src="${wsrc(i)}" alt="" style="--gc:${GRADE[S.ws[i]].c}">`).join('')}${A.length>4?`<em>+${A.length-4}</em>`:''}${A.length?'':'<em>직원 없음</em>'}</span></button>`;};
   const SL=sfIdx('s').filter(i=>!isVac(i)).sort((a,b)=>(scOf(a)===c.k?0:1)-(scOf(b)===c.k?0:1)||GORD.indexOf(S.ws[a])-GORD.indexOf(S.ws[b]));
   const pick=SL.map(i=>{const g=S.ws[i],cur=scOf(i),here=cur===c.k,cn=cur?SCAT.find(q=>q.k===cur).n.split(' ')[0]:'';return `<span class="wk ${here?'sel':'dim'}" style="--gc:${GRADE[g].c}" data-a="scSet" data-x="${i}:${c.k}" title="${here?'눌러서 빼기':'눌러서 이 칸에 넣기'}"><img src="${wsrc(i)}" alt=""><b class="gr" style="color:${GRADE[g].c}">${g}</b>${cur&&!here?`<span class="sct">${cn}</span>`:''}${wNm(i)?`<small class="nm">${escH(wNm(i))}</small>`:''}</span>`;}).join('');
@@ -2919,7 +2925,7 @@ tk('crew','tLv','star','키우는 재미','가장 높은 직원 레벨','레벨'
 tk('crew','tEq','trophy','장비 장인','가진 장비 강화 수치 합','',()=>{try{return eqSum();}catch(e){return 0;}},[['eq10',5],['eq60',20],['eq150',50],['eq250',100],['eq360',200]]);
 tk('crew','tMc','ticket','명함 부자','받은 명함 누계','장',()=>S.mcN||0,[['mc50',50],['mc200',200],['mc500',500],['mc1k',1000],['mc2k',2000]]);
 tk('craft','tRaw','gem','원자재 큰손','원석 구매','개',()=>S.rawN||0,[['rw1',100],['rw2',1e3],['rw3',1e4],['rw4',1e5],['rw5',1e6]]);
-tk('mine','tAq','gem','푸른 전설','아쿠아마린 채굴','개',()=>S.got.aqua||0,[['aq',1],['aq100',100],['aq1k',1e3],['aq10k',1e4],['aq100k',1e5]]);
+
 tk('mine','tRare','spark','행운아','최상급 제품','개',()=>S.rares||0,[['r1',1],['r10',10],['r100',100],['r1k',1e3],['r10k',1e4]]);
 tk('mine','tFv','flame','불타는 장사꾼','피버타임','번',()=>S.fevers||0,[['fv1',1],['fv10',10],['fv50',50],['fv200',150],['fv500',300]]);
 tk('craft','tMade','box','장인 정신','만든 제작품','개',_madeAll,[['cr1',1,'제작품 첫 생산'],['ct1k',1e3],['ct10k',1e4],['ct100k',1e5],['ct1m',5e5]]);
@@ -2981,7 +2987,7 @@ tWs:'직원 › <b>🏕️ 워크숍</b> 탭에서 장소와 인원(4명·8명)�
  tStar:'스카우트에서 이미 있는 직원이 또 나오면 그 직원 돌파 조각이 2개 생겨요. 조각 2·3·4·6·8개로 별이 하나씩 올라가요(최대 5성). 상점 › 뽑기의 <b>⭐ 모두 돌파</b>로 한 번에 올릴 수 있어요. 별 합계는 모든 직원 별을 더한 수예요.',
  tS5:'한 직원을 5성으로 만들려면 조각이 모두 23개(2+3+4+6+8) 필요해요. 스카우트를 많이 돌릴수록 빨라요. 레인보우는 도감의 '+WSLOTS+'명 모두 5성.',
  tDuel:'직원 탭에서 직원 얼굴을 👑 <b>사장 칸</b>에 끌어 놓으면 왕좌 쟁탈전이 열려요. 참가비를 내고 도전자를 직접 조종해서 지금 사장과 싸워요. 이기면 1번. 창에 사장과 도전자의 싸움 실력이 나오니 센 직원으로 도전하세요.',
- tAq:'아쿠아마린은 채굴할 때 아주 낮은 확률로 나와요. 직원이 많고 곡괭이가 좋을수록 많이 캐서 빨리 모여요. 따로 할 일 없이 켜 두면 쌓여요.',
+ 
  tRare:'화로에서 주괴를 만들 때 1,000개에 1개꼴로 최상급 제품이 나와요. 화로 강화와 주조 직원으로 가공량을 늘리면 빨라져요.',
  tFv:'피버타임은 게임이 화면에 보이는 동안 무작위로 시작돼요(1시간에 4~5번꼴). 최소화하거나 다른 탭으로 가려 두면 생기지 않아요.',
  tMob:'가공 탭에서 🛠️ <b>제작소</b>를 지은 뒤부터 가끔 \'범죄 흥행\' 이벤트가 생겨요(경찰 단속과 반반). 흥행 동안 제작품 값이 올라요. 게임이 화면에 보일 때만 생겨요.',
@@ -3762,7 +3768,7 @@ if(!S.cg174)S.cg174=1;
 S.fever=0;S.ev={k:'',t:0};if(!S.seen)S.seen=1;if(S.wcar){S.wcar.want=0;S.wcar.t=0;S.wcar.who=[];}
 {let a=false;try{a=!localStorage.getItem(TUT_KEY);}catch(e){}if(NEWG){$('mBg').style.display='none';startAsk(a);}else if(a){$('mBg').style.display='none';tutStart();}patchChk(a);}
 setFx(FXON);
-aqSeen=Math.floor(S.got.aqua||0);if(!S.s2g){S.s2g=1;if(!Array.isArray(S.mailIn))S.mailIn=[];S.mailIn.push({id:'s3-open',to:'all',t:'🎉 시즌3 오픈 선물',b:'',r:{selSp:1}});try{save();}catch(e){}}setTimeout(gangBar,500);
+gem3Mig();if(!S.s2g){S.s2g=1;if(!Array.isArray(S.mailIn))S.mailIn=[];S.mailIn.push({id:'s3-open',to:'all',t:'🎉 시즌3 오픈 선물',b:'',r:{selSp:1}});try{save();}catch(e){}}setTimeout(gangBar,500);
 let tAch=0;let tMgrR=0,tU=0;
 let tPrev=Date.now(),tRate=Date.now(),tSave=Date.now(),tRoll=Date.now();
 /* 후원 광고: 화면 보고 있는 플레이 10분마다 (패치노트엔 안 적음) */
@@ -3783,8 +3789,8 @@ setTimeout(()=>{const x=$('adX'),bg=$('adBg');if(x)x.onclick=adHide;if(bg)bg.onc
 setInterval(()=>{const now=Date.now(),dt=Math.max(0,Math.min(TICK_MAX,(now-tPrev)/1000));run(dt);tPrev=now;
  if(mgrDid&&now-tMgrR>=3000&&$('mBg').style.display!=='flex'){mgrDid=false;tMgrR=now;R();}
  
- {const a=Math.floor(S.got.aqua||0);if(a>aqSeen){if(dt<3&&!document.hidden&&performance.now()-aqLast>15000)aquaFx(a-aqSeen);aqSeen=a;}else if(a<aqSeen)aqSeen=a;}
- if(newRare.length){const g=newRare.includes('aqP')?'aqP':newRare.pop();newRare=[];if(dt<3&&!document.hidden&&(g==='aqP'||rfxAll()))rareFx(g);toast('🌟 최상급 '+ITEM[g].n+'이(가) 나왔습니다! '+W(ITEM['R_'+g].npc)+'짜리');if(S.tab!=='work')R();}
+ 
+ if(newRare.length){const g=newRare.pop();newRare=[];if(dt<3&&!document.hidden&&rfxAll())rareFx(g);toast('🌟 최상급 '+ITEM[g].n+'이(가) 나왔습니다! '+W(ITEM['R_'+g].npc)+'짜리');if(S.tab!=='work')R();}
  
  if(aidN&&!document.hidden){const v=aidN;aidN=0;modal(`<h2>🎁 고르도 지원금</h2><p>월급이 밀려 광산이 멈췄어요. 고르도 광산 조합에서 <b>${W(v)}</b>을 지원해 줬어요.</p>`);R();}
  if(scrapN.length){const t=scrapN.length>1?scrapN.length+'대':scrapN[0];scrapN=[];if(!document.hidden){toast('🚮 고친 적 없는 직원 차('+t+')가 폐차됐습니다');R();}}
