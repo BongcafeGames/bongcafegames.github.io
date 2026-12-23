@@ -962,6 +962,7 @@ const RECIPE={
  det:{n:'전자탐지기',e:'📡',fix:150000,m:{ecu:1,alum:1,plast:1},buy:[]},
  drill:{n:'드릴 드라이버',e:'🪛',fix:240000,m:{feI:9,ecu:2},buy:[]},
  gunp:{n:'화약',e:'🧨',m:{wood:1,suP:1},buy:[]},
+ bat:{n:'야구방망이',e:'🏏',fix:20000,m:{wood:10},buy:[]},
  ammo:{n:'총알',e:'🔫',fix:600,spd:2,out:12,m:{gunp:1,feI:1},buy:[]},
  adrill:{n:'고급 드릴',e:'🛠️',fix:500000,m:{drillP:5,alum:3},buy:[]},
  pistol:{n:'피스톨',e:'🔫',fix:3000000,m:{feI:30,alum:10,plast:5,pistolBP:1},buy:[]}};
@@ -996,7 +997,7 @@ const WIMGS=[];for(let i=1;i<=60;i++){if(IMG['_알바_'+i])WIMGS.push(IMG['_알�
 function wPush(g,role){role=role||'m';const wt=role==='w';if(wt)role='m';S.wrole.push(role);S.wcarDur.push(100);S.wcarDead.push(0);S.wloy.push(LOY_START);S.ws.push(g);S.wname.push('');S.wimg.push(wRnd());S.wfat.push(0);S.wrest.push(0);S.wforce.push(0);S.wburn.push(0);S.wshift.push(wt?-1:role==='m'?autoShift():SFSH);S.wcarOwn.push(-1);sfCount();}
 function wSplice(i){S.wcarDur.splice(i,1);S.wcarDead.splice(i,1);S.wloy.splice(i,1);S.ws.splice(i,1);S.wname.splice(i,1);S.wimg.splice(i,1);S.wfat.splice(i,1);S.wrest.splice(i,1);S.wforce.splice(i,1);S.wburn.splice(i,1);S.wshift.splice(i,1);S.wcarOwn.splice(i,1);S.wrole.splice(i,1);sfCount();if(S.wcar&&S.wcar.who)S.wcar.who=S.wcar.who.filter(j=>j!==i).map(j=>j>i?j-1:j);}
 /* 시즌3 20명 체제 */
-const CR20_SF=new Set(['M','f','L','l','J','j']),CR20_N={M:'⛏️ 광산팀장',m:'⛏️ 광산조',f:'🔥 생산팀',L:'🪓 벌목팀장',l:'🪓 벌목팀',J:'♻️ 환경미화팀장',j:'♻️ 환경미화팀'},CR20_LEAD={M:1,L:1,J:1},CR20_CAP={M:1,m:4,f:4,L:1,l:4,J:1,j:4},CR20_ORD=['M','m','f','L','l','J','j'],LEAD_WX=1.5,LEAD_BX=1.1,BAG_CAP=36*15/* 선이 10:39: 광부 가방 36×15칸, 다 차면 생산팀(창고)로 옮김 */,TM_T={l:5,j:360,m:8},TM_PAY={l:4000,j:40000}/* 선이 10:35: 채광 1회 8초, 환경미화 1회 6분 4만원, 벌목 1회 5초 4000원 (D등급 기준, 등급·별·충성도가 높을수록 빨라짐) */,TM_DROP={l:[['wood',.2]],j:[['wood',.05],['alum',.1],['plast',.05]]};/* 선이 10:33: 1회 작업마다 수당 + 확률 아이템 1개 */
+const CR20_SF=new Set(['M','f','L','l','J','j']),CR20_N={M:'⛏️ 광산팀장',m:'⛏️ 광산조',f:'🔥 생산팀',L:'🪓 벌목팀장',l:'🪓 벌목팀',J:'♻️ 환경미화팀장',j:'♻️ 환경미화팀'},CR20_LEAD={M:1,L:1,J:1},CR20_CAP={M:1,m:4,f:4,L:1,l:4,J:1,j:4},CR20_ORD=['M','m','f','L','l','J','j'],LEAD_WX=1.5,LEAD_BX=1.1,BAG_CAP=36*15/* 선이 10:39: 광부 가방 36×15칸, 다 차면 생산팀(창고)로 옮김 */,TM_T={l:5,j:360,m:8},TM_PAY={l:4000,j:40000}/* 선이 10:35: 채광 1회 8초, 환경미화 1회 6분 4만원, 벌목 1회 5초 4000원 (D등급 기준, 등급·별·충성도가 높을수록 빨라짐) */,TM_DROP={l:[['wood',.1]],j:[['alum',.1],['plast',.05]]};/* 선이 10:33: 1회 작업마다 수당 + 확률 아이템 1개 */
 const crN=r=>r==='m'?S.ws.filter((g,i)=>S.wrole[i]==='m'&&!isVac(i)&&S.wshift[i]>=0).length:S.ws.filter((g,i)=>S.wrole[i]===r&&!isVac(i)).length,crCap=r=>(typeof admNoCap==='function'&&admNoCap())?999:CR20_CAP[r]||0;
 const crMem=r=>S.ws.map((g,i)=>i).filter(i=>S.wrole[i]===r&&!isVac(i)&&(r!=='m'||S.wshift[i]>=0)),crLead=r=>{const k={m:'M',f:'M',l:'L',j:'J'}[r]||r;const i=S.wrole?S.wrole.indexOf(k):-1;return i;},crLeadOn=r=>{const i=crLead(r);return i>=0&&sfOn(i);},crLX=r=>1,isLead=i=>!!(S.wrole&&CR20_LEAD[S.wrole[i]]);
 const VAC=-2,LUP=-4,LUP_W=1000000,NSH=4,SH_CAP=4,SH_X=4/3,VAC_MAX=6,VAC_LOY=.05;/* 1.4.0: 4교대, 조마다 5명. 한 번에 일하는 사람이 1/3→1/4로 줄어든 만큼 한 명이 캐는 양 ×4/3 (같은 인원이면 예전과 같은 양) */
@@ -1342,7 +1343,7 @@ function ordStep(dt){govStep(dt);fcStep(dt);wsStep(dt);}
 const robotP=()=>1+.25*((S.co||1)-1);
 const tmMem=r=>[...S.ws.map((g,i)=>i).filter(i=>S.wrole[i]===r&&!isVac(i)),...(crLead(r)>=0&&!isVac(crLead(r))?[crLead(r)]:[])];
 /* 능력치(선이 14:07): 개인(skP, 워크숍 % 포함) + 팀장 개인/4(광산·벌목·환미 팀원) + 사장 개인/16(팀장 뺀 16명). 효과는 0 → 최대 32.8에 일직선 */
-const ST_MAX=25*(1+1/4+1/16),TM_DMAX={l:{wood:.5},j:{wood:.1,alum:.2,plast:.1}},M3_MAX=.5,MF_0=.2,MF_MIN=.05,PAY_MAX=1.5;
+const ST_MAX=25*(1+1/4+1/16),TM_DMAX={l:{wood:.5},j:{alum:.2,plast:.1}},M3_MAX=.5,MF_0=.2,MF_MIN=.05,PAY_MAX=1.5;
 const bossIdx=()=>S.ws.findIndex((g,i)=>g&&isBoss(i));
 function stLd(i){const r=S.wrole[i];if(r!=='m'&&r!=='l'&&r!=='j')return 0;const L=crLead(r);return L!=null&&L>=0&&!isVac(L)&&!isDead(L)?skP(L)/4:0;}
 function stBs(i){const r=S.wrole[i];if(!['m','f','l','j'].includes(r))return 0;const b=bossIdx();return b>=0?skP(b)/16:0;}
@@ -1881,7 +1882,7 @@ function tmRow(r,i,n){const D=TM_DEF[r];if(i==null)return `<div class="dvrow emp
  else{const rt=tmRate(i);bar=`data-w="tp:${f}"`;txt=`<b data-v="lbag:${f}"></b> · `+(st||(rt>0?`${TM_DEF[r].e} 1회 <b>${trim((1/rt).toFixed(1))}</b>초`:'☕ 쉬는 중'));out=TM_DROP[r].map(([it])=>tmIc(it,`lb:${f}:${it}`)).join('');}
  return `<div class="dvrow${on?' run':''}" style="--lc:${D.c}"><div class="dvhead"><span class="dpic">${D.e}</span><div><b>${D.n} ${n+1}</b><small>${escH(wNm(i)||'')} ${S.ws[i]}등급</small><small>${TPW_N[r]} <span data-v="st:${i}"></span></small></div></div><button class="dpt" data-a="fireW" data-x="${i}">${tmCard(i)}</button><div class="dpp"><div class="dpbar"><i ${bar} style="width:0"></i></div><small>${txt}</small>${sm2}${r==='f'?'':`<small class="tfx" data-v="fx:${i}"></small>`}<small class="tme" data-v="te:${i}"></small></div><div class="dpo">${out}</div></div>`;}
 function tmView(r){const D=TM_DEF[r],L=crMem(r).sort((a,b)=>S.wimg[a]-S.wimg[b]).slice(0,4);
- const chips=r==='m'?[]:r==='l'?['wood']:r==='j'?['wood','alum','plast']:[];
+ const chips=r==='m'?[]:r==='l'?['wood']:r==='j'?['alum','plast']:[];
  const H=r==='f'?[['👥',D.n,'n'],['🔥','생산력 합계','b']]:[['👥',D.n,'n'],['🎒',r==='m'?'가방 속 광석':'가방 속 물건','b'],[D.e,r==='m'?'분당 채굴':'분당 작업','c'],['💵','분당 버는 돈','v']];
  return `<div class="tmdph">${H.map(([e,t,k])=>`<span class="chip"><span>${e} ${t}</span><b data-v="th:${r}:${k}"></b></span>`).join('')}</div>${chips.length?`<div class="tmhd">${chips.map(it=>`<span class="chip rchip" data-chip="${it}" data-a="info" data-x="${it}" title="${ITEM[it].n}">${ic(it)}<b data-v="inv:${it}"></b></span>`).join('')}</div>`:''}<div class="dpl0">${[0,1,2,3].map(n=>tmRow(r,L[n]??null,n)).join('')}</div>`;}
 
