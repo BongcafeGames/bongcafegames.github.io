@@ -122,7 +122,7 @@ const MASTER_H='3c2a649a59ba7af38c4b9b4da83773f78fe702dd1487f33f1a8e8c8524bdfae3
 const DB='https://bongranking-default-rtdb.asia-southeast1.firebasedatabase.app';
 const FB_KEY='AIzaSyAaRlEJdWgzRlrG6DuGxV96jFbCgUs4OYY';                         // Firebase 웹 API 키 (비어 있으면 로그인 없이 읽기 시도)
 const FB_MAIL='admin@bongcafegames.app';  // 관리자 계정 이메일(Firebase Authentication)
-const GAMES={cafe:{nm:'☕ 봉다방',base:''},g2:{nm:'⛏ 고르도2',base:'/g2'}};
+const GAMES={cafe:{nm:'☕ 봉다방',base:''},g2:{nm:'⛏ 고르도2',base:'/g2'},bs:{nm:'🎒 봉쉘터',base:'/bs'}};
 const MAXR=14*864e5;                     // 최대 14일
 const ADM_K='bcg-master-ok';
 const DEMO=/[?&]demo/.test(location.search);
@@ -270,7 +270,8 @@ function render(){
 
 /* 랭킹 부문 = 게임 랭킹과 같게. 봉다방 1.1.6~: 요리력·직원복지 삭제, 부서대결(bm·bs·bp·bd)·스테이지(st) 추가. 고르도2 2.1.0: 채굴력·분당 수익·직원복지·업적왕·마스터 */
 const RKCS={cafe:[['r','💰 분당 수익'],['d','💎 업적왕'],['m','👑 마스터'],['bm','🍳 요리팀'],['bs','🎀 판매팀'],['bp','🧺 수급팀'],['bd','🛵 배달팀'],['st','⚔️ 스테이지'],['co','회사 Lv'],['t','마지막 접속']],
-  g2:[['c','⛏️ 채굴력'],['r','💰 분당 수익'],['w','💝 직원복지'],['d','💎 업적왕'],['m','👑 마스터'],['co','회사 Lv'],['t','마지막 접속']]};
+  g2:[['c','⛏️ 채굴력'],['r','💰 분당 수익'],['w','💝 직원복지'],['d','💎 업적왕'],['m','👑 마스터'],['co','회사 Lv'],['t','마지막 접속']],
+  bs:[['r','💵 분당 수익'],['cp','⚔️ 전투력'],['hq','🏚️ 은신처 본부'],['t1','🧭 1팀'],['t2','🧭 2팀'],['t3','🧭 3팀'],['t4','🧭 4팀'],['st','🎯 작전 단계'],['co','본부 Lv'],['t','마지막 접속']]};
 let RKC=RKCS.cafe;
 const RKF=new Set(['bm','bs','bp','bd','c']); // 소수 둘째 자리 값
 /* 랭킹 값: 서버 저장(/s rk) 위에 공개 랭킹(/r, 개인번호)으로 덮음 — /r 이 최신 부문을 다 가짐 */
@@ -280,9 +281,9 @@ function rkCell(c,o,r){if(c==='t')return o.t?fmtT(o.t,0):'-';if(c==='co')return 
   if(c==='m')return v?`★${v}${r.mt?` <span style="color:var(--dim);font-size:12px">${hrs(r.mt)}</span>`:''}`:'0';
   if(RKF.has(c))return v?fmtN(Math.round(v*100)/100):'0';return fmtN(v);}
 function renderQ(){
-  const all=(ST.game==='cafe'?ROWS[ST.game]:null)||[],L=[];
+  const all=(['cafe','bs'].includes(ST.game)?ROWS[ST.game]:null)||[],L=[];
   all.forEach(o=>{const q=o.q;const a=Array.isArray(q)?q:q&&typeof q==='object'?Object.values(q):[];a.forEach(x=>{if(x&&x.m)L.push({t:+x.t||0,m:String(x.m).slice(0,400),n:o.n,pid:o.pid});});});
-  L.sort((a,b)=>b.t-a.t);$('qP').classList.toggle('hid',ST.game!=='cafe');
+  L.sort((a,b)=>b.t-a.t);$('qP').classList.toggle('hid',!['cafe','bs'].includes(ST.game));
   const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   $('qN').textContent=`${fmtN(L.length)}건`;
   $('qT').innerHTML=L.length?`<tr><th>받은 시각</th><th style="text-align:left">닉네임 / 개인번호</th><th style="text-align:left">내용</th></tr>`+L.map(x=>`<tr><td style="white-space:nowrap">${x.t?fmtT(x.t,0):'-'}</td><td style="text-align:left;white-space:nowrap">${esc(x.n||'')}${x.pid?' <span style="color:var(--dim)">#'+esc(x.pid)+'</span>':''}</td><td style="text-align:left;white-space:pre-wrap;word-break:break-all">${esc(x.m)}</td></tr>`).join(''):'<tr><td style="color:var(--dim)">아직 문의가 없어요</td></tr>';
@@ -429,7 +430,7 @@ $('csv').onclick=()=>{const all=(ROWS[ST.game]||[]).filter(o=>o.t&&o.t>=ST.from&
   const RC=(RKCS[ST.game]||RKCS.cafe).filter(x=>x[0]!=='co'&&x[0]!=='t');
   const lines=[['마지막 저장','버전','회사 레벨','직원 수','닉네임','개인번호',...RC.map(x=>x[1].replace(/^\S+ /,'')),'마스터 달성(시간)','관리자 사용'].join(',')].concat(all.map(o=>{const r=rkOf(o);return [dt(o.t),o.v||'',o.co||1,o.w||0,o.n||'',o.pid||'',...RC.map(x=>r&&r[x[0]]!=null?r[x[0]]:''),r&&r.mt?Math.round(r.mt/36)/100:'',r&&r.a?1:0].map(q).join(',');}));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
-  const f=ms=>toLocal(ms).replace('T','_').replace(':','');a.download=`${ST.game==='cafe'?'bongcafe':'gordo2'}_stats_${f(ST.from)}_${f(ST.to)}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);};
+  const f=ms=>toLocal(ms).replace('T','_').replace(':','');a.download=`${{cafe:'bongcafe',g2:'gordo2',bs:'bongshelter'}[ST.game]}_stats_${f(ST.from)}_${f(ST.to)}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);};
 $('reload').onclick=()=>{delete ROWS[ST.game];load();};
 addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(render,150);});
 
