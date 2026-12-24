@@ -937,7 +937,7 @@ const NPC_DEF=[
 /* NPC 카드 뒷면 한마디 */
 const NPC_Q={서연:'차분하게… 차분하게… 아 몰라, 밟아!',주유건:'길은 내가 고친다!',강산책:'느긋하게 산책하듯~ 핑크빈은 서두르지 않아요!',김현자:'질서는 내가 지킨다!',주가연:'택시 왔습니다~ 어디로 모실까요?',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.3.1.9',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.3.1.10',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-c1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -3490,8 +3490,8 @@ const MAIL_URL='mail.json';
 let MAILS=[],mailAt=0;
 const MAIL_R={money:['💰','돈',v=>W(v)],tk:['📇','명함',v=>F(v)+'장'],stone:['💎','강화석',v=>F(v)+'개'],spB:['🏗️','건설 가속권',v=>F(v)+'장'],spR:['🔬','연구 가속권',v=>F(v)+'장'],lvR:['🔄','스텟 초기화권',v=>F(v)+'장'],trR:['🔄','스텟 초기화권',v=>F(v)+'장'],selSp:['🎟️','S+ 3성 직원 선택권',v=>F(v)+'장'],eqS5:['🛡️','S급 +5 장비',v=>F(v)+'개'],setS5:['🧩','세트 +5 장비(세트 고르기)',v=>F(v)+'개']};
 function mailFetch(cb){if(Date.now()-mailAt<30000){cb&&cb();return;}mailAt=Date.now();try{fetch(MAIL_URL+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{mails:[]}).then(j=>{MAILS=Array.isArray(j.mails)?j.mails:[];cb&&cb();try{R();}catch(e){}}).catch(()=>{cb&&cb();});}catch(e){cb&&cb();}}
-const mailOk=m=>{if(!m||!m.id||(S.mailGot&&S.mailGot[m.id]))return false;const to=m.to||'all';if(to!=='all'&&!(Array.isArray(to)?to:[to]).map(String).includes(String(pidOf())))return false;const d=new Date().toISOString().slice(0,10);if(m.from&&d<m.from)return false;if(m.until&&d>m.until)return false;return true;};
-const mailList=()=>MAILS.concat(Array.isArray(S.mailIn)?S.mailIn:[]).filter(mailOk), mailN=()=>mailList().length;
+const mailOk=m=>{if(!m||!m.id||(S.mailGot&&S.mailGot[m.id]))return false;/* at·til = 한국 시각에 맞춘 밀리초(기기 시계가 틀리면 서버 시간 SRV로 맞춤) */if(m.at||m.til){const n=Date.now()+(typeof SRV==='number'?SRV:0);if(m.at&&n<m.at||m.til&&n>=m.til)return false;}const to=m.to||'all';if(to!=='all'&&!(Array.isArray(to)?to:[to]).map(String).includes(String(pidOf())))return false;const d=new Date().toISOString().slice(0,10);if(m.from&&d<m.from)return false;if(m.until&&d>m.until)return false;return true;};
+const mailList=()=>(window.GMAIL||[]).concat(MAILS,Array.isArray(S.mailIn)?S.mailIn:[]).filter(mailOk), mailN=()=>mailList().length;
 const mailRw=m=>Object.entries(m.r||{}).map(([k,v])=>MAIL_R[k]?(k==='selSp'&&IMG['_선택권_S+3']?`<img src="${IMG['_선택권_S+3']}" alt="" style="width:20px;height:20px;vertical-align:-5px;object-fit:contain">`:MAIL_R[k][0])+' '+MAIL_R[k][1]+' '+MAIL_R[k][2](v):ITEM[k]?ic(k)+' '+ITEM[k].n+' '+F(v)+'개':'').filter(Boolean).join(' · ');
 function mailTake(m){if(!mailOk(m))return;const r=m.r||{};for(const [k,v] of Object.entries(r)){const n=+v||0;if(!n)continue;if(k==='money')S.money+=n;else if(k==='tk')mcAdd(n,'');else if(k==='stone')S.stone=(S.stone||0)+n;else if(k==='spB')S.spB=(S.spB||0)+n;else if(k==='spR')S.money+=n*SP_C;else if(k==='lvR')S.lvR=(S.lvR||0)+n;else if(k==='trR')S.lvR=(S.lvR||0)+n;/* 1.1.6: 특성 초기화권 = 스텟 초기화권 */else if(k==='selSp')S.selSp=(S.selSp||0)+n;else if(k==='eqS5'){for(let q=0;q<n;q++){const e=eqNew(4);e.p=5;}}else if(k==='setS5')S.setQ=(S.setQ||0)+n;else if(ITEM[k])addItem(k,n);}if(!S.mailGot)S.mailGot={};S.mailGot[m.id]=Date.now();S.mailN=(S.mailN||0)+1;}
 function mailBox(){mailFetch(()=>{MFN=[];const L=mailList(),G=fn=>{MFN.push(fn);return MFN.length-1;};
@@ -7442,6 +7442,11 @@ IMG["_오버_차1"]="im/a85f8aa5c3c9.png";
 @media(max-width:760px){.owT{top:60px;font-size:16px}.owHud{top:10px}#owSel{bottom:76px}}`;document.head.appendChild(s);
 })();
 /*</over-world>*/
+/* ===== 크리스마스 선물 우편(선이 12-24). 우편 보상 키: xmg 꾸러미 · xmsn 눈꽃결정 · xmrg 대림환 · lbs 별빛 각설탕 ===== */
+Object.assign(MAIL_R,{xmg:[xmIc('gift',20),'선물 꾸러미',v=>F(v)+'개'],xmsn:[xmIc('sn',20),'눈꽃결정',v=>F(v)+'개'],xmrg:[xmIc('rg',20),'대림환',v=>F(v)+'개'],lbs:[IMG['_돌파_별빛 각설탕']?`<img class="eqim" src="${IMG['_돌파_별빛 각설탕']}" alt="" style="width:20px;height:20px;object-fit:contain">`:'✨','별빛 각설탕',v=>F(v)+'개']});
+window.GMAIL=[{id:'xmas-2026',to:'all',t:'🎄 메리 크리스마스!',b:'봉다방을 찾아 주셔서 고마워요. 따뜻한 연말 보내세요. ☕',at:Date.UTC(2026,11,24,15,0,0)/* 12/25 0시 KST */,til:Date.UTC(2026,11,31,15,0,0)/* 12/31 24시 KST */,r:{xmg:55,xmsn:10,xmrg:5,lbs:5,tk:30,stone:20,spB:24}}];
+{const _mt=mailTake;mailTake=function(m){if(!mailOk(m))return;const r=m.r||{},n=k=>Math.max(0,Math.floor(+r[k]||0)),g=n('xmg'),s=n('xmsn'),w=n('xmrg'),l=n('lbs');
+ if(g||s||w){const o=XM();o.g+=g;o.gN=(o.gN||0)+g;o.sn+=s;o.snN=(o.snN||0)+s;o.rg+=w;o.rgN=(o.rgN||0)+w;}if(l){S.lbs=lbSug()+l;S.lbsN=(S.lbsN||0)+l;}return _mt.apply(this,arguments);};}
 let owCfNo=0;
 /* 일하는 직원 전체(20명): 지금 조 요리 4명 = c 주방, 메이드 4명 = m 판매대, 배달팀 = d, 나머지 = f 카페 안. 배달·심부름 나간 직원도 포함, 휴가·구금·사망은 뺌 */
 function cfAll(){const w={},use=new Set(),put=(i,k)=>{const n=FIXNM[S.wimg[i]];if(n&&!use.has(n)&&!isDead(i)&&!isVac(i)&&!isJail(i)){use.add(n);(w[k]=w[k]||[]).push(n);}};
