@@ -664,11 +664,12 @@ function bld(k){const v=BLD[k];if(!v)return;if(k==='garage'){S.tab='garage';rend
  타일: Pixellab Create tiles(아이소 128x128, 30°, 두께 25%)로 뽑은 그림 → 128x80으로 잘라 넣음. 윗면 마름모 128x64, 윗면 중심 (64,32), 아래 16px는 옆면(두께)
  TILES 순서: 0 아스팔트, 1 콘크리트+이끼, 2 흙·풀, 3 깨진 보도, 4~7 같은 종류의 두 번째 그림, 8 섞인 땅 */
 const OW={span:1,size:128,tileW:128,tileH:64,tileImgH:80,TILES:OW_TILE_SRC,ZOOMS:[0.25,0.5,1,2,3,4]};
-/* 유저 거점 그림: Lv1~9 → owb1, Lv10~19 → owb2, Lv20~30 → owb3 (선이 뽑은 3단계, 원래 3번째 그림은 2번째와 비슷해서 뺌) */
-const OW_BASE_IMG=lv=>ART[lv>=20?'owb3':lv>=10?'owb2':'owb1'];
+/* 유저 거점 그림: Lv1~10 → owb1, Lv11~20 → owb2, Lv21~30 → owb3(선이 12/24) (선이 뽑은 3단계, 원래 3번째 그림은 2번째와 비슷해서 뺌) */
+const OW_BASE_IMG=lv=>ART[lv>20?'owb3':lv>10?'owb2':'owb1'];
 const OW_BASE_AN=[49.6,69.1]; /* 거점 그림 앵커(바닥판 윗면 중심, %) — 바닥판 폭 240/256px → 그림 폭 = 타일폭×span×256/240 */
-const OW_BASES=[[64,64,24,'나',1],[68,61,3,'생존자A'],[60,67,12,'항구파'],[69,68,30,'리틀서울'],[59,60,8,'떠돌이'],[64,71,17,'철공소'],[72,64,1,'신입'],[56,64,21,'봉누도군'],[66,57,5,'까마귀'],[61,73,14,'폐공장파'],[75,70,9,'라디오맨'],[53,70,26,'철갑회'],
- [20,24,11,'북부캠프'],[100,18,19,'등대지기'],[110,96,28,'해안요새'],[30,100,6,'버섯농장'],[88,40,15,'고물상'],[40,36,2,'새싹'],[96,74,22,'정유소'],[14,70,13,'숲속쉼터'],[78,110,7,'다리밑'],[46,92,18,'지하철역'],[120,60,25,'국경초소'],[6,8,4,'외딴집'],[118,122,29,'흑철단']]; /* [x, y, 레벨, 이름, 내 거점=1] — 칸 좌표 */
+const OW_BASES=[[64,64,1,'나',1],[68,61,3,'생존자A'],[60,67,12,'항구파'],[69,68,30,'리틀서울'],[59,60,8,'떠돌이'],[64,71,17,'철공소'],[72,64,1,'신입'],[56,64,21,'봉누도군'],[66,57,5,'까마귀'],[61,73,14,'폐공장파'],[75,70,9,'라디오맨'],[53,70,26,'철갑회'],
+ [20,24,11,'북부캠프'],[100,18,19,'등대지기'],[110,96,28,'해안요새'],[30,100,6,'버섯농장'],[88,40,15,'고물상'],[40,36,2,'새싹'],[96,74,22,'정유소'],[14,70,13,'숲속쉼터'],[78,110,7,'다리밑'],[46,92,18,'지하철역'],[120,60,25,'국경초소'],[6,8,4,'외딴집'],[118,122,29,'흑철단']]; /* [x, y, 레벨, 이름, 내 거점=1] — 칸 좌표 · 내 거점 레벨은 은신처 본부 레벨(owMyLv) */
+const owMyLv=()=>typeof HQ!=='undefined'?HQ.lv:1;
 const OWC={fx:64,fy:64,z:1,sel:null,hov:null,init:false}; /* 카메라(화면 중심 칸 좌표, 줌) — 탭을 옮겨도 유지 */
 const owEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const owImg=(()=>{const m=new Map();return src=>{let i=m.get(src);if(!i){i=new Image();i.onload=()=>owReq();i.src=src;m.set(src,i);}return i;};})();
@@ -678,7 +679,7 @@ function owTileIdx(x,y){const h=owHash(x,y);if(x%10===5||y%10===5)return h&1?0:4
 const owW=(x,y)=>[(x-y)*OW.tileW/2,(x+y)*OW.tileH/2]; /* 칸 → 월드 픽셀(타일 윗면 중심) */
 const owC=(wx,wy)=>{const a=wx/(OW.tileW/2),b=wy/(OW.tileH/2);return [(a+b)/2,(b-a)/2];}; /* 월드 → 칸(실수) */
 const owClamp=()=>{const m=OW.size-1;OWC.fx=Math.max(0,Math.min(m,OWC.fx));OWC.fy=Math.max(0,Math.min(m,OWC.fy));const Z=OW.ZOOMS;OWC.z=Math.max(Z[0],Math.min(Z[Z.length-1],OWC.z));};
-function owBaseList(){const sp=OW.span,N=OW.size;return OW_BASES.filter(b=>b[0]+sp<=N&&b[1]+sp<=N).map(([x,y,lv,nm,me])=>({x,y,lv,nm,me:!!me})).sort((a,b)=>(a.x+a.y)-(b.x+b.y));}
+function owBaseList(){const sp=OW.span,N=OW.size;return OW_BASES.filter(b=>b[0]+sp<=N&&b[1]+sp<=N).map(([x,y,lv,nm,me])=>({x,y,lv:me?owMyLv():lv,nm,me:!!me})).sort((a,b)=>(a.x+a.y)-(b.x+b.y));}
 function owView(){
  return `<div id="ow"><canvas id="owCv"></canvas><div class="owHud"><h2>유저간 오버월드<span class="bdg">개발 중</span></h2><span id="owXY">X 64 · Y 64</span></div><div class="owZm"><button data-o="zin" aria-label="확대"><img src="${UIIMG.zin}" alt=""></button><button data-o="zout" aria-label="축소"><img src="${UIIMG.zout}" alt=""></button><button data-o="home" aria-label="내 거점"><img src="${UIIMG.home}" alt=""></button></div><div id="owSel"></div></div>`;
 }
@@ -752,7 +753,7 @@ function owAct(o){const b=OWC.sel;
 function owFit(){
  const cv=$('owCv'),root=$('ow');if(!cv||!root)return;
  if(!OWC.init){const me=OW_BASES.find(v=>v[4]);if(me){OWC.fx=me[0]+(OW.span-1)/2;OWC.fy=me[1]+(OW.span-1)/2;}OWC.z=Math.min(cv.clientWidth,cv.clientHeight)<420?0.5:1;OWC.init=true;} /* 처음엔 내 거점 가운데, 낮은 화면은 0.5배 */
- if(OWC.sel&&!OWC.sel.empty&&!owBaseList().some(b=>b.x===OWC.sel.x&&b.y===OWC.sel.y))OWC.sel=null;if(!OWC.pins){try{OWC.pins=JSON.parse(localStorage.getItem('apoc_owpins'))||[];}catch(e){OWC.pins=[];}}
+ if(OWC.sel&&OWC.sel.me)OWC.sel.lv=owMyLv();if(OWC.sel&&!OWC.sel.empty&&!owBaseList().some(b=>b.x===OWC.sel.x&&b.y===OWC.sel.y))OWC.sel=null;if(!OWC.pins){try{OWC.pins=JSON.parse(localStorage.getItem('apoc_owpins'))||[];}catch(e){OWC.pins=[];}}
  owClamp();owPanel();
  root.addEventListener('click',e=>{const t=e.target.closest('[data-o]');if(t)owAct(t.dataset.o);});
  const P=new Map();let st=null;const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
@@ -2991,9 +2992,12 @@ function opPvExtra(k){const l=OP.L[k],c=opCost(k),M=tcMod(l.tk,k),pc=x=>Math.rou
 window.opPvExtra=opPvExtra;
 
 /* ===== 은신처 본부 자동 생산 ===== 레벨별 시간당 생산량 · 쌓이는 건 8시간치까지 · 수령은 본부 창에서 */
-const HQ_MAX=10,HQ_CAPH=8;
+const HQ_MAX=30,HQ_CAPH=8;
 const HQ_PROD={cash:[20,35,55,80,110,145,185,230,280,340],food:[10,16,24,34,46,60,76,94,114,136],steel:[2,3,5,7,10,13,17,21,26,32],ammo:[3,5,8,12,17,23,30,38,47,57],frag:[3,5,8,12,16,21,27,34,42,51],plas:[2,3,5,7,10,13,17,21,26,32],band:[1,1,2,3,4,5,7,9,11,14]} /* 모든 재화 자동 생산 · 자동 수령(선이 12/21) */;
 const HQ_UP=[null,{cash:300,steel:60},{cash:600,steel:120},{cash:1000,steel:200},{cash:1600,steel:310},{cash:2400,steel:450},{cash:3400,steel:620},{cash:4700,steel:840},{cash:6300,steel:1100},{cash:8200,steel:1420}]; /* [lv] = lv → lv+1 비용 */
+/* Lv.11~30(선이 12/24): 생산 = 현금은 늘어나는 폭이 레벨마다 +5씩 커지고, 창고 칸을 쓰는 재화는 Lv.10의 폭 그대로 · 비용 = 현금 8,200×(레벨/9)^1.7, 철주괴 1,500 → 3,000(창고 30칸) */
+for(let lv=11;lv<=HQ_MAX;lv++)for(const k in HQ_PROD){const a=HQ_PROD[k];a.push(a[lv-2]+(k==='cash'?60+5*(lv-10):{food:10,steel:6,ammo:10,frag:9,plas:6,band:3}[k]));}
+for(let lv=10;lv<HQ_MAX;lv++)HQ_UP[lv]={cash:Math.round(8200*Math.pow(lv/9,1.7)/500)*500,steel:Math.round((1500+(lv-10)*1500/19)/10)*10};
 const HQ_KEY='apocHq1',HQ_RK=['cash','food','steel','ammo','frag','plas','band'];
 let HQ=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem(HQ_KEY)||'null');}catch(e){}if(!o||typeof o!=='object')o={v:1,lv:1,t:ecNow(),acc:{}};o.lv=Math.max(1,Math.min(HQ_MAX,o.lv|0||1));o.t=+o.t||ecNow();if(!o.acc||typeof o.acc!=='object')o.acc={};for(const k of HQ_RK)o.acc[k]=Math.max(0,+o.acc[k]||0);return o;})();
 function hqSave(){try{localStorage.setItem(HQ_KEY,JSON.stringify(HQ));}catch(e){}}
@@ -3218,16 +3222,18 @@ const AUTO_DEF={                    /* 자동화 기본 설정(유저가 본부 
  eng:{on:1,order:['hq','dorm','ops','garage','factory','forge','armory','storage'],rsv:{cash:300,steel:30,frag:30,plas:20}}};
 const ADM_ROLES=[['ops','🧭','작전참모','OPS STAFF','#4fe0d6'],['med','🩹','의무병','MEDIC','#ff6b7d'],['cook','🍳','취사병','COOK','#f2c14e'],['eng','🛠️','공병','ENGINEER','#b99bff']];
 /* 건물 레벨 — 레벨업은 바로 끝남(시간 없음). 비용 = cost[건물] × curve[레벨−1] (반올림) · 은신처 본부는 원래 HQ_UP/HQ_PROD 그대로 */
-const BLDG_LV={max:10,
+const BLDG_LV={max:10,maxOf:{ops:30,factory:30,forge:30,armory:30}, /* 차고·숙소·창고는 10 (선이 12/24) */
  curve:[1,1.7,2.6,3.8,5.3,7.2,9.5,12.3,15.6],
+ curve2:{cash:lv=>15.6*Math.pow(lv/9,1.3),mat:lv=>15.6+(lv-9)*1.4}, /* Lv.10부터: 재료는 창고 칸을 쓰므로 완만하게(Lv.29→30 = 43.6배) */
  cost:{ops:{cash:250,steel:25,plas:10},armory:{cash:250,steel:35,plas:10},garage:{cash:220,steel:30,frag:25},storage:{cash:150,steel:20,plas:15},
   dorm:{cash:280,steel:25,plas:20},factory:{cash:260,steel:35,frag:35},forge:{cash:240,steel:35,plas:15}},
- fx:{ops:{loot:.02},                /* 🗺️ 작전실: 레벨당 전리품 확률 +2% (선이 12/24) */
+ /* 두 번째 값(…2) = Lv.10 뒤 레벨당 */
+ fx:{ops:{loot:.02,loot2:.01},      /* 🗺️ 작전실: 레벨당 전리품 확률 +2%, Lv.10부터 +1% → Lv.30 +38% (선이 12/24) */
   dorm:{hun:.03},                   /* 👥 숙소: 레벨당 배고픔 주는 속도 −3% (선이 12/24) */
   garage:{base:12,car:2},           /* 🚗 차고: 차 보관 12대 + 레벨당 2대 = 최대 30대(선이 12/24) (넘으면 정비공장 생산 시작 불가) */
-  factory:{time:.04,max:.4},        /* 🏭 정비공장: 레벨당 생산 시간 −4% (최대 −40%) */
-  forge:{succ:.02},                 /* 🔧 병기공방: 레벨당 제작 성공 +2%p (최대 98%) */
-  armory:{disc:.03,max:.3},         /* 🔫 무기고: 레벨당 강화 비용 −3% (최대 −30%) */
+  factory:{time:.04,time2:.01},     /* 🏭 정비공장: 레벨당 생산 시간 −4%, Lv.10부터 −1% → Lv.30 −56% */
+  forge:{succ:.02,succ2:.005},      /* 🔧 병기공방: 레벨당 제작 성공 +2%p, Lv.10부터 +0.5%p → Lv.30 = 70+28 = 98% */
+  armory:{disc:.03,disc2:.01},      /* 🔫 무기고: 레벨당 강화 비용 −3%, Lv.10부터 −1% → Lv.30 −47% */
   storage:{base:40,slot:5}}};       /* 📦 창고: 40칸 + 레벨당 5칸 (선이 12/24) */
 const BL_KEYS=['hq','ops','dorm','garage','factory','forge','armory','storage'];
 const BL_RES=['cash','steel','frag','plas'];
@@ -3240,25 +3246,25 @@ let AUTO=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem(AUTO_KEY)||'null
  delete o.log; /* 자동 기록은 안 남김(선이 12/21) */return o;})();
 function autoSave(){try{localStorage.setItem(AUTO_KEY,JSON.stringify(AUTO));}catch(e){}}
 let BL=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem(BL_KEY)||'null');}catch(e){}if(!o||typeof o!=='object'||!o.lv)o={v:1,lv:{}};
- for(const k of BL_KEYS)if(k!=='hq')o.lv[k]=Math.max(1,Math.min(BLDG_LV.max,o.lv[k]|0||1));return o;})();
+ for(const k of BL_KEYS)if(k!=='hq')o.lv[k]=Math.max(1,Math.min(BLDG_LV.maxOf[k]||BLDG_LV.max,o.lv[k]|0||1));return o;})();
 function blSave(){try{localStorage.setItem(BL_KEY,JSON.stringify(BL));}catch(e){}}
 
 /* ---------- 건물 레벨 ---------- */
 const bldLv=k=>k==='hq'?HQ.lv:(BL.lv[k]|0||1);
-const bldMax=k=>k==='hq'?HQ_MAX:BLDG_LV.max;
+const bldMax=k=>k==='hq'?HQ_MAX:BLDG_LV.maxOf[k]||BLDG_LV.max;
 function bldCost(k,lv){lv=lv||bldLv(k);if(lv>=bldMax(k))return null;if(k==='hq')return HQ_UP[lv]?Object.assign({},HQ_UP[lv]):null;
- const b=BLDG_LV.cost[k],m=BLDG_LV.curve[lv-1]||BLDG_LV.curve[BLDG_LV.curve.length-1],o={};for(const q in b)o[q]=Math.round(b[q]*m);return o;}
+ const b=BLDG_LV.cost[k],m=BLDG_LV.curve[lv-1],C=BLDG_LV.curve2,o={};for(const q in b)o[q]=m?Math.round(b[q]*m):q==='cash'?Math.round(b[q]*C.cash(lv)/100)*100:Math.round(b[q]*C.mat(lv)/10)*10;return o;}
 /* 효과: armory·factory = 비용·시간 배수(1 이하) · forge = 성공 확률 +값 · ops = 전리품 확률 배수(1 이상) · garage = 차 보관 대수 */
-function bldFx(k,lv){lv=lv||bldLv(k);const f=BLDG_LV.fx[k]||{},n=lv-1;
- if(k==='armory')return 1-Math.min(f.max,f.disc*n);if(k==='factory')return 1-Math.min(f.max,f.time*n);if(k==='forge')return f.succ*n;
- if(k==='ops')return 1+f.loot*n;if(k==='garage')return f.base+f.car*n;if(k==='dorm')return 1-f.hun*n;if(k==='storage')return f.base+f.slot*n;return 0;}
+function bldFx(k,lv){lv=lv||bldLv(k);const f=BLDG_LV.fx[k]||{},n=lv-1,n1=Math.min(9,n),n2=n-n1,V=q=>+(f[q]*n1+f[q+'2']*n2).toFixed(3);
+ if(k==='armory')return 1-V('disc');if(k==='factory')return 1-V('time');if(k==='forge')return V('succ');
+ if(k==='ops')return 1+V('loot');if(k==='garage')return f.base+f.car*n;if(k==='dorm')return 1-f.hun*n;if(k==='storage')return f.base+f.slot*n;return 0;}
 window.bldFx=bldFx;
 function bldFxTxt(k,lv){lv=lv||bldLv(k);const v=bldFx(k,lv);
  return {hq:`시간당 생산 ${HQ_RK.map(q=>EC_NM[q]+' '+((HQ_PROD[q]||[])[lv-1]|0)).join(' · ')}`,ops:`전리품 확률 +${Math.round((v-1)*100)}%`,dorm:`배고픔 속도 −${Math.round((1-v)*100)}%`,garage:`차 보관 ${v}대`,
-  factory:`생산 시간 −${Math.round((1-v)*100)}%`,forge:`제작 성공 +${Math.round(v*100)}%p`,armory:`강화 비용 −${Math.round((1-v)*100)}%`,storage:`창고 ${v}칸`}[k]||'';}
+  factory:`생산 시간 −${Math.round((1-v)*100)}%`,forge:`제작 성공 +${+(v*100).toFixed(1)}%p`,armory:`강화 비용 −${Math.round((1-v)*100)}%`,storage:`창고 ${v}칸`}[k]||'';}
 const bldNm=k=>(BLD[k]||[k])[0];
 const BL_IC={hq:'🏚️',ops:'🗺️',dorm:'👥',garage:'🚗',factory:'🏭',forge:'🔧',armory:'🔫',storage:'📦'};
-function bldSync(){for(const k of BL_KEYS)if(BLD[k])BLD[k][5]=bldLv(k);}
+function bldSync(){for(const k of BL_KEYS)if(BLD[k])BLD[k][5]=bldLv(k);if($('owCv')){if(OWC.sel&&OWC.sel.me){OWC.sel.lv=owMyLv();owPanel();}owReq();}}
 const bldShort=(c,rsv)=>Object.keys(c).filter(q=>ecGet(q)-((rsv&&rsv[q])|0)<c[q]);
 function bldUp(k,auto){const c=bldCost(k);if(!c)return false;const no=bldShort(c);if(no.length){if(!auto)toast('⬆️ 재화가 모자라요 · '+no.map(q=>EC_NM[q]+' '+(c[q]-ecGet(q))).join(' · '));return false;}
  if(k==='hq'){hqAccrue();for(const q in c)ecAdd(q,-c[q]);HQ.lv++;hqSave();}else{for(const q in c)ecAdd(q,-c[q]);BL.lv[k]=bldLv(k)+1;blSave();}
@@ -3372,7 +3378,8 @@ function runMed(revOnly){const A=AUTO.med;let ch=0,bud=Math.max(0,ecGet('band')-
  const L=ST.L.filter(p=>alive(p)&&p.hp<hpMax(p)*A.thr/100).sort((a,b)=>(ST_OPS.includes(b.d)-ST_OPS.includes(a.d))||(a.hp/hpMax(a)-b.hp/hpMax(b)));
  if(L.length&&bud>0){const r=healList(L,bud);if(r.n)ch=1;}return ch;}
 function runCook(){const A=AUTO.cook,L=ST.L.filter(p=>alive(p)&&p.hu<A.thr);if(!L.length)return 0;const bud=Math.max(0,ecGet('food')-(A.rsv|0));if(bud<=0)return 0;return feedList(L,bud).n?1:0;}
-function engTarget(){return AUTO.eng.order.find(k=>BLD[k]&&bldCost(k))||null;}
+/* Lv.10까지는 순서대로 하나씩, 모두 Lv.10이 되면 가장 낮은 건물부터 고르게 */
+function engTarget(){const L=AUTO.eng.order.filter(k=>BLD[k]&&bldCost(k));return L.find(k=>bldLv(k)<BLDG_LV.max)||L.reduce((a,k)=>!a||bldLv(k)<bldLv(a)?k:a,null);}
 function runEng(){const A=AUTO.eng;for(const k of A.order){const c=BLD[k]&&bldCost(k);if(!c)continue;if(!bldShort(c,A.rsv).length){bldUp(k,1);return 1;}}return 0;}
 /* 배고픔 시간 흐름(꺼져 있던 시간 포함, 10분 단위) — 그 사이 취사병 배급 · 의무병 되살리기 */
 function huTick(){const now=ecNow();let t=+ST.huT||now;if(t>now)t=now;let el=Math.min(now-t,HUNGER.offH*3600e3);ST.huT=now;if(el<=0)return 0;let ch=0;const st=HUNGER.stepMin*60e3,died=[];
