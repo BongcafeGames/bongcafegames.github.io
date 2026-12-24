@@ -1032,7 +1032,7 @@ function gxUpGo(e){const s=gxS(),c=gxUpC(e);if(e.u>=GX_UMAX)return;if(s.frag<c){
   modal(`<h2>🔨 강화 성공!</h2><div class="gxdi"><span class="gxc" style="--ec:${col}"><img src="${gxIm(e)}" alt=""></span><div><b style="color:${col}">${gxNm(e)} +${p0} → +${e.u}</b>${gxStBox(e)}<div class="sub">남은 부품조각 ${fragIc()} ${F(s.frag)}</div></div></div>`,[...(e.u<GX_UMAX?[['🔨 한 번 더','pri',()=>gxUpGo(e)]]:[]),['부품 보기','',()=>gxDetail(e)],['닫기']]);},900);}
 function gxConfirmDis(L){L=L.filter(gxDisOk);if(!L.length)return;const tot=L.reduce((a,e)=>a+gxDisV(e),0),hi=L.filter(e=>e.g>=2).length;
  modal(`<h2>🔨 부품 분해</h2><p>${L.length}개를 분해해서 ${fragIc()} 부품조각 <b>+${tot}</b>을 얻어요.${hi?`<br><span class="warn">B급 이상 ${hi}개가 들어 있어요.</span>`:''}</p><div class="gxpv">${L.slice(0,24).map(e=>`<span class="gxc" style="--ec:${GX_C[e.g]}"><img src="${gxIm(e)}" alt=""><b class="gxg" style="color:${GX_C[e.g]}">${GX_G[e.g]}</b>${e.u?`<em class="gxp">+${e.u}</em>`:''}</span>`).join('')}${L.length>24?`<span class="gxmore">+${L.length-24}</span>`:''}</div>`,
- [['취소'],['🔨 분해','pri',()=>{const s=gxS(),ids=new Set(L.map(e=>e.id));s.it=s.it.filter(e=>!ids.has(e.id));s.frag+=tot;gxM={mode:null,sel:{}};gxSave();render();toast(`🔨 ${L.length}개 분해 · 🔩 부품조각 +${tot}`);}]]);}
+ [['취소'],['🔨 분해','pri',()=>{if(whNoRoom({'g:frag':tot}))return;const s=gxS(),ids=new Set(L.map(e=>e.id));s.it=s.it.filter(e=>!ids.has(e.id));s.frag+=tot;gxM={mode:null,sel:{}};gxSave();render();toast(`🔨 ${L.length}개 분해 · 🔩 부품조각 +${tot}`);}]]);}
 function gxLkOpen(){const s=gxS();modal(`<h2>🔒 등급별 잠금</h2><p class="sub">등급을 누르면 그 등급 부품을 모두 잠그거나 풀어요. 잠긴 부품은 분해할 수 없어요.</p><div class="gxdg lk">${GX_G.map((g,k)=>{const A=s.it.filter(e=>e.g===k),n=A.length,lk=A.filter(e=>e.lk).length,all=n&&lk===n;return `<button class="gxdc${all?' on':''}${n?'':' no'}" style="--ec:${GX_C[k]}" data-a="gxLkG" data-x="${k}"><b>${all?'🔒 ':''}${g}</b><small>${lk} / ${n}</small></button>`;}).join('')}</div>`,[['닫기','pri']]);}
 
 /* ---------- ⏫ 차량 승격 (CAR_PROMO_RATE · CAR_PROMO_COST) ---------- */
@@ -1308,7 +1308,7 @@ function axUpGo(e){const s=axS(),c=axUpC(e);if(e.u>=AX_UMAX)return;if(!axCan(c))
   modal(`<h2>🔨 강화 성공!</h2><div class="gxdi"><span class="gxc axbig" style="--ec:${col}"><img src="${axIm(e)}" alt=""></span><div><b style="color:${col}">${axNm(e)} +${p0} → +${e.u}</b>${axStBox(e)}</div></div>`,[...(e.u<AX_UMAX?[['🔨 한 번 더','pri',()=>axUpGo(e)]]:[]),['장비 보기','',()=>axDetail(e)],['닫기']]);},900);}
 function axConfirmDis(L){L=L.filter(axDisOk);if(!L.length)return;const tot={steel:0,plas:0};for(const e of L){const d=axDisV(e);for(const k in d)tot[k]+=d[k];}const hi=L.filter(e=>e.g>=2).length,np=L.filter(e=>axIsGun(e.t)).length;
  modal(`<h2>🔨 장비 분해</h2><p>${L.length}개를 분해해서 재료를 얻어요.${np?`<br><span class="sub">총 ${np}정 포함 · 끼운 파츠는 장비함으로 돌아가요</span>`:''}${hi?`<br><span class="warn">B급 이상 ${hi}개가 들어 있어요.</span>`:''}</p><div class="axcost">${axGainH(tot)}</div><div class="gxpv">${L.slice(0,24).map(e=>`<span class="gxc" style="--ec:${AX_C[e.g]}"><img src="${axIm(e)}" alt=""><b class="gxg" style="color:${AX_C[e.g]}">${AX_G[e.g]}</b>${e.u?`<em class="gxp">+${e.u}</em>`:''}</span>`).join('')}${L.length>24?`<span class="gxmore">+${L.length-24}</span>`:''}</div>`,
- [['취소'],['🔨 분해','pri',()=>{const s=axS();for(const e of L)axDel(e);for(const k in tot)s.it[k]+=tot[k];axM={mode:null,sel:{}};axSave();render();toast(`🔨 ${L.length}개 분해 · 철 +${tot.steel} 플 +${tot.plas}`);}]]);}
+ [['취소'],['🔨 분해','pri',()=>{if(whNoRoom({'m:steel':tot.steel,'m:plas':tot.plas}))return;const s=axS();for(const e of L)axDel(e);for(const k in tot)s.it[k]+=tot[k];axM={mode:null,sel:{}};axSave();render();toast(`🔨 ${L.length}개 분해 · 철 +${tot.steel} 플 +${tot.plas}`);}]]);}
 function axLkOpen(){const s=axS();modal(`<h2>🔒 등급별 잠금</h2><p class="sub">등급을 누르면 그 등급 권총·장비를 모두 잠그거나 풀어요. 잠긴 건 분해할 수 없어요.</p><div class="gxdg lk">${AX_G.map((g,k)=>{const A=s.g.filter(e=>e.g===k),n=A.length,lk=A.filter(e=>e.lk).length,all=n&&lk===n;return `<button class="gxdc${all?' on':''}${n?'':' no'}" style="--ec:${AX_C[k]}" data-a="axLkG" data-x="${k}"><b>${all?'🔒 ':''}${g}</b><small>${lk} / ${n}</small></button>`;}).join('')}</div>`,[['닫기','pri']]);}
 
 /* ---------- 동작 ---------- */
@@ -2025,7 +2025,7 @@ function opIco(q,n){const o=opInfo(q);return `<span class="opi" style="${o.col?'
 const opBagK=k=>{const B=OP.L[k].bag;return Object.keys(B).filter(q=>B[q]>0).sort((x,y)=>{const a=opInfo(x),b=opInfo(y);return (b.g??-1)-(a.g??-1);});};
 const opMs=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(s/60);return m>=60?Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):m+':'+String(s%60).padStart(2,'0');};
 function opPg(k){const l=OP.L[k],T=opT(k)/opSpd();if(!l.on)return {f:0,txt:!l.tk?'팀을 먼저 배정하세요':opTeam(k).length?`⏸ 대기 · 한 회차 <b>${opMs(T)}</b>`:`${stOpNm(l.tk)}이 비어 있어요 · 👥 숙소에서 채우기`};
- if(l.bc>=OP_BAG)return {f:1,txt:`🎒 가방이 가득 찼어요 · <b>수령</b>하면 이어서`};
+ if(l.bc>=OP_BAG)return {f:1,txt:opBagK(k).some(q=>whFit(whKeyOf(q),1)<1)?`📦 창고가 가득 찼어요 · 창고를 비우면 이어서`:`🎒 가방이 가득 찼어요 · <b>수령</b>하면 이어서`};
  const e=Date.now()-l.t0;return {f:Math.min(1,e/T),txt:`⏳ <b>${opMs(T-e)}</b> 남음 · 🎒 ${l.bc}/${OP_BAG} · ${l.cyc}회차 완료`};}
 function opRow(L){const [k,nm,tag,ic,col,ds]=L,l=OP.L[k],tm=opTeam(k),pg=opPg(k),bk=opBagK(k);
  const face=p=>`<span class="opf" style="--gc:${ST_GR[p.g]}"><img src="${stIm(p)}" alt=""><i>${p.lv}</i><small>${stEsc(p.nm)}</small></span>`;
@@ -2063,7 +2063,7 @@ function opGo(k){const l=OP.L[k];opClean();if(!l.tk){toast('먼저 팀을 배정
 function opStop(k){const l=OP.L[k];opTick();l.on=0;l.t0=0;opSave();opRe();toast('⏹ '+opLoc(k)[1]+' 중지 · 팀이 은신처로 돌아왔어요'+(opBagK(k).length?' (모은 아이템은 수령하세요)':''));}
 /* 수령: 각 시스템으로 */
 function opGet(k,quiet){opTick(); /* quiet = 🧭 작전참모 자동 수령(창 없이) */const l=OP.L[k],B=l.bag,keys=opBagK(k);if(!keys.length)return;const got=[],to=new Set(),lvUp=[];let ax=0,fg=0,gx=0,cu=0,st=0;
- for(const q of keys){const n=B[q]|0,[a,b,c]=q.split(':'),g=+c;
+ let full=0;for(const q of keys){const n0=B[q]|0,n=whFit(whKeyOf(q),n0),[a,b,c]=q.split(':'),g=+c;if(n<n0)full=1;if(n<1)continue;
   if(a==='ax'){for(let i=0;i<n;i++)fgNew(b,g);ax=1;}
   else if(a==='axm'){const s=axS();s.it[b]=(s.it[b]|0)+n;ax=1;}
   else if(a==='bp'){fgS().bp[b]=(fgS().bp[b]|0)+n;fg=1;}
@@ -2073,8 +2073,9 @@ function opGet(k,quiet){opTick(); /* quiet = 🧭 작전참모 자동 수령(창
   else if(a==='ec'){if(typeof ecAdd==='function')ecAdd(b,n);}
   else if(a==='wh'){if(whAdd(b,n)===false)continue;}
   else if(a==='xp'){const tm=opTeam(k);if(!tm.length){continue;}for(const p of tm){p.xp=(p.xp|0)+n;const l0=p.lv;while(p.lv<ST_LVMAX&&p.xp>=stNeed(p.lv)){p.xp-=stNeed(p.lv);p.lv++;p.tp=(p.tp|0)+ST_TPL;}if(p.lv>=ST_LVMAX)p.xp=0;if(p.lv>l0)lvUp.push(p.nm+' Lv.'+l0+'→'+p.lv);}st=1;}
-  got.push([q,n]);to.add(opInfo(q).to);delete B[q];}
- if(!got.length){if(!quiet)toast('경험치를 받을 팀원이 없어요');return;}
+  got.push([q,n]);to.add(opInfo(q).to);if(n<n0)B[q]=n0-n;else delete B[q];}
+ if(full&&!quiet)toast('📦 창고가 가득 차서 남은 것은 가방에 두었어요');
+ if(!got.length){if(!quiet&&!full)toast('경험치를 받을 팀원이 없어요');return;}
  if(ax)axSave();if(fg)fgSave();if(gx)gxSave();if(cu)opCurSave();if(st)stSave();
  const wasFull=l.bc>=OP_BAG;l.bc=Object.keys(B).length?l.bc:0;if(l.on&&wasFull)l.t0=Date.now();opSave();opRe();
  if(quiet)return got;
@@ -2409,6 +2410,11 @@ fcTick();
 .whc .wn{position:absolute;right:6px;bottom:3px;font-style:normal;font-size:12.5px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000;font-variant-numeric:tabular-nums}
 .whc .wo{position:absolute;right:5px;top:3px;font-style:normal;font-size:10px;opacity:.8}
 .whc.emp{border:2px dashed #2c3a35;background:rgba(0,0,0,.18);cursor:default}.whc.emp:hover{filter:none}
+.whc{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.whc img{-webkit-user-drag:none;pointer-events:none}
+.whc .wn.mx{color:#ffd45a}.whsum .chip b.mx{color:var(--red)}
+.whc.dsrc{opacity:.35}.whc.over{outline:3px solid var(--acc);outline-offset:1px;filter:brightness(1.2)}
+.whc.whgh{position:fixed;z-index:9999;pointer-events:none;transform:scale(1.08);box-shadow:0 10px 24px rgba(0,0,0,.6);margin:0}
+body.whdrag,body.whdrag *{cursor:grabbing!important}
 .whnone{grid-column:1/-1;text-align:center;color:var(--dim);font-size:13px;padding:22px 0}
 .whdt{flex:0 0 290px;overflow-y:auto;overscroll-behavior:contain}
 .whdt .whbig{display:flex;gap:12px;align-items:center;margin:2px 0 8px}
@@ -2440,7 +2446,19 @@ fcTick();
      부품조각 = 차고 apocGarage2(gxS().frag) · 🍖 식량 = 위 자원 띠 S.curr[0](apocCurr2)
      창고 가방 apocWh1 {v,it:{id:개수},tab,so,sel} = 탄약(소모품) · 티켓(기타) — 파밍 등에서 whAdd(id,n)으로 넣음 (WH_ITEMS에 있는 id만)
    빠진 것: 권총·파츠·장비(🔫 무기고), 차·차 부품(🚗 차고) */
-const WH_KEY='apocWh1',WH_CAP=40;
+const WH_KEY='apocWh1',whCap=()=>typeof bldFx==='function'?bldFx('storage'):40;
+/* 한 칸 최대(선이 12/24) — 💵 현금은 제외(한 칸에 무제한) */
+const WH_MAX={'m:steel':100,'m:plas':100,'g:frag':100,'c:0':200,'x:ammo':200,'m:band':50,'x:ticket':10,'bp:bpP':10,'bp:bpR':10,'bp:bpT':10};
+const whMax=k=>WH_MAX[k]||Infinity,whNeed=(k,n)=>n<1?0:Math.ceil(n/whMax(k))||1;
+const whUsed=L=>(L||whList()).reduce((a,e)=>a+whNeed(e.k,Math.floor(e.get())),0);
+/* k를 더 넣을 수 있는 개수 = 쓰던 칸의 남은 자리 + 빈칸. 이미 넘친 옛 세이브는 그대로 두고 더만 못 넣음 */
+function whRoom(k){const m=whMax(k);if(m===Infinity)return Infinity;const L=whList(),e=L.find(x=>x.k===k);if(!e)return 0;const n=Math.floor(e.get()),c=whNeed(k,n);return c*m-n+Math.max(0,whCap()-whUsed(L))*m;}
+/* 전리품·재화 이름 → 창고 칸 이름 */
+const whKeyOf=q=>{const [a,b]=q.split(':');return a==='axm'?'m:'+b:a==='bp'?q:a==='gf'?'g:frag':a==='cur'?'c:0':a==='ec'?'m:'+b:a==='wh'?'x:'+b:null;};
+const whKeyEc=k=>k==='frag'?'g:frag':k==='food'?'c:0':k==='ammo'?'x:ammo':'m:'+k;
+/* 여러 재화가 한꺼번에 들어갈 자리가 있나 */
+function whNoRoom(o){const L=whList();let u=whUsed(L);for(const k in o){if(!(o[k]>0))continue;const e=L.find(x=>x.k===k),n=e?Math.floor(e.get()):0,a=whNeed(k,n),b=whNeed(k,n+o[k]);u+=b-a;if(b>a&&u>whCap()){toast('📦 창고 칸이 모자라요 · 창고를 비우거나 레벨업하세요');return true;}}return false;}
+const whFit=(k,n)=>k?Math.max(0,Math.min(n,whRoom(k))):n;
 const WH_GD=[['D','#9aa3ad'],['C','#6fcf7a'],['B','#5aa9ff'],['A','#c06bff']];
 /* 작은 도트 그림(12×12) → data:svg */
 function whPx(rows,pal){let r='';rows.forEach((s,y)=>{for(let x=0;x<s.length;x++){const c=pal[s[x]];if(c)r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${c}"/>`;}});
@@ -2453,7 +2471,7 @@ const WH_ITEMS={};
 let WH=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem(WH_KEY)||'null');}catch(e){}const fresh=!o||o.v!==1||typeof o.it!=='object'||!o.it;
  if(fresh)o={v:1,it:{ammo:60},tab:'all',so:'k',sel:''};
  /* 경제 개편: 없앤 잡동사니 지움 · 탄약 처음 60발(한 번만) */for(const k of ['bat','cloth','fuel','radio','rope','fabric','alcohol'])delete o.it[k];if(!o.e2){o.e2=1;if(!fresh)o.it.ammo=Math.max(o.it.ammo|0,60);}
- for(const k in o.it)o.it[k]=Math.max(0,Math.floor(+o.it[k]||0));if(!['all','mat','bp','con','etc'].includes(o.tab))o.tab='all';if(!['k','n','g'].includes(o.so))o.so='k';if(typeof o.sel!=='string')o.sel='';
+ for(const k in o.it)o.it[k]=Math.max(0,Math.floor(+o.it[k]||0));if(!['all','mat','bp','con','etc'].includes(o.tab))o.tab='all';if(!['k','n','g','m'].includes(o.so))o.so='k';if(!Array.isArray(o.ps))o.ps=[];o.ps=o.ps.map(x=>typeof x==='string'?x:null);if(typeof o.sel!=='string')o.sel='';
  if(fresh)try{localStorage.setItem(WH_KEY,JSON.stringify(o));}catch(e){}return o;})();
 function whSave(){try{localStorage.setItem(WH_KEY,JSON.stringify(WH));}catch(e){}}
 /* 공개: 기타 아이템 넣기(빼기는 n<0). 없는 id면 false, 아니면 새 개수 */
@@ -2478,36 +2496,70 @@ function whList(){const L=[],A=axS(),Fg=fgS(),G=gxS(),fc=k=>typeof FC_CFG!=='und
 const WH_CO=['mat','bp','con','etc'];
 function whSorted(L){const m=WH.so,ix=new Map(L.map((e,i)=>[e,i])),K=e=>WH_CO.indexOf(e.c)*1000+ix.get(e);
  return L.slice().sort(m==='n'?(a,b)=>b.get()-a.get()||K(a)-K(b):m==='g'?(a,b)=>b.g-a.g||K(a)-K(b):(a,b)=>K(a)-K(b));}
-const WH_SO=[['k','종류순'],['n','수량순'],['g','등급순']];
+const WH_SO=[['k','종류순'],['n','수량순'],['g','등급순'],['m','직접 배치']];
+const whBase=x=>x?x.replace(/\*$/,''):x;
+function whLayout(has){const need=new Map(has.map(e=>[e.k,whNeed(e.k,Math.floor(e.get()))]));let P;
+ if(WH.so!=='m'){P=[];for(const e of whSorted(has)){const c=need.get(e.k);for(let i=0;i<c;i++)P.push(e.k+(i===c-1?'*':''));}}
+ else{P=WH.ps.slice();const at=k=>P.reduce((a,x,i)=>(whBase(x)===k&&a.push(i),a),[]),put=k=>{let i=P.findIndex(x=>!x);if(i<0)i=P.length;P[i]=k;return i;};
+  P.forEach((x,i)=>{if(x&&!need.get(whBase(x)))P[i]=null;});
+  for(const [k,c] of need){let A=at(k);
+   while(A.length>c){const st=A.find(i=>P[i].endsWith('*')),d=st!=null?st:A[A.length-1];P[d]=null;A=A.filter(i=>i!==d);}
+   if(A.length<c){for(const i of A)P[i]=k;while(A.length<c)A.push(put(k));P[A[A.length-1]]=k+'*';}
+   else{const st=A.filter(i=>P[i].endsWith('*'));if(st.length!==1){for(const i of A)P[i]=k;P[A[A.length-1]]=k+'*';}}}
+  while(P.length&&!P[P.length-1])P.pop();}
+ return P;}
+/* 한 칸에 보이는 개수 */
+const whAt=(e,x)=>{const n=Math.floor(e.get()),m=whMax(e.k);return m===Infinity?n:x.endsWith('*')?n-(whNeed(e.k,n)-1)*m:m;};
+const whHas=()=>whList().filter(e=>Math.floor(e.get())>0);
+/* 두 칸 자리 바꾸기 */
+function whSwap(a,b){if(a===b)return;const P=whLayout(whHas());while(P.length<=Math.max(a,b))P.push(null);[P[a],P[b]]=[P[b]||null,P[a]||null];WH.ps=P;WH.so='m';WH.sp=b;whSave();render();}
 const whNum=n=>n>=1e6?(Math.floor(n/1e5)/10)+'m':n>=1e4?Math.floor(n/1000)+'k':String(n);
-function whCell(e,big){const n=e.get(),[gd,col]=WH_GD[e.g]||WH_GD[0];
- const inner=`<span class="wi">${e.im?`<img src="${e.im}" alt="">`:e.e}</span><b class="wg" style="color:${col}">${gd}</b>${big?'':`<em class="wn">${whNum(n)}</em>`}${!e.wh&&!big?'<em class="wo" title="다른 건물과 같이 씀">🔗</em>':''}`;
- return big?`<span class="whc" style="--ec:${col}">${inner}</span>`:`<button class="whc${WH.sel===e.k?' sel':''}" style="--ec:${col}" data-a="whSel" data-x="${e.k}" title="${e.n} ×${F(n)}">${inner}</button>`;}
+function whCell(e,big,x,i){const n=big?e.get():whAt(e,x),[gd,col]=WH_GD[e.g]||WH_GD[0];
+ const inner=`<span class="wi">${e.im?`<img src="${e.im}" alt="">`:e.e}</span><b class="wg" style="color:${col}">${gd}</b>${big?'':`<em class="wn${n>=whMax(e.k)?' mx':''}">${whNum(n)}</em>`}${!e.wh&&!big?'<em class="wo" title="다른 건물과 같이 씀">🔗</em>':''}`;
+ return big?`<span class="whc" style="--ec:${col}">${inner}</span>`:`<button class="whc${WH.sel===e.k&&(WH.sp==null||WH.sp===i||!whOwn(WH.sp,e.k))?' sel':''}" style="--ec:${col}" data-a="whSel" data-x="${e.k}" data-p="${i}" title="${e.n} ×${F(n)}">${inner}</button>`;}
+let whNow=[];const whOwn=(p,k)=>whBase(whNow[p]||'')===k;
 function whDetail(e){if(!e)return `<div class="gxbox whdt"><h3>📋 아이템 정보</h3><p class="whds" style="margin-top:20px;text-align:center">칸을 누르면 여기서 자세히 볼 수 있어요</p></div>`;
  const n=e.get(),[gd,col]=WH_GD[e.g]||WH_GD[0],cat=WH_CAT.find(c=>c[0]===e.c);
  const dr=n>=1?`<div class="whdr"><span>🗑️ 버리기${e.wh?'':' · '+e.o+'에서도 같이 빠져요'}</span>${[1,10,100].filter(k=>k<n).map(k=>`<button class="gxbt" data-a="whDrop" data-x="${e.k}:${k}">${k}개</button>`).join('')}<button class="gxbt dz" data-a="whDrop" data-x="${e.k}:-1">전부 (${F(n)}개)</button></div>`:'';
  const go={armory:'🔫 무기고로 가기',forge:'🔧 병기공방으로 가기',garage:'🚗 차고로 가기'}[e.to];
  return `<div class="gxbox whdt"><h3>📋 아이템 정보</h3><div class="whbig">${whCell(e,1)}<div><h4 style="color:${col}">${e.n}</h4><div class="whtg"><span>${cat[2]} ${cat[1]}</span><span style="color:${col}">등급 ${gd}</span></div></div></div>
- <p class="whds">${e.d}</p><div class="whkv"><div class="hv"><span>보유</span><b>${F(n)}개</b></div><div><span>📥 얻는 곳</span><b>${e.f}</b></div><div><span>🔧 쓰는 곳</span><b>${e.u}</b></div><div><span>🗄️ 보관</span><b>${e.o}</b></div></div>${dr}${go?`<button class="gxbt whgo" data-a="whGo" data-x="${e.to}">${go}</button>`:''}</div>`;}
+ <p class="whds">${e.d}</p><div class="whkv"><div class="hv"><span>보유</span><b>${F(n)}개</b></div><div><span>🗃️ 칸</span><b>${whNeed(e.k,n)}칸 · 한 칸 최대 ${whMax(e.k)===Infinity?'제한 없음':F(whMax(e.k))+'개'}</b></div><div><span>📥 얻는 곳</span><b>${e.f}</b></div><div><span>🔧 쓰는 곳</span><b>${e.u}</b></div><div><span>🗄️ 보관</span><b>${e.o}</b></div></div>${dr}${go?`<button class="gxbt whgo" data-a="whGo" data-x="${e.to}">${go}</button>`:''}</div>`;}
 function whView(){const all=whList(),has=all.filter(e=>e.get()>0),cnt=c=>(c==='all'?has:has.filter(e=>e.c===c)).length;
- const L=whSorted(has.filter(e=>WH.tab==='all'||e.c===WH.tab)),sel=all.find(e=>e.k===WH.sel)||null,tot=has.reduce((a,e)=>a+e.get(),0);
- const pad=WH.tab==='all'?Math.max(0,WH_CAP-L.length):Math.max(0,12-L.length);
- return `<div id="wh"><div class="gxtop"><div class="gxh"><button class="gxback" data-a="whBack">‹ 은신처</button><span class="gxtag">STORAGE</span><b class="gxcn">📦 창고</b><span class="whsum"><span class="chip">🗃️ 칸<b>${has.length}/${WH_CAP}</b></span><span class="chip">📦 아이템<b>${F(tot)}개</b></span></span></div>
+ const P=whNow=whLayout(has),by=new Map(has.map(e=>[e.k,e])),cap=whCap(),used=P.filter(Boolean).length,all0=WH.tab==='all',L=P.map((x,i)=>[x,i]).filter(([x])=>x&&(all0||by.get(whBase(x)).c===WH.tab)),emp=i=>`<span class="whc emp"${i>=0?` data-p="${i}"`:''}></span>`,sel=all.find(e=>e.k===WH.sel)||null,tot=has.reduce((a,e)=>a+e.get(),0);
+ const cells=all0?Array.from({length:Math.max(cap,P.length)},(_,i)=>P[i]?whCell(by.get(whBase(P[i])),0,P[i],i):emp(i)).join(''):L.map(([x,i])=>whCell(by.get(whBase(x)),0,x,i)).join('')+emp(-1).repeat(Math.max(0,12-L.length));
+ return `<div id="wh"><div class="gxtop"><div class="gxh"><button class="gxback" data-a="whBack">‹ 은신처</button><span class="gxtag">STORAGE</span><b class="gxcn">📦 창고</b><span class="whsum"><span class="chip">🗃️ 칸<b${used>=cap?' class="mx"':''}>${used}/${cap}</b></span><span class="chip">📦 아이템<b>${F(tot)}개</b></span></span></div>
  <div class="whbr">🗄️ 재료·설계도·식량·탄약을 모아 봐요 · 🔗 표시는 무기고·병기공방·차고와 같이 쓰는 칸이라 여기서 버리면 거기서도 빠져요 · 권총·파츠·장비는 🔫 무기고, 차·차 부품은 🚗 차고에</div></div>
  <div class="whbd"><div class="gxbox whinv"><div class="whtl"><div class="gxft">${WH_CAT.map(([k,nm,ic])=>`<button class="${WH.tab===k?'on':''}" data-a="whTab" data-x="${k}">${ic} ${nm}<b>${cnt(k)}</b></button>`).join('')}</div><button class="gxbt" data-a="whSo">↕️ ${WH_SO.find(x=>x[0]===WH.so)[1]}</button></div>
- <div class="gxlist"><div class="whgrid">${L.length?L.map(e=>whCell(e)).join(''):''}${L.length?'<span class="whc emp"></span>'.repeat(pad):'<div class="whnone">이 칸에는 아직 아이템이 없어요</div>'}</div></div></div>
+ <div class="gxlist"><div class="whgrid">${L.length||all0?cells:'<div class="whnone">이 칸에는 아직 아이템이 없어요</div>'}</div></div></div>
  ${whDetail(sel&&sel.get()>0?sel:null)}</div></div>`;}
 /* 버리기: 확인 창 → 주인 시스템 저장에 바로 씀 */
 function whDrop(k,q){const e=whList().find(x=>x.k===k);if(!e)return;const h=e.get(),n=q<0?h:Math.min(q,h);if(n<1)return;const [,col]=WH_GD[e.g]||WH_GD[0];
  modal(`<h2>🗑️ 정말 버릴까요?</h2><div class="whcf">${whCell(e,1)}<p class="whds" style="margin:0"><b style="color:${col}">${e.n}</b> ${F(n)}개를 버려요.<br>지금 ${F(h)}개 → <b>${F(h-n)}개</b>${e.wh?'':`<br>${e.o}에서도 같이 빠져요.`}<br>버리면 돌아오지 않아요.</p></div>`,
   [['취소'],['🗑️ 버리기','pri',()=>{const e2=whList().find(x=>x.k===k);if(!e2)return;const m=Math.min(n,e2.get());if(m<1)return;e2.set(e2.get()-m);render();toast('🗑️ '+e2.n+' '+F(m)+'개를 버렸어요');}]]);}
-const WHACT={whBack(){S.tab='co';render();},whTab(x){WH.tab=x;whSave();render();},whSo(){const i=WH_SO.findIndex(x=>x[0]===WH.so);WH.so=WH_SO[(i+1)%WH_SO.length][0];whSave();render();},
- whSel(x){WH.sel=x;whSave();render();},whDrop(x){const i=x.lastIndexOf(':');whDrop(x.slice(0,i),+x.slice(i+1));},whGo(x){if(x){S.tab=x;render();}}};
+const WHACT={whBack(){S.tab='co';render();},whTab(x){WH.tab=x;whSave();render();},whSo(){const i=WH_SO.findIndex(x=>x[0]===WH.so);WH.so=WH_SO[(i+1)%3][0];whSave();render();},
+ whSel(x,el){WH.sel=x;WH.sp=el&&el.dataset.p!=null?+el.dataset.p:null;whSave();render();},whDrop(x){const i=x.lastIndexOf(':');whDrop(x.slice(0,i),+x.slice(i+1));},whGo(x){if(x){S.tab=x;render();}}};
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-a]');if(!el)return;const f=WHACT[el.dataset.a];if(f)f(el.dataset.x,el);});
 /* 화면 연결: 창고(bld 'storage') → S.tab='storage' (은신처 묶음, '‹ 은신처') */
+/* 길게 눌러 끌어서 자리 바꾸기(선이 12/24) — 손가락 300ms, 마우스는 누른 채 움직여도 됨 */
+let whDg=null,whDgEnd=0;
+const whDgLs=()=>document.querySelector('#wh .gxlist');
+function whDgOn(d){if(!d.el.isConnected){const c=document.querySelector(`#wh button.whc[data-p="${d.p}"]`);if(!c||c.dataset.x!==d.k){whDg=null;return;}d.el=c;}const r=d.el.getBoundingClientRect(),g=d.el.cloneNode(true);g.classList.add('whgh');g.removeAttribute('data-a');g.removeAttribute('data-p');g.style.width=g.style.height=r.width+'px';d.ox=d.x-r.left;d.oy=d.y-r.top;document.body.appendChild(g);d.gh=g;d.el.classList.add('dsrc');document.body.classList.add('whdrag');if(navigator.vibrate)try{navigator.vibrate(15);}catch(e){}
+ d.iv=setInterval(()=>{const b=whDgLs();if(!b)return;const q=b.getBoundingClientRect(),v=d.py<q.top+36?-7:d.py>q.bottom-36?7:0;if(v){b.scrollTop+=v;whDgAt(d,d.px,d.py);}},16);whDgAt(d,d.x,d.y);}
+function whDgAt(d,x,y){d.px=x;d.py=y;d.gh.style.left=(x-d.ox)+'px';d.gh.style.top=(y-d.oy)+'px';const u=document.elementFromPoint(x,y),c=u&&u.closest&&u.closest('#wh .whc[data-p]');if(c!==d.to){if(d.to)d.to.classList.remove('over');d.to=c||null;if(c&&c!==d.el)c.classList.add('over');}}
+function whDgOff(go){const d=whDg;whDg=null;if(!d)return;clearTimeout(d.tm);clearInterval(d.iv);if(!d.gh){if(d.rr)render();return;}d.gh.remove();d.el.classList.remove('dsrc');if(d.to)d.to.classList.remove('over');document.body.classList.remove('whdrag');whDgEnd=Date.now();if(go&&d.to&&d.to!==d.el)whSwap(d.p,+d.to.dataset.p);else render();}
+document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('#wh button.whc[data-p]');if(!c||(e.button||0)>0||whDg)return;if(c.releasePointerCapture&&c.hasPointerCapture&&c.hasPointerCapture(e.pointerId))c.releasePointerCapture(e.pointerId);
+ const d=whDg={id:e.pointerId,p:+c.dataset.p,x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,el:c,k:c.dataset.x,t:Date.now(),ms:e.pointerType==='mouse'};d.tm=setTimeout(()=>{if(whDg===d&&!d.gh)whDgOn(d);},300);});
+document.addEventListener('pointermove',e=>{const d=whDg;if(!d||e.pointerId!==d.id)return;if(!d.gh){const m=Math.hypot(e.clientX-d.x,e.clientY-d.y);if(m<7)return;clearTimeout(d.tm);if(!d.ms&&Date.now()-d.t<300){whDgOff(0);return;}whDgOn(d);if(!whDg)return;}whDgAt(d,e.clientX,e.clientY);});
+document.addEventListener('pointerup',e=>{if(whDg&&e.pointerId===whDg.id)whDgOff(1);});
+document.addEventListener('pointercancel',e=>{if(whDg&&e.pointerId===whDg.id)whDgOff(0);});
+document.addEventListener('touchmove',e=>{const d=whDg;if(!d)return;if(!d.gh&&Date.now()-d.t>=300){clearTimeout(d.tm);whDgOn(d);}if(whDg&&whDg.gh&&e.cancelable)e.preventDefault();},{passive:false});
+window.addEventListener('blur',()=>whDgOff(0));
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#wh .whc'))e.preventDefault();});
+document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('#wh .whc'))e.preventDefault();});
+document.addEventListener('click',e=>{if(Date.now()-whDgEnd<350&&e.target.closest&&e.target.closest('#wh')){e.stopPropagation();e.preventDefault();}},true);
 GROUP.storage='co';FVIEW.storage=()=>whView();
 {const _b=bld;bld=function(k){if(k==='storage'){S.tab='storage';render();return;}return _b(k);};}
-{const _r=render;render=function(){const b=document.querySelector('#wh .gxlist'),t=b?b.scrollTop:0;_r();if(S.tab==='storage'){S.lastMain.co='co';const n=document.querySelector('#wh .gxlist');if(n&&b)n.scrollTop=t;}};}
+{const _r=render;render=function(){if(whDg&&S.tab==='storage'){whDg.rr=1;return;}const b=document.querySelector('#wh .gxlist'),t=b?b.scrollTop:0;_r();if(S.tab==='storage'){S.lastMain.co='co';const n=document.querySelector('#wh .gxlist');if(n&&b)n.scrollTop=t;}};}
 </script>
 <style id="gcCss">
 /* ===== 상점 › 🎟️ 뽑기 = 🎫 생존자 모집 (선이 12/20) — 봉다방 타이쿤 ⭐ 직원 스카우트(scoutCard 배너 .gban) + 뽑기 연출(#gx · '뽑기 연출 리뉴얼' · '눌러서 뒤집기') 이식, 이름은 gc… ===== */
@@ -2946,9 +2998,9 @@ const HQ_KEY='apocHq1',HQ_RK=['cash','food','steel','ammo','frag','plas','band']
 let HQ=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem(HQ_KEY)||'null');}catch(e){}if(!o||typeof o!=='object')o={v:1,lv:1,t:ecNow(),acc:{}};o.lv=Math.max(1,Math.min(HQ_MAX,o.lv|0||1));o.t=+o.t||ecNow();if(!o.acc||typeof o.acc!=='object')o.acc={};for(const k of HQ_RK)o.acc[k]=Math.max(0,+o.acc[k]||0);return o;})();
 function hqSave(){try{localStorage.setItem(HQ_KEY,JSON.stringify(HQ));}catch(e){}}
 const hqRate=(k,lv)=>HQ_PROD[k][(lv||HQ.lv)-1];
-function hqAccrue(){const now=ecNow();if(now<HQ.t){HQ.t=now;return;}const h=(now-HQ.t)/3600e3;HQ.t=now;for(const k of HQ_RK){HQ.acc[k]=Math.min(hqRate(k)*HQ_CAPH,HQ.acc[k]+hqRate(k)*h);const n=Math.floor(HQ.acc[k]);if(n>0&&typeof ecAdd==='function'){ecAdd(k,n);HQ.acc[k]-=n;}}hqSave();}/* 본부 생산 = 자동 수령(선이 12/21): 쌓이는 즉시 재화로 들어감 */
+function hqAccrue(){const now=ecNow();if(now<HQ.t){HQ.t=now;return;}const h=(now-HQ.t)/3600e3;HQ.t=now;for(const k of HQ_RK){HQ.acc[k]=Math.min(hqRate(k)*HQ_CAPH,HQ.acc[k]+hqRate(k)*h);const n=whFit(whKeyEc(k),Math.floor(HQ.acc[k]));if(n>0&&typeof ecAdd==='function'){ecAdd(k,n);HQ.acc[k]-=n;}}hqSave();}/* 본부 생산 = 자동 수령(선이 12/21): 쌓이는 즉시 재화로 들어감 */
 function hqSync(){if(typeof BLD!=='undefined'&&BLD.hq)BLD.hq[5]=HQ.lv;}
-function hqGet(){hqAccrue();const got=[];for(const k of HQ_RK){const n=Math.floor(HQ.acc[k]);if(n>0){ecAdd(k,n);HQ.acc[k]-=n;got.push(EC_NM[k]+' +'+n);}}hqSave();render();toast(got.length?'🏚️ 본부 생산 수령 · '+got.join(' · '):'아직 쌓인 생산품이 없어요');hqPanel();}
+function hqGet(){hqAccrue();const got=[];for(const k of HQ_RK){const n=whFit(whKeyEc(k),Math.floor(HQ.acc[k]));if(n>0){ecAdd(k,n);HQ.acc[k]-=n;got.push(EC_NM[k]+' +'+n);}}hqSave();render();toast(got.length?'🏚️ 본부 생산 수령 · '+got.join(' · '):'아직 쌓인 생산품이 없어요');hqPanel();}
 function hqUp(){const c=HQ_UP[HQ.lv];if(!c)return;const no=Object.keys(c).filter(k=>ecGet(k)<c[k]);if(no.length){toast('🏚️ 레벨업 재료가 모자라요 · '+no.map(k=>EC_NM[k]+' '+(c[k]-ecGet(k))).join(' · '));return;}
  hqAccrue();for(const k in c)ecAdd(k,-c[k]);HQ.lv++;hqSave();hqSync();render();toast('🏚️ 은신처 본부 Lv.'+HQ.lv+' · 생산량이 늘었어요');hqPanel();}
 function hqPanel(){hqAccrue();const v=BLD.hq,c=HQ_UP[HQ.lv],r=upRates();
@@ -3171,12 +3223,12 @@ const BLDG_LV={max:10,
  cost:{ops:{cash:250,steel:25,plas:10},armory:{cash:250,steel:35,plas:10},garage:{cash:220,steel:30,frag:25},storage:{cash:150,steel:20,plas:15},
   dorm:{cash:280,steel:25,plas:20},factory:{cash:260,steel:35,frag:35},forge:{cash:240,steel:35,plas:15}},
  fx:{ops:{loot:.02},                /* 🗺️ 작전실: 레벨당 전리품 확률 +2% (선이 12/24) */
-  dorm:{},                          /* 👥 숙소: 정원이 없어져서 효과 준비 중(선이 12/23) · 공병 자동 레벨업에서도 빠짐 */
-  garage:{base:12,car:3},           /* 🚗 차고: 차 보관 12대 + 레벨당 3대 (넘으면 정비공장 생산 시작 불가) */
+  dorm:{hun:.03},                   /* 👥 숙소: 레벨당 배고픔 주는 속도 −3% (선이 12/24) */
+  garage:{base:12,car:2},           /* 🚗 차고: 차 보관 12대 + 레벨당 2대 = 최대 30대(선이 12/24) (넘으면 정비공장 생산 시작 불가) */
   factory:{time:.04,max:.4},        /* 🏭 정비공장: 레벨당 생산 시간 −4% (최대 −40%) */
   forge:{succ:.02},                 /* 🔧 병기공방: 레벨당 제작 성공 +2%p (최대 98%) */
   armory:{disc:.03,max:.3},         /* 🔫 무기고: 레벨당 강화 비용 −3% (최대 −30%) */
-  storage:{}}};                     /* 📦 창고: 효과 준비 중(자리만) */
+  storage:{base:40,slot:5}}};       /* 📦 창고: 40칸 + 레벨당 5칸 (선이 12/24) */
 const BL_KEYS=['hq','ops','dorm','garage','factory','forge','armory','storage'];
 const BL_RES=['cash','steel','frag','plas'];
 
@@ -3199,11 +3251,11 @@ function bldCost(k,lv){lv=lv||bldLv(k);if(lv>=bldMax(k))return null;if(k==='hq')
 /* 효과: armory·factory = 비용·시간 배수(1 이하) · forge = 성공 확률 +값 · ops = 전리품 확률 배수(1 이상) · garage = 차 보관 대수 */
 function bldFx(k,lv){lv=lv||bldLv(k);const f=BLDG_LV.fx[k]||{},n=lv-1;
  if(k==='armory')return 1-Math.min(f.max,f.disc*n);if(k==='factory')return 1-Math.min(f.max,f.time*n);if(k==='forge')return f.succ*n;
- if(k==='ops')return 1+f.loot*n;if(k==='garage')return f.base+f.car*n;return 0;}
+ if(k==='ops')return 1+f.loot*n;if(k==='garage')return f.base+f.car*n;if(k==='dorm')return 1-f.hun*n;if(k==='storage')return f.base+f.slot*n;return 0;}
 window.bldFx=bldFx;
 function bldFxTxt(k,lv){lv=lv||bldLv(k);const v=bldFx(k,lv);
- return {hq:`시간당 생산 ${HQ_RK.map(q=>EC_NM[q]+' '+((HQ_PROD[q]||[])[lv-1]|0)).join(' · ')}`,ops:`전리품 확률 +${Math.round((v-1)*100)}%`,dorm:'효과 준비 중',garage:`차 보관 ${v}대`,
-  factory:`생산 시간 −${Math.round((1-v)*100)}%`,forge:`제작 성공 +${Math.round(v*100)}%p`,armory:`강화 비용 −${Math.round((1-v)*100)}%`,storage:'효과 준비 중'}[k]||'';}
+ return {hq:`시간당 생산 ${HQ_RK.map(q=>EC_NM[q]+' '+((HQ_PROD[q]||[])[lv-1]|0)).join(' · ')}`,ops:`전리품 확률 +${Math.round((v-1)*100)}%`,dorm:`배고픔 속도 −${Math.round((1-v)*100)}%`,garage:`차 보관 ${v}대`,
+  factory:`생산 시간 −${Math.round((1-v)*100)}%`,forge:`제작 성공 +${Math.round(v*100)}%p`,armory:`강화 비용 −${Math.round((1-v)*100)}%`,storage:`창고 ${v}칸`}[k]||'';}
 const bldNm=k=>(BLD[k]||[k])[0];
 const BL_IC={hq:'🏚️',ops:'🗺️',dorm:'👥',garage:'🚗',factory:'🏭',forge:'🔧',armory:'🔫',storage:'📦'};
 function bldSync(){for(const k of BL_KEYS)if(BLD[k])BLD[k][5]=bldLv(k);}
@@ -3254,8 +3306,9 @@ function admDmgPv(k){const l=OP.L[k],tm=opTeam(k),M=tcMod(l.tk,k),b=dmgBase(k);
  return `<div class="oppvx"><div style="grid-column:1/-1"><h5>❤️ 예상 피해 (회차마다 팀원 1명당 · 기본 ${b} × 방어력·차량 내구 보정 ±${Math.round(HP_DMG.rnd*100)}%)</h5>${rows||'<p class="sub" style="margin:0">팀원이 없어요</p>'}<p class="sub" style="margin:4px 0 0">체력 0 = 부상 → 작전 중지 · 🩹 붕대 1개 = 체력 ${HP_CFG.bandB} + 최대 체력 ${HP_CFG.bandK*100}%</p></div></div>`;}
 {const _o=opPvExtra;opPvExtra=function(k){return _o(k)+admDmgPv(k);};window.opPvExtra=opPvExtra;}
 /* 지금 시간당 식량(배급 예상) — 위 자원 띠 표시용(ecJs upRates가 부름, UPKEEP 한 tick 단위) */
-window.admFoodTick=()=>ST.L.filter(alive).length*HUNGER.ratePerH*HUNGER.foodPerPt/(60/UPKEEP.tickMin);
-ecStaffLine=function(p){const s=upSal(p)*UP_PH();return `배고픔 −${HUNGER.ratePerH}/시간${s?` · 월급 💵 ${s}/시간`:''}`;};
+/* 배고픔 속도 = 기본 × 👥 숙소 레벨(bldFx) */function huRate(){return +(HUNGER.ratePerH*bldFx('dorm')).toFixed(2);}
+window.admFoodTick=()=>ST.L.filter(alive).length*huRate()*HUNGER.foodPerPt/(60/UPKEEP.tickMin);
+ecStaffLine=function(p){const s=upSal(p)*UP_PH();return `배고픔 −${huRate()}/시간${s?` · 월급 💵 ${s}/시간`:''}`;};
 
 /* ---------- 행정반 역할 ---------- */
 const roleOf=r=>ADM_ROLES.find(x=>x[0]===r);
@@ -3319,11 +3372,11 @@ function runMed(revOnly){const A=AUTO.med;let ch=0,bud=Math.max(0,ecGet('band')-
  const L=ST.L.filter(p=>alive(p)&&p.hp<hpMax(p)*A.thr/100).sort((a,b)=>(ST_OPS.includes(b.d)-ST_OPS.includes(a.d))||(a.hp/hpMax(a)-b.hp/hpMax(b)));
  if(L.length&&bud>0){const r=healList(L,bud);if(r.n)ch=1;}return ch;}
 function runCook(){const A=AUTO.cook,L=ST.L.filter(p=>alive(p)&&p.hu<A.thr);if(!L.length)return 0;const bud=Math.max(0,ecGet('food')-(A.rsv|0));if(bud<=0)return 0;return feedList(L,bud).n?1:0;}
-function engTarget(){return AUTO.eng.order.find(k=>k!=='dorm'&&BLD[k]&&bldCost(k))||null;}
+function engTarget(){return AUTO.eng.order.find(k=>BLD[k]&&bldCost(k))||null;}
 function runEng(){const A=AUTO.eng;for(const k of A.order){const c=BLD[k]&&bldCost(k);if(!c)continue;if(!bldShort(c,A.rsv).length){bldUp(k,1);return 1;}}return 0;}
 /* 배고픔 시간 흐름(꺼져 있던 시간 포함, 10분 단위) — 그 사이 취사병 배급 · 의무병 되살리기 */
 function huTick(){const now=ecNow();let t=+ST.huT||now;if(t>now)t=now;let el=Math.min(now-t,HUNGER.offH*3600e3);ST.huT=now;if(el<=0)return 0;let ch=0;const st=HUNGER.stepMin*60e3,died=[];
- while(el>0){const d=Math.min(st,el);el-=d;const dec=HUNGER.ratePerH*d/3600e3;
+ while(el>0){const d=Math.min(st,el);el-=d;const dec=huRate()*d/3600e3;
   for(const p of ST.L){if(!alive(p))continue;p.hu=Math.max(0,p.hu-dec);if(p.hu<=0){starve(p);died.push(p.nm);}}ch=1;
   if(admWorks('cook'))runCook();if(admWorks('med'))runMed(1);}
  if(died.length)toast('💀 아사: '+[...new Set(died)].join(', ')+' · 🩹 붕대 '+REVIVE.band+'개로 되살릴 수 있어요');return ch;}
@@ -3355,7 +3408,7 @@ window.admVitH=admVitH;
 function admVitPanel(p){const m=hpMax(p),f=p.hp/m,hc=healCost(p),fc=Math.ceil((HUNGER.max-p.hu)*HUNGER.foodPerPt);
  if(p.dead)return `<div class="admvp dead"><b>💀 아사했어요</b><span class="sub">배고픔이 0이 되어 쓰러졌어요 · 작전·근무 불가</span><button class="btn pri" data-a="admRev" data-x="${p.id}">💉 되살리기 · 🩹 ${REVIVE.band}</button></div>`;
  return `<div class="admvp"><div class="admvb"><span>❤️ 체력</span><i><i style="width:${(f*100).toFixed(0)}%;background:${hpCol(f)}"></i></i><b>${Math.ceil(p.hp)} / ${m}</b>${hurt(p)?'<em class="r">부상</em>':''}</div>
- <div class="admvb"><span>🍖 배고픔</span><i><i style="width:${p.hu.toFixed(0)}%;background:${huCol(p.hu)}"></i></i><b>${Math.round(p.hu)} / ${HUNGER.max}</b><em>−${HUNGER.ratePerH}/시간</em></div>
+ <div class="admvb"><span>🍖 배고픔</span><i><i style="width:${p.hu.toFixed(0)}%;background:${huCol(p.hu)}"></i></i><b>${Math.round(p.hu)} / ${HUNGER.max}</b><em>−${huRate()}/시간</em></div>
  <div class="admvbt"><button class="btn${hc?' pri':' no'}" data-a="admHeal" data-x="${p.id}">🩹 치료${hc?` · 붕대 ${hc}`:' (가득)'}</button><button class="btn${fc>0?'':' no'}" data-a="admFeed" data-x="${p.id}">🍖 배급${fc>0?` · 식량 ${fc}`:''}</button></div></div>`;}
 window.admVitPanel=admVitPanel;
 {const _t=stTile;stTile=function(p){const h=_t(p);const v=p.dead?'<span class="smdead">💀</span>':`<i class="smvb"><i style="width:${Math.max(0,Math.min(100,p.hp/hpMax(p)*100)).toFixed(0)}%;background:${hpCol(p.hp/hpMax(p))}"></i></i><i class="smvb hu"><i style="width:${p.hu.toFixed(0)}%;background:${huCol(p.hu)}"></i></i>`;
@@ -3386,9 +3439,9 @@ function hqNowMed(){const A=AUTO.med,inj=ST.L.filter(hurt),low=ST.L.filter(p=>al
  return `<div class="hqkv"><div><span>🤕 부상(체력 0)</span><b class="${inj.length?'r':''}">${inj.length}명</b></div><div><span>❤️ ${A.thr}% 아래</span><b>${low.length}명</b></div><div><span>💀 사망</span><b class="${dead.length?'r':''}">${dead.length}명${A.rev?'':' · 되살리기 꺼짐'}</b></div><div><span>🩹 붕대</span><b class="${ecGet('band')<=A.rsv?'r':''}">${F(ecGet('band'))} <small>/ 예비 ${A.rsv}</small></b></div></div>
  <p class="hqnx">${nx?`다음 치료 ▸ <b>${stEsc(nx.nm)}</b> ❤️ ${Math.ceil(nx.hp)}/${hpMax(nx)} · 붕대 ${healCost(nx)}`:'다음 치료 ▸ 없음 · 모두 건강'}</p>`;}
 function hqNowCook(){const A=AUTO.cook,L=ST.L.filter(alive),lo=L.slice().sort((a,b)=>a.hu-b.hu)[0],avg=L.length?L.reduce((a,p)=>a+p.hu,0)/L.length:0;
- const nx=lo?(lo.hu<A.thr?'지금':'약 '+Math.ceil((lo.hu-A.thr)/HUNGER.ratePerH*60)+'분 후'):'—';
+ const nx=lo?(lo.hu<A.thr?'지금':'약 '+Math.ceil((lo.hu-A.thr)/huRate()*60)+'분 후'):'—';
  return `<div class="hqkv"><div><span>🍖 가장 배고픈</span><b class="${lo&&lo.hu<A.thr?'r':''}">${lo?stEsc(lo.nm)+' '+Math.round(lo.hu):'—'}</b></div><div><span>평균 배고픔</span><b>${Math.round(avg)}</b></div><div><span>⏱ 다음 배급</span><b>${nx}</b></div><div><span>🍖 식량</span><b class="${ecGet('food')<=A.rsv?'r':''}">${F(ecGet('food'))} <small>/ 예비 ${A.rsv}</small></b></div></div>
- <p class="hqnx">기준 배고픔 <b>${A.thr}</b> 아래면 ${HUNGER.max}까지 · 1인 ${HUNGER.ratePerH}/시간 · 식량 ${HUNGER.foodPerPt}/포인트</p>`;}
+ <p class="hqnx">기준 배고픔 <b>${A.thr}</b> 아래면 ${HUNGER.max}까지 · 1인 ${huRate()}/시간 · 식량 ${HUNGER.foodPerPt}/포인트</p>`;}
 function hqNowEng(){const A=AUTO.eng,k=engTarget(),c=k&&bldCost(k);
  return `<div class="hqet">${k?`<b>다음 목표 ▸ ${BL_IC[k]} ${bldNm(k)} Lv.${bldLv(k)} → ${bldLv(k)+1}</b><div class="hqc blc">${bldCostH(c,A.rsv)}</div><small>${bldShort(c,A.rsv).length?'모자람: '+bldShort(c,A.rsv).map(q=>EC_NM[q]+' '+(c[q]+((A.rsv[q])|0)-ecGet(q))).join(' · ')+' (예비 포함)':'바로 올릴 수 있어요'}</small>`:'<b>⭐ 모든 건물 최대 레벨</b>'}</div>
  <div class="hqeo">${A.order.map((q,i)=>`<span class="${q===k?'on':''}${bldCost(q)?'':' mx'}">${i+1}. ${BL_IC[q]} ${bldLv(q)}</span>`).join('')}</div>`;}
