@@ -914,7 +914,9 @@ document.documentElement.classList.add('apoc');
 #mdt .mdS.por>.tbl{flex:none;overflow:visible;max-height:none}
 #mdt .mdS.por .mdTabs{flex-direction:row;flex-wrap:wrap;align-items:center}
 #mdt .mdS.por .mdTabs .grow{display:none}
-#mdt .mdS.por .mdLogo{width:100%;margin:0}</style>
+#mdt .mdS.por .mdLogo{width:100%;margin:0}
+#mdt .mdSz .mdT small{color:inherit;opacity:.85}
+#mdt .mdS.por .mdSz .mdP{flex-direction:column;align-items:stretch}</style>
 <style id="s3tg">#tabs .tgsw{position:absolute;top:4px;right:6px;font-style:normal;font-size:11px;opacity:.7}#tabs #tgTab{position:relative}html:not(.apoc) #tabs .tgsw{position:static;margin-left:3px}#tabs #tgTab{color:var(--acc);border-left:1px solid rgba(255,255,255,.08)}#tabs #tgTab i.ti{filter:none}#tabs #tgTab .tgsw{top:6px;right:10px;font-size:11px;color:var(--acc);opacity:.75}html.apoc #tabs #tgTab.on{border-top-color:var(--acc);background:linear-gradient(180deg,var(--accT),transparent)}#tabs #tgTab.bw,#tabs #tgTab.bw .tgsw{color:#6fd3ef}html.apoc #tabs #tgTab.bw.on{border-top-color:#6fd3ef;background:linear-gradient(180deg,rgba(111,211,239,.14),transparent)}body.owon #view,body.owon #segBar{visibility:hidden}</style>
 </head>
 <body>
@@ -1028,8 +1030,8 @@ function saveImgs(){try{localStorage.setItem('gordo-tycoon-imgs',JSON.stringify(
 const WIMGS=[];for(let i=1;i<=60;i++){if(IMG['_알바_'+i])WIMGS.push(IMG['_알바_'+i]);}
 /* 1.0.4: 알바 얼굴 18장(12~18번 유리창 캐릭터 추가), 얼굴 칸도 18칸 */
 /* 1.6.11 후원 캐릭터: 고정 이름 · 2가지 모습(프로필 누르면 바뀜). 신재민=기존 3번 얼굴(2), 나졸려2(33)는 나졸려(32)의 2번째 모습이라 도감·뽑기에서 숨김 */const FHID={33:1,21:1,22:1,1:1,4:1,11:1,12:1,13:1,16:1,17:1}/* 시즌3: 초기 멤버 7명 삭제 */,NW=WIMGS.length,FACES=[...Array(NW).keys()].filter(f=>!FHID[f]),WSLOTS=FACES.length;const AAF=45,POOLF=FACES;/* 2.0.0: 아아멘도 뽑기에 */const FIXNM={49:'강특근',48:'강산책',47:'백로즈',46:'월현',45:'아아멘',2:'신재민',32:'나졸려',5:'이에르',6:'주유건',34:'황동만',9:'정유이',38:'크루',39:'백하늘',42:'유리타',43:'나화진',37:'주가연',44:'김현자',14:'갠차나',3:'광순덕',8:'여린',29:'배나온',15:'김몽키',7:'박대갈',10:'사고요',31:'고만해',18:'이일원',20:'이개모',23:'김바리',0:'리처',24:'정덕삼',25:'앵무새',26:'김성욱',27:'서둔기',28:'나늘보',35:'수리남',36:'대두',19:'봄리덤',40:'김의료',41:'이국봉'},FORM2={48:'_알바2_강산책',47:'_알바2_백로즈',46:'_알바2_월현',32:33,20:21,25:22,2:'_알바2_신재민',5:'_알바2_이에르',6:'_알바2_주유건',34:'_알바2_황동만',3:'_알바2_광순덕',9:'_알바2_정유이',37:'_알바2_주가연',44:'_알바2_김현자'};const fOn=f=>!!(FORM2[f]!=null&&S.form&&S.form[f]);const fimg=f=>{if(fOn(f)){const a=FORM2[f];return typeof a==='number'?(NW?WIMGS[a%NW]:''):(IMG[a]||'');}return NW?WIMGS[f%NW]:'';};function formTog(f){f=+f;if(FORM2[f]==null)return false;if(!S.form||typeof S.form!=='object')S.form={};S.form[f]=!S.form[f];save();R();toast(S.form[f]?'🔄 이격':'🔄 기본');return true;}const wface=idx=>(CIMG.w&&bu(CIMG.w[idx]))||fimg(idx)||IMG['_알바_아이콘']||'';const wRnd=ex=>{const used=new Set((S.wimg||[]).filter((k,j)=>j!==ex).concat((S.sx||[]).map(o=>o.im),(S.fx||[]).map(o=>o.im))),free=[];for(const k of POOLF)if(!used.has(k))free.push(k);return free.length?free[Math.floor(Math.random()*free.length)]:POOLF[Math.floor(Math.random()*POOLF.length)];},wsrc=i=>wface(S.wimg[i]||0);
-function wPush(g,role){role=role||'m';const wt=role==='w';if(wt)role='m';S.wrole.push(role);S.wcarDur.push(100);S.wcarDead.push(0);S.wloy.push(LOY_START);S.ws.push(g);S.wname.push('');S.wimg.push(wRnd());S.wfat.push(0);S.wrest.push(0);S.wforce.push(0);S.wburn.push(0);S.wshift.push(wt?-1:role==='m'?autoShift():SFSH);S.wcarOwn.push(-1);sfCount();}
-function wSplice(i){S.wcarDur.splice(i,1);S.wcarDead.splice(i,1);S.wloy.splice(i,1);S.ws.splice(i,1);S.wname.splice(i,1);S.wimg.splice(i,1);S.wfat.splice(i,1);S.wrest.splice(i,1);S.wforce.splice(i,1);S.wburn.splice(i,1);S.wshift.splice(i,1);S.wcarOwn.splice(i,1);S.wrole.splice(i,1);sfCount();if(S.wcar&&S.wcar.who)S.wcar.who=S.wcar.who.filter(j=>j!==i).map(j=>j>i?j-1:j);}
+function wPush(g,role){role=role||'m';const wt=role==='w';if(wt)role='m';S.wrole.push(role);S.wcarDur.push(100);S.wcarDead.push(0);S.wloy.push(LOY_START);S.ws.push(g);S.wname.push('');S.wimg.push(wRnd());S.wfat.push(0);S.wrest.push(0);S.wforce.push(0);S.wshift.push(wt?-1:role==='m'?autoShift():SFSH);S.wcarOwn.push(-1);sfCount();}
+function wSplice(i){S.wcarDur.splice(i,1);S.wcarDead.splice(i,1);S.wloy.splice(i,1);S.ws.splice(i,1);S.wname.splice(i,1);S.wimg.splice(i,1);S.wfat.splice(i,1);S.wrest.splice(i,1);S.wforce.splice(i,1);S.wshift.splice(i,1);S.wcarOwn.splice(i,1);S.wrole.splice(i,1);sfCount();if(S.wcar&&S.wcar.who)S.wcar.who=S.wcar.who.filter(j=>j!==i).map(j=>j>i?j-1:j);}
 /* 시즌3 20명 체제 */
 const CR20_SF=new Set(['M','f','L','l','J','j','v']),CR20_N={M:'⛏️ 광산팀장',m:'⛏️ 광산조',f:'🔥 생산팀',L:'🪓 벌목팀장',l:'🪓 벌목팀',J:'♻️ 환경미화팀장',j:'♻️ 환경미화팀',v:'💰 판매팀'},CR20_LEAD={M:1,L:1,J:1},CR20_CAP={M:1,m:3,f:3,L:1,l:3,J:1,j:3,v:4},CR20_ORD=['M','m','f','L','l','J','j','v'],LEAD_WX=1.5,LEAD_BX=1.1,BAG_CAP=36*15/* 선이 10:39: 광부 가방 36×15칸, 다 차면 생산팀(창고)로 옮김 */,TM_T={l:10,j:60,m:8},TM_Q={j:{alum:8,plast:4}},TM_PAY={l:4000,j:40000}/* 선이 10:35: 채광 1회 8초, 환경미화 1회 6분 4만원, 벌목 1회 5초 4000원 (D등급 기준, 등급·별·충성도가 높을수록 빨라짐) */,TM_DROP={l:[['wood',.1]],j:[['alum',.2],['plast',.1]]};/* 선이 10:33: 1회 작업마다 수당 + 확률 아이템 1개 */
 const crN=r=>r==='m'?S.ws.filter((g,i)=>S.wrole[i]==='m'&&!isVac(i)&&S.wshift[i]>=0).length:S.ws.filter((g,i)=>S.wrole[i]===r&&!isVac(i)).length,crCap=r=>(typeof admNoCap==='function'&&admNoCap())?999:CR20_CAP[r]||0;
@@ -1043,11 +1045,11 @@ function autoShift(){if(S.cr20)return nWA()>=wMax()?-1:0;const c=Array(NSH).fill
 function vacGo(i){i=+i;if(!S.ws[i]||isVac(i))return;if(isBoss(i)){toast('👑 사장은 휴가를 갈 수 없어요');return;}if(nVac()>=VAC_MAX){toast('휴가는 한 번에 '+VAC_MAX+'명까지 보낼 수 있어요');return;}S.wshift[i]=VAC;S.wforce[i]=0;S.wrest[i]=0;if(S.wcar&&S.wcar.who)S.wcar.who=S.wcar.who.filter(j=>j!==i);S.vacN=(S.vacN||0)+1;save();R();toast('🏖️ '+(wNm(i)||S.ws[i]+'등급 알바')+' 유급 휴가! 휴가 중엔 월급 1인당 '+vacX()+'배(휴가 '+nVac()+'명 × 2), 충성도가 쑥쑥 올라요');}
 function vacBack(i){i=+i;if(!isVac(i))return;if(!totRoom()){toast('👥 정원('+totMax()+'명)이 꽉 차서 복귀할 자리가 없어요. 다른 직원을 내보내거나 회사 레벨을 올려 주세요');return;}if(isSF(i)){S.wshift[i]=SFSH;save();R();toast('🏠 '+(wNm(i)||S.ws[i]+'등급 '+wJob(i))+' 휴가 끝! 다시 일하러 왔어요');return;}S.wshift[i]=nWA()>=wMax()?-1:autoShift();save();R();toast('🏠 '+(wNm(i)||S.ws[i]+'등급 알바')+' 휴가 끝! '+shLabel(S.wshift[i])+(S.wshift[i]<0?' (대기)':'')+'(으)로 복귀');}
 function distributeShifts(){let n=0;for(let i=0;i<S.ws.length;i++){if(isVac(i))continue;if(isSF(i)){S.wshift[i]=SFSH;continue;}S.wshift[i]=n<Math.min(SH_CAP*NSH,wMax())?n%NSH:-1;n++;}}
-/* 1.4.0 판매·주조 직원: 로봇 대신 캐릭터. 번아웃 없이 피로가 100이면 알아서 잠깐 쉬고(SF_DN) 다시 일함 */
+/* 1.4.0 판매·주조 직원: 로봇 대신 캐릭터. 피로가 100이면 알아서 잠깐 쉬고(SF_DN) 다시 일함 */
 const SF_UP=100/1024,SF_DN=100/32;
 function sfCount(){if(!S.wrole)return;S.sw=S.wrole.filter(r=>r==='s').length;S.fw=S.wrole.filter(r=>r==='f').length;S.cw=S.wrole.filter(r=>r==='c').length;S.dw=S.wrole.filter(r=>r==='d').length;S.pw=S.wrole.filter(r=>r==='p').length;if(S.scat){saFix();saAdd(99);S.swK=S.sw;}}/*SELLFIX1*/
 /* 1.4.1: 1.4.0의 S.sx/S.fx(또는 1.3.0 이전 로봇 수)를 직원 배열로 옮김. 옮긴 직원은 D등급 */
-function sfSync(o){if(o&&o.wrole){delete S.sx;delete S.fx;sfCount();return;}const add=(k,a,n)=>{const L=Array.isArray(a)&&a.length?a:Array.from({length:n||0},()=>null);for(const x of L){S.ws.push('D');S.wrole.push(k);S.wname.push(x&&typeof x.nm==='string'?x.nm:'');S.wimg.push(x&&typeof x.im==='number'&&x.im>=0&&x.im<NW&&!FHID[x.im]?x.im:-1);S.wfat.push(x?+x.fat||0:Math.floor(Math.random()*80));S.wrest.push(x&&x.rest?1:0);S.wforce.push(0);S.wburn.push(0);S.wshift.push(SFSH);S.wcarOwn.push(-1);S.wcarDur.push(100);S.wcarDead.push(0);S.wloy.push(LOY_START);}};
+function sfSync(o){if(o&&o.wrole){delete S.sx;delete S.fx;sfCount();return;}const add=(k,a,n)=>{const L=Array.isArray(a)&&a.length?a:Array.from({length:n||0},()=>null);for(const x of L){S.ws.push('D');S.wrole.push(k);S.wname.push(x&&typeof x.nm==='string'?x.nm:'');S.wimg.push(x&&typeof x.im==='number'&&x.im>=0&&x.im<NW&&!FHID[x.im]?x.im:-1);S.wfat.push(x?+x.fat||0:Math.floor(Math.random()*80));S.wrest.push(x&&x.rest?1:0);S.wforce.push(0);S.wshift.push(SFSH);S.wcarOwn.push(-1);S.wcarDur.push(100);S.wcarDead.push(0);S.wloy.push(LOY_START);}};
  const sw=(o&&o.sw)||0,fw=(o&&o.fw)||0,sx=o&&o.sx,fx=o&&o.fx;add('s',sx,sw);add('f',fx,fw);delete S.sx;delete S.fx;for(let j=0;j<S.wimg.length;j++)if(S.wimg[j]<0)S.wimg[j]=wRnd(j);sfCount();}
 const sfIdx=k=>S.ws.map((g,i)=>i).filter(i=>S.wrole[i]===k), sfOn=i=>!S.strike&&!isVac(i)&&!isDead(i)&&!S.wrest[i]&&!S.wforce[i]&&!(S.ovR>0)&&!isOut(i);
 function R3(v){return Math.round(v*1000)/1000;}
@@ -1075,7 +1077,7 @@ function faceMig(){if((S.fv|0)>=2)return;S.fv=2;if(!Array.isArray(S.wimg))return
 /* 기본 사장 독수리 → 아아멘 직원(얼굴 45). 기본 사장이면 아아멘이 사장 자리에, 이미 바꿨으면 직원으로 한 명. 한 번만(S.aav) */
 function aaMig(){if(S.aav)return;S.aav=1;if(!NW||AAF>=NW||!Array.isArray(S.ws))return;wSync();if(S.wimg.includes(AAF))return;const b=bossI();wPush('C',b<0?'b':'m');const i=S.ws.length-1;S.wimg[i]=AAF;if(b<0){S.wshift[i]=SFSH;S.wrest[i]=0;}sfCount();}
 function wFaceFix(){faceMig();try{fm2Mig();}catch(e){}const seen=new Set();for(let j=0;j<S.wimg.length;j++){let k=S.wimg[j];if(typeof k!=='number'||k<0||k>=NW||FHID[k]||seen.has(k)){S.wimg[j]=-1;}else seen.add(k);}for(let j=0;j<S.wimg.length;j++)if(S.wimg[j]===-1)S.wimg[j]=wRnd(j),seen.add(S.wimg[j]);}
-function wSync(){if(!Array.isArray(S.wname))S.wname=[];while(S.wname.length<S.ws.length)S.wname.push('');S.wname.length=S.ws.length;if(typeof S.bname!=='string')S.bname='';if(!S.wimg)S.wimg=[];if(!S.wfat)S.wfat=[];if(!S.wrest)S.wrest=[];if(!S.wforce)S.wforce=[];if(!S.wburn)S.wburn=[];if(!S.wshift)S.wshift=[];while(S.wimg.length<S.ws.length)S.wimg.push(wRnd());S.wimg.length=S.ws.length;while(S.wfat.length<S.ws.length)S.wfat.push(0);S.wfat.length=S.ws.length;while(S.wrest.length<S.ws.length)S.wrest.push(0);S.wrest.length=S.ws.length;S.wforce=S.ws.map(()=>0);while(S.wburn.length<S.ws.length)S.wburn.push(0);S.wburn.length=S.ws.length;while(S.wshift.length<S.ws.length)S.wshift.push(autoShift());S.wshift.length=S.ws.length;if(!S.wcarOwn)S.wcarOwn=[];while(S.wcarOwn.length<S.ws.length)S.wcarOwn.push(-1);S.wcarOwn.length=S.ws.length;if(!S.wcarDur)S.wcarDur=[];while(S.wcarDur.length<S.ws.length)S.wcarDur.push(100);S.wcarDur.length=S.ws.length;if(!S.wcarDead)S.wcarDead=[];while(S.wcarDead.length<S.ws.length)S.wcarDead.push(0);S.wcarDead.length=S.ws.length;if(!S.cdur)S.cdur={};if(!Array.isArray(S.wrole))S.wrole=[];while(S.wrole.length<S.ws.length)S.wrole.push('m');S.wrole.length=S.ws.length;if(!S.wloy)S.wloy=[];while(S.wloy.length<S.ws.length)S.wloy.push(LOY_START);S.wloy.length=S.ws.length;if(!S.gift)S.gift={};if(!S.shift3){S.shift3=1;distributeShifts();}if(S.shiftCur==null)S.shiftCur=0;if(S.shiftT==null)S.shiftT=0;}
+function wSync(){if(!Array.isArray(S.wname))S.wname=[];while(S.wname.length<S.ws.length)S.wname.push('');S.wname.length=S.ws.length;if(typeof S.bname!=='string')S.bname='';if(!S.wimg)S.wimg=[];if(!S.wfat)S.wfat=[];if(!S.wrest)S.wrest=[];if(!S.wforce)S.wforce=[];for(const k of ['wburn','bhp','bdown','abuf','fcB','fcW'])delete S[k];if(!S.wshift)S.wshift=[];while(S.wimg.length<S.ws.length)S.wimg.push(wRnd());S.wimg.length=S.ws.length;while(S.wfat.length<S.ws.length)S.wfat.push(0);S.wfat.length=S.ws.length;while(S.wrest.length<S.ws.length)S.wrest.push(0);S.wrest.length=S.ws.length;S.wforce=S.ws.map(()=>0);while(S.wshift.length<S.ws.length)S.wshift.push(autoShift());S.wshift.length=S.ws.length;if(!S.wcarOwn)S.wcarOwn=[];while(S.wcarOwn.length<S.ws.length)S.wcarOwn.push(-1);S.wcarOwn.length=S.ws.length;if(!S.wcarDur)S.wcarDur=[];while(S.wcarDur.length<S.ws.length)S.wcarDur.push(100);S.wcarDur.length=S.ws.length;if(!S.wcarDead)S.wcarDead=[];while(S.wcarDead.length<S.ws.length)S.wcarDead.push(0);S.wcarDead.length=S.ws.length;if(!S.cdur)S.cdur={};if(!Array.isArray(S.wrole))S.wrole=[];while(S.wrole.length<S.ws.length)S.wrole.push('m');S.wrole.length=S.ws.length;if(!S.wloy)S.wloy=[];while(S.wloy.length<S.ws.length)S.wloy.push(LOY_START);S.wloy.length=S.ws.length;if(!S.gift)S.gift={};if(!S.shift3){S.shift3=1;distributeShifts();}if(S.shiftCur==null)S.shiftCur=0;if(S.shiftT==null)S.shiftT=0;}
 const CAR_DELN=new Set(['산체스','키메라','좀비 초퍼','상투스','저니 II','윈저 드롭','치노 커스텀','디에티','코뇨센티 55','레블라 GTS','보디','트랙스','엔터티 MT','이탈리 RSX','코르시타','치타 클래식','챔피언','스팅거 TT','네온','네로','투리스모 오마조','에메루스','테저랙트','옴니스 e-GT','코켓 D10','브롤러','건틀렛 헬파이어','도미네이터 GT','그레인저 3600LX','루즈벨트 밸러','밀 스펙 패트리어트','클럽','아스보']),CAR_SPN=new Set(['이그너스']),CAR_SPC='스페셜';
 const isCarDel=k=>!!CARS[k]&&CAR_DELN.has(CARS[k][0]),isCarSp=k=>!!CARS[k]&&CAR_SPN.has(CARS[k][0]),CARN=CARS.filter(c=>!CAR_DELN.has(c[0])).length;
 const TREE_COLS=8,CATROWS=[],CARCAT={};(function(){const m={};CARS.forEach((c,i)=>{if(CAR_DELN.has(c[0]))return;const k=CAR_SPN.has(c[0])?CAR_SPC:c[2];(m[k]=m[k]||[]).push(i);});Object.keys(m).sort((a,b)=>m[a][0]-m[b][0]).forEach(cat=>{const list=m[cat];CATROWS.push({cat,list});list.forEach((idx,t)=>{CARCAT[idx]={cat,t,prev:t>0?list[t-1]:(idx===0||cat===CAR_SPC?-1:0)};});});})();
@@ -1320,8 +1322,8 @@ const CO_MAX=10, MGR_WAGE0=5000, MGR_COST=500000, FAIL0=.2;
 const EVENTS={cop:{n:'경찰 범죄 집중 단속',e:'🚨',x:.5,t:64,img:'_경찰_캐릭터',d:'경찰이 불법 물건을 단속합니다. 제작품 가격이 절반으로 떨어집니다.',say:'삐뽀삐뽀! 지금부터 집중 단속입니다. 쇠지렛대, 총알 들고 다니시면 곤란합니다!'},
  mob:{n:'범죄 흥행',e:'🕴️',x:2,t:64,img:'_마피아_캐릭터',d:'뒷골목이 들썩입니다. 제작품 가격이 두 배로 오릅니다.',say:'요즘 장사 잘되지? 드릴이랑 총알 있는 대로 다 가져와. 값은 두 배로 쳐 주지.'}};
 const EV_P=.003; /* 1.0.4: 단속·범죄 흥행 확률 2배(사용자) */
-const WORK_T=4, FATIG_UP=100/512, FATIG_DN=100/64, CARDSR_COST=1500000, CARDSR_T=256, CAR_BAD_P=.00025, CARREQ_P=.001, WAGE=5000, PAY_T=64, FEVER_P=.00125, FEVER_T=32, FEVER_X=2.5;
-const SHIFT_LEN=256, BURN_MAX=4, BURN_DECAY=1/128;
+const WORK_T=4, FATIG_UP=100/512, FATIG_DN=100/64, CARDSR_COST=1500000, CARDSR_T=256, WAGE=5000, PAY_T=64, FEVER_P=.00125, FEVER_T=32, FEVER_X=2.5;
+const SHIFT_LEN=256;
 /* 충성도: 0~100. 아주 천천히 줄어(100→0 약 4시간 30분) 0이 돼도 퇴사는 안 함(채굴만 줄어듦). 파업 중엔 4배 빨리 줄어듦. 자리를 오래 비워도 시간만으로 퇴사하는 일은 없음 */
 const LOY_DN=100/16384, LOY_START=64, LOY_CAR=64, LOY_LOW=16, LOY_HIGH=80, LOY_LOWX=.5, LOY_HIGHX=1.25;
 const TOON_COST=500000000,TOON_N='망해가는 카페, 내가 살린다!';
@@ -1569,7 +1571,7 @@ function wsStep(dt){if(S.wsCd>0)S.wsCd=Math.max(0,S.wsCd-dt);
  const T=S.wsTrip;if(!T||wsFxOn)return;wsDone();}
 function wsDone(){const T=S.wsTrip;S.wsTrip=null;S.wsCd=WS_CD;S.wsN=(S.wsN||0)+1;const sp=wsSpot(T.z),res=[];if(!S.wsB)S.wsB={};
  for(const f of T.f){const i=S.wimg.indexOf(f);if(i<0)continue;const g0=S.ws[i];let up=0;for(let k=0;k<WS_TRAIN&&TRAIN[S.ws[i]]&&trAqOk(S.ws[i]);k++){const [ok]=trainDo(i);if(ok)up++;}
-  S.wloy[i]=Math.min(100,(S.wloy[i]??LOY_START)+WS_LOY);S.wfat[i]=0;S.wrest[i]=0;S.wforce[i]=0;S.wburn[i]=0;if(TRAIN[g0])S.wsB[f]={t:sp.b,x:sp.x};res.push([i,g0,S.ws[i],up]);}
+  S.wloy[i]=Math.min(100,(S.wloy[i]??LOY_START)+WS_LOY);S.wfat[i]=0;S.wrest[i]=0;S.wforce[i]=0;if(TRAIN[g0])S.wsB[f]={t:sp.b,x:sp.x};res.push([i,g0,S.ws[i],up]);}
  save();R();
  modal(`<h2>${sp.e} 워크숍 끝!</h2><p class="sub" style="margin:0 0 8px">${sp.n}에서 돌아왔어요. 충성도 +${WS_LOY}, 피로 0, ${mmss(sp.b)} 동안 효율 <b>+${Math.round(sp.x*100)}%</b>.</p><div class="wsres">${res.map(([i,g0,g1,up])=>`<div><img src="${wsrc(i)}" alt=""><b>${wNm(i)?escH(wNm(i)):g1+'등급'}</b><span><b style="color:${GRADE[g0].c}">${g0}</b>${g0!==g1?` ➜ <b style="color:${GRADE[g1].c}">${g1}</b>`:''}</span><small>${!TRAIN[g0]?'충성도·피로만':`교육 ${up}/${WS_TRAIN} 성공`}</small></div>`).join('')}</div>`,[['닫기',null,'pri']]);}
 function wsMapSvg(){const M=GMAP;if(!M)return '<div class="sub">지도를 불러오지 못했어요.</div>';const T=S.wsTrip,zs=T?T.z:wsSelZ,rt=wsRoute(zs);
@@ -1594,19 +1596,19 @@ function wsView(){const T=S.wsTrip,sp=wsSpot(T?T.z:wsSelZ);wsPicked=wsPicked.fil
   <div class="row" style="margin-top:8px">${S.wsCd>0?`<button class="btn no" disabled>🏕️ 다음 워크숍까지 ${mmss(S.wsCd)}</button>`:wsPicked.length===wsSize?costB(`🚌 ${sp.e} ${wsSelZ}(으)로 출발`,c,'wsGo','','pri'):`<button class="btn no" disabled>🚌 직원 ${wsSize}명을 골라 주세요</button>`}</div>`;}
  if(buffs.length)h+=`<div class="sub" style="margin-top:10px">✨ 워크숍 버프 중: ${buffs.map(([i,o])=>`<b>${wNm(i)?escH(wNm(i)):S.ws[i]+'등급'}</b> +${Math.round(o.x*100)}% ${mmss(o.t)}`).join(' · ')}</div>`;
  return h+`</div>`;}
-/* 1.7.1 🥊 파이트 클럽: 부서별 토너먼트. 내가 고른 부서의 대표를 직접 조종, 나머지 경기는 팀 힘으로 자동. 진 팀은 전원 쓰러짐(소생 필요), 우승 팀은 FC_BUF초 동안 일 효율 ×FC_X */
-const FC_TEAMS=[['m','⛏️','채굴팀'],['s','💰','영업팀'],['f','🔥','주조팀'],['c','🛠️','제작팀'],['p','🛒','구매팀'],['d','🚚','배송팀']],FC_BUF=600,FC_CD=1800,FC_X=2;
-const fcX=r=>1,fcT=r=>FC_TEAMS.find(t=>t[0]===r)||['?','❔','?'],fcN=r=>fcT(r)[1]+' '+fcT(r)[2];
+/* 1.7.1 🥊 파이트 클럽: 부서별 토너먼트. 내가 고른 부서의 대표를 직접 조종, 나머지 경기는 팀 힘으로 자동. 진 팀은 전원 쓰러짐(소생 필요) */
+const FC_TEAMS=[['m','⛏️','채굴팀'],['s','💰','영업팀'],['f','🔥','주조팀'],['c','🛠️','제작팀'],['p','🛒','구매팀'],['d','🚚','배송팀']],FC_CD=1800;
+const fcT=r=>FC_TEAMS.find(t=>t[0]===r)||['?','❔','?'],fcN=r=>fcT(r)[1]+' '+fcT(r)[2];
 function fcMem(r){return S.ws.map((g,i)=>i).filter(i=>!isBoss(i)&&!isVac(i)&&!isDead(i)&&!isLup(i)&&!isGov(i)&&(r==='m'?!isSF(i)&&S.wshift[i]>=0:S.wrole[i]===r));}
 const FC_SQ=2,fcSq=r=>(FCT&&FCT.sq[r])||fcMem(r).sort((a,b)=>fpow(b)-fpow(a)).slice(0,FC_SQ),fcPow=r=>fcSq(r).reduce((a,i)=>a+fpow(i),0),fcChamp=r=>fcSq(r)[0];
 const fcRound=n=>n<=2?'결승':n<=4?'4강':'8강';
 let FCT=null;
-function fcStep(dt){if(S.fcB>0){S.fcB=Math.max(0,S.fcB-dt);if(!S.fcB){toast('🥊 '+fcN(S.fcW)+' 우승 버프가 끝났어요');S.fcW='';}}if(S.fcCd>0)S.fcCd=Math.max(0,S.fcCd-dt);}
+function fcStep(dt){if(S.fcCd>0)S.fcCd=Math.max(0,S.fcCd-dt);}
 function fcBtn(){return (S.fcCd>0?`<button class="btn ${isAdm()?'pri':'no'}" data-a="fcAsk">🥊 파이트 클럽<small>다시 하려면 <b data-v="fcT">${mmss(S.fcCd)}</b></small></button>`:`<button class="btn pri" data-a="fcAsk">🥊 파이트 클럽</button>`);}
 function fcAsk(){if(FCT)return;if(S.fcCd>0&&!isAdm()){toast('🥊 파이트 클럽은 '+mmss(S.fcCd)+' 뒤에 다시 열려요');return;}if(S.strike){toast('월급을 못 줘서 파업 중이라 파이트 클럽을 열 수 없어요');return;}
  const T=FC_TEAMS.filter(t=>fcMem(t[0]).length>=FC_SQ);if(T.length<2){toast('🥊 직원이 '+FC_SQ+'명 이상인 부서가 2개 이상이어야 해요');return;}
  MFN=[];const rows=T.map(([r,e,n])=>{const q=fcSq(r);MFN.push(()=>fcGo(r));return `<button class="btn fcpick" onclick="mGo(${MFN.length-1})">${q.map(c=>`<img src="${wsrc(c)}" alt="" style="box-shadow:0 0 0 2px ${GRADE[S.ws[c]].c}">`).join('')}<span><b>${e} ${n}</b><small>팀 힘 ${fcPow(r).toFixed(1)} · ${q.map(c=>escH(fnm(c))).join(' · ')}</small></span></button>`;}).join('');
- modal(`<h2>🥊 파이트 클럽</h2><div class="fcwarn">💀 <b>진 팀 선수 ${FC_SQ}명은 쓰러져요</b>. 🚑 EMS나 🩹 구급상자로 소생시켜야 다시 일해요.<br>🏆 <b>우승 팀</b>은 ${mmss(FC_BUF)} 동안 일 효율 <b>×${FC_X}</b>! · ${Math.round(FC_CD/60)}분에 한 번</div><div class="fcl">${rows}</div>`,[['그만두기',null]]);}
+ modal(`<h2>🥊 파이트 클럽</h2><div class="fcwarn">💀 <b>진 팀 선수 ${FC_SQ}명은 쓰러져요</b>. 🚑 EMS나 🩹 구급상자로 소생시켜야 다시 일해요.<br>${Math.round(FC_CD/60)}분에 한 번</div><div class="fcl">${rows}</div>`,[['그만두기',null]]);}
 function fcGo(my){const T=FC_TEAMS.map(t=>t[0]).filter(r=>fcMem(r).length>=FC_SQ).sort(()=>Math.random()-.5);if(T.length<2)return;const sq={};for(const r of T)sq[r]=fcSq(r);
  S.fcCd=FC_CD;S.fcN=(S.fcN||0)+1;save();FCT={my,cur:T,nx:[],lost:[],log:[],alive:1,n0:T.length,sq};$('mBg').style.display='none';fcNext();}
 function fcMatch(a,b){const pa=fcPow(a)*(.7+Math.random()*.6),pb=fcPow(b)*(.7+Math.random()*.6);return pa>=pb?a:b;}
@@ -1626,13 +1628,13 @@ function fcAskFight(op,bw){bw=bw||[0,0];const F=FCT,rd=fcRound(F.n0),k=bw[0]+bw[
    const win=n[0]>=2;fcRes(F.my,op,win?F.my:op);if(!win)FCT.alive=0;fcNext();}});},'pri']]);}
 function fcEnd(win){const F=FCT;FCT=null;let dead=0;const killed=[];
  for(const r of F.lost){for(const i of F.sq[r]){if(S.ws[i]&&!isDead(i)){dieW(i,1);dead++;}}killed.push(fcN(r));}
- S.fcW=win;S.fcB=FC_BUF;if(win===F.my)S.fcWin=(S.fcWin||0)+1;save();R();
- modal(`<h2>🏆 ${fcN(win)} 우승!</h2><div class="swp">${F.sq[win].map(c=>`<img src="${wsrc(c)}" alt="" style="width:96px;height:96px">`).join('')}</div><p style="text-align:center;margin:10px 0 0">${fcN(win)}은 ${mmss(FC_BUF)} 동안 일 효율 <b>×${FC_X}</b>!${win===F.my?' 🎉 응원한 팀이 이겼어요!':''}</p><p class="sub" style="text-align:center;margin:6px 0 0">💀 진 팀(${killed.join(' · ')}) 선수 <b>${dead}명</b>이 쓰러졌어요. 🚑 EMS나 🩹 구급상자로 소생시켜 주세요.</p>${fcBr(F)}`,[['확인',null,'pri']]);}
+ if(win===F.my)S.fcWin=(S.fcWin||0)+1;save();R();
+ modal(`<h2>🏆 ${fcN(win)} 우승!</h2><div class="swp">${F.sq[win].map(c=>`<img src="${wsrc(c)}" alt="" style="width:96px;height:96px">`).join('')}</div><p style="text-align:center;margin:10px 0 0">${win===F.my?'🎉 응원한 팀이 이겼어요!':'응원한 '+fcN(F.my)+'은 졌어요'}</p><p class="sub" style="text-align:center;margin:6px 0 0">💀 진 팀(${killed.join(' · ')}) 선수 <b>${dead}명</b>이 쓰러졌어요. 🚑 EMS나 🩹 구급상자로 소생시켜 주세요.</p>${fcBr(F)}`,[['확인',null,'pri']]);}
 
 /* ===== 상태 ===== */
-function fresh(){return {v:3,fleet:[],dl:{},ord:[],lg:0,lgL:0,lgE:0,sites:{e1:1,c1:1},dTgt:{},dw:0,pw:0,cw:0,fst:{},scoutN:0,starN:0,tk:10,dtk:0,lvd:{},eq:{},stone:0,mcT:0,mcN:0,eqN:0,lvMs:0,total:0,inv:{},w:0,fw:0,fa:{},ws:[],wname:[],bname:'',bimg:'',wimg:[],wfat:[],wrest:[],wforce:[],wburn:[],wshift:[],wcarOwn:[],wloy:[],gift:{},wcarDur:[],wcarDead:[],cdur:{},shift3:1,sh4:1,shiftCur:0,shiftT:0,ms:[],sw:0,wrole:[],co:1,mgr:{on:0,dir:'all',log:[],t:0,keep:0,fix:1,gift:1,ct:0},got:{},hist:[],gear:0,pick:0,cap:0,payT:0,strike:0,wages:0,autoU:0,auto:{},lock:{},fever:0,fevers:0,ev:{k:'',t:0},evN:{cop:0,mob:0},
+function fresh(){return {v:3,fleet:[],dl:{},ord:[],lg:0,lgL:0,lgE:0,sites:{e1:1,c1:1},dTgt:{},dw:0,pw:0,cw:0,fst:{},scoutN:0,starN:0,tk:10,dtk:0,lvd:{},eq:{},stone:0,mcT:0,mcN:0,eqN:0,lvMs:0,total:0,inv:{},w:0,fw:0,fa:{},ws:[],wname:[],bname:'',bimg:'',wimg:[],wfat:[],wrest:[],wforce:[],wshift:[],wcarOwn:[],wloy:[],gift:{},wcarDur:[],wcarDead:[],cdur:{},shift3:1,sh4:1,shiftCur:0,shiftT:0,ms:[],sw:0,wrole:[],co:1,mgr:{on:0,dir:'all',log:[],t:0,keep:0,fix:1,gift:1,ct:0},got:{},hist:[],gear:0,pick:0,cap:0,payT:0,strike:0,wages:0,autoU:0,auto:{},lock:{},fever:0,fevers:0,ev:{k:'',t:0},evN:{cop:0,mob:0},
  fur:{lv:0,on:{iron:1,sulfur:1,copper:1,gold:1},b:0,bk:[]},furN:1,fo:[],sa:{},scat:{},scSel:'proc',swK:0,fwK:0,ov:0,ovR:0,ovCd:0,rares:0,cr:{u:0,lv:0,on:{},p:{},made:{},slots:[]},
- bm:1,ach:{},cars:[],car:-1,wcar:{want:0,t:0},carBad:0,tab:'work',last:Date.now(),seen:0,money:START_MONEY};}
+ bm:1,ach:{},cars:[],car:-1,wcar:{want:0,t:0},tab:'work',last:Date.now(),seen:0,money:START_MONEY};}
 let S=fresh();
 /* 1.7 성장도(%) = 회사 25 + 직원 등급 25 + 차 수집 15 + 업적 35. 1.7 세이브 칸(co·ws·cars·ach)만 씀. 1.7.6과 2.0.0이 같은 식 */
 const G17_ID=new Set('m2,m3,m4,m5,m6,c3,c5,c7,c9,c10,wg1,wg2,wg3,wg4,wg5,mg,mg2,mg3,mg4,mg5,w1,w8,w16,w24,w32,wa,ws,wsp,wss,wsx,vac1,vac5,vac20,vac50,vac100,rc1,rc5,rc10,rc30,rc60,sc1,sc10,sc100,sc300,sc1k,fc5,fc10,fc20,fc30,fcAll,st1,st10,st30,st100,st150,st5,s5x5,s5x10,s5x20,s5x38,du1,du3,du10,du30,du100,ov1,ov5,ov20,ov50,ov100,se1,se10,se50,se150,se300,wk1,wk3,wk10,wk30,wk60,sp1,sp3,sp5,sp8,sp10,ce1,ce3,ce5,ce10,ce20,fu2,fu3,fu4,fu6,fu8,rw1,rw2,rw3,rw4,rw5,aq,aq100,aq1k,aq10k,aq100k,r1,r10,r100,r1k,r10k,fv1,fv10,fv50,fv200,fv500,mob1,mob,mob50,mob200,mob500,cr1,ct1k,ct10k,ct100k,ct1m,ck1,ck2,ck3,ck4,ck5,cx_ecu1,cx_ecu2,cx_ecu3,cx_ecu4,cx_ecu5,cx_det1,cx_det2,cx_det3,cx_det4,cx_det5,cx_crow1,cx_crow2,cx_crow3,cx_crow4,cx_crow5,cx_drill1,cx_drill2,cx_drill3,cx_drill4,cx_drill5,cx_ammo1,cx_ammo2,am,cx_ammo4,cx_ammo5,k1,k5,k10,k25,k46,wc1,wc4,wc8,wc16,wc32,dv1,dv10,dv100,dv500,dv1k,fm1,fm10,fm100,fm300,fm1k,out1,out5,out20,out50,out100,fl1,fl2,fl4,fl6,lg2,lg3,lg4,mp1,mp10,mp50,mp100,mp300,p1,p10,p50,p100,p300,bt,bt10,bt50,bt100,bt300,ml1,ml10,ml50,ml100,ml300,bf,bf5,bf20,bf50,bf100,tf1,tf10,tf50,tf200,tf500,cp1,cp5,cp30,cp100,cp300,cb1,cb3,cb10,cb30,cb100,ad1,ad3,ad5,ad10,ad20,mm1,mm5,mm10,mm30,mm100,dn1,dn3,dn5,dn10,dn30,dl1,dl3,dl10,dl30,dl100,em1,em3,em10,em30,em100,bn1,bn3,bn10,bn30,bn100,ma1,ma2,ma3,ma4,ma5'.split(',')),G17_G=['S+','S','A+','A','B+','B','C+','C','D+','D'],G17_STAFF=26,G17_CARS=46;
@@ -1676,13 +1678,13 @@ const carPct=k=>{const p=CARS[k]?CARS[k][1]:0;return p<3e7?1:p<1e8?2:p<2e8?3:p<5
 const bonus=()=>1;
 const car=()=>null,BUYK=CARS.map((c,k)=>k).filter(k=>!isCarDel(k)),carGot=k=>{if(k>=0&&!S.cars.includes(k))S.cars.push(k);},RS_X=.5,carRC=x=>Math.round(CARS[x][1]*RS_X),RS_TW=[0,1,3,5,10,20],RS_SUM=86400;let RS_D=0;const carRT=x=>{if(!RS_D)RS_D=CARS.reduce((a,c,k)=>a+(isCarDel(k)||isCarSp(k)?0:RS_TW[carPct(k)]),0)||1;return Math.round(RS_SUM*RS_TW[carPct(x)]/RS_D);},rsOf=x=>S.rsq&&S.rsq.x===x?S.rsq:null;
 function rsStep(dt){S.rsq=null;return;const q=S.rsq;if(!q)return;q.t+=dt;if(q.t>=q.T){S.rsq=null;if(!S.cars.includes(q.x))S.cars.push(q.x);toast('🔬 '+CARS[q.x][0]+' 연구 완료 · 수입 +'+carPct(q.x)+'%');try{save();R();}catch(e){}}}
-/* 차 내구도: 타는 동안 100→0 약 2시간 16분. 직원 차는 0 된 뒤 SCRAP_T초(약 34분) 지나면 폐차. 사장 차는 폐차 없이 타는 차 효과(창고·피버)만 꺼짐.
+/* 차 내구도: 타는 동안 100→0 약 2시간 16분. 직원 차는 0 된 뒤 SCRAP_T초(약 34분) 지나면 압류(S.seized). 사장 차는 압류 없이 타는 차 효과(창고·피버)만 꺼짐.
    수리비 = 차값 × REPAIR_X × 닳은 비율. 차 팔기 = 차값 × SELL_X */
 const DUR_DN=100/8192, SCRAP_T=2048, REPAIR_X=.25, SELL_X=.5, LOY_FIX=8;
 const bDur=k=>{k=k==null?S.car:k;return k>=0?(S.cdur[k]??100):0;}, carOn=()=>car()&&bDur()>0?car():null;
 const fixCost=(k,d)=>Math.ceil(CARS[k][1]*REPAIR_X*(100-d)/100);
 const wFixCost=i=>S.wcarOwn[i]>=0?fixCost(S.wcarOwn[i],S.wcarDur[i]??100):0;
-const durTxt=(d,dead)=>d>0?`내구도 <b>${Math.ceil(d)}</b>/100`:`<b class="warn">고장</b>${dead!=null?` · 폐차까지 ${Math.max(0,Math.ceil((SCRAP_T-dead)/60))}분`:''}`;
+const durTxt=(d,dead)=>d>0?`내구도 <b>${Math.ceil(d)}</b>/100`:`<b class="warn">고장</b>${dead!=null?` · 압류까지 ${Math.max(0,Math.ceil((SCRAP_T-dead)/60))}분`:''}`;
 const capBase=l=>Math.pow(2,6+(l==null?S.co:l)+(S.cap||0)),cap=()=>capBase()+(carOn()?carOn()[3]*16:0);
 const feverLen=()=>FEVER_T*(carOn()?1+(carOn()[4]||150)/400:1);
 const feverPrice=it=>Math.max(ITEM[it].mk||0,ITEM[it].npc*FEVER_X);
@@ -1794,9 +1796,11 @@ function payWage(){const c=wageAll();if(S.money>=c){S.money-=c;S.wages+=c;S.stri
 /* 2.0.0: 직원 월급 → 개인 자산(S.wcash[얼굴]). 자산으로 연구한 차를 알아서 삼(충성도 효과 없음). 사장 차 이상이면 THR_P 확률로 왕좌 쟁탈전 도전 */
 const THR_P=.04,THR_SAY=['사장님 차보다 제 차가 더 좋은데요? 이제 제가 사장 할게요.','그 자리, 오늘부터 제 겁니다.','주차장으로 나오시죠, 사장님.','월급 모아서 차도 샀겠다… 이제 왕좌만 남았네요.'];
 function wOne(i){return isDead(i)||isWt(i)?0:isLup(i)?LUP_W:Math.round(GRADE[S.ws[i]].w*wgK())*(isVac(i)?vacX():1)*ldW(i);}
+function wcRec(i){try{if(!S.wcarBest)S.wcarBest={};const k=S.wcarOwn[i],f=S.wimg[i];if(f==null||!(k>=0)||!CARS[k])return;const p=CARS[k][1];if(p>(S.wcarBest[f]||0))S.wcarBest[f]=p;}catch(e){}}
+function wcFloor(f){const b=(S.wcarBest&&S.wcarBest[f])||0;if(!b)return 0;let mx=0;for(const k of BUYK){if(CARS[k]&&!isCarDel(k)&&!isCarSp(k))mx=Math.max(mx,CARS[k][1]);}return Math.min(b,mx);}
 function wCashPay(){if(!S.wcash)S.wcash={};S.ws.forEach((g,i)=>{const f=S.wimg[i];S.wcash[f]=(S.wcash[f]||0)+wOne(i);});
- S.ws.forEach((g,i)=>{if(isBoss(i)||isDead(i))return;const f=S.wimg[i],m=S.wcash[f]||0,cur=S.wcarOwn[i]>=0&&CARS[S.wcarOwn[i]]?CARS[S.wcarOwn[i]][1]:0;
-  let best=-1;for(const k of BUYK){const p=CARS[k]&&CARS[k][1];if(p&&p<=m&&p>cur&&!isCarDel(k)&&!isCarSp(k)&&(best<0||p>CARS[best][1]))best=k;}
+ S.ws.forEach((g,i)=>{if(isBoss(i)||isDead(i))return;const f=S.wimg[i];wcRec(i);if(S.wcarOwn[i]>=0&&(S.wcarDur[i]??100)<=0){const fc=wFixCost(i);if(fc>0&&(S.wcash[f]||0)>=fc){S.wcash[f]-=fc;S.wcarDur[i]=100;S.wcarDead[i]=0;toast('🔧 '+fnm(i)+'이(가) 모은 돈으로 '+CARS[S.wcarOwn[i]][0]+'을(를) 고쳤어요');}}const m=S.wcash[f]||0,cur=S.wcarOwn[i]>=0&&CARS[S.wcarOwn[i]]?CARS[S.wcarOwn[i]][1]:0,fl=wcFloor(f);
+  let best=-1;for(const k of BUYK){const p=CARS[k]&&CARS[k][1];if(p&&p<=m&&p>cur&&p>=fl&&!isCarDel(k)&&!isCarSp(k)&&(best<0||p>CARS[best][1]))best=k;}
   if(best>=0){S.wcash[f]=m-CARS[best][1];S.wcarOwn[i]=best;if(S.wcBy)delete S.wcBy[f];carGot(best);S.wcarDur[i]=100;S.wcarDead[i]=0;S.wcarSelf=(S.wcarSelf||0)+1;toast('🚗 '+fnm(i)+'이(가) 모은 돈으로 '+CARS[best][0]+'을(를) 샀어요');}});
  thrTry();}
 function thrTry(){return;const o=bossI();if(o<0||FG||$('mBg').style.display==='flex')return;const bp=car()?car()[1]:0;
@@ -1804,7 +1808,7 @@ function thrTry(){return;const o=bossI();if(o<0||FG||$('mBg').style.display==='f
  if(!L.length||Math.random()>=THR_P)return;thrAsk(L[Math.floor(Math.random()*L.length)]);}
 function thrAsk(i){const o=bossI();if(o<0||!S.ws[i]||isBoss(i))return;S.thrN=(S.thrN||0)+1;
  modal(`<h2>👑 왕좌 쟁탈전!</h2><div style="text-align:center"><img src="${fsrc(i)}" alt="" style="width:130px;height:130px;object-fit:cover;border-radius:14px;box-shadow:0 0 0 3px ${GRADE[S.ws[i]].c},0 0 20px ${GRADE[S.ws[i]].c}"><div style="margin-top:6px;font-weight:800">${escH(fnm(i))}</div></div><div class="say">“${THR_SAY[Math.floor(Math.random()*THR_SAY.length)]}”</div>`,[['🛡️ 방어전',(f=>()=>{const j=S.wimg.indexOf(f);if(j>=0)thrDefend(j);})(S.wimg[i]),'pri']]);}
-const wcarLose=i=>{if(!S.ws[i]||isBoss(i))return;const had=S.wcarOwn[i]>=0||(S.wPark&&S.wPark[S.wimg[i]]);S.wcarOwn[i]=-1;S.wcarDur[i]=100;S.wcarDead[i]=0;if(S.wPark)delete S.wPark[S.wimg[i]];if(had)toast('🚗 '+fnm(i)+'의 개인차가 사라졌어요');};
+const wcarLose=i=>{if(!S.ws[i]||isBoss(i))return;wcRec(i);const had=S.wcarOwn[i]>=0||(S.wPark&&S.wPark[S.wimg[i]]);S.wcarOwn[i]=-1;S.wcarDur[i]=100;S.wcarDead[i]=0;if(S.wPark)delete S.wPark[S.wimg[i]];if(had)toast('🚗 '+fnm(i)+'의 개인차가 사라졌어요');};
 const bswap=(i,o)=>{bcars();S.wcarOwn[i]=-1;S.wcarDur[i]=100;S.wcarDead[i]=0;if(o>=0){S.wcarOwn[o]=-1;S.wcarDur[o]=100;S.wcarDead[o]=0;}};
 function thrDefend(i){const o=bossI();if(o<0||!S.ws[i]||isBoss(i))return;$('mBg').style.display='none';
  const crowd=S.ws.map((g,j)=>j).filter(j=>j!==i&&j!==o).sort(()=>Math.random()-.5);
@@ -1821,14 +1825,14 @@ function gem3Mig(){crowMig();if(S.gem3)return;S.gem3=1;let m=0;const take=o=>{if
  try{foFix();for(let k=0;k<(S.fo||[]).length;k++)if(!S.fo[k])S.fo[k]=furNew();}catch(e){}
  if(m>0){S.money+=m;toast('💎 다이아몬드·핑크 사파이어·아쿠아마린이 없어져서 가진 것을 '+W(m)+'으로 바꿔 드렸어요');}try{save();}catch(e){}}
 function step(dt){upClamp();if(S.cr20&&!S.cr21)try{cr21Mig();}catch(e){console.warn(e);}S.bm=0;if(!S.cr20)try{cr20Mig();}catch(e){console.error(e);}
- bossHp(dt);if(S.bdown)return;gangStep(dt);
+ gangStep(dt);
  if(staff()){
   if(S.strike)payWage();
   aidChk(dt);
   if(nM()&&!S.strike){S.mgr.t=(S.mgr.t||0)+dt;if(S.mgr.t>=1){S.mgr.t=0;for(let n=0;n<nM()&&mgrBuy();n++);S.mgr.ct=(S.mgr.ct||0)+1;if(S.mgr.ct>=10){S.mgr.ct=0;mgrChores();}}}
-  if(!S.strike){if(S.shift3){S.shiftT=(S.shiftT||0)+dt;if(S.shiftT>=SHIFT_LEN){S.shiftT-=SHIFT_LEN;S.shiftCur=((S.shiftCur||0)+1)%NSH;shiftRot=1;}}let ap=0;for(let i=0;i<S.ws.length;i++){if(isSF(i)||isOut(i))continue;const off=S.wforce[i]||offSh(i);if(!off&&!S.wrest[i]){S.wfat[i]=(S.wfat[i]||0)+FATIG_UP*gfFat(i)*dt;if(S.wfat[i]>=restTh(i)){S.wrest[i]=1;if(S.wfat[i]>=100){S.wfat[i]=100;S.wburn[i]=(S.wburn[i]||0)+1;S.burnN=(S.burnN||0)+1;}}else ap+=GRADE[S.ws[i]].x*loyX(i)*starX(i)*wsX(i)*dpX(i);}else{S.wfat[i]=(S.wfat[i]||0)-FATIG_DN*dt;if(S.wfat[i]<=0){S.wfat[i]=0;S.wrest[i]=0;}if((S.wfat[i]||0)<30)S.wburn[i]=Math.max(0,(S.wburn[i]||0)-BURN_DECAY*dt);}}for(let i=S.ws.length-1;i>=0;i--)if((S.wburn[i]||0)>=BURN_MAX){S.wburn[i]=0;S.wfat[i]=100;S.wrest[i]=1;S.wloy[i]=Math.max(0,(S.wloy[i]??LOY_START)-32);burnQuit=1;}
-   if(S.cr20)ap=0;const r=ap*fcX('m')*(S.cr20?ovX()*crLX('m'):SH_X)*almX()*(1+gearEff())/(S.cr20?TM_T.m:WORK_T)*dt*(1-failP());for(const [it,p] of DROPS)addItem(it,r*p*(it==='coal'?COAL_AVG:1));
-   if(S.cr20){teamStep(dt);prStep(dt);if(window.SVOK)svSell(dt);jailStep(dt);evFlush();}sfStep(dt);if(!S.cr20&&S.sw){for(const c of SCAT){const p=scIdx(c.k).filter(sfOn).reduce((a,i)=>a+sfP1(i),0);if(p)sellBud(p*SELL_R*sellK()*dt*ovX()*fcX('s'),scL(c));}}
+  if(!S.strike){if(S.shift3){S.shiftT=(S.shiftT||0)+dt;if(S.shiftT>=SHIFT_LEN){S.shiftT-=SHIFT_LEN;S.shiftCur=((S.shiftCur||0)+1)%NSH;shiftRot=1;}}let ap=0;for(let i=0;i<S.ws.length;i++){if(isSF(i)||isOut(i))continue;const off=S.wforce[i]||offSh(i);if(!off&&!S.wrest[i]){S.wfat[i]=(S.wfat[i]||0)+FATIG_UP*gfFat(i)*dt;if(S.wfat[i]>=restTh(i)){S.wrest[i]=1;S.wfat[i]=Math.min(100,S.wfat[i]);}else ap+=GRADE[S.ws[i]].x*loyX(i)*starX(i)*wsX(i)*dpX(i);}else{S.wfat[i]=(S.wfat[i]||0)-FATIG_DN*dt;if(S.wfat[i]<=0){S.wfat[i]=0;S.wrest[i]=0;}}}
+   if(S.cr20)ap=0;const r=ap*(S.cr20?ovX()*crLX('m'):SH_X)*(1+gearEff())/(S.cr20?TM_T.m:WORK_T)*dt*(1-failP());for(const [it,p] of DROPS)addItem(it,r*p*(it==='coal'?COAL_AVG:1));
+   if(S.cr20){teamStep(dt);prStep(dt);if(window.SVOK)svSell(dt);jailStep(dt);evFlush();}sfStep(dt);if(!S.cr20&&S.sw){for(const c of SCAT){const p=scIdx(c.k).filter(sfOn).reduce((a,i)=>a+sfP1(i),0);if(p)sellBud(p*SELL_R*sellK()*dt*ovX(),scL(c));}}
    S.payT+=dt;if(S.payT>=PAY_T)payWage();}
  }
  S.playT=(S.playT||0)+dt;gfStep(dt);cdStep(dt);rsStep(dt);lvStep(dt);mcStep(dt);gmStep(dt);
@@ -1839,7 +1843,7 @@ function step(dt){upClamp();if(S.cr20&&!S.cr21)try{cr21Mig();}catch(e){console.w
  
  if(S.ws.length){const d=LOY_DN*dt*(S.strike?4:1);for(let i=S.ws.length-1;i>=0;i--){const p0=S.wloy[i]??LOY_START;S.wloy[i]=isVac(i)?Math.min(100,p0+VAC_LOY*dt):Math.max(0,p0-d);}}
  if(S.car>=0&&S.cars.includes(S.car))S.cdur[S.car]=Math.max(0,bDur()-DUR_DN*dt);
- wPark();for(let i=0;i<S.ws.length;i++){if(!(S.wcarOwn[i]>=0))continue;const d=(S.wcarDur[i]??100)-DUR_DN*dt;if(d>0){S.wcarDur[i]=d;continue;}S.wcarDur[i]=0;S.wcarDead[i]=(S.wcarDead[i]||0)+dt;if(S.wcarDead[i]>=SCRAP_T){scrapN.push(CARS[S.wcarOwn[i]]?CARS[S.wcarOwn[i]][0]:'차');S.wcarOwn[i]=-1;S.wcarDead[i]=0;S.wcarDur[i]=100;}}
+ wPark();for(let i=0;i<S.ws.length;i++){if(!(S.wcarOwn[i]>=0))continue;const d=(S.wcarDur[i]??100)-DUR_DN*dt;if(d>0){S.wcarDur[i]=d;continue;}S.wcarDur[i]=0;S.wcarDead[i]=(S.wcarDead[i]||0)+dt;if(S.wcarDead[i]>=SCRAP_T){wcRec(i);szAdd(i);scrapN.push(CARS[S.wcarOwn[i]]?CARS[S.wcarOwn[i]][0]:'차');S.wcarOwn[i]=-1;S.wcarDead[i]=0;S.wcarDur[i]=100;}}
  if(S.fever>0)S.fever=Math.max(0,S.fever-dt);
  if(S.ev.t>0){S.ev.t=Math.max(0,S.ev.t-dt);if(!S.ev.t)S.ev.k='';}
  
@@ -1860,13 +1864,13 @@ function run(sec){if(sec<=0)return;const n=Math.min(1000,Math.max(1,Math.ceil(se
 const mineW=()=>{const W=[];if(S.strike)return W;for(let i=0;i<S.ws.length;i++){if(isSF(i))continue;if(S.wforce[i]||S.wrest[i]||offSh(i))continue;W.push(i);}
  return W.sort((a,b)=>((S.wcarOwn[b]>=0)-(S.wcarOwn[a]>=0))||GORD.indexOf(S.ws[a])-GORD.indexOf(S.ws[b]));};
 const restW0=0;const restW=()=>S.ws.map((g,i)=>i).filter(i=>!isVac(i)&&!isSF(i)&&!isOut(i)).filter(i=>S.strike||S.wforce[i]||S.wrest[i]||offSh(i));
-const mineSig=()=>{const W=mineW();return (S.bdown?'D':'')+restW().slice(0,5).join('.')+'/b'+(S.bm?(carOn()?S.car:'y'):'n')+':'+W.slice(0,6).map(i=>S.wimg[i]+S.ws[i]+(S.wcarOwn[i]??-1)+((S.wcarDur[i]??100)>0?'':'x')).join(',')+'|'+W.length;};
+const mineSig=()=>{const W=mineW();return restW().slice(0,5).join('.')+'/b'+(S.bm?(carOn()?S.car:'y'):'n')+':'+W.slice(0,6).map(i=>S.wimg[i]+S.ws[i]+(S.wcarOwn[i]??-1)+((S.wcarDur[i]??100)>0?'':'x')).join(',')+'|'+W.length;};
 function mineScene(){const W=mineW(),B=S.bm?1:0,sh=W.slice(0,6-B),n=sh.length+B,sc=n<=2?3:2;let h='';const mn=(f,st)=>{const p=sprOf(f);return p?`<i class="mn cs" style="--fw:${p[1]};background-image:url(${p[0]});${st||''}"></i>`:`<i class="mn" style="${st||''}"></i>`;};
  if(B){const c=carOn(),ic=c?rIc(c):'',x=Math.round(.5*100/n);h+=`<div class="rider s${sc}${ic?' oncar':''}" data-i="b" style="left:${x}%;--gc:#f2c14e">${mn(bossI()>=0?S.wimg[bossI()]:null,'animation-delay:-'+aPh().toFixed(3)+'s')}${ic?`<i class="mcar hd" style="background-image:url(${ic})"></i>`:''}<b class="rg">👑 ${S.bname?escH(S.bname):'사장'}${c?' · '+c[0]:''}</b></div>`;}
  sh.forEach((i,k)=>{k+=B;const x=Math.round((k+.5)*100/n),ck=S.wcarOwn[i],c=ck>=0?CARS[ck]:null,ic=c?rIc(c):'';
   h+=`<div class="rider s${sc}${ic?' oncar':''}" data-i="${i}" style="left:${x}%;--gc:${GRADE[S.ws[i]].c};animation-delay:-${(k*.17).toFixed(2)}s">${mn(S.wimg[i],'animation-delay:-'+(aPh()+k*.16).toFixed(2)+'s')}${ic?`<i class="mcar hd${(S.wcarDur[i]??100)>0?'':' dead'}" style="background-image:url(${ic})"></i>`:''}<b class="rg">${wNm(i)?escH(wNm(i))+' ':''}${S.ws[i]}${c?' · '+c[0]:''}</b></div>`;});
  const cars=W.filter(i=>S.wcarOwn[i]>=0).length;
- h+='<div id="almb" class="almb"></div>';if(S.bdown)h+='<div class="down"><b>🚑 사장님이 쓰러졌어요!</b><span>광산이 멈췄어요. 🍔·💧 동그라미를 눌러 먹었음/마셨음을 하면 바로 일어나요.</span></div>';
+ 
  {const R0=restW();if(R0.length)h+=`<div class="rest" title="휴게실">${R0.slice(0,4).map((i,k)=>`<span style="--gc:${GRADE[S.ws[i]].c}"><img src="${wsrc(i)}" alt=""><i style="animation-delay:-${(k*.7).toFixed(1)}s">💤</i></span>`).join('')}${R0.length>4?`<em>+${R0.length-4}</em>`:''}<b>☕ 휴게실</b></div>`;}
  return `<div id="mine" aria-hidden="true" data-sig="${mineSig()}"><div class="cave"></div>${h}<div class="cap">${n?`광부 ${W.length+B}명이 캐는 중${cars?` · 🚗 ${cars}명은 자기 차 타고!`:'…'}${W.length+B>6?' (앞 6명만 보여요)':''}${S.ov>0?' · 🌙 철야근무!':''}`:S.strike?'월급을 못 받아 파업 중… ✊':'지금은 다들 쉬는 중… 😴'}</div>${n?'<span class="spk">✨</span><span class="spk b">⛏️</span>':''}</div>`;}
 /* 다시 그려져도 프레임이 처음으로 돌아가 멈춰 보이지 않게, 애니메이션 위상을 시계에 맞춤 */function aPh(){return (performance.now()/1000)%0.64;}
@@ -2014,7 +2018,7 @@ const VIEW={
  work(){if(S.cr20)return tmView('m');
   return `<div class="mbox">${mineScene()}<div class="mchips">${ORES.map(it=>`<span class="chip rchip" data-chip="${it}" data-a="info" data-x="${it}" title="${ITEM[it].n}">${ic(it)}<b data-v="inv:${it}"></b></span>`).join('')}</div></div>
   ${nW()?'':`<div class="card"><h3>👋 같이 캘 알바가 필요해요</h3><div class="row"><button class="btn pri" data-a="tab" data-x="gacha">⭐ 직원 뽑으러 가기</button></div></div>`}
-  ${brokeW().length||(car()&&bDur()<25)?`<div class="card"><h3>🔧 수리가 필요한 차</h3><div class="sub">${brokeW().length?`직원 차 ${brokeW().length}대가 많이 닳았어요(내구도 50 미만). 0이 된 뒤 ${Math.round(SCRAP_T/60)}분이 지나면 폐차돼요.`:''}${car()&&bDur()<25?` 사장님 차 ${car()[0]} 내구도 ${Math.ceil(bDur())}${bDur()>0?'':' · 고장이라 창고·피버 효과 꺼짐'}.`:''}</div><div class="row">${brokeW().length?costB('직원 차 모두 수리',brokeW().reduce((a,i)=>a+wFixCost(i),0),'wFixAll',''):''}${car()&&bDur()<100?costB('사장 차 수리',fixCost(S.car,bDur()),'bFix',S.car):''}</div></div>`:''}
+  ${brokeW().length||(car()&&bDur()<25)?`<div class="card"><h3>🔧 수리가 필요한 차</h3><div class="sub">${brokeW().length?`직원 차 ${brokeW().length}대가 많이 닳았어요(내구도 50 미만). 0이 된 뒤 ${Math.round(SCRAP_T/60)}분이 지나면 압류돼요.`:''}${car()&&bDur()<25?` 사장님 차 ${car()[0]} 내구도 ${Math.ceil(bDur())}${bDur()>0?'':' · 고장이라 창고·피버 효과 꺼짐'}.`:''}</div><div class="row">${brokeW().length?costB('직원 차 모두 수리',brokeW().reduce((a,i)=>a+wFixCost(i),0),'wFixAll',''):''}${car()&&bDur()<100?costB('사장 차 수리',fixCost(S.car,bDur()),'bFix',S.car):''}</div></div>`:''}
   
   <div class="card"><h3>👑 사장님 <span class="tag g">채굴 ×${bossX()}</span></h3><div class="bossmine"><img src="${bossSrc()}" alt=""><div class="grow">${S.bm?`<b>${escH(bTitle())} 직접 채굴 중</b><div class="sub">채굴 ×${bossX()} (회사 레벨로 올라감) · 월급 0원 · 피로·교대 없이 늘 캠</div>`:`<b>사장님은 쉬는 중</b><div class="sub">다시 들어가면 채굴 ×${bossX()}, 월급 0원</div>`}</div><button class="btn mini ${S.bm?'':'pri'}" data-a="bmTog">${S.bm?'빠지기':'들어가기'}</button><button class="btn mini" data-a="bName" title="사장님 이름" style="margin-left:4px">✏️</button></div></div>
 `;},
@@ -2126,7 +2130,7 @@ function workerMenu(i){i=+i;const g=S.ws[i];if(!g)return;if(i!==wmWho){wmPan='de
  const vit=isDead(i)?`<div class="admvp dead"><b>💀 쓰러졌어요</b>${B('🚑','바로 소생',()=>{if(revDo(i))re();},W(revC()),'pri')}</div>`:`<div class="admvp">${bar('😮‍💨 피로',fat,fat<60?'#4fd17a':fat<85?'#f2c14e':'#ff5d73',fat+' / 100')}${bar('💗 충성도',loy,'#ff6fa8',Math.floor(loy)+' / 100',loyTxt(loy).split(' · ')[0]+gfTxt(f))}${bar('🚗 개인차',cw?du:0,du>50?'#5fe08a':du>20?'#f2c14e':'#ff5d73',cw?du+' / 100':'없음',cw?escH(cw[0]):'')}
   <div class="admvbt">${B('🎁','선물 주기',()=>giftPick(i),'','pri')}${vc?B('🏠','휴가 복귀',()=>vacBack(i)):B('🏖️','유급 휴가',()=>vacGo(i),'월급 '+vacX(nVac()+1)+'배')}${B('🚗','개인차',()=>wcarPick(i))}${cw&&du<100?B('🔧','차 수리',()=>{wFix(i);workerMenu(i);},W(wFixCost(i))):''}</div></div>`;
  const T=(l,x)=>`<div><span>${l}</span><b>${x}</b></div>`,skl=WM_SKL[r]||'⛏️ 채굴 실력';
- const pow=`<div class="smpow">${T(skl,b?n2(v):'-')}${T('💵 월급',W(wg))}${T('💰 자산',W((S.wcash||{})[f]||0))}${T('🛡️ prj.X','+'+n2(prjX(i)))}${T('🥵 번아웃',sf?'없음':Math.round(S.wburn[i]||0)+' / '+BURN_MAX)}<div></div></div>
+ const pow=`<div class="smpow">${T(skl,b?n2(v):'-')}${T('💵 월급',W(wg))}${T('💰 자산',W((S.wcash||{})[f]||0))}${T('🛡️ prj.X','+'+n2(prjX(i)))}</div>
   ${b?`<p class="smgbn"><b style="color:${c}">${g}등급</b> ${n2(b.g)} · ★ ${n2(b.s)} · ${TR_IC[roleTr(r)[0]]}특성 ${n2(b.t)} · 충성 ${n2(b.l)} · prj.X ${n2(b.e)}${b.w>1?' · 공방 ×'+n2(b.w):''}</p>`:''}`;
  /* 오른쪽 */
  const on=k=>'smb'+k+(wmPan===k?' on':''),A=(ico,tx,k,sm,x)=>`<button class="btn ${on(k)}" onclick="wmGo('${k}')"><i>${ico}</i>${tx}<small>${sm}</small>${x||''}</button>`;
@@ -2161,7 +2165,7 @@ function workerMenu(i){i=+i;const g=S.ws[i];if(!g)return;if(i!==wmWho){wmPan='de
 .admvp{display:flex;flex-direction:column;gap:5px;margin:6px 0;padding:8px 10px;background:#101614;box-shadow:inset 0 0 0 1px var(--tileB);border-radius:10px}.admvp.dead{box-shadow:inset 0 0 0 1px rgba(255,106,90,.6)}.admvp.dead b{color:#ff8a7a}
 .admvb{display:flex;align-items:center;gap:8px;font-size:12px}.admvb>span{flex:0 0 66px;color:var(--dim);white-space:nowrap}.admvb>i{flex:1;height:8px;background:#0a0c0b;box-shadow:inset 0 0 0 1px #2c3331;border-radius:4px;overflow:hidden}.admvb>i>i{display:block;height:100%}.admvb b{flex:none;font-variant-numeric:tabular-nums;min-width:62px;text-align:right}.admvb em{font-style:normal;font-size:10.5px;color:var(--dim);max-width:104px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .admvbt{display:flex;gap:6px}.wmx .admvbt .btn{flex:1;min-height:38px;padding:4px 2px;font-size:12px;border-radius:10px;min-width:0}.admvbt .btn small{display:block;font-size:10px;font-weight:600;opacity:.85}
-.smpow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.smpow div{background:var(--tile);border-radius:9px;padding:5px 7px;display:flex;flex-direction:column;line-height:1.25;min-width:0}.smpow span{font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.smpow b{font-size:15px;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.smpow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.smpow div{background:var(--tile);border-radius:9px;padding:5px 7px;display:flex;flex-direction:column;line-height:1.25;min-width:0}.smpow span{font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.smpow b{font-size:15px;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
 #mBox .smgbn{font-size:11.5px;line-height:1.5;margin:6px 0 0;color:var(--dim)}#mBox .sminf{margin:0;font-size:13px;line-height:1.55;word-break:keep-all}.smhexw{display:flex;justify-content:center;margin:6px 0}
 .smact{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 4px}.wmx .smact .btn{position:relative;min-height:0;padding:7px 2px 6px;font-size:11.5px;line-height:1.25;word-break:keep-all;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;margin:0;border-radius:14px}.smact .btn i{font-style:normal;font-size:19px;line-height:1.1}.smact .btn small{font-size:10px;color:var(--gold);white-space:nowrap}.smact .ptb{position:absolute;right:4px;top:4px;margin:0}
 .smact .btn.smbsemi{--bc:#5cb6ff}.smact .btn.smbstar{--bc:#ffd84a}.smact .btn.smbtrait{--bc:#c9a2ff}.smact .btn.smbstat{--bc:#4fd1c5}.wmx .smact .btn.on{background:color-mix(in srgb,var(--bc) 42%,var(--tile));box-shadow:inset 0 0 0 2px var(--bc),0 0 12px color-mix(in srgb,var(--bc) 55%,transparent);color:#fff}
@@ -2616,14 +2620,13 @@ function giftPick(i){i=+i;const g=S.ws[i];if(!g)return;const have=Object.keys(SH
 function wcarPick(i){i=+i;const g=S.ws[i];if(!g)return;
  const cur=S.wcarOwn[i],list=BUYK.slice().sort((a,b)=>CARS[b][1]-CARS[a][1]);
  modal(`<h2>🚗 <span style="color:${GRADE[g].c}">${g}등급</span> 개인차</h2><div class="wcl">${list.map(k=>{const c=CARS[k],own=k===cur;return `<div class="wcrow">${carImg(c)}<div class="grow"><b>${c[0]}</b><br><span class="sub">${c[2]}</span></div>${own?'<button class="btn on">지금 차</button>':`<button class="btn ${S.money<c[1]?'no':'pri'}" data-a="wcarGive" data-x="${i}:${k}">사 주기<small>${W(c[1])}</small></button>`}</div>`;}).join('')}</div>`,[['닫기']]);}
-let scrapN=[];let wcarQuit=0,burnQuit=0,shiftRot=0,loyQuit=0;
+let scrapN=[];let wcarQuit=0,shiftRot=0,loyQuit=0;
 function giveWCars(list){const top=Math.max(0,...S.cars.map(x=>CARS[x][1])),pool0=S.cars.filter(i=>!isCarDel(i)&&!isCarSp(i)),pool=pool0.length?pool0:BUYK.filter(k=>!isCarSp(k)).sort((a,b)=>CARS[a][1]-CARS[b][1]).slice(0,3);if(!pool.length)return;
  for(const i of (list||noCar())){S.wcarOwn[i]=pool[Math.floor(Math.random()*pool.length)];S.wcarDur[i]=100;S.wcarDead[i]=0;addLoy(i,LOY_CAR);}}
 /* 1.1.2: 차 없는 알바 중 1~3명만 요청 (S.wcar.who) */
 
 
-function carBad(x){if(x==null||!CARS[x])return;const pr=CARS[x][1],tire=Math.random()<.6;let loss=Math.round(pr*(tire?.04:.075));loss=Math.min(loss,Math.floor(S.money));if(loss<1)return;S.money-=loss;S.carBad=(S.carBad||0)+loss;S.carBadN=(S.carBadN||0)+1;const im=IMG[tire?'_마피아_캐릭터':'_경찰_캐릭터'];
- modal(`<h2>${tire?'🛞 타이어 탈취!':'🚓 차량 압류!'}</h2><div class="hiw">${im?`<img src="${im}" alt="">`:''}</div><div class="say">“${tire?'크큭, 이 타이어 좋은 거네. 좀 챙겨 가지.':'불법 주정차 차량입니다. 견인합니다. 벌금 내고 찾아가세요.'}”</div><p class="sub" style="margin:10px 0 0">${CARS[x][0]}의 ${tire?'타이어를 도둑맞아 교체비':'견인 벌금'} <b style="color:#ff6b6b">${W(loss)}</b>을 썼습니다.</p>`,[['어쩔 수 없지…',null,'pri']],5);}
+
 function carFor(x){x=+x;const c=CARS[x];if(!c)return;MFN=[];const G=fn=>{MFN.push(fn);return MFN.length-1;};
  const L=S.ws.map((g,i)=>i).sort((a,b)=>(isBoss(b)|0)-(isBoss(a)|0)||GORD.indexOf(S.ws[a])-GORD.indexOf(S.ws[b])||a-b);
  modal(`<h2>🚗 ${c[0]} <span class="tag">${W(c[1])}</span></h2><div class="pcg">${L.map(i=>{const cw=S.wcarOwn[i]>=0&&CARS[S.wcarOwn[i]],own=0;return `<button class="pcc${own?' own':''}" style="font:inherit;color:inherit;cursor:pointer" onclick="mGo(${G(()=>carForDo(i,x))})"><img src="${wsrc(i)}" alt="" style="box-shadow:0 0 0 2px ${GRADE[S.ws[i]].c}"><b>${isBoss(i)?'👑 ':''}${escH(eqWN(S.wimg[i]))}</b><small>${own?(S.car===x?'타는 중':'👑 보유 · 타기'):cw?cw[0]:'-'}</small></button>`;}).join('')}</div>`,[['닫기']]);}
@@ -2804,10 +2807,10 @@ const TALK={
  hungry:['사장님 배고프시죠? 뭐라도 드세요!','사장님 배에서 소리 나는 거 다 들려요','밥은 먹고 다니세요, 사장님','햄버거 하나 사 오실래요?','사장님 굶으면 우리도 힘 빠져요','편의점 다녀오세요! 광산은 저희가 지킬게요'],
  thirsty:['사장님 물 좀 드세요!','목소리 갈라지셨어요. 물!','광산 먼지 마시면 목말라요. 한 잔 하세요','물 마시는 것도 일이에요, 사장님'],
  fed:['사장님 밥 드시니까 우리도 힘이 나요!','든든하게 먹고 왔으니 한 판 캐 볼까','오늘 사장님 얼굴에 생기가 도네요'],
- faint:['사장님 쓰러지시겠어요! 빨리 뭐라도!','사장님이 곡괭이를 못 드세요…','사장님! 정신 차리세요! 밥!'],
+ faint:['사장님이 곡괭이를 못 드세요…','사장님! 정신 차리세요! 밥!'],
  boss:['자자, 오늘도 힘내 봅시다!','우리 회사 업적 몇 개 땄더라','다음 차는 뭘 사지…','교육비가 아깝긴 한데 다 투자야','관리인 친구가 알뜰하게 사더라고','오늘 장부 보니까 흐뭇하네','사장이 솔선수범해야지','이 곡괭이로 회사를 키웠지','내가 왕년에 아쿠아마린을 열 개나…','다들 햄버거 하나씩 쏜다!','월급날까지 조금만 버텨!','회사 레벨 올리면 나도 더 잘 캔다고']};
 /* 둘이 주고받는 대화: [A, B] */
-const DIA=[['너 어제 아쿠아마린 봤다며?','아니, 그냥 파란 페트병이었어'],['우리 사장님 진짜 직접 캐시네','그러니까 우리도 쉴 수가 없잖아'],['점심 뭐 먹을래?','석탄… 아니 순대국'],['교육 또 떨어졌어…','괜찮아, 난 세 번 떨어졌어'],['경찰 오면 뭐라고 해?','"저희는 정직한 광산입니다"'],['너 차 생겼다며!','응, 근데 할부야'],['이 굴 끝에 뭐가 있을까?','더 많은 석탄'],['피곤해 죽겠다','휴게실 자리 비었더라. 가 봐'],['판매 직원 오늘 몇 개 팔았대?','세다가 졸았대'],['핑크 사파이어 캐면 뭐 할 거야?','반지 만들어서 고백할 거야'],['너 월급 얼마 받아?','그런 건 묻는 거 아니야'],['고르도가 무슨 뜻이야?','아무도 몰라. 그게 매력이지'],['오늘 몇 개 캤어?','세는 거 포기했어'],['사장님 차 몇 대야?','세다가 헷갈렸어'],['밤 근무 어때?','조용해서 좋은데 무서워'],['번아웃 왔었다며','응, 푹 자고 나니 살 것 같아'],['드릴 드라이버 그거 어디다 써?','묻지 마. 그냥 팔아'],['총알 12개씩 나오는 거 신기하지 않아?','난 그게 제일 무서워'],['다음 월급날 언제야?','곧. 아마도. 제발'],['너 S등급이라며?','등급은 숫자일 뿐이야'],['곡괭이 강화했대','어쩐지 손이 가볍더라'],['관리인님이 또 뭐 샀어','본전 뽑는 거래. 믿어 보자'],['햄버거 또 나눠 준대!','이 회사 오래 다녀야겠다'],['휴게실에서 누가 코 골았어','…나 아니야'],['오늘 단속 나온대','쇠지렛대는 공구라고 우기자'],['차 내구도 다 됐어','관리인님한테 수리 맡겼지?'],['우리 업적 몇 개야?','실패 훈장이 더 많아'],['교대 시간이다!','5분만 더… 아니 칼퇴!'],['광산 노래 하나 할까?','곡괭이 박자에 맞춰서!'],['나 어제 철 300개 캤어','거짓말. 280개였어'],['이일원 사장이 빚 좀 대신 갚아 달래','박대갈도 빚 갚게 돈 좀 달라던데?'],['방금 그 소리 뭐야?','황동만이야. 동~만'],['카피야하','야하']];
+const DIA=[['너 어제 아쿠아마린 봤다며?','아니, 그냥 파란 페트병이었어'],['우리 사장님 진짜 직접 캐시네','그러니까 우리도 쉴 수가 없잖아'],['점심 뭐 먹을래?','석탄… 아니 순대국'],['교육 또 떨어졌어…','괜찮아, 난 세 번 떨어졌어'],['경찰 오면 뭐라고 해?','"저희는 정직한 광산입니다"'],['너 차 생겼다며!','응, 근데 할부야'],['이 굴 끝에 뭐가 있을까?','더 많은 석탄'],['피곤해 죽겠다','휴게실 자리 비었더라. 가 봐'],['판매 직원 오늘 몇 개 팔았대?','세다가 졸았대'],['핑크 사파이어 캐면 뭐 할 거야?','반지 만들어서 고백할 거야'],['너 월급 얼마 받아?','그런 건 묻는 거 아니야'],['고르도가 무슨 뜻이야?','아무도 몰라. 그게 매력이지'],['오늘 몇 개 캤어?','세는 거 포기했어'],['사장님 차 몇 대야?','세다가 헷갈렸어'],['밤 근무 어때?','조용해서 좋은데 무서워'],['드릴 드라이버 그거 어디다 써?','묻지 마. 그냥 팔아'],['총알 12개씩 나오는 거 신기하지 않아?','난 그게 제일 무서워'],['다음 월급날 언제야?','곧. 아마도. 제발'],['너 S등급이라며?','등급은 숫자일 뿐이야'],['곡괭이 강화했대','어쩐지 손이 가볍더라'],['관리인님이 또 뭐 샀어','본전 뽑는 거래. 믿어 보자'],['햄버거 또 나눠 준대!','이 회사 오래 다녀야겠다'],['휴게실에서 누가 코 골았어','…나 아니야'],['오늘 단속 나온대','쇠지렛대는 공구라고 우기자'],['차 내구도 다 됐어','관리인님한테 수리 맡겼지?'],['우리 업적 몇 개야?','실패 훈장이 더 많아'],['교대 시간이다!','5분만 더… 아니 칼퇴!'],['광산 노래 하나 할까?','곡괭이 박자에 맞춰서!'],['나 어제 철 300개 캤어','거짓말. 280개였어'],['이일원 사장이 빚 좀 대신 갚아 달래','박대갈도 빚 갚게 돈 좀 달라던데?'],['방금 그 소리 뭐야?','황동만이야. 동~만'],['카피야하','야하']];
 let tChat=0,chatLast='';
 const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NAME_COST=1000000;const wNm=i=>FIXNM[S.wimg&&S.wimg[i]]||(S.wname&&S.wname[i])||'', bTitle=()=>bossI()>=0?(wNm(bossI())?wNm(bossI())+' 사장님':S.ws[bossI()]+'등급 사장님'):S.bname?S.bname+' 사장님':'사장님';
@@ -2816,10 +2819,10 @@ function nameAsk(i){if(i!=='b'&&typeof i!=='string'&&FIXNM[S.wimg[+i]]){toast('�
  [['저장 '+W(NAME_COST),()=>{const v=($('nmIn').value||'').replace(/\s+/g,' ').trim().slice(0,8);if(v===cur)return void back();if(!pay(NAME_COST)){back();return;}if(boss)S.bname=v;else if(so)so.nm=v;else if(S.ws[i])S.wname[i]=v;save();R();toast(v?'✏️ 이름: '+v:'이름을 지웠어요');back();},'pri'],['취소',back]]);
  {const e=$('nmIn');if(e){e.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing)$('mBtns').querySelector('button').click();};setTimeout(()=>{e.focus();e.select();},50);}}}
 function chatPick(a){const o=a==='b'?null:+a,g=o==null?'':S.ws[o];if(!S.ws[o]&&o!=null)return '';
- if(o==null){const st=almState();if(st.zero)return rp(['배가… 너무 고프다…','물… 물 한 잔만…','눈앞이 핑 도네…']);if(st.hg&&Math.random()<.5)return '슬슬 뭐 좀 먹어야겠다';if(st.th&&Math.random()<.5)return '목이 칼칼하네. 물 마셔야지';if(almBufN()&&Math.random()<.4)return '든든하게 먹으니 곡괭이가 가볍구먼!';return rp(TALK.boss);}
+ if(o==null){const st=almState();if(st.zero)return rp(['배가… 너무 고프다…','물… 물 한 잔만…','눈앞이 핑 도네…']);if(st.hg&&Math.random()<.5)return '슬슬 뭐 좀 먹어야겠다';if(st.th&&Math.random()<.5)return '목이 칼칼하네. 물 마셔야지';return rp(TALK.boss);}
  const pool=[...TALK.base];const add=(k,n)=>{for(let j=0;j<n;j++)pool.push(...TALK[k]);};
  if((S.wfat[o]||0)>60)add('tired',3);const l=S.wloy[o]??LOY_START;if(l<LOY_LOW)add('lowloy',3);else if(l>=LOY_HIGH)add('highloy',2);
- if(S.wcarOwn[o]>=0)add('car',2);else if(S.cars.length)add('nocar',1);if(S.fever>0)add('fever',6);if(S.ev.t>0)add(S.ev.k,6);if(S.shiftCur===3)add('night',1);{const st=almState();if(st.zero)add('faint',4);else{if(st.hg)add('hungry',5);if(st.th)add('thirsty',5);}if(almBufN())add('fed',1);}if(g[0]==='S'||g[0]==='A')add('S',1);if(g[0]==='D')add('D',1);
+ if(S.wcarOwn[o]>=0)add('car',2);else if(S.cars.length)add('nocar',1);if(S.fever>0)add('fever',6);if(S.ev.t>0)add(S.ev.k,6);if(S.shiftCur===3)add('night',1);{const st=almState();if(st.zero)add('faint',4);else{if(st.hg)add('hungry',5);if(st.th)add('thirsty',5);}}if(g[0]==='S'||g[0]==='A')add('S',1);if(g[0]==='D')add('D',1);
  let t;for(let k=0;k<4;k++){t=rp(pool);if(t!==chatLast)break;}chatLast=t;return t;}
 const rp=a=>a[Math.floor(Math.random()*a.length)];
 function bubble(el,t,delay){const m=$('mine');if(!m||!el||!t)return;setTimeout(()=>{if(!el.isConnected)return;const b=document.createElement('div');b.className='bub';const di=el.dataset.i,nm=di==='b'?S.bname:wNm(+di);if(di!=='b'&&S.bname)t=t.replace(/사장님/g,bTitle());if(nm){const n=document.createElement('b');n.className='bn';n.textContent=nm;b.appendChild(n);}b.appendChild(document.createTextNode(t));m.appendChild(b);{const W0=m.clientWidth,w=b.offsetWidth,x=parseFloat(el.style.left)/100*W0;b.style.left=Math.max(w/2+4,Math.min(W0-w/2-4,x))+'px';}setTimeout(()=>b.remove(),5600);},delay||0);}
@@ -2954,12 +2957,9 @@ tk('car','tCar','car','올 컬렉션','차','대',()=>S.cars.length,[['k1',1],['
 tk('car','tWcar','heart','직원 복지','차 있는 직원','명',()=>S.ws.filter((g,i)=>(S.wcarOwn[i]??-1)>=0).length,[['wc1',1],['wc4',4],['wc8',8],['wc16',16],['wc32',30]]);
 tk('life','tPlay','hour','광산의 일부','켜 둔 시간','시간',()=>_h(S.playT),[['p1',1],['p10',5],['p50',20],['p100',50],['p300',100]]);
 tk('fail','tTf','cap','교육비 기부천사','교육 실패','번',()=>S.trainF||0,[['tf1',1],['tf10',10],['tf50',50],['tf200',200],['tf500',500]]);
-tk('fail','tCb','car','과태료 수집가','차 사고','번',()=>S.carBadN||0,[['cb1',1],['cb3',3],['cb10',10],['cb30',30],['cb100',100]]);
 tk('fail','tAd','gift','구조 요청 장인','봉누 지원금 받기','번',()=>S.aidC||0,[['ad1',1],['ad3',3],['ad5',5],['ad10',10],['ad20',20]]);
 tk('fail','tMm','alarm','굶기의 달인','알리미 0 만들기','번',()=>S.mealMiss||0,[['mm1',1],['mm5',5],['mm10',10],['mm30',30],['mm100',100]]);
-tk('fail','tDn','cross','불사조 사장','사장님 쓰러짐','번',()=>S.downN||0,[['dn1',1],['dn3',3],['dn5',5],['dn10',10],['dn30',30]]);
 
-/* 번아웃은 4교대 뒤로 거의 안 생겨서, 이미 딴 사람에게만 보임(old) */
 
 tk('top','tAll','trophy','고르도 광산 마스터','','',null,[1,2,3,4,5].map(i=>['ma'+i,0,'모든 분야 메달 '+TIER_N[i]+' 이상',()=>_mReg().filter(t=>trTier(t)>=i).length,()=>_mReg().every(t=>trTier(t)>=i)]));
 const trTier=tr=>{let n=0;tr.L.forEach((t,i)=>{if(S.ach&&S.ach[t.id])n=i+1;});return n;};
@@ -3000,7 +3000,7 @@ tWs:'직원 › <b>🏕️ 워크숍</b> 탭에서 장소와 인원(4명·8명)�
  tMade:'가공 탭에서 🛠️ <b>제작소</b>를 짓고, 칸을 눌러 만들 것을 고르면 재료가 있는 동안 계속 만들어요. 모든 제작품 개수를 더해서 세요(총알은 한 번에 12발). 제작 칸과 작업대 강화가 많을수록 빨라요.',
  tKind:'제작품 '+CRAFTS.length+'종('+CRAFTS.map(k=>RECIPE[k].n).join('·')+')을 하나씩이라도 만들어 보면 돼요.',
  tCar:'직원 개인차로 산 적 있는 차가 🎒 수집함 › 🚘 차 전시장에 모여요. 모두 '+CARN+'대.',
- tWcar:'직원 얼굴을 누르고 🚗 <b>차 사 주기</b>. 직원이 차를 사 달라고 조를 때(광산 탭 알림) 사 줘도 돼요. 지금 차가 있는 직원 수로 세서, 폐차되거나 내보내면 줄어요.',
+ tWcar:'직원 얼굴을 누르고 🚗 <b>차 사 주기</b>. 직원이 차를 사 달라고 조를 때(광산 탭 알림) 사 줘도 돼요. 지금 차가 있는 직원 수로 세서, 압류되면 줄어요.',
  tDv:'광산 › 🚚 <b>배송</b> 탭에서 ♻️ 데이비스 환경미화에 주문한 물건을 🚚 배송팀이 받아 와서 광산에 도착하면 1번.',
  tFm:'배송 탭 지도에서 🧹 리틀서울·바인우드 환경미화 터를 눌러 직원을 보내요. 재활용품을 거둬 돌아오면 1번. 데이비스에 재고가 없을 때 배송팀이 알아서 가기도 해요.',
  tOut:'🛒 구매팀이 주문한 물건을 🚚 배송팀이 🚙 SUV로 데이비스에서 받아 오면 1번.',
@@ -3012,13 +3012,10 @@ tWs:'직원 › <b>🏕️ 워크숍</b> 탭에서 장소와 인원(4명·8명)�
  tBuf:'배고픔과 목마름을 둘 다 제때 챙겨서 10분짜리 버프 두 개가 동시에 켜지면 1번이에요.',
  tAll:'실패 훈장을 뺀 모든 분야의 메달이 동 이상이면 동, 모두 은 이상이면 은… 모두 레인보우면 레인보우 마스터예요.',
  tTf:'직원 교육이 실패할 때마다 1번. 높은 등급일수록 실패하기 쉬워요(S→S+는 90% 실패).',
- tCb:'차가 있으면 가끔(1시간에 1번꼴) 펑크나 사고로 차값 일부를 물어요. 차가 많을수록 따라오는 일이에요.',
  tAd:'월급 줄 돈이 없으면 직원들이 파업해요. 파업이 15초 넘게 이어지고 돈이 월급보다 적으면 봉누 지원금이 나와요(10분에 한 번).',
  tMm:'🍔·💧 알리미 수치가 0이 될 때까지 챙기지 않으면 1번.',
- tDn:'알리미가 0인 채로 두면 사장님 체력이 줄어 약 10분 뒤 쓰러져요.',
  tDl:'왕좌 쟁탈전에서 지면 1번. 참가비는 돌려받지 못해요.',
- tEm:'데이비스 환경미화에 주문했는데 재고가 없다고 하면 1번. 돈은 돌려받아요.',
- tBn:'직원 피로가 100이 되면 번아웃. 4교대가 된 뒤로는 거의 생기지 않아요.'};
+ tEm:'데이비스 환경미화에 주문했는데 재고가 없다고 하면 1번. 돈은 돌려받아요.'};
 for(const k of CRAFTS){const r=RECIPE[k];GUIDE['tc_'+k]=`가공 탭 › 🛠️ 제작소에서 칸을 눌러 <b>${r.n}</b>을(를) 고르면 만들어요. 재료: ${Object.entries(r.m).map(([it,q])=>(ITEM[it]?ITEM[it].n:it)+' '+q).join(' + ')}${(r.out||1)>1?` → 한 번에 ${r.out}${k==='ammo'?'발':'개'}`:''}.`+((r.m.oil||r.m.baux)?' 원료(원유·보크사이트)는 🚚 배송 탭에서 수입처나 파밍 터로 가져와요.':'')+((r.m.alum||r.m.plast)?' 알루미늄·플라스틱이 모자라면 제작소의 \'바로 수입\'을 켜 두면 비싸지만 알아서 사요.':'');}
 function achView(){achDefs();const vis=TRK.filter(trVis),reg=_mReg().filter(trVis),cnt=i=>reg.filter(t=>trTier(t)>=i).length,got=vis.reduce((a,t)=>a+trTier(t),0);
  let h=`<div class="card"><h3>🏅 업적 메달 보관함 <span class="tag g">${got} / ${vis.length*5}</span></h3><div class="acht">${[1,2,3,4,5].map(i=>`<span style="--tc:${ACH_TC[i]}"><i class="${i===5?'rb':''}"></i>${TIER_N[i]} 이상 <b>${cnt(i)}</b>/${reg.length}</span>`).join('')}</div></div>`;
@@ -3043,9 +3040,8 @@ function achFx(a,more,nm){if(!FXON||document.hidden)return;achDefs();const e=$('
  let h='<div class="ring"></div><div class="ring r2"></div>';const n=!bad&&a.t>=4?24:12,em=bad?['💧','🩹']:['✨','🌟','🏅'];for(let i=0;i<n;i++){const g=Math.PI*2*i/n+Math.random()*.3,d=140+Math.random()*170;h+=`<span class="sp" style="--dx:${Math.round(Math.cos(g)*d)}px;--dy:${Math.round(Math.sin(g)*d)}px;animation-delay:${(Math.random()*.25).toFixed(2)}s">${em[i%em.length]}</span>`;}
  e.innerHTML=h+`<div class="gem achfx">${achSvg(a)}</div><div class="txt" style="text-shadow:0 0 14px ${c},0 2px 4px #000">${bad?'🎖️ 실패 훈장…':'🏅 메달 '+TIER_N[a.t]+'!'}<small>${nm}${more?` 외 ${more}개`:''}</small></div>`;
  void e.offsetWidth;e.classList.add('on');if(!bad&&a.t>=4){document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),460);}aqT=setTimeout(()=>{e.classList.remove('on','gold');e.innerHTML='';},2250);}
-let _bf2=0;
 function mcBack(){if(S.mcB)return 0;S.mcB=1;S.mcPd=S.mcPd||{};let mc=0;for(const tr of TRK){if(tr.f)continue;tr.L.forEach((t,k)=>{if(S.ach&&S.ach[t.id]&&!S.mcPd[t.id]){S.mcPd[t.id]=1;mc+=ACH_MC[k+1]||0;}});}if(mc){S.tk=(S.tk||0)+mc;S.mcN=(S.mcN||0)+mc;}return mc;}
-function achChk(){if(!S.ach)S.ach={};{const b=almBufN()>=2;if(b&&!_bf2)S.bfN=(S.bfN||0)+1;_bf2=b;}
+function achChk(){if(!S.ach)S.ach={};
  if(S.ach.all&&!S.ach.ma1)S.ach.ma1=S.ach.all; /* 옛 '고르도 광산 마스터'는 마스터 동으로 이어짐 */
  const now=Date.now(),nw=[];for(const tr of TRK)tr.L.forEach((t,i)=>{if(!S.ach[t.id]&&tC(tr,t)){S.ach[t.id]=now;nw.push([tr,i+1]);}});
  if(!S.achV2){S.achV2=1;S.achInit=1;if(nw.length&&S.tab==='ach')R();return;}
@@ -3411,7 +3407,6 @@ const WG_K=[.8,.9,1.05,1.15,1.15,1.35,1.5,1.6,1.65,1.7],B3_WG=[1,1,1,1,1.5,2.5,4
 function wgK(){const l=Math.max(0,Math.min(9,(S.co||1)-1));return WG_K[l]*B3_WG[l];}
 function ldW(i){return isLead(i)?LEAD_WX:1;}
 const gmTrCd=c=>Math.round(Math.min(900,20+c/2e5))*1000;
-function wcRec(i){}
 function mdtFit(){const st=document.querySelector('#mdt .mdS');if(!st)return;const W0=innerWidth,H0=innerHeight,por=H0>W0*1.1;st.classList.toggle('por',por);
  if(por){const k=W0/540,H=Math.round(H0/k)-16;st.style.height=H+'px';st.style.transform='translate(-50%,-50%) scale('+k.toFixed(3)+')';}
  else{st.style.height='';const k=Math.min(W0/900,H0/560);st.style.transform='translate(-50%,-50%) scale('+k.toFixed(3)+')';}}
@@ -3433,8 +3428,8 @@ function morphOuter(el,html){if(!el)return;const t=document.createElement('templ
  - 사장 '맡길 일' → MDT(태블릿). 홈(사내 공지사항·공금·직원 리스트) / 설정(A 기본 업무 · B 회사 투자 · C 복지·차량)
  - 공금: 매 분 출근 직원(대기·유급휴가·월급루팡 제외) 분당 월급의 FD_R(10%)를 직원 자산에서(모자라면 회사 자금에서) 적립.
    봉생지원금(수입)·자동 교육(회사 자금)을 뺀 모든 자동 작업은 공금에서 씀. 모자라면 그 일은 멈추고 '공금 부족'
- - 폐차 → 압류(S.seized). 돈 내고 다시 불러오기(차값×REPAIR_X + 보관료) */
-const FD_R=.1,SZ_FEE=.05,SZ_FEE0=100000,GM_FOOD=['burger','coffee','croi','water'];
+ - 폐차 → 압류(S.seized). 돈 내고 다시 불러오기(차값×SZ_X + 보관료) */
+const FD_R=.1,SZ_X=.3,SZ_FEE=.05,SZ_FEE0=100000,GM_FOOD=['burger','coffee','croi','water'];
 function gmEnsure(){if(!S.gm)S.gm={city:1,loy:60,tr:0,log:[]};const g=S.gm;
  if(!g.v118){g.v118=1;g.food=g.food||{water:1,coffee:1,croi:1,burger:1};g.fixP=g.fixP||30;delete g.keep;g.slot=0;g.seiz=g.seiz||0;g.st=g.st||{};g.rec=g.rec||[];}
  if(!g.food)g.food={water:1,coffee:1,croi:1,burger:1};if(!g.st)g.st={};if(!g.rec)g.rec=[];if(S.fd==null)S.fd=0;if(!Array.isArray(S.seized))S.seized=[];return g;}
@@ -3459,14 +3454,14 @@ function fdTop(c){c=Math.round(c);if((S.fd||0)>=c)return true;const need=c-(S.fd
 function fdUse(c,fn){c=Math.max(0,Math.round(c));if(!fdTop(c))return -1;S.fd-=c;S.money+=c;const m0=S.money;try{fn();}catch(e){}const sp=Math.max(0,Math.min(c,m0-S.money)),back=c-sp;S.money-=back;S.fd+=back;S.fdOut=(S.fdOut||0)+sp;return sp;}
 function fdPay(c){c=Math.round(c);if(!fdTop(c))return false;S.fd-=c;S.fdOut=(S.fdOut||0)+c;return true;}
 /* 압류 */
-const szCost=e=>{const p=CARS[e.k]?CARS[e.k][1]:0;return Math.round(p*REPAIR_X+Math.max(SZ_FEE0,p*SZ_FEE));};
-function szAdd(i){try{const k=S.wcarOwn[i];if(!(k>=0))return;if(!Array.isArray(S.seized))S.seized=[];S.szId=(S.szId||0)+1;S.seized.push({id:S.szId,k,f:S.wimg[i],at:Date.now()});if(S.seized.length>200)S.seized.shift();S.szN=(S.szN||0)+1;}catch(e){}}
+const szCost=e=>{const p=CARS[e.k]?CARS[e.k][1]:0;return Math.round(p*SZ_X+Math.max(SZ_FEE0,p*SZ_FEE));};
+function szAdd(i){try{const k=S.wcarOwn[i];if(!(k>=0))return;if(!Array.isArray(S.seized))S.seized=[];S.szId=(S.szId||0)+1;const f=S.wimg[i],b=S.wcBy&&S.wcBy[f]?1:0;if(b)delete S.wcBy[f];S.seized.push({id:S.szId,k,f,b,at:Date.now()});if(S.seized.length>200)S.seized.shift();S.szN=(S.szN||0)+1;}catch(e){}}
 /* 돌려줄 직원: 원래 주인(지금 차가 없고 사장이 아니면) → 아니면 차 없는 직원 중 등급 높은 순 */
 function szWho(e){const j=S.wimg.indexOf(e.f),free=i=>i>=0&&S.ws[i]&&!isBoss(i)&&!isDead(i)&&!(S.wcarOwn[i]>=0)&&!(S.wPark&&S.wPark[S.wimg[i]]);if(free(j))return j;
  const L=S.ws.map((g,i)=>i).filter(free).sort((a,b)=>GORD.indexOf(S.ws[a])-GORD.indexOf(S.ws[b]));return L.length?L[0]:-1;}
 function szBack(id,src){const e=(S.seized||[]).find(x=>x.id===+id);if(!e)return false;const j=szWho(e),c=szCost(e);if(j<0){toast('🚗 차를 받을 직원이 없어요');return false;}
  if(src==='fd'){if(!fdPay(c)){gmLack('🚗 압류차 소환');return false;}}else if(!pay(c))return false;
- S.wcarOwn[j]=e.k;S.wcarDur[j]=100;S.wcarDead[j]=0;try{wcRec(j);}catch(x){}S.seized=S.seized.filter(x=>x!==e);S.szBackN=(S.szBackN||0)+1;
+ S.wcarOwn[j]=e.k;S.wcarDur[j]=100;S.wcarDead[j]=0;if(e.b)(S.wcBy=S.wcBy||{})[S.wimg[j]]=1;else if(S.wcBy)delete S.wcBy[S.wimg[j]];try{wcRec(j);}catch(x){}S.seized=S.seized.filter(x=>x!==e);S.szBackN=(S.szBackN||0)+1;
  gmLog('🚗 압류된 '+CARS[e.k][0]+' 소환 → '+(wNm(j)||S.ws[j]+'등급 직원')+(src==='fd'?' (직원 공금 −'+W(c)+')':' (−'+W(c)+')'),'sz',src==='fd'?c:0);return true;}
 /* 사장 일(5초마다) */
 function gmStep(dt){gmEnsure();S.fdT=(S.fdT||0)+dt;if(gmI()>=0)while(S.fdT>=60){S.fdT-=60;fdAccrue();}else S.fdT=Math.min(S.fdT,60);
@@ -3779,15 +3774,12 @@ setInterval(()=>{const now=Date.now(),dt=Math.max(0,Math.min(TICK_MAX,(now-tPrev
  if(newRare.length){const g=newRare.pop();newRare=[];toast('🌟 최상급 '+ITEM[g].n+'이(가) 나왔습니다! '+W(ITEM['R_'+g].npc)+'짜리');if(S.tab!=='work')R();}
  
  if(aidN&&!document.hidden){const v=aidN;aidN=0;modal(`<h2>🎁 고르도 지원금</h2><p>월급이 밀려 광산이 멈췄어요. 고르도 광산 조합에서 <b>${W(v)}</b>을 지원해 줬어요.</p>`);R();}
- if(scrapN.length){const t=scrapN.length>1?scrapN.length+'대':scrapN[0];scrapN=[];if(!document.hidden){toast('🚮 고친 적 없는 직원 차('+t+')가 폐차됐습니다');R();}}
+ if(scrapN.length){const t=scrapN.length>1?scrapN.length+'대':scrapN[0];scrapN=[];if(!document.hidden){toast('🚨 고장 난 채 방치된 직원 차('+t+')가 압류됐어요 · 사장 📱 MDT › 설정에서 다시 불러올 수 있어요');R();}}
  if(loyQuit){loyQuit=0;if(!document.hidden){toast('💔 충성도가 바닥난 알바가 회사를 떠났습니다. 상점에서 선물을 사서 주세요');R();}}
- if(burnQuit){burnQuit=0;if(!document.hidden){toast('🔥 번아웃! 과로한 알바가 쓰러져 푹 쉬는 중입니다 (충성도 −32). 교대나 휴식으로 막으세요');R();}}
  if(shiftRot){shiftRot=0;if(!document.hidden&&S.tab==='work'){R();commuteFx();}}
- if(bossDown){bossDown=0;R();modal('<h2>🚑 사장님이 쓰러졌어요!</h2><p>배고픔·목마름을 너무 오래 놔둬서 사장님 체력이 0이 됐어요. <b>광산 전체가 멈췄어요</b> (월급·충성도도 멈춰서 잃는 건 없어요).</p><p>🍔·💧 동그라미를 눌러 <b>먹었음/마셨음</b>을 하면 바로 일어나요.</p>',[['알겠어',null,'pri']]);}
- if(bossUp){bossUp=0;R();toast('💪 사장님이 일어났어요! 광산 다시 가동 (체력 30)');}
  if(now-tChat>=8000){tChat=now;if(!document.hidden)chatTick();}
  if(now-tAch>=3000){tAch=now;achChk();}
- if(now-tRoll>=1000){if(now-tRoll<3000&&!document.hidden){if(S.fever<=0&&Math.random()<FEVER_P)startFever();if(!S.gang&&!(S.gangCd>0)&&S.cr.u&&S.cr.slots.length&&Math.random()<GANG_P)gangStart();if(S.ev.t<=0&&S.cr.u&&Math.random()<EV_P)startEvent(Math.random()<.5?'cop':'mob');if($('mBg').style.display!=='flex'){if(Math.random()<CAR_BAD_P){const L=S.ws.map((g,i)=>S.wcarOwn[i]).filter(k=>k>=0&&CARS[k]);if(L.length)carBad(L[Math.floor(Math.random()*L.length)]);}}}tRoll=now;}
+ if(now-tRoll>=1000){if(now-tRoll<3000&&!document.hidden){if(S.fever<=0&&Math.random()<FEVER_P)startFever();if(!S.gang&&!(S.gangCd>0)&&S.cr.u&&S.cr.slots.length&&Math.random()<GANG_P)gangStart();if(S.ev.t<=0&&S.cr.u&&Math.random()<EV_P)startEvent(Math.random()<.5?'cop':'mob');}tRoll=now;}
  if(now-tRate>=1000){const s=(now-tRate)/1000;rate=rate*.8+acc/s*60*.2;acc=0;tRate=now;}
  if(now-tSave>=10000){S.hist.push(Math.round(S.money));if(S.hist.length>180)S.hist.shift();chart();save();tSave=now;}
  if(!document.hidden&&now-tU>=250){tU=now;U();}},100);
@@ -3811,28 +3803,13 @@ function almTick(){const now=Date.now();let w=false;
   const fr=a?Math.max(0,Math.min(1,left/(ALMFULL[k]*60000))):0,warn=a&&left<=a.warn*60000;if(warn)w=true;
   el.querySelector('.fg').style.strokeDashoffset=RC*(1-fr);el.querySelector('.fg').style.stroke=warn?'#ff5d73':ALMC[k];
   el.querySelector('b').textContent=a?(left>0?Math.ceil(left/60000)+'분':'0!'):ALMNAME[k];el.classList.toggle('off',!a);el.classList.toggle('w',!!(a&&left<=0));}
- document.title=(w?'⚠ ':'')+document.title.replace(/^⚠ /,'');almBadge();}
-/* 1.1.1 알리미 × 광산: 제때(0 되기 전) 먹었음/마셨음 → 10분 든든 버프(채굴 +10% 각각). 0이 되면 사장 채굴 절반 */
-const ALM_BUF=600000;
-const almBufOn=k=>S.abuf&&S.abuf[k]>Date.now(), almBufN=()=>(almBufOn('hg')?1:0)+(almBufOn('th')?1:0);
-const almX=()=>1;
+ document.title=(w?'⚠ ':'')+document.title.replace(/^⚠ /,'');}
 function almState(){const now=Date.now(),o={hg:0,th:0,zero:0};for(const k of ['hg','th']){const a=ALM[k];if(!a)continue;const left=a.end-now;if(left<=0)o.zero=1;else if(left<=Math.max(a.warn||0,3)*60000)o[k]=1;}return o;}
-const bossHungry=()=>1;
-/* 사장 체력: 알리미 하나라도 0이면 10분에 100→0. 아니면 5분에 0→100(버프 있으면 2배). 0이면 쓰러짐(S.bdown): 광산 전체 정지, 먹었음/마셨음으로 0이 아닌 상태가 되면 체력 30으로 일어남 */
-const HP_DN=100/600, HP_UP=100/300, ALM_NONE_X=.8;
+/* 알리미를 둘 다 끄면 수입 ×.8 */
+const ALM_NONE_X=.8;
 const almNone=()=>!ALM.hg&&!ALM.th;
-function bossHp(dt){if(S.bhp==null)S.bhp=100;const z=almState().zero;
- if(S.bdown){if(!z){S.bdown=0;S.bhp=30;bossUp=1;}return;}
- if(z){S.bhp=Math.max(0,S.bhp-HP_DN*dt);if(S.bhp<=0){S.bdown=1;S.downN=(S.downN||0)+1;bossDown=1;}}
- else S.bhp=Math.min(100,S.bhp+HP_UP*(almBufN()?2:1)*dt);}
-let bossDown=0,bossUp=0;
-function almFed(k,old){if(!old)return;const late=old.end<=Date.now();if(late){toast('😮‍💨 늦게나마 '+(k==='hg'?'먹었어요':'마셨어요')+'. 사장님 기운 회복! (버프는 제때 챙길 때만)');return;}
- if(!S.abuf)S.abuf={};S.abuf[k]=Date.now()+ALM_BUF;S.mealOk=(S.mealOk||0)+1;save();toast((k==='hg'?'🍔 든든':'💧 상쾌')+' 버프! 10분 동안 채굴 +10%');}
-function almBadge(){const el=document.getElementById('almb');if(!el)return;const now=Date.now(),st=almState();let h='';
- for(const k of ['hg','th'])if(almBufOn(k))h+=`<span class="g">${ALMIC[k]} ${k==='hg'?'든든':'상쾌'} +10% · ${Math.ceil((S.abuf[k]-now)/60000)}분</span>`;
- if(almNone())h+='<span class="w">⚠️ 알리미 꺼짐 · 수입 −20%</span>';else h=`<span class="${(S.bhp??100)<40?'w':'g'}">❤️ 사장 체력 ${Math.ceil(S.bhp??100)}${S.bdown?' · 쓰러짐!':''}</span>`+h;
- if(st.zero)h+='<span class="w">😵 배고픔/목마름 0 · 체력 줄어드는 중</span>';else{if(st.hg)h+='<span class="w">🍔 곧 배고파요</span>';if(st.th)h+='<span class="w">💧 곧 목말라요</span>';}
- if(el.innerHTML!==h)el.innerHTML=h;}
+
+function almFed(k,old){if(old)toast(k==='hg'?'🍔 먹었어요':'💧 마셨어요');}
 function almSaveQ(){try{localStorage.setItem('gordo-alarm',JSON.stringify(ALM));}catch(e){}}
 function almSet(k){const a=ALM[k],cur=a?Math.max(0,Math.round((a.end-Date.now())/(ALMFULL[k]*600))):100;
  modal(`<h3>${ALMIC[k]} ${ALMNAME[k]} 타이머</h3><div class="sub">100에서 0까지 ${ALMFULL[k]}분</div><div class="almf"><label>지금 수치 <input type="number" id="almV" min="0" max="100" value="${cur}"></label><label>0 되기 <input type="number" id="almW" min="0" max="${ALMFULL[k]}" value="${a?a.warn:(k==='hg'?5:3)}">분 전에 알림</label></div><div class="almvol"><span>🔊 알람 음량</span><input type="range" id="almVol" min="0" max="100" step="5" value="${ALMVOL}" oninput="almVol(this.value)" onchange="almVol(this.value);beep(1)"><b id="almVolT">${ALMVOL?ALMVOL+'%':'끔'}</b><button type="button" class="btn mini" onclick="beep(2)">들어보기</button></div>`,
@@ -4219,7 +4196,7 @@ const whVal=o=>Math.round(CARS[o.k][1]*WH_SELL),whMine=o=>!!(S.wcBy&&S.wcBy[S.wi
 ACT.whCarM=tg=>{const o=whCar(tg);if(!o){$('mBg').style.display='none';return 'skip';}const c=CARS[o.k],again=()=>setTimeout(()=>ACT.whCarM(tg),0);
  const B=[];if(o.cost>0)B.push(['수리 '+W(o.cost),()=>{fixNow(tg);save();R();again();},S.money<o.cost?'no':'pri']);
  B.push(['팔기 '+W(whVal(o)),()=>setTimeout(()=>whSell(tg),0)]);B.push(['닫기']);
- modal(`<h2>${c[0]}</h2><div class="whm ${o.d>0?'':'ko'}"><span class="im">${cIc(c)?`<img src="${cIc(c)}" alt="">`:'🚗'}</span><div class="ow"><img src="${wsrc(o.i)}" alt=""><b>${escH(o.own)}</b><span class="tag">개인차</span></div><div class="dn"><span>${o.d>0?'내구도':'<b class="warn">고장</b>'}</span><b style="color:${whCol(o.d)}">${Math.ceil(o.d)} / 100</b></div>${whBar(o.d)}${o.d<=0&&o.dead!=null?`<p class="warn">폐차까지 ${Math.max(0,Math.ceil((SCRAP_T-o.dead)/60))}분</p>`:''}</div>`,B);return 'skip';};
+ modal(`<h2>${c[0]}</h2><div class="whm ${o.d>0?'':'ko'}"><span class="im">${cIc(c)?`<img src="${cIc(c)}" alt="">`:'🚗'}</span><div class="ow"><img src="${wsrc(o.i)}" alt=""><b>${escH(o.own)}</b><span class="tag">개인차</span></div><div class="dn"><span>${o.d>0?'내구도':'<b class="warn">고장</b>'}</span><b style="color:${whCol(o.d)}">${Math.ceil(o.d)} / 100</b></div>${whBar(o.d)}${o.d<=0&&o.dead!=null?`<p class="warn">압류까지 ${Math.max(0,Math.ceil((SCRAP_T-o.dead)/60))}분</p>`:''}</div>`,B);return 'skip';};
 function whSell(tg){const o=whCar(tg);if(!o)return ACT.whCarM(tg);const c=CARS[o.k],v=whVal(o),mine=whMine(o),back=()=>setTimeout(()=>ACT.whCarM(tg),0);
  modal(`<h2>${c[0]} 팔기</h2><div class="whm"><span class="im sm">${cIc(c)?`<img src="${cIc(c)}" alt="">`:'🚗'}</span><p><b>${W(v)}</b>에 팔까요?</p><p class="sub">${mine?escH(o.own)+'의 충성도가 '+LOY_CAR+' 내려가요':'직접 산 차라서 판 돈은 '+escH(o.own)+' 통장으로 가요'}</p></div>`,[['팔기',()=>{const q=whCar(tg);if(!q||q.k!==o.k||q.i!==o.i)return;
   const f=S.wimg[q.i];wcRec(q.i);S.wcarOwn[q.i]=-1;S.wcarDur[q.i]=100;S.wcarDead[q.i]=0;if(S.wPark)delete S.wPark[f];if(mine){S.money+=v;S.wloy[q.i]=Math.max(0,(S.wloy[q.i]??LOY_START)-LOY_CAR);delete S.wcBy[f];}else{if(!S.wcash)S.wcash={};S.wcash[f]=(S.wcash[f]||0)+v;}
@@ -4248,7 +4225,9 @@ const PN3={v:'시즌3',t:'⛏️ 새 광산, 새 일터',l:[
  '🧑‍💼 상단바 · 하단바 · 직원 창 · 상점 · 인벤토리 · 창고 차가 봉다방 타이쿤과 같은 모양이에요. 장비 프리셋 · 일괄 잠금 · 정렬. 창고 차는 눌러서 수리하거나 팔 수 있어요.',
  '🖼️ 직원 · 상점 · 명함 · 돈 · 음식 · 강화석 같은 아이콘이 봉다방 타이쿤과 같은 그림으로 바뀌었어요.',
  '📋 <b>일일업무</b>는 광산 › 🏢 회사 화면으로 옮겼어요. 📇 명함 수는 상점 › 뽑기에서 봐요.',
- '🏅 이제 올릴 수 없는 메달 4개(올빼미 회사 · 원자재 큰손 · 현장형 사장 · 경찰서 VIP)를 뺐어요. 이미 받은 명함은 그대로예요.',
+ '🚨 고장 난 직원 차를 34분 넘게 두면 없어지지 않고 <b>압류</b>돼요. 👑 사장 📱 MDT › 설정에서 다시 불러와요. 직원은 모은 돈으로 고장 난 차를 먼저 고쳐요.',
+ '🧹 타이어 탈취 · 차량 압류 벌금 · 번아웃 · 사장님 쓰러짐이 없어졌어요.',
+ '🏅 이제 올릴 수 없는 메달 6개(올빼미 회사 · 원자재 큰손 · 현장형 사장 · 경찰서 VIP · 과태료 수집가 · 불사조 사장)를 뺐어요. 이미 받은 명함은 그대로예요.',
  '🗑️ 빠진 것: 초기 멤버 7명 · 배송 · 구매 · 주문 · 항구 · 법인차 · 지도 · 차고 · 연구 · 사장 차 · 화로와 제작소 건물 · 철야 · 쇠지렛대 · 숯 · 다이아몬드 · 핑크 사파이어 · 아쿠아마린 · 최상급 이펙트 · 후원 광고 · 저장 내보내기와 불러오기(☁️ 서버 저장을 써 주세요).',
  '📮 ≡ 메뉴 › 안내 › <b>문의하기</b>가 생겼어요.']};
 function pnShow(){modal(`<h2>📝 패치노트</h2><div class="sec">${PN3.v} ${PN3.t}</div><ul class="pnote">${PN3.l.map(x=>`<li>${x}</li>`).join('')}</ul>`,[['← 안내',()=>menuSub('guide')],['확인',null,'pri']]);}
