@@ -4029,45 +4029,45 @@ try{R();}catch(e){}
 /* ===== 시즌3 업무 › 판매 = 봉다방 타이쿤 업무 › 메이드 화면·기능 그대로 (선이 2026-12-24 00:10) =====
    위 4칸(판매팀 · 판매력 합계 · 🌟 최상급 팔기 · 모두 판매) → 판매 줄 4개(판매팀 1명 = 줄 1개).
    줄 = 파는 물건 아이콘(누르면 바꿈, 기본 자동) · 맡은 직원 프로필 · 진행 바 · 재고·값 · 멈추기/시작하기.
-   봉다방과 다른 점: 판매대 레벨·이벤트 탭 없음(고르도에 없는 것). 1회 SV_T초 고정, 한 번에 파는 수 = 물건 기본 수 × (SV_Q0 → SV_Q1, 판매력 0 → 최대 일직선).
-   물건 기본 수 = 생산팀 1명이 같은 시간에 만드는 수(총알 24·전자제어부품 2·나머지 1) → 판매 1명 ≈ 광산조 1명 주괴 ≈ 생산팀 1명.
+   봉다방과 다른 점: 판매대 레벨·이벤트 탭 없음(고르도에 없는 것). 1회 SV_T초·파는 수(물건 기본 수) 고정, 개당 값 × (1 → SV_X, 판매력 0 → 최대 일직선).
+   물건 기본 수 = 생산팀 1명이 같은 시간에 만드는 수(총알 12·나머지 1) → 판매 1명 ≈ 광산조 1명 주괴 ≈ 생산팀 1명.
    세이브: S.sPots [물건|''(자동)] · S.sStop {줄:1} · S.hsel {최상급 키:1}(최상급 팔기에서 마지막에 고른 것) · S.sellN 판매팀이 판 개수 */
-const SV_T=10,SV_Q0=.75,SV_Q1=1.75,SV_C='#ffd166',svU={};let svAsg={},svClk=0;
+const SV_T=10,SV_X=1.5,SV_C='#ffd166',svU={};let svAsg={},svClk=0;
 const svN=()=>CR20_CAP.v||4,svIds=()=>Array.from({length:svN()},(_,k)=>k);
 const svOk=k=>SELLS.includes(k)&&!(gangOn()&&(k==='ammo'||k==='pistol'));
 const svStop=id=>!!(S.sStop&&S.sStop[id]),svFixM=id=>(S.sPots&&S.sPots[id])||'';
 function svFix(){if(!Array.isArray(S.sPots))S.sPots=[];for(let k=0;k<svN();k++)if(!SELLS.includes(S.sPots[k]))S.sPots[k]='';if(!S.sStop||typeof S.sStop!=='object')S.sStop={};}
-const svB=k=>RECIPE[k]?(RECIPE[k].out||1):1,svQ=i=>SV_Q0+(SV_Q1-SV_Q0)*stR(i);
+const svB=k=>RECIPE[k]?(RECIPE[k].out||1):1,svPx=i=>1+(SV_X-1)*stR(i),svPr1=(k,i)=>Math.round(price(k)*(i>=0?svPx(i):1));
 const svRem=k=>k&&svOk(k)?Math.floor(have(k)):0,svX=()=>bonus()*(almNone()?ALM_NONE_X:1);
 /* 줄 순서: 물건을 정한 줄 → 자동 줄. 팔 재고가 있는 줄에 먼저 앉음 */
 const svPr=id=>svFixM(id)?id*.1:1+id*.1;
 /* 판매팀 1명 = 줄 1개(봉다방 spSell). svAsg = {줄: 직원 칸}. 정한 물건이 2초 넘게 없으면 그 줄은 비우고 다른 줄로.
    자동 줄 = 값 × 재고가 큰 물건을 길어도 20초 팔고 다시 고름 */
 function svSell(dt){svFix();svClk+=dt;const L=crMem('v').filter(tmWork),ids=svIds().filter(id=>!svStop(id));
- for(const id of svIds())svU[id]=svU[id]||{m:'',p:0,a:0,t:-99,dry:0};
+ for(const id of svIds())svU[id]=svU[id]||{m:'',p:0,t:-99,dry:0};
  for(const id in svAsg)if(!L.includes(svAsg[id])||!ids.some(q=>String(q)===id))delete svAsg[id];
  if(!L.length||!ids.length)return;
- const tk=new Set(ids.map(svFixM).filter(Boolean)),seat=id=>svAsg[id]!=null,set=(u,m)=>{if(u.m===m)return;u.m=m;u.p=0;u.a=0;u.t=svClk;u.dry=0;};
+ const tk=new Set(ids.map(svFixM).filter(Boolean)),seat=id=>svAsg[id]!=null,set=(u,m)=>{if(u.m===m)return;u.m=m;u.p=0;u.t=svClk;u.dry=0;};
  for(const id of ids){const f=svFixM(id),u=svU[id];if(f)set(u,f);u.dry=u.m&&svRem(u.m)<1?u.dry+dt:0;if(seat(id)&&f&&u.dry>=2)delete svAsg[id];}
  const free=L.filter(i=>!Object.values(svAsg).includes(i)),want=ids.filter(id=>!seat(id)&&(!svFixM(id)||svRem(svFixM(id))>=1)).sort((a,b)=>svPr(a)-svPr(b));
  for(const id of want){if(free.length)svAsg[id]=free.shift();else{const q=ids.filter(x=>seat(x)&&svPr(x)>svPr(id)).sort((a,b)=>svPr(b)-svPr(a))[0];if(q==null)break;svAsg[id]=svAsg[q];delete svAsg[q];}}
  const au=[];
- for(const id of ids){const u=svU[id];if(svFixM(id))continue;if(!seat(id)){u.m='';u.p=0;u.a=0;continue;}
+ for(const id of ids){const u=svU[id];if(svFixM(id))continue;if(!seat(id)){u.m='';u.p=0;continue;}
   if(u.m&&!tk.has(u.m)&&svOk(u.m)&&svClk<u.t+20&&u.dry<=0)tk.add(u.m);else au.push(u);}
  for(const u of au){let b='',bv=0;for(const k of SELLS){if(tk.has(k))continue;const r=svRem(k),v=r>=1?price(k)*Math.min(r,svB(k)*8):0;if(v>bv){bv=v;b=k;}}
   if(!b&&u.m&&!tk.has(u.m))b=u.m;if(b===u.m)u.t=svClk;set(u,b);if(b)tk.add(b);}
  for(const id of ids){if(!seat(id))continue;const u=svU[id],k=u.m;if(!k||svRem(k)<1){u.p=0;continue;}
   u.p+=dt/SV_T;const c=Math.floor(u.p);if(!c)continue;u.p-=c;
-  const x=u.a+c*svB(k)*svQ(svAsg[id]);let n=Math.floor(x);u.a=x-n;n=Math.min(n,svRem(k));
-  if(n>0){S.inv[k]=have(k)-n;gain(n*price(k));S.sellN=(S.sellN||0)+n;}}}
+  const n=Math.min(c*svB(k),svRem(k));
+  if(n>0){S.inv[k]=have(k)-n;gain(n*svPr1(k,svAsg[id]));S.sellN=(S.sellN||0)+n;}}}
 /* ----- 화면 ----- */
 const svSec=v=>{v=Math.max(0,Math.ceil(v));return Math.floor(v/60)+':'+String(v%60).padStart(2,'0');};
 const svPic=m=>m?(IMG[ITEM[m].n]?`<img src="${IMG[ITEM[m].n]}" alt="">`:ITEM[m].e):'＋',svCnt=n=>n>=10000?Math.floor(n/1000)+'k':F(n);
 function svRow(id,M,rest){const fm=svFixM(id),stop=svStop(id),u=svU[id]||{},m=fm||u.m||'',seat=svAsg[id]!=null&&M.includes(svAsg[id]);
  const i=seat?svAsg[id]:rest.length?rest.shift():-1,hv=svRem(m),st=i>=0?tmSt(i):'',run=!stop&&seat&&!st&&!!m&&hv>=1,f=run?Math.min(1,u.p||0):0;
- const per=run?svB(m)*svQ(i)*60/SV_T:0,pr=m?price(m):0;
+ const per=run?svB(m)*60/SV_T:0,pr=m?svPr1(m,i):0;
  const txt=stop?'⏸ 멈춤':i<0?'👤 맡을 직원 없음':st?st:!m||hv<1?(m&&Math.floor(have(m))>=1?'🔒 지금은 팔 수 없음':'📦 재고 기다리는 중'):!seat?'⏳ 준비 중':`⏳ <b>${svSec((1-f)*SV_T)}</b> 남음 · 분당 <b>${trim(per.toFixed(1))}</b>개`;
- const mt=run?`💵 분당 <b>+${W(Math.round(per*pr*svX()))}</b>`:'',pw=i>=0?trim(stF(i).toFixed(1)):'';
+ const mt=run?`💵 분당 <b>+${W(Math.round(per*pr*svX()))}</b> · 값 <b>+${Math.round((svPx(i)-1)*100)}%</b>`:'',pw=i>=0?trim(stF(i).toFixed(1)):'';
  return {sig:[id,stop,m,fm?1:0,run,i,i>=0?S.ws[i]+stOf(i)+(isDead(i)?1:0)+st+pw:'',pr].join('|'),txt,mt,q:m?svCnt(hv):'',lack:!!m&&hv<1,w:(f*100).toFixed(1),
   html:`<div class="dvrow${run?' run':''}" style="--lc:${SV_C}"><div class="dvhead"><button class="dpic ktic" data-a="svPick" data-x="${id}" aria-label="팔 물건 바꾸기">${svPic(m)}<i>⇄</i></button><div><b>판매 ${id+1}${fm?'':'<em>자동</em>'}</b><small>${m?ITEM[m].n:'—'}</small>${i>=0?`<small>${TPW_N.v} ${pw}</small>`:''}</div></div>
  ${i>=0?`<button class="dpt" data-a="fireW" data-x="${i}">${tmCard(i)}</button>`:'<button class="dpt" data-a="tab" data-x="staff"><span class="dpadd">＋</span></button>'}
@@ -4160,7 +4160,7 @@ const PN3={v:'시즌3',t:'⛏️ 새 광산, 새 일터',l:[
  '⛏️ <b>광산</b>: 1회 8초. 캐면서 가방 속 석탄으로 바로 주괴를 구워요(1개 5초). 광질력이 높을수록 실패가 줄고 한 번에 3개 캘 확률이 올라요.',
  '🧳 <b>출장</b>: 🪓 벌목은 1회 10초에 나무, ♻️ 환경미화는 1회 1분에 알루미늄 8개 · 플라스틱 4개. 능력치가 높을수록 잘 나와요. 가져온 재료는 생산팀에 먼저 가고 남는 것만 창고로 가요.',
  '🏭 <b>생산</b>: 👑 사장과 생산팀 직원마다 만들 제작품을 고르거나 🔄 <b>자동</b>으로 둬요(1회 10초). 자동은 재고가 적은 제작품부터 만들어요. 재료는 생산팀에 먼저 가고 남는 것만 창고로 가요. 새 제작품 🏏 <b>야구방망이</b>(나무 10개). 화약 = 나무 1 + 정제 유황 1, 총알 = 화약 1 + 철 주괴 1.',
- '💰 <b>판매</b>: 판매팀 1명이 줄 하나를 맡아 팔아요. 줄마다 팔 물건을 고르거나 자동으로 둬요. 나무 · 알루미늄 · 플라스틱도 팔아요. 🌟 최상급 팔기 · 모두 판매.',
+ '💰 <b>판매</b>: 판매팀 1명이 줄 하나를 맡아 1회 10초에 팔아요. 판매력이 높을수록 비싸게 팔아요(최대 1.5배). 줄마다 팔 물건을 고르거나 자동으로 둬요. 나무 · 알루미늄 · 플라스틱도 팔아요. 🌟 최상급 팔기 · 모두 판매.',
  '🗺️ <b>광산 오버월드</b>: 하단 오른쪽 버튼으로 다른 광산을 구경해요.',
  '🧑‍💼 상단바 · 하단바 · 직원 창 · 상점 · 인벤토리 · 창고 차가 봉다방 타이쿤과 같은 모양이에요. 장비 프리셋 · 일괄 잠금 · 정렬. 창고 차는 눌러서 수리하거나 팔 수 있어요.',
  '🖼️ 직원 · 상점 · 명함 · 돈 · 음식 · 강화석 같은 아이콘이 봉다방 타이쿤과 같은 그림으로 바뀌었어요.',
