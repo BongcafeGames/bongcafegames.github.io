@@ -1388,8 +1388,8 @@ const tmPay=(k,i)=>Math.round(TM_PAY[k]*(1+(PAY_MAX-1)*stR(i)));
 const tmDP=(k,it,i)=>{const p=(TM_DROP[k].find(d=>d[0]===it)||[0,0])[1];return p+(TM_DMAX[k][it]-p)*stR(i);};
 const tmRate=i=>{const r=S.wrole[i],k=r==='L'?'l':r==='J'?'j':r;return sfOn(i)?1/TM_T[k]:0;};
 /* 선이 12-23 13:40 직원마다 가방 · 12-24 12:28 생산 먼저: 수당은 바로, 주운 물건은 생산팀 재료함 → 남으면 가방(S.lbag[얼굴]) → LBAG_CAP개가 차면 창고 */
-const LBAG_CAP=30,lbHave=it=>{let n=0;for(const f in S.lbag||{})n+=Math.floor(S.lbag[f].it[it]||0);return n;};
-function lbTake(it,q){let r=q;for(const f in S.lbag||{}){if(r<=0)break;const b=S.lbag[f],x=Math.min(r,Math.floor(b.it[it]||0));if(x<=0)continue;b.it[it]-=x;b.n=Math.max(0,b.n-x);r-=x;}if(q>r)got(it,q-r);return q-r;}
+const LBAG_CAP=30,bagL=()=>Object.values(S.lbag||{}).map(b=>[b,b.it]).concat(Object.values(S.bag||{}).map(b=>[b,b.out||{}])),lbHave=it=>{let n=0;for(const [,o] of bagL())n+=Math.floor(o[it]||0);return n;};
+function lbTake(it,q){let r=q;for(const [b,o] of bagL()){if(r<=0)break;const x=Math.min(r,Math.floor(o[it]||0));if(x<=0)continue;o[it]-=x;b.n=Math.max(0,b.n-x);r-=x;}if(q>r)got(it,q-r);return q-r;}
 function lbagFlush(f){const b=S.lbag&&S.lbag[f];if(!b)return;for(const k in b.it)if(b.it[k]>=1)addItem(k,Math.floor(b.it[k]));delete S.lbag[f];}
 function tmGive(k,n,f){if(!S.lbag)S.lbag={};const wi=f!=null?S.wimg.indexOf(+f):-1;const b=f!=null?(S.lbag[f]||(S.lbag[f]={n:0,it:{}})):null;for(let c=0;c<n;c++){const pay=tmPay(k,wi);S.money+=pay;S.tmPaid=(S.tmPaid||0)+pay;S.tmN=(S.tmN||0)+1;for(const [it,p] of TM_DROP[k])if(Math.random()<tmDP(k,it,wi)){const q=(TM_Q[k]&&TM_Q[k][it])||1;if(!b){addItem(it,q);continue;}const r=prSupply(it,q);if(q>r)got(it,q-r);if(r>0){b.it[it]=(b.it[it]||0)+r;b.n+=r;}}}}
 /* 광산조: 광석 1 + 석탄 1 → 주괴 1, 주괴 하나당 5초 고정(선이 12-23 22:10: 채광보다 약간 빠르게), 짝 없는 쪽이 50개 넘으면 넘친 만큼 생산팀·창고로 */
@@ -1405,7 +1405,7 @@ function teamStep(dt){if(!S.tp)S.tp={};if(!S.bag)S.bag={};const mm=tmMine(),mf=n
   const b=S.bag[f]||(S.bag[f]={n:0,it:{}});
   /* 선이 15:03: 캐기와 굽기를 같이 함. 21:40: 구운 주괴가 가방의 50%가 되면 팔지 않고 생산팀·창고로 */
   if(b.sm){delete b.sm;delete b.st;}if(!b.out)b.out={};
-  if(smOre(b)){let q=(b.sp||0)+dt*smRate(i),k=Math.floor(q);b.sp=q-k;while(k-->0){const o=smOre(b);if(!o){b.sp=0;break;}b.it[o]-=1;b.it.coal-=1;b.n=Math.max(0,b.n-1/COAL_AVG);const g=PROD[o],rr=Math.random()<RARE_P?'R_'+g:g;b.out[rr]=(b.out[rr]||0)+1;b.sd=(b.sd||0)+1;}}else b.sp=0;
+  if(smOre(b)){let q=(b.sp||0)+dt*smRate(i),k=Math.floor(q);b.sp=q-k;while(k-->0){const o=smOre(b);if(!o){b.sp=0;break;}b.it[o]-=1;b.it.coal-=1;b.n=Math.max(0,b.n-1/COAL_AVG);const g=PROD[o],rr=Math.random()<RARE_P?'R_'+g:g;if(rr===g&&prSupply(g,1)<1){got(g,1);b.n=Math.max(0,b.n-1);}else b.out[rr]=(b.out[rr]||0)+1;b.sd=(b.sd||0)+1;}}else b.sp=0;
   smSpill(b);if(smN(b)>=BAG_CAP/2)smPut(b);
   if(b.n>=BAG_CAP){S.tp[f]=0;if(!smOre(b)){smPut(b);bagFlush(f);S.bagN=(S.bagN||0)+1;}continue;}
   let p=(S.tp[f]||0)+dt*mineRate(i);const n=Math.floor(p);p-=n;S.tp[f]=p;if(!n)continue;
@@ -4038,7 +4038,8 @@ const svOk=k=>SELLS.includes(k)&&!(gangOn()&&(k==='ammo'||k==='pistol'));
 const svStop=id=>!!(S.sStop&&S.sStop[id]),svFixM=id=>(S.sPots&&S.sPots[id])||'';
 function svFix(){if(!Array.isArray(S.sPots))S.sPots=[];for(let k=0;k<svN();k++)if(!SELLS.includes(S.sPots[k]))S.sPots[k]='';if(!S.sStop||typeof S.sStop!=='object')S.sStop={};}
 const svB=k=>RECIPE[k]?(RECIPE[k].out||1):1,svPx=i=>1+(SV_X-1)*stR(i),svPr1=(k,i)=>Math.round(price(k)*(i>=0?svPx(i):1));
-const svRem=k=>k&&svOk(k)?Math.floor(have(k)):0,svX=()=>bonus()*(almNone()?ALM_NONE_X:1);
+/* 생산 최우선(선이 12-24 13:08): 자동 생산 직원이 있으면 제작품마다 10번 만들 재료는 남기고 팖. 드릴 부품·설계도가 있어야 만드는 것은 가진 만큼만 */
+const svKeep=k=>{if(!prMem().some(i=>prA(S.wimg[i])))return 0;let n=0;for(const c in RECIPE){const m=RECIPE[c].m;if(!m[k])continue;let b=PR_BUF;for(const x in m)if(ITEM[x].loot)b=Math.min(b,Math.floor(have(x)/m[x]));n+=m[k]*b;}return n;},svAllN=k=>k&&svOk(k)?Math.floor(have(k)):0,svRem=k=>Math.max(0,svAllN(k)-svKeep(k)),svX=()=>bonus()*(almNone()?ALM_NONE_X:1);
 /* 줄 순서: 물건을 정한 줄 → 자동 줄. 팔 재고가 있는 줄에 먼저 앉음 */
 const svPr=id=>svFixM(id)?id*.1:1+id*.1;
 /* 판매팀 1명 = 줄 1개(봉다방 spSell). svAsg = {줄: 직원 칸}. 정한 물건이 2초 넘게 없으면 그 줄은 비우고 다른 줄로.
@@ -4066,16 +4067,16 @@ const svPic=m=>m?(IMG[ITEM[m].n]?`<img src="${IMG[ITEM[m].n]}" alt="">`:ITEM[m].
 function svRow(id,M,rest){const fm=svFixM(id),stop=svStop(id),u=svU[id]||{},m=fm||u.m||'',seat=svAsg[id]!=null&&M.includes(svAsg[id]);
  const i=seat?svAsg[id]:rest.length?rest.shift():-1,hv=svRem(m),st=i>=0?tmSt(i):'',run=!stop&&seat&&!st&&!!m&&hv>=1,f=run?Math.min(1,u.p||0):0;
  const per=run?svB(m)*60/SV_T:0,pr=m?svPr1(m,i):0;
- const txt=stop?'⏸ 멈춤':i<0?'👤 맡을 직원 없음':st?st:!m||hv<1?(m&&Math.floor(have(m))>=1?'🔒 지금은 팔 수 없음':'📦 재고 기다리는 중'):!seat?'⏳ 준비 중':`⏳ <b>${svSec((1-f)*SV_T)}</b> 남음 · 분당 <b>${trim(per.toFixed(1))}</b>개`;
+ const txt=stop?'⏸ 멈춤':i<0?'👤 맡을 직원 없음':st?st:!m||hv<1?(svAllN(m)>=1?'🏭 생산 재료로 남겨 두는 중':m&&Math.floor(have(m))>=1?'🔒 지금은 팔 수 없음':'📦 재고 기다리는 중'):!seat?'⏳ 준비 중':`⏳ <b>${svSec((1-f)*SV_T)}</b> 남음 · 분당 <b>${trim(per.toFixed(1))}</b>개`;
  const mt=run?`💵 분당 <b>+${W(Math.round(per*pr*svX()))}</b> · 값 <b>+${Math.round((svPx(i)-1)*100)}%</b>`:'',pw=i>=0?trim(stF(i).toFixed(1)):'';
- return {sig:[id,stop,m,fm?1:0,run,i,i>=0?S.ws[i]+stOf(i)+(isDead(i)?1:0)+st+pw:'',pr].join('|'),txt,mt,q:m?svCnt(hv):'',lack:!!m&&hv<1,w:(f*100).toFixed(1),
+ return {sig:[id,stop,m,fm?1:0,run,i,i>=0?S.ws[i]+stOf(i)+(isDead(i)?1:0)+st+pw:'',pr].join('|'),txt,mt,q:m?svCnt(Math.floor(have(m))):'',lack:!!m&&hv<1,w:(f*100).toFixed(1),
   html:`<div class="dvrow${run?' run':''}" style="--lc:${SV_C}"><div class="dvhead"><button class="dpic ktic" data-a="svPick" data-x="${id}" aria-label="팔 물건 바꾸기">${svPic(m)}<i>⇄</i></button><div><b>판매 ${id+1}${fm?'':'<em>자동</em>'}</b><small>${m?ITEM[m].n:'—'}</small>${i>=0?`<small>${TPW_N.v} ${pw}</small>`:''}</div></div>
  ${i>=0?`<button class="dpt" data-a="fireW" data-x="${i}">${tmCard(i)}</button>`:'<button class="dpt" data-a="tab" data-x="staff"><span class="dpadd">＋</span></button>'}
  <div class="dpp"><div class="dpbar"><i data-dpb style="width:${(f*100).toFixed(1)}%"></i></div><small data-dpt>${txt}</small><small data-kts>${mt}</small></div>
- <div class="dpo${stop?' next':''}">${m?`<span class="dpi${hv<1?' lack':''}" title="${ITEM[m].n}">${svPic(m)}<b data-spq>${svCnt(hv)}</b></span><span class="spp">개당 <b>${W(pr)}</b></span>`:'<em>—</em>'}</div>
+ <div class="dpo${stop?' next':''}">${m?`<span class="dpi${hv<1?' lack':''}" title="${ITEM[m].n}">${svPic(m)}<b data-spq>${svCnt(Math.floor(have(m)))}</b></span><span class="spp">개당 <b>${W(pr)}</b></span>`:'<em>—</em>'}</div>
  <div class="dpb"><button class="btn ${stop?'pri':'stop'}" data-a="svGo" data-x="${id}">${stop?'▶ 시작하기':'⏹ 멈추기'}</button></div></div>`};}
 function svRows(){svFix();const M=crMem('v').sort((a,b)=>S.wimg[a]-S.wimg[b]),sat=svIds().map(id=>svAsg[id]).filter(i=>i!=null&&M.includes(i)),rest=M.filter(i=>!sat.includes(i));return svIds().map(id=>svRow(id,M,rest));}
-const svHN=()=>RARES.reduce((a,k)=>a+Math.floor(have(k)),0),svAllV=()=>SELLS.reduce((a,k)=>a+svRem(k)*price(k),0);
+const svHN=()=>RARES.reduce((a,k)=>a+Math.floor(have(k)),0),svAllV=()=>SELLS.reduce((a,k)=>a+svAllN(k)*price(k),0);
 const svVals=()=>{const M=crMem('v');return {n:M.length+'명',b:trim(M.reduce((a,i)=>a+stF(i),0).toFixed(1)),h:F(svHN())+'개',a:W(Math.round(svAllV()*svX()))};};
 function svHd(){const v=svVals(),ch=(a,t,k)=>`<${a?'button':'span'} class="chip" ${a}><span>${t}</span><b data-svv="${k}">${v[k]}</b></${a?'button':'span'}>`;
  return `<div class="tmdph">${ch('data-a="tab" data-x="staff"','👥 판매팀','n')}${ch('','💰 판매력 합계','b')}${ch('data-a="svHid"','🌟 최상급 팔기','h')}${ch('data-a="svAll"','💰 모두 판매','a')}</div>`;}
@@ -4088,7 +4089,7 @@ setInterval(()=>{try{if(S.tab!=='sell'||document.hidden)return;const v=document.
   const s=el.querySelector('[data-spq]');if(s&&s.textContent!==r.q){s.textContent=r.q;s.parentNode.classList.toggle('lack',r.lack);}
   for(const [q,t] of [['[data-dpt]',r.txt],['[data-kts]',r.mt]]){const e=el.querySelector(q);if(e.dataset.h!==t){e.dataset.h=t;e.innerHTML=t;}}});}catch(e){}},500);
 ACT.svGo=x=>{svFix();if(S.sStop[x])delete S.sStop[x];else S.sStop[x]=1;};
-ACT.svAll=()=>{let v=0;for(const k of SELLS){const n=svRem(k);if(n<1)continue;v+=n*price(k);S.inv[k]=have(k)-n;}if(v)toast((S.fever>0?'🔥 피버 판매 +':'모두 판매 +')+W(gain(v)));else toast('팔 것이 없습니다');};
+ACT.svAll=()=>{let v=0;for(const k of SELLS){const n=svAllN(k);if(n<1)continue;v+=n*price(k);S.inv[k]=have(k)-n;}if(v)toast((S.fever>0?'🔥 피버 판매 +':'모두 판매 +')+W(gain(v)));else toast('팔 것이 없습니다');};
 /* 팔 물건 고르기(봉다방 tierPick): 자동 · 주괴 · 2차 · 3차 */
 const SV_GRP=[['주괴',Object.values(PROD)],['2차 생산품',CRAFTS.filter(k=>!Object.keys(RECIPE[k].m).some(q=>RECIPE[q]))],['3차 생산품',CRAFTS.filter(k=>Object.keys(RECIPE[k].m).some(q=>RECIPE[q]))],['재료',SELL_M]];
 function svPick(x){svFix();MFN=[];const cur=S.sPots[x]||'',G=fn=>{MFN.push(fn);return MFN.length-1;},b=(m,img,nm,sm,on)=>`<button class="${cur===m?'sel':''}" ${on?`onclick="mGo(${G(()=>{S.sPots[x]=m;save();R();})})"`:'disabled'}>${img}<b>${nm}</b><small>${sm}</small></button>`;
@@ -4159,7 +4160,7 @@ const PN3={v:'시즌3',t:'⛏️ 새 광산, 새 일터',l:[
  '📊 <b>능력치</b> = 등급 + 성급 + 주특성 + 충성도 + 장비(한 명 최대 25). 👑 사장 주특성은 🧠 <b>지력</b>, 사장 능력치의 1/16이 팀장을 뺀 직원에게 더해져요. ⛏️ 광질력 · 🪓 벌채력 · ♻️ 청소력 · 🔥 생산력 · 💰 판매력.',
  '⛏️ <b>광산</b>: 1회 8초. 캐면서 가방 속 석탄으로 바로 주괴를 구워요(1개 5초). 광질력이 높을수록 실패가 줄고 한 번에 3개 캘 확률이 올라요.',
  '🧳 <b>출장</b>: 🪓 벌목은 1회 10초에 나무, ♻️ 환경미화는 1회 1분에 알루미늄 8개 · 플라스틱 4개. 능력치가 높을수록 잘 나와요. 가져온 재료는 생산팀에 먼저 가고 남는 것만 창고로 가요.',
- '🏭 <b>생산</b>: 👑 사장과 생산팀 직원마다 만들 제작품을 고르거나 🔄 <b>자동</b>으로 둬요(1회 10초). 자동은 재고가 적은 제작품부터 만들어요. 재료는 생산팀에 먼저 가고 남는 것만 창고로 가요. 새 제작품 🏏 <b>야구방망이</b>(나무 10개). 화약 = 나무 1 + 정제 유황 1, 총알 = 화약 1 + 철 주괴 1.',
+ '🏭 <b>생산</b>: 👑 사장과 생산팀 직원마다 만들 제작품을 고르거나 🔄 <b>자동</b>으로 둬요(1회 10초). 자동은 재고가 적은 제작품부터 만들어요. 재료는 생산팀에 가장 먼저 가고 남는 것만 창고로 가요. 판매팀은 자동 생산에 쓸 재료를 남겨 두고 팔아요. 새 제작품 🏏 <b>야구방망이</b>(나무 10개). 화약 = 나무 1 + 정제 유황 1, 총알 = 화약 1 + 철 주괴 1.',
  '💰 <b>판매</b>: 판매팀 1명이 줄 하나를 맡아 1회 10초에 팔아요. 판매력이 높을수록 비싸게 팔아요(최대 1.5배). 줄마다 팔 물건을 고르거나 자동으로 둬요. 나무 · 알루미늄 · 플라스틱도 팔아요. 🌟 최상급 팔기 · 모두 판매.',
  '🗺️ <b>광산 오버월드</b>: 하단 오른쪽 버튼으로 다른 광산을 구경해요.',
  '🧑‍💼 상단바 · 하단바 · 직원 창 · 상점 · 인벤토리 · 창고 차가 봉다방 타이쿤과 같은 모양이에요. 장비 프리셋 · 일괄 잠금 · 정렬. 창고 차는 눌러서 수리하거나 팔 수 있어요.',
