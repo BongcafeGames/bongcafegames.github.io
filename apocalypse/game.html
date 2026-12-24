@@ -2997,10 +2997,10 @@ window.opPvExtra=opPvExtra;
 /* ===== 은신처 본부 자동 생산 ===== 레벨별 시간당 생산량 · 쌓이는 건 8시간치까지 · 수령은 본부 창에서 */
 const HQ_MAX=30,HQ_CAPH=8;
 const HQ_PROD={cash:[20,35,55,80,110,145,185,230,280,340],food:[10,16,24,34,46,60,76,94,114,136],steel:[2,3,5,7,10,13,17,21,26,32],ammo:[3,5,8,12,17,23,30,38,47,57],frag:[3,5,8,12,16,21,27,34,42,51],plas:[2,3,5,7,10,13,17,21,26,32],band:[1,1,2,3,4,5,7,9,11,14]} /* 모든 재화 자동 생산 · 자동 수령(선이 12/21) */;
-const HQ_UP=[null,{cash:200,steel:60},{cash:500,steel:110},{cash:1000,steel:180},{cash:2000,steel:300},{cash:4200,steel:520},{cash:8000,steel:850},{cash:12000,steel:1150},{cash:17500,steel:1350},{cash:24000,steel:1500}]; /* [lv] = lv → lv+1 비용 */
+const HQ_UP=[null,{cash:200,steel:60},{cash:600,steel:120},{cash:1500,steel:220},{cash:3500,steel:400},{cash:7000,steel:650},{cash:13000,steel:950},{cash:20000,steel:1200},{cash:27000,steel:1400},{cash:32000,steel:1500}]; /* [lv] = lv → lv+1 비용 */
 /* Lv.11~30(선이 12/24): 생산 = 현금은 늘어나는 폭이 레벨마다 +5씩 커지고, 창고 칸을 쓰는 재화는 Lv.10의 폭 그대로 · 비용 = 현금 24,000×(레벨/9)^1.65, 철주괴 1,525 → 2,000 */
 for(let lv=11;lv<=HQ_MAX;lv++)for(const k in HQ_PROD){const a=HQ_PROD[k];a.push(a[lv-2]+(k==='cash'?60+5*(lv-10):{food:10,steel:6,ammo:10,frag:9,plas:6,band:3}[k]));}
-for(let lv=10;lv<HQ_MAX;lv++)HQ_UP[lv]={cash:Math.round(24000*Math.pow(lv/9,1.65)/1000)*1000,steel:1500+25*(lv-9)};
+for(let lv=10;lv<HQ_MAX;lv++)HQ_UP[lv]={cash:Math.round(32000*Math.pow(1.14,lv-9)/1000)*1000,steel:1500+25*(lv-9)};
 /* 밸런스 패치(12/24): 식량·탄약·플라스틱은 버려지던 양만큼 줄임 */
 for(const k of ['food','ammo','plas'])HQ_PROD[k]=HQ_PROD[k].map(v=>Math.max(1,Math.round(v*(k==='food'?.7:.45))));
 const HQ_KEY='apocHq1',HQ_RK=['cash','food','steel','ammo','frag','plas','band'];
@@ -3228,7 +3228,7 @@ const AUTO_DEF={                    /* 자동화 기본 설정(유저가 본부 
 const ADM_ROLES=[['ops','🧭','작전참모','OPS STAFF','#4fe0d6'],['med','🩹','의무병','MEDIC','#ff6b7d'],['cook','🍳','취사병','COOK','#f2c14e'],['eng','🛠️','공병','ENGINEER','#b99bff']];
 /* 건물 레벨 — 레벨업은 바로 끝남(시간 없음). 비용 = cost[건물] × curve[레벨−1] (반올림) · 은신처 본부는 원래 HQ_UP/HQ_PROD 그대로 */
 const BLDG_LV={max:10,maxOf:{ops:30,factory:30,forge:30,armory:30}, /* 차고·숙소·창고는 10 (선이 12/24) */
- curve:[.7,1.2,1.9,2.9,4.3,6.2,8.6,11.7,15.6],
+ curve:[.6,1,1.6,2.5,3.8,5.6,8,11.4,15.6],
  curve2:{cash:lv=>15.6*Math.pow(lv/9,1.3),mat:lv=>15.6+(lv-9)*1.4}, /* Lv.10부터: 재료는 창고 칸을 쓰므로 완만하게(Lv.29→30 = 43.6배) */
  cost:{ops:{cash:250,steel:25,plas:10},armory:{cash:250,steel:35,plas:10},garage:{cash:220,steel:30,frag:25},storage:{cash:150,steel:20,plas:15},
   dorm:{cash:280,steel:25,plas:20},factory:{cash:260,steel:35,frag:35},forge:{cash:240,steel:35,plas:15}},
@@ -3529,7 +3529,7 @@ admSync();vitInit();admTick(1);bldSync();stSave();render();
 const OPLV_CFG={
  maxL:120,
  loc:{cvs:.8,bld:.9,ems:1,car:1,pol:1.15,port:1.2},          /* 장소 난이도 배율 (적 전투력) */
- enemy:{mode:'quad',base:110,a:.42,b:.005,                    /* quad: E(L) = base × loc × (1 + a·L + b·L²)  → ems: L1 109 · L30 448 · L60 1012 · L90 1792 · L120 2788 */
+ enemy:{mode:'quad',base:110,a:.05,b:.008,                    /* quad: E(L) = base × loc × (1 + a·L + b·L²)  → ems: L1 109 · L30 448 · L60 1012 · L90 1792 · L120 2788 */
   expBase:131,g:1.0331},                                       /* exp : E(L) = expBase × loc × g^(L−1)  (mode:'exp'로 바꾸면 사용) */
  rec:1.15,                                                   /* 권장 팀 전투력 = E(L) × rec (이 정도면 승률 ≈ 93%) */
  /* 팀원 전투력 = stCP (공격력 + 방어력 + 체력×0.05) */
