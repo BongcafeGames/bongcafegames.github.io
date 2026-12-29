@@ -4075,7 +4075,7 @@ function btStat(k,L){const E=OPLV.E(k,L),R=OPLV_CFG.rec/3,C=E*R,C1=OPLV.E(k,1)*R
  return {z:{n:BT.Z.n,hp:+cl(BT.Z.hp*z,.1,100).toFixed(3),dmg:+cl(BT.Z.dmg*C*BT.SH.hp/ST_F.cpHp/143,0,100).toFixed(3)},
   p(p){const o=axEqOf(p.id),w=o.wpn&&axById(o.wpn),wt=w?({rif:'Rifle',pis:'Pistol',mel:'Melee'})[w.t]:'',gk=wt?w.t:'no',gm=BT.GUN[gk][wt?w.g:0],G={Rifle:null,Pistol:null,Melee:null};if(wt)G[wt]=['D','C','B','A'][w.g];
    return {id:BT.ID[p.nm],name:p.nm,lv:p.lv,maxHp:hpMax(p),hp:Math.max(0,Math.min(hpMax(p),p.hp)),atk:+cl(stAtk(p)*T.cf/(C1*BT.SH.atk)/gm,.1,50).toFixed(3),def:+cl(stDef(p)*(BT.DEF[gk]||1)/(C*BT.SH.def),.3,4).toFixed(3),
-    gun:G};}};}
+    gun:G,sight:(q=>q?q.t+'_'+['D','C','B','A'][q.g]:null)(w&&w.t!=='mel'&&w.pt&&w.pt.dot?axById(w.pt.dot):null)}; /* 낀 조준경 = 그림 이름 parts_○○ (선이 12/29) */}};}
 function btGo(k){const mp=BT.MAP[k],l=OP.L[k];if(!mp)return;opTick();
  if(btLock(k)){toast('🎮 '+opLoc(k)[1]+' · '+btMs(btT[k])+' 뒤에 다시 출발할 수 있어요');return;}
  if(!l.tk){toast('먼저 팀을 배정하세요');opTeamM(k);return;}
