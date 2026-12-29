@@ -1,18 +1,18 @@
 // 맵 만화풍 재질: 구운 빛(라이트맵)을 2단 셀 음영으로 나누고 외곽선을 붙임. 전장 캐릭터 셰이더와 같은 감마 공간 출력.
 (function(){
-const NOISE=`float nh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
-float nn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-return mix(mix(mix(nh(i),nh(i+vec3(1,0,0)),f.x),mix(nh(i+vec3(0,1,0)),nh(i+vec3(1,1,0)),f.x),f.y),mix(mix(nh(i+vec3(0,0,1)),nh(i+vec3(1,0,1)),f.x),mix(nh(i+vec3(0,1,1)),nh(i+vec3(1,1,1)),f.x),f.y),f.z);}
+const NOISE=`uniform highp sampler3D nz3;
+float nn(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return textureLod(nz3,(i+f+.5)/64.,0.).r;}
 float nf(vec3 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*nn(p);p*=2.07;a*=.5;}return s;}`;
-const U={toon:{value:1},lmOn:{value:1},noise:{value:1},fogC:{value:new THREE.Color(.42,.385,.35)},fogD:{value:.0135},dbg:{value:0},mz:{value:new THREE.Vector4(0,-99,0,0)},shS:{value:null},shD:{value:null},shSM:{value:new THREE.Matrix4()},shDM:{value:new THREE.Matrix4()},shN:{value:new THREE.Vector2(1,1)},shV:{value:new THREE.Vector3(0,1,0)},shK:{value:new THREE.Vector2(0,0)},fires:{value:[0,1,2,3].map(()=>new THREE.Vector4(0,-99,0,0))},nrm:{value:1},nzT:{value:null},tdS:{value:new THREE.Vector3(1,1,1)},tdA:{value:new THREE.Vector3(1,1,1)},tdI:{value:new THREE.Vector3(1,1,1)},tdC:{value:new THREE.Vector3(.3,.3,.3)},flP:{value:new THREE.Vector4(0,-99,0,0)},flD:{value:new THREE.Vector3(0,0,1)},wx:{value:new THREE.Vector4(0,0,0,1)},tpT:{value:null},time:{value:0},wind:{value:1},sun:{value:new THREE.Vector3(-.45,.62,.64).normalize()},lmK:{value:2}};
+const NZ3=()=>{const n=64,d=new Uint8Array(n*n*n);let a=20261229;for(let i=0;i<d.length;i++){a=a+0x6D2B79F5|0;let q=Math.imul(a^a>>>15,1|a);q=q+Math.imul(q^q>>>7,61|q)^q;d[i]=(q^q>>>14)&255;}const x=new THREE.DataTexture3D(d,n,n,n);x.format=THREE.RedFormat;x.type=THREE.UnsignedByteType;x.minFilter=x.magFilter=THREE.LinearFilter;x.wrapS=x.wrapT=x.wrapR=THREE.RepeatWrapping;x.unpackAlignment=1;x.needsUpdate=true;return x;};
+const U={toon:{value:1},lmOn:{value:1},noise:{value:1},fogC:{value:new THREE.Color(.42,.385,.35)},fogD:{value:.0135},dbg:{value:0},mz:{value:new THREE.Vector4(0,-99,0,0)},shS:{value:null},shD:{value:null},shSM:{value:new THREE.Matrix4()},shDM:{value:new THREE.Matrix4()},shN:{value:new THREE.Vector2(1,1)},shV:{value:new THREE.Vector3(0,1,0)},shK:{value:new THREE.Vector2(0,0)},fires:{value:[0,1,2,3].map(()=>new THREE.Vector4(0,-99,0,0))},nrm:{value:1},nzT:{value:null},nz3:{value:NZ3()},tdS:{value:new THREE.Vector3(1,1,1)},tdA:{value:new THREE.Vector3(1,1,1)},tdI:{value:new THREE.Vector3(1,1,1)},tdC:{value:new THREE.Vector3(.3,.3,.3)},flP:{value:new THREE.Vector4(0,-99,0,0)},flD:{value:new THREE.Vector3(0,0,1)},wx:{value:new THREE.Vector4(0,0,0,1)},tpT:{value:null},time:{value:0},wind:{value:1},sun:{value:new THREE.Vector3(-.45,.62,.64).normalize()},lmK:{value:2}};
 const VS=`attribute vec2 uv2;uniform mat3 uvT;varying vec2 vU,vU2;varying vec3 vN,vW;
 void main(){vU=(uvT*vec3(uv,1.)).xy;vU2=uv2;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`;
 const SHF=`float shU(vec4 v){return dot(v,vec4(1./16777216.,1./65536.,1./256.,1.)*(255./256.));}
 float shTap(sampler2D t,mat4 M,vec3 w,float n){vec3 p=(M*vec4(w,1.)).xyz*.5+.5;if(min(min(p.x,p.y),min(1.-p.x,1.-p.y))<.002||p.z>1.)return 1.;vec2 q=p.xy*n-.5,f=fract(q),b=(floor(q)+.5)/n;float s=0.;
-${matchMedia('(pointer:coarse)').matches?'for(int y=0;y<2;y++)for(int x=0;x<2;x++){vec2 o=vec2(float(x),float(y)),k=mix(1.-f,f,o);s+=k.x*k.y*step(p.z,shU(texture2D(t,b+o/n)));}return s;':'for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(float(x),float(y)),k=mix(mix(1.-f,vec2(1.),step(-.5,o)),f,step(.5,o));s+=k.x*k.y*step(p.z,shU(texture2D(t,b+o/n)));}return s*.25;'}}
+${matchMedia('(pointer:coarse)').matches?'for(int y=0;y<2;y++)for(int x=0;x<2;x++){vec2 o=vec2(float(x),float(y)),k=mix(1.-f,f,o);s+=k.x*k.y*step(p.z,shU(textureLod(t,b+o/n,0.)));}return s;':'for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(float(x),float(y)),k=mix(mix(1.-f,vec2(1.),step(-.5,o)),f,step(.5,o));s+=k.x*k.y*step(p.z,shU(textureLod(t,b+o/n,0.)));}return s*.25;'}}
 `;
 const TDG=`uniform vec3 tdS,tdA,tdI,tdC,flD;uniform vec4 flP,wx;uniform sampler2D tpT,nzT;
-float topY(vec2 p){vec2 q=vec2(p.x+32.,32.-p.y)/64.;if(min(min(q.x,q.y),min(1.-q.x,1.-q.y))<.004)return -9.;return 12.-shU(texture2D(tpT,q))*13.;}
+float topY(vec2 p){vec2 q=vec2(p.x+32.,32.-p.y)/64.;if(min(min(q.x,q.y),min(1.-q.x,1.-q.y))<.004)return -9.;return 12.-shU(textureLod(tpT,q,0.))*13.;}
 float flash(vec3 w){vec3 L=w-flP.xyz;float r=length(L);if(flP.w<.01||r>15.)return 0.;return flP.w*(smoothstep(.78,.965,dot(L/r,flD))*(1.-smoothstep(5.,14.,r))/(1.+r*r*.035)+.30*(1.-smoothstep(.6,2.8,r)));}
 bool inSt_(vec3 w){return w.x>-3.45&&w.x<10.7&&w.z>-17.1&&w.z<-7.38&&w.y<2.9;}
 `;
@@ -39,10 +39,10 @@ void main(){vec3 N=normalize(vN)*(gl_FrontFacing?1.:-1.);vec3 al=col;vec3 Np=N;f
   al=mix(al,al*vec3(.46,.42,.36),low*smoothstep(.25,.62,nf(vW*1.1+7.))*(1.-ground)*.9);
   al=mix(al,vec3(.34,.32,.28)*(.55+lum),clamp(N.y,0.,1.)*(1.-ground)*smoothstep(.36,.60,nf(vW*.9+2.))*.55);}
  bool ii=inSt_(vW);float ex=0.,sn=0.,wt=0.,pd=0.;
- if(wx.x+wx.y>.01&&far<1.5&&!ii){vec4 nT=texture2D(nzT,vW.xz*.0625+vW.y*vec2(.043,.051));float nz=nT.r;vec2 w2=vW.xz+N.xz*.28+(nz-.5)*.34;ex=smoothstep(-.40,-.10,vW.y-topY(w2));
+ if(wx.x+wx.y>.01&&far<1.5&&!ii){vec4 nT=textureLod(nzT,vW.xz*.0625+vW.y*vec2(.043,.051),0.);float nz=nT.r;vec2 w2=vW.xz+N.xz*.28+(nz-.5)*.34;ex=smoothstep(-.40,-.10,vW.y-topY(w2));
   wt=wx.x*ex;float up=smoothstep(.80,.95,N.y);pd=wt*up*smoothstep(.45,.53,nT.g);al*=mix(1.,.68,wt*mix(.75,1.,up))*mix(1.,.72,pd);
   if(pd>.01){vec2 rp=vW.xz*3.2,ip=floor(rp);float rh=fract(sin(dot(ip,vec2(12.9898,78.233)))*43758.5),ph=fract(time*1.3+rh*7.);vec2 rv=fract(rp)-.5;float rr=length(rv),rw=sin((rr-ph*.5)*52.)*smoothstep(.09,0.,abs(rr-ph*.5))*(1.-ph);Np=normalize(mix(Np,N,pd)+vec3(rv.x,0.,rv.y)*rw*2.2*pd);}
-  if(wx.y>.01){sn=wx.y*ex*smoothstep(.42,.70,N.y+(nz-.5)*.55)*mix(ground>.5?.62:.9,1.,smoothstep(.34,.52,nT.b));al=mix(al,vec3(.72,.75,.80)*(.86+.28*nT.a),sn*.94);Np=normalize(mix(Np,N+(vec3(nT.a,0.,texture2D(nzT,vW.zx*.0625+.37).a)-.5)*vec3(.5,0.,.5),sn));}}
+  if(wx.y>.01){sn=wx.y*ex*smoothstep(.42,.70,N.y+(nz-.5)*.55)*mix(ground>.5?.62:.9,1.,smoothstep(.34,.52,nT.b));al=mix(al,vec3(.72,.75,.80)*(.86+.28*nT.a),sn*.94);Np=normalize(mix(Np,N+(vec3(nT.a,0.,textureLod(nzT,vW.zx*.0625+.37,0.).a)-.5)*vec3(.5,0.,.5),sn));}}
  float L;if(hasLM>.5&&lmOn>.5){vec3 t=texture2D(lm,vU2).rgb;L=dot(pow(t,vec3(2.2)),vec3(.3,.59,.11))*lmK;if(vW.x>-3.45&&vW.x<10.7&&vW.z>-17.1&&vW.z<-7.38&&vW.y<2.86)L=L*2.4+.28;}
  else L=max(dot(N,sun),0.)*1.1+.35;
  vec3 K=normalize(sun*.7+vec3(0.,.55,0.));L*=clamp(1.+1.15*(dot(Np,K)-dot(N,K)),.25,1.9);
@@ -56,7 +56,7 @@ void main(){vec3 N=normalize(vN)*(gl_FrontFacing?1.:-1.);vec3 al=col;vec3 Np=N;f
   c*=ii?mix(vec3(1.),vec3(1.42,1.30,1.12),lit):mix(vec3(.70,.73,.80),vec3(1.20,1.12,1.0),lit);
   c*=mix(vec3(.46,.47,.52),vec3(1.),mix(1.,shTap(shD,shDM,vW+N*.03+shV*.02,shN.y),smoothstep(0.,.25,dot(N,shV))));}
  c*=ii?tdI:mix(tdA,tdS,li);
- if(wt>.01){vec3 rf=reflect(-V,Np);float fr=.10+.90*pow(1.-max(dot(Np,V),0.),3.);float bl=smoothstep(.35,.75,(pd>.01?texture2D(nzT,rf.xz*.30+vW.xz*.012).g:.5));c=mix(c,tdC*(1.75+.6*max(rf.y,0.))*mix(1.,.35+1.05*bl,pd),wt*mix(min(1.,fr*1.35)*.24,min(.92,.34+fr*1.15),pd));}
+ if(wt>.01){vec3 rf=reflect(-V,Np);float fr=.10+.90*pow(1.-max(dot(Np,V),0.),3.);float bl=smoothstep(.35,.75,(pd>.01?textureLod(nzT,rf.xz*.30+vW.xz*.012,0.).g:.5));c=mix(c,tdC*(1.75+.6*max(rf.y,0.))*mix(1.,.35+1.05*bl,pd),wt*mix(min(1.,fr*1.35)*.24,min(.92,.34+fr*1.15),pd));}
  {float fz=flash(vW);if(fz>.004){vec3 fd=normalize(flP.xyz-vW);c+=(al*1.15+.015)*vec3(1.,.93,.78)*fz*max(.14,dot(Np,fd)*.85+.15);c+=vec3(1.,.93,.78)*fz*(wt*.5+glo)*pow(max(dot(Np,normalize(fd+V)),0.),40.);}}
  float fl=.86+.09*sin(time*11.)+.06*sin(time*17.3);for(int i=0;i<4;i++){vec3 f=fires[i].xyz-vW;float r=length(f);c+=(al*.85+.03)*vec3(1.75,.74,.24)*fires[i].w*fl*max(.15,dot(Np,f/r)*.75+.25)*(1.-smoothstep(2.,8.5,r))/(1.+r*r*.32);}
  if(mz.w>0.){vec3 f=mz.xyz-vW;float r=length(f);c+=(al*.95+.02)*vec3(1.7,.95,.42)*mz.w*max(.12,dot(Np,f/r)*.8+.2)*(1.-smoothstep(1.5,6.5,r))/(1.+r*r*.5);}
@@ -93,6 +93,7 @@ window.MAPTOON={U,SHF,TDG,make(root,LMT,o={}){const cache={},lines=[],mats=[];co
  return {lines,mats,lineM};}};
 
 // 그리기 호출 줄이기: 같은 재질 부품을 하나로 합치고 외곽선도 한 덩어리로(지붕·투명·보이지 않는 벽은 그대로)
+window.MAPTOON.pre=function(root){const M={},L=[];root.traverse(m=>{if(m.isMesh&&m.visible&&m.material.uniforms&&m.material.uniforms.ins)L.push(m);});for(const m of L){const k=m.material.side;const d=M[k]=M[k]||new THREE.ShaderMaterial({uniforms:{uvT:{value:new THREE.Matrix3()}},vertexShader:VS,fragmentShader:"void main(){gl_FragColor=vec4(1.);}",side:k,colorWrite:false,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});const q=new THREE.Mesh(m.geometry,d);q.renderOrder=-50;q.raycast=()=>{};q.userData.pre=1;m.add(q);}return L.length;};
 window.MAPTOON.merge=function(root,TR,skip){root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert();
  const G=new Map(),kill=[],lp=[];
  root.traverse(m=>{if(!m.isMesh||!m.visible)return;const nm=m.parent===root?m.name:m.parent.name;if(skip&&skip.test(nm))return;if(m.material.transparent)return;

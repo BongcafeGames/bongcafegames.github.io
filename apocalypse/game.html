@@ -4053,7 +4053,7 @@ const BT={KEY:'btTrip1',
  ID:{아아멘:'aamen',백도경:'baek',김바리:'bari',지옥행:'hell',히나:'hina',박김일:'kimil',이개모:'lgm',설호갱:'shg',신재민:'shin',정유이:'yui'},
  Z:{n:14,hp:4.5,dmg:5},                                                   /* 권장 전투력일 때 좀비 세기: 자동전투 95% 클리어(AI 300판, 12/29) */
  SH:{atk:.5,def:.3,hp:.2},                                                /* 권장 팀원 1명 전투력의 공격·방어·체력 몫 */
- GUN:{rif:[1,1.26,1.62,2.12],pis:[1,1,1,1],mel:[1,1,1,1]},                                                  /* 전장 소총 등급별 화력(D = 1) — 공격력에 이미 든 무기 몫을 두 번 세지 않게 나눔 */
+ GUN:{rif:[1,1.26,1.62,2.12],pis:[1,1.25,1.6,2.05],mel:[.65,.82,1.05,1.4],no:[.5]},DEF:{mel:1.5,no:1.5},                                                  /* 전장 무기 등급별 화력(소총 D = 1, no = 맨손). DEF = 붙어서 싸우는 만큼 방어 보정(12/29 AI로 맞춤) — 공격력에 이미 든 무기 몫을 두 번 세지 않게 나눔 */
  LOST:10*60e3};                                                           /* 다른 창에서 싸우는 중일 수 있어 이만큼 지나야 결과 없는 출발로 침 */
 let btT=(()=>{try{const o=JSON.parse(localStorage.getItem(BT.KEY)||'null');return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(e){return {};}})();
 const btSave=()=>{try{localStorage.setItem(BT.KEY,JSON.stringify(btT));}catch(e){}};
@@ -4064,8 +4064,8 @@ const btIds=k=>opTeam(k).filter(p=>BT.ID[p.nm]);
 /* 능력치 → 전장 배수. 기준 = 그 레벨 권장 전투력의 3분의 1(3명 팀) */
 function btStat(k,L){const E=OPLV.E(k,L),R=OPLV_CFG.rec/3,C=E*R,C1=OPLV.E(k,1)*R,T=OPLV.team(k),z=C/C1,cl=OPLV.clamp;
  return {z:{n:BT.Z.n,hp:+cl(BT.Z.hp*z,.1,100).toFixed(3),dmg:+cl(BT.Z.dmg*C*BT.SH.hp/ST_F.cpHp/143,0,100).toFixed(3)},
-  p(p){const o=axEqOf(p.id),w=o.wpn&&axById(o.wpn),wt=w?({rif:'Rifle',pis:'Pistol',mel:'Melee'})[w.t]:'',gm=wt?BT.GUN[w.t][w.g]:1,G={Rifle:null,Pistol:null,Melee:null};if(wt)G[wt]=['D','C','B','A'][w.g];
-   return {id:BT.ID[p.nm],name:p.nm,lv:p.lv,maxHp:hpMax(p),hp:Math.max(0,Math.min(hpMax(p),p.hp)),atk:+cl(stAtk(p)*T.cf/(C1*BT.SH.atk)/gm,.1,50).toFixed(3),def:+cl(stDef(p)/(C*BT.SH.def),.3,4).toFixed(3),
+  p(p){const o=axEqOf(p.id),w=o.wpn&&axById(o.wpn),wt=w?({rif:'Rifle',pis:'Pistol',mel:'Melee'})[w.t]:'',gk=wt?w.t:'no',gm=BT.GUN[gk][wt?w.g:0],G={Rifle:null,Pistol:null,Melee:null};if(wt)G[wt]=['D','C','B','A'][w.g];
+   return {id:BT.ID[p.nm],name:p.nm,lv:p.lv,maxHp:hpMax(p),hp:Math.max(0,Math.min(hpMax(p),p.hp)),atk:+cl(stAtk(p)*T.cf/(C1*BT.SH.atk)/gm,.1,50).toFixed(3),def:+cl(stDef(p)*(BT.DEF[gk]||1)/(C*BT.SH.def),.3,4).toFixed(3),
     gun:G};}};}
 function btGo(k){const mp=BT.MAP[k],l=OP.L[k];if(!mp)return;opTick();
  if(btLock(k)){toast('🎮 '+opLoc(k)[1]+' · '+btMs(btT[k])+' 뒤에 다시 출발할 수 있어요');return;}
