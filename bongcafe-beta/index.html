@@ -933,11 +933,14 @@ const NPC_DEF=[
  {n:'케인',en:'KANE',job:'바인우드 요원',sp:'인간 · 남',e:'🕶️',img:'_npc_케인',card:'_npc카드_케인',home:'m',cap:5,bg:'#1c2430',lock:1,org:'vinewood',vw:1},
  {n:'세라',en:'SERA',job:'바인우드 요원',sp:'인간 · 여',e:'🎧',img:'_npc_세라',card:'_npc카드_세라',home:'m',cap:5,bg:'#1c2430',lock:1,org:'vinewood',vw:1},
  {n:'사일라',en:'SAILA',job:'실버벨 패밀리 참모',sp:'인간 · 여',e:'🔔',img:'_npc_사일라',card:'_npc카드_사일라',home:'m',cap:5,bg:'#7a1f2a',lock:1,at:'실버벨 패밀리',lim:'xmas'},
- {n:'서연',en:'SEOYEON',job:'모범기사',sp:'인간 · 여',e:'🚕',img:'_npc_서연',card:'_npc카드_서연',home:'m',cap:5,bg:'#7a5f2a',lock:1,at:'교정공',ac:1,org:'correction'}];
+ {n:'서연',en:'SEOYEON',job:'모범기사',sp:'인간 · 여',e:'🚕',img:'_npc_서연',card:'_npc카드_서연',home:'m',cap:5,bg:'#7a5f2a',lock:1,at:'교정공',ac:1,org:'correction'},
+ {n:'지옥행',en:'HELLBOUND',job:'교정공',sp:'인간 · 남',e:'🔥',img:'_npc_지옥행',card:'_npc카드_지옥행',home:'m',cap:5,bg:'#8a2e12',lock:1,at:'교정공',ac:1,org:'correction'},
+ {n:'히나',en:'HINA',job:'시청',sp:'인간 · 여',e:'🎧',img:'_npc_히나',card:'_npc카드_히나',home:'m',cap:5,bg:'#3a1f4a',lock:1,at:'시청',ac:1,org:'cityhall'},
+ {n:'박김일',en:'PARK KIMIL',job:'봉슐랭',sp:'인간 · 남',e:'🍴',img:'_npc_박김일',card:'_npc카드_박김일',home:'m',cap:5,bg:'#4a1f26',lock:1,at:'봉슐랭',ac:1,org:'bongchelin'}];
 /* NPC 카드 뒷면 한마디 */
-const NPC_Q={서연:'차분하게… 차분하게… 아 몰라, 밟아!',주유건:'길은 내가 고친다!',강산책:'느긋하게 산책하듯~ 핑크빈은 서두르지 않아요!',김현자:'질서는 내가 지킨다!',주가연:'택시 왔습니다~ 어디로 모실까요?',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
+const NPC_Q={지옥행:'지옥행 택시, 지금 출발합니다. 안전벨트 매세요!',히나:'음악 듣는 중이에요. 급하면 어깨 톡톡, 아셨죠?',박김일:'말은 아끼고, 맛으로 보여 드리죠.',서연:'차분하게… 차분하게… 아 몰라, 밟아!',주유건:'길은 내가 고친다!',강산책:'느긋하게 산책하듯~ 핑크빈은 서두르지 않아요!',김현자:'질서는 내가 지킨다!',주가연:'택시 왔습니다~ 어디로 모실까요?',미즈키:'야근 없는 데라서 온 거예요. 진짜로요.'};
 /* ===== 봉다방 타이쿤(공통 엔진 카페 팩션) ===== */
-const APPVER='v1.3.1.10',APPV=APPVER.split('.').slice(0,3).join('.');
+const APPVER='v1.3.2.0',APPV=APPVER.split('.').slice(0,3).join('.');
 const SAVEKEY='bongcafe-tycoon-beta1',SAVEKEY_OLD='bongcafe-tycoon-c0';
 /* 직원 = 옛 봉다방 타이쿤 식구 18명(이름·프로필·카드 그대로). 얼굴 번호 0~17 = 이 순서, 그림은 빌드 때 _알바_<번호+1>.
    home: 옛 봉다방의 팀(boss 사장 · gm 총무 · dlv 배달 · maid 메이드 · cook 주방 · buy 수급) */
@@ -2599,7 +2602,7 @@ function hireFx(kind,g,imIdx){const robot=false,job={w:'요리 알바',s:'메이
  modal(`<h2>🎉 ${job} ${robot?'가동':'채용'}!${g?` <span style="color:${GRADE[g].c}">${g}등급</span>`:''}</h2>${robot?'<div class="hiw"><i class="rbico big"></i></div>':kind==='m'?'<div class="hiw"><i class="mgico big"></i></div>':`<div class="hiw">${im?`<img src="${im}" alt="">`:'<div style="font-size:90px;text-align:center">🥳</div>'}</div>`}<div class="say">“${L[Math.floor(Math.random()*L.length)]}”</div><p class="sub" style="margin:10px 0 0">${g?(g[0]==='S'?'🌟 '+(+(GRADE[g].p*100).toFixed(1))+'% 확률의 '+g+'급입니다! ':g[0]==='A'?'✨ '+(+(GRADE[g].p*100).toFixed(1))+'% 확률의 에이스입니다! ':'')+'등급 실력 '+trim(grP(g).toFixed(3))+' · ':''}${robot?'유지비':'월급'}는 ${PAY_T}초마다 ${W(kind==='m'?mgrWage():g?GRADE[g].w:kind==='f'?FW_WAGE:WAGE)}입니다.</p>`,[[robot?'가동 시작':'잘 부탁해!',null,'pri']]);}
 function eqSlots(i){const o=eqOf(S.wimg[i]);return `<div class="eqg4">${EQO.map(([s,n])=>{const e=eqById(o[s]);return `<div class="eqsw"><button class="eqsl ${e?'on':''}" style="--ec:${e?eqCol(e):'#5a6461'}" title="${e?eqNm(e):''}" onclick="mGo(${(MFN.push(()=>eqPick(i,s)),MFN.length-1)})">${e?`<span class="ivi">${eqIc(e)}</span><b class="ivg" style="color:${eqCol(e)}">${e.set?'세트':EQ_G[e.g]}</b>${e.p?`<em class="ivp">+${e.p}</em>`:''}`:'<span class="plus">+</span>'}</button><b class="eqln">${n}</b></div>`;}).join('')}${xSlot(i,'x')}${xSlot(i,'y')}</div>`;}
 /* 직원 창 = 아포칼립스 봉누도 캐릭터 창(선이 12/22 19:02): 왼쪽 무대(가운데 PixelLab 캐릭터 + 장비 6칸 + ◀ ▶) · 상태 막대 · 능력 칸, 오른쪽 세미나·성급·특성·능력치 상세. 내보내기·쉬게 하기는 삭제 */
-const STN=["황동만", "박대갈", "신재민", "최휘", "나졸려", "백하윤", "정유이", "김바리", "백도경", "이일원", "김몽키", "나늘보", "이에르", "광순덕", "김현자", "이개모", "갠차나", "여린", "고만해", "강산책", "애기", "주유건", "아아멘", "사고요", "주가연", "설호갱", "구구발", "백설기", "미캉", "한다온", "레이카", "하루토", "윤라떼", "오토바", "서장부", "배나온", "미즈키", "펠릭스", "베로니카", "나나미", "카이", "노엘", "루디", "사일라", "서연"];/* 가운데 캐릭터 그림 cafe/st/<번호>.webp (112×132 8장, port/st.py) */
+const STN=["황동만", "박대갈", "신재민", "최휘", "나졸려", "백하윤", "정유이", "김바리", "백도경", "이일원", "김몽키", "나늘보", "이에르", "광순덕", "김현자", "이개모", "갠차나", "여린", "고만해", "강산책", "애기", "주유건", "아아멘", "사고요", "주가연", "설호갱", "구구발", "백설기", "미캉", "한다온", "레이카", "하루토", "윤라떼", "오토바", "서장부", "배나온", "미즈키", "펠릭스", "베로니카", "나나미", "카이", "노엘", "루디", "사일라", "서연", "지옥행", "히나", "박김일"];/* 가운데 캐릭터 그림 cafe/st/<번호>.webp (112×132 8장, port/st.py) */
 let wmPan='def',wmWho=-1;
 const wmOut=i=>isOut(i)?'🚚 파견 중 · '+dlTxt(S.wimg[i]):isVac(i)?'🏖️ 유급 휴가 중':S.wrest[i]?(isSF(i)?'☕ 잠깐 쉬는 중':'자동 휴식 😴'):isSF(i)?(S.wrole[i]==='s'?'일하는 중 💰':S.wrole[i]==='b'?'👑 사장':isTeam(i)?(dlOf(i)?dlTxt(S.wimg[i]):'🅿️ 대기 중'):'일하는 중'):offSh(i)?(S.wshift[i]===GOV?'🎡 어트랙션':S.wshift[i]===LUP?'🛋️ 월급루팡':S.wshift[i]<0?'📋 대기':S.ovR>0?'철야 뒤 휴식 😴':'비번 💤'):S.ov>0?'🌙 철야 중 🍳':'일하는 중 🍳';
 const wmDep=i=>isVac(i)?'🏖️ 휴가':isLup(i)?'🛋️ 월급루팡':({b:'👑 사장',g:'🗂️ 총무',k:'👨‍🍳 주방장',s:'🎀 메이드팀',d:'🚚 배달팀',p:'🚚 배달팀',c:'🛠️ 제작',f:'🔥 주조'})[S.wrole[i]]||(S.wshift[i]>=0&&S.wshift[i]<NSH?'🍳 '+shName(i):S.wshift[i]===GOV?'🎡 어트랙션':'📋 대기');
@@ -6670,6 +6673,16 @@ const st=document.createElement('style');st.textContent=`#itrB{position:absolute
 .itc{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;min-height:44px;border:1px solid #383d3b;border-radius:10px;background:#1a211f;color:#e8f2ee;font:inherit;cursor:pointer}.itc .itp{display:grid;place-items:center;width:100%;height:92px}.itc .itp img{max-width:100%;max-height:92px;object-fit:contain;image-rendering:pixelated}.itc b{font-size:15px}.itc small{display:flex;align-items:center;gap:4px;font-size:14px;color:#b9c7c1}.itc.on{border-color:#4fd18b;box-shadow:inset 0 0 0 1px #4fd18b;background:#17302a}.itc.on small{color:#4fd18b;font-weight:700}.itc small.no{color:#ff8a8a}.itc:hover{border-color:#6b7a74}.itc.on:hover{border-color:#4fd18b}
 @media(max-width:760px){#itrB{right:10px;top:46px;font-size:14px;padding:6px 10px 6px 13px;min-height:32px}.itr{grid-template-columns:1fr;gap:12px}.itr.one{grid-template-columns:1fr 1fr}.itc .itp{height:58px}.itc .itp img{max-height:58px}}`;document.head.appendChild(st);}
 IMG['_패치_포스터_1.3.0']="im/79b6287fbbe8.webp";
+/* 새 어트렉션 직원 지옥행·히나·박김일(선이 2026-12-29) */
+IMG["_npc_지옥행"]="im/32b076ffba27.webp";
+IMG["_npc카드_지옥행"]="im/9af2f201611a.webp";
+IMG["_스토리_인물_지옥행"]="im/76c2e6426fec.webp";
+IMG["_npc_히나"]="im/5ede556f879f.webp";
+IMG["_npc카드_히나"]="im/cb9e543f83f6.webp";
+IMG["_스토리_인물_히나"]="im/37c306feac62.webp";
+IMG["_npc_박김일"]="im/cda910ce75ec.webp";
+IMG["_npc카드_박김일"]="im/f064d202492e.webp";
+IMG["_스토리_인물_박김일"]="im/7ad61da840ae.webp";
 /* ===== 시작 ===== */
 $('ver').textContent=APPV;
 try{if(isAdm())admOn();else if(S.admBak)admOff();}catch(e){}
@@ -7226,7 +7239,7 @@ window.SPOK=1;
 /* ===== 회사 탭 = 카페 화면(선이 12-22 13:31): 물건 → 창고·업적·수집함·배달·주방·판매대, 좌측·우측전경 = 회사 그림 2장 + 레벨업 창. 나머지 회사 화면은 삭제.
    카페 화면은 cafe/index.html(iframe) — 만드는 법: cafe_room/port/make.py. 세이브에는 아무것도 쓰지 않음 ===== */
 (function(){
- const VER='57708d9c',box=document.createElement('div'),view=$('view');box.id='cafeBox';box.innerHTML='<div id="cfL">카페 문 여는 중</div><div id="cfF"></div><div id="cfTop"></div><section id="cfV"></section>';view.parentNode.insertBefore(box,view);
+ const VER='986ff6f2',box=document.createElement('div'),view=$('view');box.id='cafeBox';box.innerHTML='<div id="cfL">카페 문 여는 중</div><div id="cfF"></div><div id="cfTop"></div><section id="cfV"></section>';view.parentNode.insertBefore(box,view);
  const PN={wh:1,ach:1,bag:1},HOT={'주방':()=>ACT.upInfo('gear'),'판매대':()=>ACT.upInfo('kio'),'창고':()=>go('wh'),'업적':()=>go('ach'),'수집함':()=>go('bag'),'배달':()=>go('dlv'),'일일업무':()=>ACT.dlyOpen(),'오버월드':()=>window.owGo&&owGo(),'우편함':()=>mailBox(),'문의하기':()=>qsShow()};
  const go=k=>{ACT.tab(k);R();};let fr=null,ready=false,cfv='',sent='',offT=0,made=0;
  VIEW.co=()=>'';delete SEGS.co;UPT.kio.n='판매대';
