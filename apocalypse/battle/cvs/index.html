@@ -236,7 +236,7 @@ if(sp.y>.01){float m=smoothstep(.99935,.9995,s);c=mix(c,vec3(.86,.90,.94)*(.86+.
   E.sky=()=>sky.material.uniforms;E.dust=v=>{dust.material.uniforms.a0.value=v;dust.visible=v>0;};E.tick=(dt,cam)=>{t+=dt;sky.position.copy(cam.position);sky.material.uniforms.t.value=t;dust.material.uniforms.t.value=t;MAPTOON.U.time.value=t;};
   return E;})();
 const start=()=>{
-  const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});
+  const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});{const g=R.getContext(),b=g.blitFramebuffer;if(b)g.blitFramebuffer=function(...a){a[8]&=~(g.DEPTH_BUFFER_BIT|g.STENCIL_BUFFER_BIT);if(a[8])b.apply(g,a);};}
   R.outputEncoding=THREE.sRGBEncoding;
   const S=new THREE.Scene();S.background=new THREE.Color('#060a18');
   const cam=new THREE.PerspectiveCamera(28,1,.08,420);
