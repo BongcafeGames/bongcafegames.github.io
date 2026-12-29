@@ -4047,7 +4047,9 @@ if(S.tab!=='co'&&S.tab!=='ow')render();
    진행 중 출발 기록은 세이브(apoc*)와 따로 btTrip1에 둠: 결과는 rid마다 한 번만 받음
    주고받기: sessionStorage bfStart → bfResult (이식_안내.md) */
 const BT={KEY:'btTrip1',
- MAP:{cvs:{dir:'cvs',max:{food:5,cash:7,ammo:1,plas:1}}},                  /* 장소 → 맵 폴더, 맵에 있는 최대 개수 */
+ MAP:{cvs:{dir:'cvs',max:{food:5,cash:7,ammo:1,plas:1}},
+  /* 항구: per = 한 판 총 개수(전장이 자리에 나눔). 전장에 자리가 없는 것(설계도 등)은 클리어하면 받음 */
+  port:{dir:'harbor',sum:1,loot:{steel:'axm:steel',frag:'gf',cash:'axm:cash',plas:'axm:plas',food:'cur:0',ammo:'wh:ammo',ticket:'wh:ticket'},z:{n:24,hp:1.3,dmg:12}}},                  /* 장소 → 맵 폴더, 맵에 있는 최대 개수 */
  LOOT:{food:'cur:0',cash:'axm:cash',ammo:'wh:ammo',plas:'axm:plas'},      /* 전장 물건 → 가방 키 */
  KEEP:{loot:1,time:1,dead:1},                                            /* 끝난 까닭 → 주운 것 중 가져오는 몫. 져도 주운 만큼 다(선이 12/29) */
  OUT:{loot:'win',time:'hard',dead:'lose'},
@@ -4057,7 +4059,7 @@ const BT={KEY:'btTrip1',
  GUN:{rif:[1,1.26,1.62,2.12],pis:[1,1.25,1.6,2.05],mel:[.65,.82,1.05,1.4],no:[.5]},DEF:{mel:1.5,no:1.5},                                                  /* 전장 무기 등급별 화력(소총 D = 1, no = 맨손). DEF = 붙어서 싸우는 만큼 방어 보정(12/29 AI로 맞춤) — 공격력에 이미 든 무기 몫을 두 번 세지 않게 나눔 */
  LOST:10*60e3};                                                           /* 다른 창에서 싸우는 중일 수 있어 이만큼 지나야 결과 없는 출발로 침 */
 let btT=(()=>{try{const o=JSON.parse(localStorage.getItem(BT.KEY)||'null');return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(e){return {};}})();
-const btSave=()=>{try{localStorage.setItem(BT.KEY,JSON.stringify(btT));}catch(e){}};
+const btLT=k=>BT.MAP[k].loot||BT.LOOT,btSave=()=>{try{localStorage.setItem(BT.KEY,JSON.stringify(btT));}catch(e){}};
 const btEnd=t=>t.t0+OP_RUN/opSpd(),btLock=k=>{const t=btT[k];return t&&(!t.done||btEnd(t)>Date.now())?t:null;};
 const btTeam=tk=>tk?Object.keys(btT).find(k=>btLock(k)&&btT[k].tk===tk):null;
 const btMs=t=>opMs(Math.max(0,btEnd(t)-Date.now()));
@@ -4072,7 +4074,7 @@ const beTxt=()=>`⚡ <b>${beNow()}</b>/${BE.MAX}`;
 beSave();setInterval(()=>{if(!document.hidden)for(const x of document.querySelectorAll('.bten'))x.innerHTML=beTxt();},5000);
 /* 능력치 → 전장 배수. 기준 = 그 레벨 권장 전투력의 3분의 1(3명 팀) */
 function btStat(k,L){const E=OPLV.E(k,L),R=OPLV_CFG.rec/3,C=E*R,C1=OPLV.E(k,1)*R,T=OPLV.team(k),z=C/C1,cl=OPLV.clamp;
- return {z:{n:BT.Z.n,hp:+cl(BT.Z.hp*z,.1,100).toFixed(3),dmg:+cl(BT.Z.dmg*C*BT.SH.hp/ST_F.cpHp/143,0,100).toFixed(3)},
+ const Z=(BT.MAP[k]||{}).z||BT.Z;return {z:{n:Z.n,hp:+cl(Z.hp*z,.1,100).toFixed(3),dmg:+cl(Z.dmg*C*BT.SH.hp/ST_F.cpHp/143,0,100).toFixed(3)},
   p(p){const o=axEqOf(p.id),w=o.wpn&&axById(o.wpn),wt=w?({rif:'Rifle',pis:'Pistol',mel:'Melee'})[w.t]:'',gk=wt?w.t:'no',gm=BT.GUN[gk][wt?w.g:0],G={Rifle:null,Pistol:null,Melee:null};if(wt)G[wt]=['D','C','B','A'][w.g];
    return {id:BT.ID[p.nm],name:p.nm,lv:p.lv,maxHp:hpMax(p),hp:Math.max(0,Math.min(hpMax(p),p.hp)),atk:+cl(stAtk(p)*T.cf/(C1*BT.SH.atk)/gm,.1,50).toFixed(3),def:+cl(stDef(p)*(BT.DEF[gk]||1)/(C*BT.SH.def),.3,4).toFixed(3),
     gun:G,sight:(q=>q?q.t+'_'+['D','C','B','A'][q.g]:null)(w&&w.t!=='mel'&&w.pt&&w.pt.dot?axById(w.pt.dot):null)}; /* 낀 조준경 = 그림 이름 parts_○○ (선이 12/29) */}};}
@@ -4085,10 +4087,10 @@ function btGo(k){const mp=BT.MAP[k],l=OP.L[k];if(!mp)return;opTick();
  if(beMs()>0){toast('⚡ 에너지가 모자라요 · '+opMs(beMs())+' 뒤에 출발할 수 있어요');return;}
  const re=l.on;if(!opPay(k)){toast('⛽ 회차 비용이 모자라요 · '+opShort(k));return;}
  l.on=0;l.t0=0;const n=OPN[k],L=oplvL(k),G=oplvLoot(k,L,n*BE.MUL,1),st=btStat(k,L),per={},tm=btIds(k);OPN[k]=0;
- for(const q in BT.LOOT)per[q]=Math.max(1,Math.round((G[BT.LOOT[q]]|0)/mp.max[q]));
+ const LT=btLT(k);for(const q in LT)per[q]=mp.sum?G[LT[q]]|0:Math.max(1,Math.round((G[LT[q]]|0)/mp.max[q]));
  const rid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  btT[k]={rid,t0:Date.now(),L,n,tk:l.tk,re:re?1:0,G,per,hp:tm.map(p=>[p.id,p.hp])};beS.e-=BE.USE;beSave();btSave();opSave();stSave();
- try{sessionStorage.removeItem('bfResult');sessionStorage.setItem('bfStart',JSON.stringify({map:mp.dir,rid,limit:OP_RUN/1000,back:location.pathname,per,zombie:st.z,auto:false,team:tm.map(st.p)}));}
+ try{sessionStorage.removeItem('bfResult');sessionStorage.setItem('bfStart',JSON.stringify({map:mp.dir,rid,limit:OP_RUN/1000,back:location.pathname,per,...(mp.sum?{safe:{ticket:per.ticket|0},need:['steel','frag']}:{}),zombie:st.z,auto:false,team:tm.map(st.p)}));}
  catch(e){delete btT[k];btSave();beS.e+=BE.USE;beSave();toast('전장을 열지 못했어요');return;}
  location.href='battle/'+mp.dir+'/index.html';}
 /* 돌아왔을 때: 결과를 한 번만 받음 */
@@ -4096,8 +4098,9 @@ function btSettle(){let r=null,s=null;try{r=JSON.parse(sessionStorage.getItem('b
  for(const k in btT){const t=btT[k];if(!t||t.done||!BT.MAP[k]||!OP.L[k])continue;const mine=r&&r.rid===t.rid;
   if(!mine&&!(s&&s.rid===t.rid)&&Date.now()-t.t0<BT.LOST)continue; /* 다른 창에서 싸우는 중 */
   t.done=1;btSave();const l=OP.L[k];if(!mine){btShow(k,t,null);continue;}
-  const why=r.win===true?'loot':r.why==='time'?'time':'dead',o=BT.OUT[why],mx=BT.MAP[k].max,got={};
-  for(const q in BT.LOOT){const key=BT.LOOT[q],all=t.G[key]|0,f=Math.max(0,Math.min(1,(+(r.loot||{})[q]||0)/(mx[q]*(t.per[q]||1)))),n=Math.round(all*f*BT.KEEP[why]);if(n>0)got[key]=n;}
+  const why=r.win===true?'loot':r.why==='time'?'time':'dead',o=BT.OUT[why],mx=BT.MAP[k].max,sum=BT.MAP[k].sum,LT=btLT(k),got={};
+  if(sum&&why==='loot'){const V=Object.values(LT);for(const q in t.G)if(!V.includes(q))got[q]=t.G[q];}
+  for(const q in LT){const key=LT[q],all=t.G[key]|0,f=Math.max(0,Math.min(1,(+(r.loot||{})[q]||0)/((sum?1:mx[q])*(t.per[q]||1)))),n=Math.round(all*f*BT.KEEP[why]);if(n>0)got[key]=n;}
   oplvPut(k,got);if(!l.cyc||!l.rs)l.rs={w:0,h:0,l:0};l.rs[o[0]]=(l.rs[o[0]]|0)+1;l.bc=Math.min(OP_BAG,l.bc+t.n);l.cyc++;l.last={o,r:+oplvCalc(k,t.L).r.toFixed(2),L:t.L};
   if(o==='win')oplvUnlock(k,t.L,t.n);
   for(const x of Array.isArray(r.team)?r.team:[]){const h=t.hp.find(h=>{const p=stBy(h[0]);return p&&BT.ID[p.nm]===x.id;});if(!h)continue;const p=stBy(h[0]),d=h[1]-(+x.hp||0);if(alive(p)&&d>0)p.hp=Math.max(0,+(p.hp-d).toFixed(2));}
