@@ -1934,6 +1934,7 @@ if(S.tab==='semi')render();
 .oprw .opi{width:46px;height:46px}.oprw .opi img{width:36px;height:36px}
 .opto{font-size:12px;color:var(--dim);line-height:1.6;margin:0}
 @media (max-height:500px){.opbr{display:none}.opr{padding:5px 8px 5px 10px;gap:8px}.opic{width:38px;height:38px;font-size:21px}.optm,.oplt{min-height:46px}.opf img{width:28px;height:28px}.opf small{display:none}.opi{width:34px;height:34px}.opi img{width:26px;height:26px}.opbt .gxbt{min-height:36px}}
+@media (max-width:900px) and (min-width:701px){.optm{gap:3px;padding:5px 4px}.optm .optn{padding-left:3px;padding-right:3px;font-size:11px}.optm .opf{width:29px}.optm .opf img{width:27px;height:27px}.optm .opf small{display:none}}
 @media (max-width:900px){.opr{grid-template-columns:minmax(120px,1fr) minmax(110px,.8fr) minmax(120px,1fr) minmax(130px,1.2fr) auto}.opl small{-webkit-line-clamp:1}}
 @media (max-width:700px){.opbr{display:none}.opr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"l l b" "t p p" "o o o";gap:6px 8px}.opbt{justify-content:flex-end}.opsum .chip:nth-child(n+2){display:none}#op .gxh .gxtag{display:none}}
 </style>
@@ -4061,6 +4062,14 @@ const btEnd=t=>t.t0+OP_RUN/opSpd(),btLock=k=>{const t=btT[k];return t&&(!t.done|
 const btTeam=tk=>tk?Object.keys(btT).find(k=>btLock(k)&&btT[k].tk===tk):null;
 const btMs=t=>opMs(Math.max(0,btEnd(t)-Date.now()));
 const btIds=k=>opTeam(k).filter(p=>BT.ID[p.nm]);
+/* ⚡ 에너지(선이 12/29): 시간으로만 참 — 24시간에 240개(6분에 1개), 직접 투입 1회 10개. 대신 직접 투입 보상은 자동 MUL회분. 저장 apocBt1 {v,e,t} */
+const BE={KEY:'apocBt1',MAX:240,STEP:864e5/240,USE:10,MUL:3};
+let beS=(()=>{try{const o=JSON.parse(localStorage.getItem(BE.KEY)||'null');if(o&&typeof o==='object'&&isFinite(o.e)&&isFinite(o.t))return {v:1,e:Math.max(0,Math.min(BE.MAX,Math.floor(o.e))),t:+o.t};}catch(e){}return {v:1,e:BE.MAX,t:Date.now()};})();
+const beSave=()=>{try{localStorage.setItem(BE.KEY,JSON.stringify(beS));}catch(e){}};
+function beNow(){const now=Date.now();if(beS.t>now)beS.t=now;const n=Math.floor((now-beS.t)/BE.STEP);if(n>0){beS.e=Math.min(BE.MAX,beS.e+n);beS.t+=n*BE.STEP;}if(beS.e>=BE.MAX)beS.t=now;return beS.e;}
+const beMs=()=>{const e=beNow();return e>=BE.USE?0:(BE.USE-e)*BE.STEP-(Date.now()-beS.t);};
+const beTxt=()=>`⚡ <b>${beNow()}</b>/${BE.MAX}`;
+beSave();setInterval(()=>{if(!document.hidden)for(const x of document.querySelectorAll('.bten'))x.innerHTML=beTxt();},5000);
 /* 능력치 → 전장 배수. 기준 = 그 레벨 권장 전투력의 3분의 1(3명 팀) */
 function btStat(k,L){const E=OPLV.E(k,L),R=OPLV_CFG.rec/3,C=E*R,C1=OPLV.E(k,1)*R,T=OPLV.team(k),z=C/C1,cl=OPLV.clamp;
  return {z:{n:BT.Z.n,hp:+cl(BT.Z.hp*z,.1,100).toFixed(3),dmg:+cl(BT.Z.dmg*C*BT.SH.hp/ST_F.cpHp/143,0,100).toFixed(3)},
@@ -4073,13 +4082,14 @@ function btGo(k){const mp=BT.MAP[k],l=OP.L[k];if(!mp)return;opTick();
  if(l.bc>=OP_BAG){toast('🎒 가방이 가득 찼어요. 먼저 수령하세요');return;}
  const nr=opNotReady(k);if(nr){toast('⚠ '+nr);return;}
  if(!btIds(k).length){toast('전장에 나갈 수 있는 팀원이 없어요');return;}
+ if(beMs()>0){toast('⚡ 에너지가 모자라요 · '+opMs(beMs())+' 뒤에 출발할 수 있어요');return;}
  const re=l.on;if(!opPay(k)){toast('⛽ 회차 비용이 모자라요 · '+opShort(k));return;}
- l.on=0;l.t0=0;const n=OPN[k],L=oplvL(k),G=oplvLoot(k,L,n,1),st=btStat(k,L),per={},tm=btIds(k);OPN[k]=0;
+ l.on=0;l.t0=0;const n=OPN[k],L=oplvL(k),G=oplvLoot(k,L,n*BE.MUL,1),st=btStat(k,L),per={},tm=btIds(k);OPN[k]=0;
  for(const q in BT.LOOT)per[q]=Math.max(1,Math.round((G[BT.LOOT[q]]|0)/mp.max[q]));
  const rid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
- btT[k]={rid,t0:Date.now(),L,n,tk:l.tk,re:re?1:0,G,per,hp:tm.map(p=>[p.id,p.hp])};btSave();opSave();stSave();
+ btT[k]={rid,t0:Date.now(),L,n,tk:l.tk,re:re?1:0,G,per,hp:tm.map(p=>[p.id,p.hp])};beS.e-=BE.USE;beSave();btSave();opSave();stSave();
  try{sessionStorage.removeItem('bfResult');sessionStorage.setItem('bfStart',JSON.stringify({map:mp.dir,rid,limit:OP_RUN/1000,back:location.pathname,per,zombie:st.z,auto:false,team:tm.map(st.p)}));}
- catch(e){delete btT[k];btSave();toast('전장을 열지 못했어요');return;}
+ catch(e){delete btT[k];btSave();beS.e+=BE.USE;beSave();toast('전장을 열지 못했어요');return;}
  location.href='battle/'+mp.dir+'/index.html';}
 /* 돌아왔을 때: 결과를 한 번만 받음 */
 function btSettle(){let r=null,s=null;try{r=JSON.parse(sessionStorage.getItem('bfResult')||'null');s=JSON.parse(sessionStorage.getItem('bfStart')||'null');}catch(e){}
@@ -4105,12 +4115,12 @@ function btShow(k,t,r,why,got){S.mode='company';S.tab='ops';const it=Object.keys
 {const _s=tmSt;tmSt=function(k){const o=_s(k),t=btLock(k);if(t){o.txt='🎮 '+btMs(t);o.run=true;}return o;};}
 {const _x=opExtraH;opExtraH=function(k,q){const h=_x(k,q);return btLock(k)?h.replace(/<span class="opwarn">.*?<\/span>/,''):h;};window.opExtraH=opExtraH;}
 /* 단추: 작전실 줄 · 지도 옆 패널 */
-const btBtn=k=>{if(!BT.MAP[k])return '';const l=OP.L[k],on=l.tk&&!btLock(k)&&l.bc<OP_BAG&&btIds(k).length&&!opNotReady(k);return `<button class="gxbt bt3d${on?'':' off'}" data-a="btGo" data-x="${k}">🎮 직접 투입</button>`;};
+const btBtn=k=>{if(!BT.MAP[k])return '';const l=OP.L[k],on=l.tk&&!btLock(k)&&l.bc<OP_BAG&&btIds(k).length&&!opNotReady(k)&&!beMs();return `<button class="gxbt bt3d${on?'':' off'}" data-a="btGo" data-x="${k}"><span>🎮 직접 투입 <i>⚡${BE.USE}</i></span><small class="bten">${beTxt()}</small></button>`;};
 {const _r=opRow;opRow=function(L){const h=_r(L),i=h.lastIndexOf('<div class="opbt">');return i<0?h:h.slice(0,i+18)+btBtn(L[0])+h.slice(i+18);};}
 {const _a=tmSideH;tmSideH=function(){const h=_a(),q=window.tmSel;if(!q||!q.p)return h;const i=h.indexOf('<div class="tmbt">');return i<0?h:h.slice(0,i+18)+btBtn(q.p)+h.slice(i+18);};}
 OPACT.btGo=x=>btGo(x);
-document.head.insertAdjacentHTML('beforeend','<style id="btCss">.gxbt.bt3d{background:linear-gradient(180deg,#8a6a24,#5f4817);box-shadow:inset 0 0 0 1px rgba(242,193,78,.6);color:#fff3d2}.gxbt.bt3d.off{opacity:.45}.gxbt.bt3d{flex:none}@media (max-width:700px){.opr:has(.bt3d){grid-template-areas:"l l l" "t p p" "o o o" "b b b"}.opr:has(.bt3d) .opbt{justify-content:stretch}.opr:has(.bt3d) .opbt .gxbt{flex:1 1 auto}}@media (max-width:900px) and (min-width:701px){.opr:has(.bt3d) .opbt{display:grid;grid-template-columns:1fr auto}.opr .bt3d{grid-column:1/-1}}.btr{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}</style>');
-window.btSettle=btSettle;window.BT=BT;
+document.head.insertAdjacentHTML('beforeend','<style id="btCss">.gxbt.bt3d{background:linear-gradient(180deg,#8a6a24,#5f4817);box-shadow:inset 0 0 0 1px rgba(242,193,78,.6);color:#fff3d2}.gxbt.bt3d.off{opacity:.45}.gxbt.bt3d{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;white-space:nowrap}.gxbt.bt3d i{font-style:normal;color:#ffe08a}.gxbt.bt3d small{font-size:11px;font-weight:600;opacity:.9}.gxbt.bt3d{flex:none}@media (max-width:700px){.opr:has(.bt3d){grid-template-areas:"l l l" "t p p" "o o o" "b b b"}.opr:has(.bt3d) .opbt{justify-content:stretch}.opr:has(.bt3d) .opbt .gxbt{flex:1 1 auto}}@media (max-width:900px) and (min-width:701px){.opr:has(.bt3d) .opbt{display:grid;grid-template-columns:1fr auto}.opr .bt3d{grid-column:1/-1;font-size:12px;padding-left:4px;padding-right:4px}.opr:has(.bt3d) .opbt{width:112px}.opr:has(.bt3d) .opbt .gxbt{padding-left:6px;padding-right:6px}}.btr{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}</style>');
+window.btSettle=btSettle;window.BT=BT;window.BE=BE;window.beNow=beNow;
 /* 이 줄보다 먼저 돈 작전참모가 나가 있는 곳을 시작했으면 되돌림 */
 for(const k in btT)if(btLock(k)&&OP.L[k]&&OP.L[k].on){OP.L[k].on=0;OP.L[k].t0=0;btT[k].re=1;opSave();btSave();}
 btSettle();opTick();render();
