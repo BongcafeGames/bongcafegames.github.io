@@ -4062,7 +4062,7 @@ const BT={KEY:'btTrip1',
  LOST:10*60e3};                                                           /* 다른 창에서 싸우는 중일 수 있어 이만큼 지나야 결과 없는 출발로 침 */
 let btT=(()=>{try{const o=JSON.parse(localStorage.getItem(BT.KEY)||'null');return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(e){return {};}})();
 const btLT=k=>BT.MAP[k].loot||BT.LOOT,btSave=()=>{try{localStorage.setItem(BT.KEY,JSON.stringify(btT));}catch(e){}};
-const btEnd=t=>t.t0+OP_RUN/opSpd(),btLock=k=>{const t=btT[k];return t&&(!t.done||btEnd(t)>Date.now())?t:null;};
+const btEnd=t=>t.t0+OP_RUN/opSpd(),btLock=k=>{const t=btT[k];return t&&btEnd(t)>Date.now()?t:null;};
 const btTeam=tk=>tk?Object.keys(btT).find(k=>btLock(k)&&btT[k].tk===tk):null;
 const btMs=t=>opMs(Math.max(0,btEnd(t)-Date.now()));
 const btIds=k=>opTeam(k).filter(p=>BT.ID[p.nm]);
@@ -4111,7 +4111,7 @@ function btSettle(){let r=null,s=null;try{r=JSON.parse(sessionStorage.getItem('b
 function btShow(k,t,r,why,got){S.mode='company';S.tab='ops';const it=Object.keys(got||{});
  setTimeout(()=>modal(`<h2>${opIcH(k,' t')} ${opLoc(k)[1]} Lv.${t.L} · ${!r?'작전 중단':{loot:'작전 성공',time:'시간 초과',dead:'작전 실패'}[why]}</h2><div class="btr">${it.length?it.map(q=>opIco(q,got[q])).join(''):'<em class="emp">가져온 물건 없음</em>'}</div>`,[['확인','pri']]),0);}
 /* 3분이 지나면 잠금 풀기 · 자동 파밍 중에 직접 나갔으면 자동을 이어감 */
-{const _t=opTick;opTick=function(){let ch=0;for(const k in btT){const t=btT[k];if(!t||!t.done||btEnd(t)>Date.now())continue;const l=OP.L[k];if(l&&t.re&&!l.on&&l.tk===t.tk&&l.bc<OP_BAG&&opReady(k)){l.on=1;l.t0=btEnd(t);l.short=0;opSave();}delete btT[k];ch=1;}if(ch)btSave();return _t()||ch;};}
+{const _t=opTick;opTick=function(){let ch=0;for(const k in btT){const t=btT[k];if(!t||btEnd(t)>Date.now())continue;if(!t.done&&Date.now()-t.t0<BT.LOST){if(!t.fr){t.fr=1;ch=1;}continue;}const l=OP.L[k];if(l&&t.re&&!l.on&&l.tk===t.tk&&l.bc<OP_BAG&&opReady(k)){l.on=1;l.t0=btEnd(t);l.short=0;opSave();}delete btT[k];ch=1;}if(ch)btSave();return _t()||ch;};}
 /* 나가 있는 동안 그 팀·그 장소는 못 씀 */
 {const _n=opNotReady;opNotReady=function(k){const l=OP.L[k],w=btLock(k)?k:btTeam(l.tk);return w?'🎮 직접 투입 '+btMs(btT[w]):_n(k);};window.opNotReady=opNotReady;}
 {const _g=opGo;opGo=function(k){const w=btLock(k)?k:btTeam(OP.L[k].tk);if(w){toast('🎮 직접 투입 중 · '+btMs(btT[w])+' 남음');return;}_g(k);};}
