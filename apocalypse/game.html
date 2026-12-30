@@ -4049,9 +4049,9 @@ if(S.tab!=='co'&&S.tab!=='ow')render();
 const BT={KEY:'btTrip1',
  MAP:{cvs:{dir:'cvs',max:{food:5,cash:7,ammo:1,plas:1}},
   /* 항구: per = 한 판 총 개수(전장이 자리에 나눔). 전장에 자리가 없는 것(설계도 등)은 클리어하면 받음 */
-  port:{dir:'harbor',sum:1,lim:300,loot:{steel:'axm:steel',frag:'gf',cash:'axm:cash',plas:'axm:plas',food:'cur:0',ammo:'wh:ammo',ticket:'wh:ticket'},need:['steel','frag'],z:{n:24,hp:1.3,dmg:12}},
+  port:{dir:'harbor',sum:1,lim:300,loot:{steel:'axm:steel',frag:'gf',cash:'axm:cash',plas:'axm:plas',food:'cur:0',ammo:'wh:ammo',ticket:'wh:ticket'},need:['steel','frag'],z:{n:24,tot:50,hp:1.3,dmg:8}},
   /* 공사현장: 소굴 5곳 정리 + 복귀. 경험치는 좀비를 잡은 만큼 */
-  bld:{dir:'build',sum:1,loot:{xp:'xp',cash:'axm:cash',food:'cur:0',ammo:'wh:ammo',steel:'axm:steel'},need:[],z:{n:24,hp:1,dmg:5}}},                  /* 장소 → 맵 폴더, 맵에 있는 최대 개수 */
+  bld:{dir:'build',sum:1,lim:330,loot:{xp:'xp',cash:'axm:cash',food:'cur:0',ammo:'wh:ammo',steel:'axm:steel'},need:[],z:{n:24,tot:60,hp:0.8,dmg:1.5}}},                  /* 장소 → 맵 폴더, 맵에 있는 최대 개수 */
  LOOT:{food:'cur:0',cash:'axm:cash',ammo:'wh:ammo',plas:'axm:plas'},      /* 전장 물건 → 가방 키 */
  KEEP:{loot:1,time:1,dead:1},                                            /* 끝난 까닭 → 주운 것 중 가져오는 몫. 져도 주운 만큼 다(선이 12/29) */
  OUT:{loot:'win',time:'hard',dead:'lose'},
@@ -4076,7 +4076,7 @@ const beTxt=()=>`⚡ <b>${beNow()}</b>/${BE.MAX}`;
 beSave();setInterval(()=>{if(!document.hidden)for(const x of document.querySelectorAll('.bten'))x.innerHTML=beTxt();},5000);
 /* 능력치 → 전장 배수. 기준 = 그 레벨 권장 전투력의 3분의 1(3명 팀) */
 function btStat(k,L){const E=OPLV.E(k,L),R=OPLV_CFG.rec/3,C=E*R,C1=OPLV.E(k,1)*R,T=OPLV.team(k),z=C/C1,cl=OPLV.clamp;
- const Z=(BT.MAP[k]||{}).z||BT.Z;return {z:{n:Z.n,hp:+cl(Z.hp*z,.1,100).toFixed(3),dmg:+cl(Z.dmg*C*BT.SH.hp/ST_F.cpHp/143,0,100).toFixed(3)},
+ const Z=(BT.MAP[k]||{}).z||BT.Z;return {z:{n:Z.n,...(Z.tot?{tot:Z.tot}:{}),hp:+cl(Z.hp*z,.1,100).toFixed(3),dmg:+cl(Z.dmg*C*BT.SH.hp/ST_F.cpHp/143,0,100).toFixed(3)},
   p(p){const o=axEqOf(p.id),w=o.wpn&&axById(o.wpn),wt=w?({rif:'Rifle',pis:'Pistol',mel:'Melee'})[w.t]:'',gk=wt?w.t:'no',gm=BT.GUN[gk][wt?w.g:0],G={Rifle:null,Pistol:null,Melee:null};if(wt)G[wt]=['D','C','B','A'][w.g];
    return {id:BT.ID[p.nm],name:p.nm,lv:p.lv,maxHp:hpMax(p),hp:Math.max(0,Math.min(hpMax(p),p.hp)),atk:+cl(stAtk(p)*T.cf/(C1*BT.SH.atk)/gm,.1,50).toFixed(3),def:+cl(stDef(p)*(BT.DEF[gk]||1)/(C*BT.SH.def),.3,4).toFixed(3),
     gun:G,sight:(q=>q?q.t+'_'+['D','C','B','A'][q.g]:null)(w&&w.t!=='mel'&&w.pt&&w.pt.dot?axById(w.pt.dot):null)}; /* 낀 조준경 = 그림 이름 parts_○○ (선이 12/29) */}};}
