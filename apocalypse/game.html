@@ -4092,7 +4092,7 @@ function btGo(k){const mp=BT.MAP[k],l=OP.L[k];if(!mp)return;opTick();
  const LT=btLT(k);for(const q in LT)per[q]=mp.sum?G[LT[q]]|0:Math.max(1,Math.round((G[LT[q]]|0)/mp.max[q]));
  const rid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  btT[k]={rid,t0:Date.now(),L,n,tk:l.tk,re:re?1:0,G,per,xp:btXp(k,L,n),hp:tm.map(p=>[p.id,p.hp])};beS.e-=BE.USE;beSave();btSave();opSave();stSave();
- try{sessionStorage.removeItem('bfResult');sessionStorage.setItem('bfStart',JSON.stringify({map:mp.dir,rid,limit:mp.lim||OP_RUN/1000,back:location.pathname,per,...(mp.sum?{safe:{ticket:per.ticket|0},need:mp.need}:{}),zombie:st.z,auto:false,team:tm.map(st.p)}));}
+ try{sessionStorage.removeItem('bfResult');sessionStorage.setItem('bfStart',JSON.stringify({map:mp.dir,rid,limit:mp.lim||OP_RUN/1000,back:location.pathname,per,exp:(per.xp||btT[k].xp)|0,...(mp.sum?{safe:{ticket:per.ticket|0},need:mp.need}:{}),zombie:st.z,auto:false,team:tm.map(st.p)}));}
  catch(e){delete btT[k];btSave();beS.e+=BE.USE;beSave();toast('전장을 열지 못했어요');return;}
  location.href='battle/'+mp.dir+'/index.html';}
 /* ⭐ 공사현장이 아닌 전장의 경험치(선이 12/30): 같은 레벨 공사현장 직접 투입의 XP_K 몫을 출발 때 굴리고, 잡은 좀비 몫만큼 받음. 자동 파밍에는 없음 */
