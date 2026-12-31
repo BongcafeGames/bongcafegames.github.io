@@ -1626,7 +1626,9 @@ const stTeamB=L=>({atk:L.reduce((a,p)=>a+stAtk(p),0),def:L.reduce((a,p)=>a+stDef
 /* 작전팀 5개로 증량(선이 12/20) — 팀마다 3명 + 차량 3대(ST.tc) */
 /* 행정반은 없앰(선이 12/31): 본부 자동화 4가지는 모두 리더가 맡음 · 옛 저장의 행정반 사람은 stMig에서 📋 대기로 */
 const ST_D=[['b','👑 리더',1],['o1','🧭 작전 1팀',3],['o2','🧭 작전 2팀',3],['o3','🧭 작전 3팀',3],['o4','🧭 작전 4팀',3],['g','🚨 5분대기조',3],['w','📋 대기',Infinity]]; /* 대기는 무제한 · 총원에 안 들어감(선이 12/23) */
-const stCapN=ST_D.reduce((a,x)=>a+(x[0]==='w'?0:x[2]),0),stOnN=()=>ST.L.filter(p=>p.d!=='w').length; /* 총원 16 · 자리에 있는 사람 수 */
+/* 리더 계급별로 쓸 수 있는 작전팀 수(선이 12/31): 소위 2 · 중위 3 · 대위 4 (옛 소령·중령도 4). 잠긴 팀은 사람을 뺄 수만 있고 출발 못 함 · 진행 중이면 그 회차까지만 */
+const TM_MAX={'A+':2,S:3,'S+':4,EX:4,'EX+':4},tmMax=()=>{const b=ST.L.find(p=>p.d==='b');return b&&TM_MAX[b.g]||2;},tmLock=d=>ST_OPS.indexOf(d)>=tmMax(),tmNeed=d=>rkN(['A+','A+','S','S+'][ST_OPS.indexOf(d)]),tmLockT=d=>`🔒 ${stOpNm(d)}은 리더가 ${tmNeed(d)}부터`;
+const stCapNow=()=>ST_D.reduce((a,x)=>a+(x[0]==='w'||tmLock(x[0])?0:x[2]),0),stOnN=()=>ST.L.filter(p=>p.d!=='w').length; /* 총원 = 리더 1 + 열린 작전팀 × 3 + 5분대기조 3 · 자리에 있는 사람 수 */
 const stDN=d=>(ST_D.find(x=>x[0]===d)||ST_D.find(x=>x[0]==='w'))[1],stCap=d=>(ST_D.find(x=>x[0]===d)||[0,0,99])[2];
 const ST_OPS=['o1','o2','o3','o4'],stOpNm=d=>stDN(d).replace(/^\S+ /,'');
 const ST_QRF='g',ST_TEAMS=[...ST_OPS,ST_QRF];
@@ -1687,9 +1689,9 @@ function stQrfRow(){const d=ST_QRF,L=ST.L.filter(p=>p.d===d).sort(stSortG),cap=s
  return `<div class="smcol smop smqrf${L.length>=cap?' full':''}${L.length?' out':''}" data-sd="${d}" style="--lc:#ff6b5a" title="거점 수비 전용 · 작전 불가"><h4>${stDN(d)} <small>${L.length} / ${cap}명</small>${L.length?(b=>`<i class="smtb" title="팀 공격력 · 방어력(계급 + 능력 + 장비) · 거점 수비에 쓰여요">⚔️${b.atk} 🛡️${b.def}</i>`)(stTeamB(L.slice(0,cap))):''}<em>🏠 거점 수비 중 · 작전 불가</em></h4><div class="smcrew">${L.map(stTile).join('')||'<em class="emp">비어 있음 · 거점 수비 전용(작전 불가) · 생존자를 끌어 놓아요</em>'}</div></div>`;}
 /* 작전팀 한 줄(팀 하나 = 한 행): 왼쪽 이름·작전실 상태, 오른쪽 팀원 */
 function stOpRow(d){const L=ST.L.filter(p=>p.d===d).sort(stSortG),cap=stCap(d),w=typeof opTeamLoc==='function'?opTeamLoc(d):null;
- return `<div class="smcol smop${L.length>=cap?' full':''}${w&&w.on?' out':''}" data-sd="${d}"${w?` style="--lc:${w.col}"`:''}><h4>${stDN(d)} <small>${L.length} / ${cap}명</small>${L.length?(b=>`<i class="smtb" title="팀 공격력 · 방어력 · 파밍 추가 확률(계급)">⚔️${b.atk} 🛡️${b.def} 🍀+${b.farm}% 🚙${tcCars(d).length}/${tcNeed(d)}</i>`)(stTeamB(L.slice(0,cap))):''}<em>${w?(w.on?'⏳ ':'📍 ')+w.ic+' '+w.nm+(w.on?' 파밍 중':' 배정'):'🏠 은신처 대기'}</em></h4><div class="smcrew">${L.map(stTile).join('')||'<em class="emp">비어 있음 · 생존자를 끌어 놓아요</em>'}</div></div>`;}
+ const lk=tmLock(d);return `<div class="smcol smop${lk?' tmlk':''}${L.length>=cap?' full':''}${w&&w.on?' out':''}" data-sd="${d}"${w?` style="--lc:${w.col}"`:''}><h4>${stDN(d)} <small>${L.length} / ${cap}명</small>${L.length?(b=>`<i class="smtb" title="팀 공격력 · 방어력 · 파밍 추가 확률(계급)">⚔️${b.atk} 🛡️${b.def} 🍀+${b.farm}% 🚙${tcCars(d).length}/${tcNeed(d)}</i>`)(stTeamB(L.slice(0,cap))):''}<em>${lk?`🔒 리더 ${tmNeed(d)}부터`:w?(w.on?'⏳ ':'📍 ')+w.ic+' '+w.nm+(w.on?' 파밍 중':' 배정'):'🏠 은신처 대기'}</em></h4><div class="smcrew">${L.map(stTile).join('')||(lk?'<em class="emp"></em>':'<em class="emp">비어 있음 · 생존자를 끌어 놓아요</em>')}</div></div>`;}
 function stBoard(){const ld=ST.L.find(p=>p.d==='b');
- const lbox=`<div class="smcol ldr" data-sd="b"><h4>👑 리더</h4><div class="smldr">${ld?stTile(ld):''}<em class="emp">${ld?stEsc(ld.nm)+' · 지휘 Lv.'+ld.lv:'비어 있음 · 생존자를 끌어 놓아요'}</em></div></div>`;
+ const lbox=`<div class="smcol ldr" data-sd="b"><h4>👑 리더</h4><div class="smldr">${ld?stTile(ld):''}<em class="emp">${ld?stEsc(ld.nm)+' · 지휘 Lv.'+ld.lv+' · 🧭 작전팀 '+tmMax()+'개':'비어 있음 · 생존자를 끌어 놓아요'}</em></div></div>`;
  return `<div class="smboard"><div class="smgrid top solo">${lbox}</div><div class="smops">${ST_OPS.map(stOpRow).join('')}${stQrfRow()}</div><div class="smgrid bot">${stCol('w','wait')}</div></div><p class="smhint">생존자를 눌러 직원 창을 열고, 끌어서 다른 조로 옮겨요. 리더 칸에 놓으면 리더가 바뀌어요(전 리더는 대기로). 🧭 작전팀은 🗺️ 작전실에서 파밍 장소에 보내요. 🚨 5분대기조는 작전에 못 나가고 거점 수비만 해요.</p>`;}
 /* 직원 한눈에 보기(봉다방 monHtml) */
 function stMon(){const so=ST.so,ft=ST.ft,pr=p=>p.s<ST_SMAX?p.pc/ST_PC[p.s]:-1;
@@ -1710,7 +1712,7 @@ function stMon(){const so=ST.so,ft=ST.ft,pr=p=>p.s<ST_SMAX?p.pc/ST_PC[p.s]:-1;
 function stView(dorm){const L=ST.L.filter(p=>alive(p)),hu=L.filter(p=>p.hu<HUNGER.btnThr).length,hr=L.filter(p=>p.hp<hpMax(p)).length;
  const tab=(k,n,s)=>`<button class="${stMode===k?'on':''}" data-a="stMode" data-x="${k}">${n}${s?`<small>${s}</small>`:''}</button>`;
  return `<div id="stf" class="${dorm?'dorm':''}"><div class="smtop"><div class="smh">${dorm?'<button class="gxback" data-sa="back">‹ 은신처</button>':''}<button class="btn admhb" data-a="admHealAll"><i class="sme">🩹</i> 전원 치료${hr?` <b>${hr}</b>`:''}</button><button class="btn smsemb" data-sm="room"><i class="sme">🎓</i> 진급심사</button><button class="btn admhb${hu?' pri':''}" data-a="admFeedAll">🍖 배급${hu?` <b>${hu}</b>`:''}</button></div>
-  <div class="smvt">${tab('staff','👥 직원 관리',`${stOnN()} / ${stCapN}명`)}${tab('squad','⚔️ 작전팀 상세')}${tab('mon','📊 한눈에 보기')}${tab('inv','🎒 인벤토리',`장비 ${axS().g.length}개`)}</div></div>
+  <div class="smvt">${tab('staff','👥 직원 관리',`${stOnN()} / ${stCapNow()}명`)}${tab('squad','⚔️ 작전팀 상세')}${tab('mon','📊 한눈에 보기')}${tab('inv','🎒 인벤토리',`장비 ${axS().g.length}개`)}</div></div>
   <div class="smbody">${({squad:stSquad,mon:stMon,inv:stInv}[stMode]||stBoard)()}</div></div>`;}
 /* 🎒 인벤토리 = 봉다방 장비 인벤토리(VIEW.inv): 무기고 장비 전부, 분해·강화·잠금·정렬은 무기고와 같은 동작 */
 function stInv(){const L=axPool(),[tool,foot]=axTools(L);
@@ -1769,9 +1771,10 @@ function stOpen(id,keep){const p=stBy(id);if(!p)return;if(!keep)stPan='def';if(t
 /* 끌어 놓기(봉다방 dropTo) */
 function stDrop(p,d){if(d==='semi'){if(p)smSel=p.id;return;}if(d==='seminv')return;if(!p||p.d===d)return;
  if(d==='b'&&!rkOff(p.g)){toast('👑 리더는 장교(소위 이상)만 할 수 있어요 · '+p.nm+' '+rkN(p.g));return;}
- if(d==='b'){const o=ST.L.find(x=>x.d==='b');if(o)o.d='w';p.d='b';toast('👑 '+p.nm+' → 리더'+(o?' ('+o.nm+'은(는) 📋 대기로)':''));return;}
+ if(d==='b'){const o=ST.L.find(x=>x.d==='b');if(o)o.d='w';p.d='b';toast('👑 '+p.nm+' → 리더'+(o?' ('+o.nm+'은(는) 📋 대기로)':'')+' · 🧭 작전팀 '+tmMax()+'개');return;}
  if(p.d==='b'){toast('👑 리더는 다른 생존자를 리더 칸에 놓아서 바꿔요');return;}
  if(stN(d)>=stCap(d)){toast(stDN(d)+' 자리가 꽉 찼어요 ('+stCap(d)+'명)');return;}
+ if(tmLock(d)){toast(tmLockT(d));return;}
  if(ST_OPS.includes(d)&&!rkLd(p.g)&&stN(d)>=stCap(d)-1&&!ST.L.some(q=>q.d===d&&rkLd(q.g))){toast('🧭 팀장 자리만 남았어요 · 팀장은 병장·부사관만 할 수 있어요');return;}
  p.d=d;toast(stDN(d).split(' ')[0]+' '+p.nm+' → '+stDN(d));}
 function stRe(id){const mb=document.getElementById('mBox'),t=mb?mb.scrollTop:0;stSave();render();if(id!=null){stOpen(id,1);const m2=document.getElementById('mBox');if(m2)m2.scrollTop=t;}}
@@ -1869,6 +1872,7 @@ if(S.tab==='semi')render();
 .sembr{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}.sembr.two{padding:8px;border-radius:10px;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px var(--tileB)}.sembrs{width:100%}.sembrs.n2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.sembr.two .btn{min-width:0;width:100%}
 .sembn{font-style:normal;font-size:11px;font-weight:900;padding:1px 9px;border-radius:999px;color:#10151a;background:#4fd17a}.sembn.of{background:#ff9a3d}
 .semrs{margin-top:4px}
+.smcol.smop.tmlk{--lc:#5d6764!important;opacity:.6}.sqb.tmlk{opacity:.5;filter:saturate(.4)}
 .semi>.semslot:has(.n2),.semi>.semslot:has(.semrs){height:auto;overflow:auto}
 @media (max-width:560px){.semi>.semslot .sembrs.n2{grid-template-columns:1fr}.semi>.semslot{max-height:none}}
 @media (max-height:460px){.semi>.semslot:has(.n2) .semface{display:none}.sembr.two{gap:2px;padding:5px 8px}.sembr.two .semp br{display:none}.semi>.semslot .semrs{margin-top:0}.semi>.semslot .semin .btn small{display:inline;margin-left:5px}}
@@ -2044,7 +2048,7 @@ const opStack=key=>/^(axm:|ec:|cur:|gf$|xp$)/.test(key)||(key.startsWith('wh:')&
 function opTick(){const now=Date.now();let ch=opClean();for(const [k] of OP_LOC){const l=OP.L[k];if(!l.on)continue;
   if(l.bc>=OP_BAG||l.t0>now){l.t0=now;continue;}
   if(now-l.t0>OP_OFF)l.t0=now-OP_OFF;const T=opT(k)/opSpd();let g=0;
-  while(now-l.t0>=T&&l.bc<OP_BAG&&g<500){l.t0+=T;if(typeof opPay==='function'&&!opPay(k)){l.on=0;l.t0=0;l.short=1;ch=1;if(typeof toast==='function')toast('⛽ '+opLoc(k)[1]+' 작전 중지 · 회차 비용(식량·탄약·현금)이 모자라요');break;}opRoll(k);g++;ch=1;if(typeof admTeamHurt==='function'&&admTeamHurt(l.tk).length){l.on=0;l.t0=0;if(typeof toast==='function')toast('🩹 '+opLoc(k)[1]+' 작전 중지 · 부상 ('+admTeamHurt(l.tk).map(p=>p.nm).join(', ')+') · 🩹 붕대로 치료하세요');break;}if(typeof tcBroken==='function'&&tcBroken(l.tk).length){l.on=0;l.t0=0;if(typeof toast==='function')toast('🔧 '+opLoc(k)[1]+' 작전 중지 · 차량 고장 ('+tcBroken(l.tk).map(gxCarRaw).join(', ')+') · 🏭 정비공장 › 수리');break;}}if(l.on&&l.bc>=OP_BAG)l.t0=now;}
+  while(now-l.t0>=T&&l.bc<OP_BAG&&g<500){l.t0+=T;if(typeof opPay==='function'&&!opPay(k)){l.on=0;l.t0=0;l.short=1;ch=1;if(typeof toast==='function')toast('⛽ '+opLoc(k)[1]+' 작전 중지 · 회차 비용(식량·탄약·현금)이 모자라요');break;}opRoll(k);g++;ch=1;if(typeof admTeamHurt==='function'&&admTeamHurt(l.tk).length){l.on=0;l.t0=0;if(typeof toast==='function')toast('🩹 '+opLoc(k)[1]+' 작전 중지 · 부상 ('+admTeamHurt(l.tk).map(p=>p.nm).join(', ')+') · 🩹 붕대로 치료하세요');break;}if(typeof tcBroken==='function'&&tcBroken(l.tk).length){l.on=0;l.t0=0;if(typeof toast==='function')toast('🔧 '+opLoc(k)[1]+' 작전 중지 · 차량 고장 ('+tcBroken(l.tk).map(gxCarRaw).join(', ')+') · 🏭 정비공장 › 수리');break;}}if(l.on&&l.bc>=OP_BAG)l.t0=now;if(l.on&&tmLock(l.tk)){l.on=0;l.t0=0;ch=1;if(typeof toast==='function')toast('🔒 '+opLoc(k)[1]+' 작전 중지 · '+tmLockT(l.tk).slice(3));}}
  if(ch)opSave();return ch;}
 /* 아이템 표시 */
 function opInfo(q){const [a,b,c]=q.split(':'),g=+c;
@@ -2075,18 +2079,18 @@ function opRow(L){const [k,nm,tag,ic,col,ds]=L,l=OP.L[k],tm=opTeam(k),pg=opPg(k)
  <div class="oplt"><div class="oplti">${bk.length?bk.map(q=>opIco(q,l.bag[q])).join(''):'<em class="emp">아직 모은 아이템이 없어요</em>'}</div>${bk.length?`<button class="gxbt pri opget" data-a="opGet" data-x="${k}">수령</button>`:''}</div>
  <div class="opbt">${l.on?`<button class="gxbt stop" data-a="opStop" data-x="${k}">⏹ 중지</button>`:`<button class="gxbt${tm.length&&(typeof opReady!=='function'||opReady(k))?' pri':' off'}" data-a="opGo" data-x="${k}"${typeof opReady==='function'&&tm.length&&!opReady(k)?` title="${opNotReady(k)}"`:''}>▶ 시작</button>`}<button class="gxbt" data-a="opPv" data-x="${k}" title="미리보기">👀<span class="oppvt"> 미리보기</span></button></div></div>`;}
 function opView(){opClean();opTick();const F0=ST_OPS.filter(d=>opAt(d)).length,run=OP_LOC.filter(([k])=>OP.L[k].on).length,bag=OP_LOC.filter(([k])=>opBagK(k).length).length;
- return `<div id="op"><div class="gxtop"><div class="gxh"><button class="gxback" data-a="opBack">‹ 은신처</button><span class="gxtag">OPS ROOM</span><b class="gxcn">🗺️ 작전실</b><span class="opsum"><span class="chip">🧭 작전팀 배정<b>${F0}/${ST_OPS.length}</b></span><span class="chip">⏳ 진행 중<b>${run}곳</b></span><span class="chip">🎒 수령 대기<b>${bag}곳</b></span></span></div>
+ return `<div id="op"><div class="gxtop"><div class="gxh"><button class="gxback" data-a="opBack">‹ 은신처</button><span class="gxtag">OPS ROOM</span><b class="gxcn">🗺️ 작전실</b><span class="opsum"><span class="chip">🧭 작전팀 배정<b>${F0}/${tmMax()}</b></span><span class="chip">⏳ 진행 중<b>${run}곳</b></span><span class="chip">🎒 수령 대기<b>${bag}곳</b></span></span></div>
  <div class="opbr">🧭 작전팀(숙소의 작전 1~4팀, 팀당 최대 ${OP_TMAX}명 + 팀원 1명당 차량 1대 · 최대 ${TEAM_CAR.need}대)을 장소마다 한 팀씩 보내요 · 회차마다 식량·탄약·현금이 들어요 · 한 팀은 한 곳에만 · 인원이 많고 레벨이 높을수록 많이 가져와요 · 화면을 닫아도 계속 진행 (꺼져 있던 시간은 8시간까지) · 한 회차 ${opMs(OP_RUN)}</div></div>
  <div class="oplist">${OP_LOC.map(opRow).join('')}${opRow(OP_AIR)}</div></div>`;}
 /* 팀 고르기 창: 작전 1~4팀 중 하나 (봉다방 어트랙션 '📤 파견하기' 얼굴 목록 모양) */
 function opTeamM(k){opClean();const L=opLoc(k),l=OP.L[k];
  const face=p=>`<span class="opf" style="--gc:${ST_GR[p.g]}"><img src="${stIm(p)}" alt=""><i>${p.lv}</i><small>${stEsc(p.nm)}</small></span>`;
- const b=d=>{const tm=opTeamOf(d),w=opAt(d),mine=k==='air'?l.tk===d:w&&w[0]===k,busy=k!=='air'&&w&&!mine&&OP.L[w[0]].on;
-  return `<button class="${mine?'sel':''}${busy?' no':''}" data-a="opPick" data-x="${k}:${d}"><b>${stDN(d)}<small>${tm.length} / ${stCap(d)}명${tm.length?' · 평균 Lv.'+Math.round(tm.reduce((a,p)=>a+p.lv,0)/tm.length):''}</small>${tm.length?(t=>`<small class="optb">⚔️ ${t.atk} · 🛡️ ${t.def} · 🍀 파밍 +${t.farm}%</small>`)(stTeamB(tm)):''}</b><span class="optf">${tm.length?tm.map(face).join(''):'<em>비어 있음 · 숙소에서 채워요</em>'}</span><small class="opst">${mine?'✔ 이 장소':w?(busy?'⏳ ':'📍 ')+opIcH(w[0],' i')+' '+w[1]:'🏠 대기'}</small></button>`;};
+ const b=d=>{const tm=opTeamOf(d),w=opAt(d),mine=k==='air'?l.tk===d:w&&w[0]===k,busy=k!=='air'&&w&&!mine&&OP.L[w[0]].on,lk=tmLock(d);
+  return `<button class="${mine?'sel':''}${busy||lk?' no':''}" data-a="opPick" data-x="${k}:${d}"><b>${stDN(d)}<small>${tm.length} / ${stCap(d)}명${tm.length?' · 평균 Lv.'+Math.round(tm.reduce((a,p)=>a+p.lv,0)/tm.length):''}</small>${tm.length?(t=>`<small class="optb">⚔️ ${t.atk} · 🛡️ ${t.def} · 🍀 파밍 +${t.farm}%</small>`)(stTeamB(tm)):''}</b><span class="optf">${tm.length?tm.map(face).join(''):'<em>비어 있음 · 숙소에서 채워요</em>'}</span><small class="opst">${lk?`🔒 리더 ${tmNeed(d)}부터`:mine?'✔ 이 장소':w?(busy?'⏳ ':'📍 ')+opIcH(w[0],' i')+' '+w[1]:'🏠 대기'}</small></button>`;};
  modal(`<h2>${opIcH(k,' t')} ${L[1]} · 팀 배정</h2><p class="opnote"${k==='air'?' style="display:none"':''}>작전팀 하나를 골라요 · 한 팀은 한 곳에만 · ⏳ 다른 곳에서 진행 중인 팀은 그곳을 중지해야 옮길 수 있어요 · 팀원은 👥 숙소 배치판에서 바꿔요.${l.tk?` 지금 ${stOpNm(l.tk)} · 한 회차 ${opMs(opT(k)/opSpd())}`:''}</p>
  <div class="opteams">${ST_OPS.map(b).join('')}</div>`,
  [['👥 숙소','',()=>{S.tab='dorm';render();}],['완료','pri']]);}
-function opPickT(k,tk){const l=OP.L[k];if(!ST_OPS.includes(tk))return;if(k==='air'){l.tk=l.tk===tk?'':tk;opSave();opRe();opTeamM(k);return;}const w=opAt(tk),nm=stOpNm(tk);
+function opPickT(k,tk){const l=OP.L[k];if(!ST_OPS.includes(tk))return;if(tmLock(tk)&&l.tk!==tk){toast(tmLockT(tk));return;}if(k==='air'){l.tk=l.tk===tk?'':tk;opSave();opRe();opTeamM(k);return;}const w=opAt(tk),nm=stOpNm(tk);
  if(w&&w[0]===k){if(l.on){toast('⏳ 파밍 중이에요. 중지한 다음 팀을 빼 주세요');return;}l.tk='';toast('↩️ '+nm+' → 은신처로');}
  else{if(w&&OP.L[w[0]].on){toast('⏳ '+nm+'은(는) '+w[1]+'에서 파밍 중이에요. 거기를 먼저 중지하세요');return;}
   if(l.on){toast('⏳ 파밍 중에는 팀을 바꿀 수 없어요. 먼저 중지하세요');return;}
@@ -2202,7 +2206,7 @@ window.opFF=sec=>{for(const [k] of OP_LOC){const l=OP.L[k];if(l.on)l.t0-=sec*100
 GROUP.ops='co';FVIEW.ops=()=>opView();
 {const _b=bld;bld=function(k){if(k==='ops'){S.tab='ops';render();return;}return _b(k);};}
 {const _r=render;render=function(){const b=document.querySelector('#op .oplist'),t=b?b.scrollTop:0;_r();if(S.tab==='ops'){S.lastMain.co='co';const n=document.querySelector('#op .oplist');if(n&&b)n.scrollTop=t;}};}
-opClean();opTick();render();
+opClean();render();
 </script>
 <style id="fcCss">
 /* ===== 정비공장 — 위 탭 생산 | 수리 (fc…) ===== */
@@ -3083,6 +3087,7 @@ const sqLd=d=>{const p=sqSlots(d)[0];return p&&rkLd(p.g)?p:null;},SQ_LDT='팀장
 const sqTeam=d=>sqSlots(d).filter(Boolean);
 /* 팀 d의 j번 칸으로: 사람이 있으면 서로 맞바꿈(다른 팀·대기도), 비었으면 옮김 */
 function sqMove(id,d,j){const p=stBy(id);j=+j;if(!p||p.d==='b'||!ST_TEAMS.includes(d)||!(j>=0&&j<stCap(d)))return;const s=p.d,team=ST_TEAMS.includes(s),B=sqSlots(d),A=s===d?B:team?sqSlots(s):null,i=A?A.indexOf(p):-1,o=B[j];if(o===p)return;
+ if(s!==d){const k=tmLock(d)?d:o&&tmLock(s)?s:'';if(k){toast(tmLockT(k));return;}}
  const bad=!j&&ST_OPS.includes(d)&&!rkLd(p.g)?p:o&&i===0&&ST_OPS.includes(s)&&!rkLd(o.g)?o:null;if(bad){toast('🧭 '+SQ_LDT+' · '+bad.nm+' '+rkN(bad.g));return;}
  if(A)A[i]=o||null;B[j]=p;p.d=d;if(o)o.d=s;ST.sq=ST.sq||{};const sv=(k,X)=>{ST.sq[k]=X.map(q=>q?q.id:0);};sv(d,B);if(A&&A!==B)sv(s,A);
  toast(o?p.nm+' ⇄ '+o.nm:s===d?p.nm+' 자리 이동':p.nm+' → '+stOpNm(d));stSave();render();}
@@ -3098,11 +3103,11 @@ function sqCar(p){const c=tcCar(p),x=`data-a="tcSlot" data-x="${p.id}"`;if(!c)re
  const bk=gxBroken(c);return `<button class="sqcar${bk?' brk':''}" ${x} title="${gxCarLbl(c)} · ${gxGN(c)} · ${bk?'고장':Math.floor(gxHp(c))+'%'}">${gxCarLbl(c)}</button>`;}
 function stSquad(){const cards=d=>`<div class="sqcs">${sqSlots(d).map((p,j)=>sqFc(p,d,j)).join('')}</div>`;
  const blk=(d,i)=>{const b=stTeamB(sqTeam(d)),w=typeof opTeamLoc==='function'?opTeamLoc(d):null,M=tcMod(d);
-  return `<div class="sqb" style="--lc:${w?w.col:'#4fe0d6'}"><div class="sqh"><span class="sqtag">SQUAD 0${i+1}</span><b>${stOpNm(d)}</b><span class="sqst${w&&w.on?' on':''}">${w?(w.on?'⏳ ':'📍 ')+w.ic+' '+w.nm+(w.on?' 파밍 중':' 배정'):'🏠 은신처 대기'}</span><span class="sqos">⚔ ${F(b.cp)} · 🍀 +${b.farm}% · 🚙 ${M.n}/${tcNeed(d)}${M.n?` · ⏱×${M.tf.toFixed(2)} · 📦×${M.bag.toFixed(1)}`:''}</span></div>${cards(d)}</div>`;};
+  return `<div class="sqb${tmLock(d)?' tmlk':''}" style="--lc:${w?w.col:'#4fe0d6'}"><div class="sqh"><span class="sqtag">SQUAD 0${i+1}</span><b>${stOpNm(d)}</b><span class="sqst${w&&w.on?' on':''}">${tmLock(d)?`🔒 리더 ${tmNeed(d)}부터`:w?(w.on?'⏳ ':'📍 ')+w.ic+' '+w.nm+(w.on?' 파밍 중':' 배정'):'🏠 은신처 대기'}</span><span class="sqos">⚔ ${F(b.cp)} · 🍀 +${b.farm}% · 🚙 ${M.n}/${tcNeed(d)}${M.n?` · ⏱×${M.tf.toFixed(2)} · 📦×${M.bag.toFixed(1)}`:''}</span></div>${cards(d)}</div>`;};
  const qb=stTeamB(sqTeam(ST_QRF));
  return `<div class="sqw">${ST_OPS.map(blk).join('')}<div class="sqb qrf"><div class="sqh"><span class="sqtag">DEFENSE</span><b>${stOpNm(ST_QRF)}</b><span class="sqst">🏠 거점 수비</span><span class="sqos">⚔ ${F(qb.cp)}</span></div>${cards(ST_QRF)}</div></div>`;}
 /* 넣기·교체: 고른 사람을 팀 d의 j번 칸으로 */
-function sqPick(d,j){const o=sqSlots(d)[j],L=ST.L.filter(p=>p.d!==d&&p.d!=='b'&&(+j||!ST_OPS.includes(d)||rkLd(p.g))).sort(stSortG);
+function sqPick(d,j){if(tmLock(d)){toast(tmLockT(d));return;}const o=sqSlots(d)[j],L=ST.L.filter(p=>p.d!==d&&p.d!=='b'&&(+j||!ST_OPS.includes(d)||rkLd(p.g))).sort(stSortG);
  modal(`<h2>⚔️ ${stOpNm(d)}${o?` <small>${stEsc(o.nm)} 교체</small>`:''}</h2><div class="sqpk">${L.map(p=>`<button class="sqfs" style="--gc:${ST_GR[p.g]}" data-a="sqPut" data-x="${p.id}:${d}:${j}"><img src="${stIm(p)}" alt=""><small>${stEsc(p.nm)}</small><i>${p.d==='w'?'대기':stOpNm(p.d)}</i></button>`).join('')||'—'}</div>`,[['닫기']]);}
 function sqMenu(id){const p=stBy(id);if(!p)return;const d=p.d,j=sqSlots(d).indexOf(p),ld=!j;
  modal(`<h2>${stEsc(p.nm)} <small>${ld?'팀장':'팀원'}</small></h2><div style="text-align:center"><img src="${stStand(p)||stIm(p)}" alt="" style="max-height:220px;max-width:100%;object-fit:contain"></div><i class="sqmk"></i>`,
@@ -3357,7 +3362,7 @@ function admFarmDmg(k){const tm=opTeam(k),M=tcMod(OP.L[k].tk,k);for(const p of t
 window.admFarmDmg=admFarmDmg;
 /* 팀 상태: 부상자 있으면 이유 글 */
 function admTeamHurt(d){return opTeamOf(d).filter(hurt);}
-function admTeamBad(d,onlyHurt){const tm=opTeamOf(d);if(tm.length&&!sqLd(d))return '팀장 없음 · 병장이나 부사관 필요';if(!onlyHurt){if(!tm.length)return '팀원이 없어요';const n=tcCars(d).length,nd=tcNeed(d);if(n<nd)return `차량 ${nd}대 필요 (${n}/${nd} · 팀원 수만큼)`;if(tcBroken(d).length)return '차량 고장';}
+function admTeamBad(d,onlyHurt){const tm=opTeamOf(d);if(tmLock(d))return tmLockT(d).slice(3);if(tm.length&&!sqLd(d))return '팀장 없음 · 병장이나 부사관 필요';if(!onlyHurt){if(!tm.length)return '팀원이 없어요';const n=tcCars(d).length,nd=tcNeed(d);if(n<nd)return `차량 ${nd}대 필요 (${n}/${nd} · 팀원 수만큼)`;if(tcBroken(d).length)return '차량 고장';}
  const h=tm.filter(hurt);return h.length?`부상 ${h.length}명 (${h.map(p=>p.nm).join(', ')}) · 🩹 치료 필요`:'';}
 window.admTeamHurt=admTeamHurt;window.admTeamBad=admTeamBad;
 function admDmgPv(k){const l=OP.L[k],tm=opTeam(k),M=tcMod(l.tk,k),b=dmgBase(k);
@@ -3387,8 +3392,8 @@ function runOps(){const A=AUTO.ops;let ch=0;opTick();opsBlk={};
   if(l.on&&['food','ammo','cash'].some(q=>ecGet(q)<(A.rsv[q]|0))){l.on=0;l.t0=0;opsBlk[k]=['food','ammo','cash'].filter(q=>ecGet(q)<(A.rsv[q]|0)).map(q=>EC_NM[q]).join('·')+' 예비 아래 · 중지';ch=1;}
   if(A.get&&opBagK(k).length){opGet(k,1);ch=1;} /* 자동 수령: 가방이 안 차도 확인할 때마다 바로 수령(선이 12/21) */}
  for(const [k] of OP_LOC){const pol=opsPol(k),l=OP.L[k];if(pol==='off'||l.on)continue;
-  if(pol==='auto'){if(!l.tk||(A.skip&&admTeamBad(l.tk))){const t=ST_OPS.find(d=>(!opAt(d)||opAt(d)[0]===k)&&opTeamOf(d).length&&(!A.skip||!admTeamBad(d)));if(t&&t!==l.tk){l.tk=t;ch=1;}}}
-  else if(ST_OPS.includes(pol)&&l.tk!==pol){const w=opAt(pol);if(!(w&&OP.L[w[0]].on)){if(w)OP.L[w[0]].tk='';l.tk=pol;ch=1;}}
+  if(pol==='auto'){if(!l.tk||(A.skip&&admTeamBad(l.tk))){const t=ST_OPS.find(d=>!tmLock(d)&&(!opAt(d)||opAt(d)[0]===k)&&opTeamOf(d).length&&(!A.skip||!admTeamBad(d)));if(t&&t!==l.tk){l.tk=t;ch=1;}}}
+  else if(ST_OPS.includes(pol)&&!tmLock(pol)&&l.tk!==pol){const w=opAt(pol);if(!(w&&OP.L[w[0]].on)){if(w)OP.L[w[0]].tk='';l.tk=pol;ch=1;}}
   if(!A.run||!l.tk||l.bc>=OP_BAG)continue;
   if(opNotReady(k)){continue;}
   if(!opsRsvOk(k)){opsBlk[k]=opsShort(k).join(' · ')+' 부족';continue;}
@@ -3491,7 +3496,7 @@ function hqCard(r){const R=roleOf(r),st=roleStat(r),on=AUTO[r].on;
  return `<div class="hqrc ${st.c}" data-r="${r}" style="--rc:${R[4]}"><div class="hqrh"><span class="hqtag">${R[3]}</span><b>${R[1]} ${R[2]}</b><span class="hqlt ${st.c}"><i></i>${st.t}</span></div>
  <div class="hqrb"><div class="hqnow">${now}</div></div>
  <div class="hqrf"><button class="hqtg${on?' on':''}" data-a="admTog" data-x="${r}" role="switch" aria-checked="${on?'true':'false'}"><i></i>${on?'자동 ON':'자동 OFF'}</button><button class="gxbt" data-a="admSet" data-x="${r}">⚙ 설정</button></div></div>`;}
-function hqLdH(){const p=admLd(),st=p&&stStand(p),b=admBlock();return `<button class="hqld${p?'':' em'}${p&&p.dead?' dead':''}${b?' bad':''}" data-a="hqLd"><span class="hqpa${st?' stand':''}" style="background-image:url('${p?(st||stIm(p)):ST_SIL}')"></span><span class="hqldt"><em>👑 리더</em>${p?`<b style="color:${ST_GR[p.g]}">${rkI(p.g)}${stEsc(p.nm)}</b><small>Lv.${p.lv}</small>${admVitH(p)}`:'<b>비어 있음</b>'}</span></button>`;}
+function hqLdH(){const p=admLd(),st=p&&stStand(p),b=admBlock();return `<button class="hqld${p?'':' em'}${p&&p.dead?' dead':''}${b?' bad':''}" data-a="hqLd"><span class="hqpa${st?' stand':''}" style="background-image:url('${p?(st||stIm(p)):ST_SIL}')"></span><span class="hqldt"><em>👑 리더</em>${p?`<b style="color:${ST_GR[p.g]}">${rkI(p.g)}${stEsc(p.nm)}</b><small>Lv.${p.lv} · 🧭 작전팀 ${tmMax()}개</small>${admVitH(p)}`:'<b>비어 있음</b>'}</span></button>`;}
 function hqView(){hqAccrue();const c=bldCost('hq'),r=upRates();
  const prod=HQ_RK.map(k=>{const a=Math.floor(HQ.acc[k]),cap=hqRate(k)*HQ_CAPH;return `<span class="hqpd" title="${EC_NM[k]} · 최대 ${F(cap)}">${ecImH(k,'')}<b>${ecN(a)}</b><small>+${hqRate(k)}/h</small><i><i style="width:${Math.min(100,HQ.acc[k]/cap*100).toFixed(0)}%"></i></i></span>`;}).join('');
  const lines=`<svg class="hqln" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${[['ops',27,22],['med',73,22],['cook',27,78],['eng',73,78]].map(([q,x,y])=>{const st=roleStat(q).c,mx=x<50?40:60;return `<path class="${st}" style="--rc:${roleOf(q)[4]}" d="M50,50 L${mx},${y} L${x},${y}"/>`;}).join('')}</svg>`;
@@ -3509,7 +3514,7 @@ GROUP.hq='co';FVIEW.hq=()=>hqView();
 const OPS_POL=[['keep','지금 팀 유지'],['auto','자동 고르기'],...ST_OPS.map(d=>[d,stOpNm(d)]),['off','손대지 않음']];
 function admSet(r){const A=AUTO[r],R=roleOf(r),tg=(k,t)=>`<button class="hqtg${A[k]?' on':''}" data-a="admSetT" data-x="${r}.${k}"><i></i>${t}</button>`,num=(path,v,t,mx)=>`<label class="hqin"><span>${t}</span><input type="number" min="0" max="${mx||99999}" step="1" value="${v}" data-set="${r}.${path}"></label>`;
  let h='';
- if(r==='ops')h=`<div class="hqst"><h5>📍 장소마다 보낼 팀</h5>${OP_LOC.map(L=>`<label class="hqin"><span>${opIcH(L[0])} ${L[1]}</span><select data-set="ops.pol.${L[0]}">${OPS_POL.map(([v,t])=>`<option value="${v}"${opsPol(L[0])===v?' selected':''}>${t}</option>`).join('')}</select></label>${typeof oplvPolH==='function'?oplvPolH(L[0]):''}`).join('')}</div>
+ if(r==='ops')h=`<div class="hqst"><h5>📍 장소마다 보낼 팀</h5>${OP_LOC.map(L=>`<label class="hqin"><span>${opIcH(L[0])} ${L[1]}</span><select data-set="ops.pol.${L[0]}">${OPS_POL.map(([v,t])=>`<option value="${v}"${opsPol(L[0])===v?' selected':''}>${t}${tmLock(v)?' 🔒':''}</option>`).join('')}</select></label>${typeof oplvPolH==='function'?oplvPolH(L[0]):''}`).join('')}</div>
   <div class="hqst"><h5>⚙️ 동작</h5><div class="hqtgs">${tg('run','자동 출발·재출발')}${tg('get','전리품 자동 수령')}${tg('skip','부상·고장 팀 건너뛰기')}</div></div>
   <div class="hqst"><h5>🔧 차 수리 (🏭 정비공장 · 내구도 0% 차만)</h5><div class="hqtgs">${tg('repair','고장 차 자동 수리')}${tg('repairAll','팀 밖 차도 수리')}</div>${num('rsv.frag',A.rsv.frag|0,fragIc()+' 부품조각 예비')}<p class="sub">작전팀 차부터 · 수리비를 내고도 부품조각·현금(아래 💵 예비)이 예비 이상 남을 때만</p></div>
   <div class="hqst"><h5>🛑 예비 재화 (이 아래면 출발 안 함 · 진행 중이면 멈춤 · 💵 현금은 수리에도 적용)</h5>${['food','ammo','cash'].map(q=>num('rsv.'+q,A.rsv[q],ecImH(q,'')+' '+EC_NM[q])).join('')}</div>`;
