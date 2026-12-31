@@ -4059,8 +4059,8 @@ const BT={KEY:'btTrip1',
   /* 공항 격납고: 보스를 잡으면 클리어. 첫 처치 = 설계도 1장 + 현금 cash × 레벨 배수 */
   air:{dir:'hangar',sum:1,lim:300,day:1,boss:{hp:24,dmg:.3,cash:300,xp:.3},loot:{cash:'axm:cash',food:'cur:0',ammo:'wh:ammo',steel:'axm:steel'},need:[],z:{n:8,hp:1,dmg:3}}},                  /* 장소 → 맵 폴더, 맵에 있는 최대 개수 */
  LOOT:{food:'cur:0',cash:'axm:cash',ammo:'wh:ammo',plas:'axm:plas'},      /* 전장 물건 → 가방 키 */
- KEEP:{loot:1,time:1,dead:1},                                            /* 끝난 까닭 → 주운 것 중 가져오는 몫. 져도 주운 만큼 다(선이 12/29) */
- OUT:{loot:'win',time:'hard',dead:'lose'},
+ KEEP:{loot:1,time:1,dead:1,quit:1},                                            /* 끝난 까닭 → 주운 것 중 가져오는 몫. 져도 주운 만큼 다(선이 12/29) */
+ OUT:{loot:'win',time:'hard',dead:'lose',quit:'hard'},
  ID:{아아멘:'aamen',백도경:'baek',김바리:'bari',지옥행:'hell',히나:'hina',박김일:'kimil',이개모:'lgm',설호갱:'shg',신재민:'shin',정유이:'yui'},
  Z:{n:14,hp:4.5,dmg:5},                                                   /* 권장 전투력일 때 좀비 세기: 자동전투 95% 클리어(AI 300판, 12/29) */
  SH:{atk:.5,def:.3,hp:.2},                                                /* 권장 팀원 1명 전투력의 공격·방어·체력 몫 */
@@ -4113,7 +4113,7 @@ function btSettle(){let r=null,s=null;try{r=JSON.parse(sessionStorage.getItem('b
  for(const k in btT){const t=btT[k];if(!t||t.done||!BT.MAP[k]||!OP.L[k])continue;const mine=r&&r.rid===t.rid;
   if(!mine&&!(s&&s.rid===t.rid)&&Date.now()-t.t0<BT.LOST)continue; /* 다른 창에서 싸우는 중 */
   t.done=1;btSave();const l=OP.L[k];if(!mine){btShow(k,t,null);continue;}
-  const bs=r.boss===1&&t.bs||null;if(bs&&r.loot)r.loot.cash=(+r.loot.cash||0)-bs.cash;/* 준보스 몫은 따로 */const why=r.win===true?'loot':r.why==='time'?'time':'dead',o=BT.OUT[why],mx=BT.MAP[k].max,sum=BT.MAP[k].sum,LT=btLT(k),got={};
+  const bs=r.boss===1&&t.bs||null;if(bs&&r.loot)r.loot.cash=(+r.loot.cash||0)-bs.cash;/* 준보스 몫은 따로 */const why=r.win===true?'loot':r.why==='time'?'time':r.why==='quit'?'quit':'dead',o=BT.OUT[why],mx=BT.MAP[k].max,sum=BT.MAP[k].sum,LT=btLT(k),got={};
   if(sum&&why==='loot'){const V=Object.values(LT);for(const q in t.G)if(!V.includes(q))got[q]=t.G[q];}
   for(const q in LT){const key=LT[q],all=t.G[key]|0,f=Math.max(0,Math.min(1,(+(r.loot||{})[q]||0)/((sum?1:mx[q])*(t.per[q]||1)))),n=Math.round(all*f*BT.KEEP[why]);if(n>0)got[key]=n;}
   if(t.xp>0){const n=Math.round(t.xp*Math.max(0,Math.min(1,(+r.kill||0)/(+r.total||BT.Z.n))));if(n>0)got.xp=n;}
@@ -4125,7 +4125,7 @@ function btSettle(){let r=null,s=null;try{r=JSON.parse(sessionStorage.getItem('b
   stSave();oplvWear(k,o,t.n);opSave();btShow(k,t,r,why,got);}
  try{if(r||s){sessionStorage.removeItem('bfResult');sessionStorage.removeItem('bfStart');}}catch(e){}}
 function btShow(k,t,r,why,got){S.mode='company';S.tab='ops';const it=Object.keys(got||{});
- setTimeout(()=>modal(`<h2>${opIcH(k,' t')} ${opLoc(k)[1]} Lv.${t.L} · ${!r?'작전 중단':{loot:'작전 성공',time:'시간 초과',dead:'작전 실패'}[why]}</h2><div class="btr">${it.length?it.map(q=>opIco(q,got[q])).join(''):'<em class="emp">가져온 물건 없음</em>'}</div>`,[['확인','pri']]),0);}
+ setTimeout(()=>modal(`<h2>${opIcH(k,' t')} ${opLoc(k)[1]} Lv.${t.L} · ${!r?'작전 중단':{loot:'작전 성공',time:'시간 초과',dead:'작전 실패',quit:'작전 중단'}[why]}</h2><div class="btr">${it.length?it.map(q=>opIco(q,got[q])).join(''):'<em class="emp">가져온 물건 없음</em>'}</div>`,[['확인','pri']]),0);}
 /* 3분이 지나면 잠금 풀기 · 자동 파밍 중에 직접 나갔으면 자동을 이어감 */
 {const _t=opTick;opTick=function(){let ch=0;for(const k in btT){const t=btT[k];if(!t||btEnd(t)>Date.now())continue;if(!t.done&&Date.now()-t.t0<BT.LOST){if(!t.fr){t.fr=1;ch=1;}continue;}const rk=t.rk||k,l=OP.L[rk];if(l&&t.re&&!l.on&&l.tk===t.tk&&l.bc<OP_BAG&&opReady(rk)){l.on=1;l.t0=btEnd(t);l.short=0;opSave();}delete btT[k];ch=1;}if(ch)btSave();return _t()||ch;};}
 /* 나가 있는 동안 그 팀·그 장소는 못 씀 */
