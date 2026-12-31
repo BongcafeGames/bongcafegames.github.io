@@ -333,7 +333,7 @@ body.fever #tabs button[data-x=sell]{color:var(--fev)}
 .gxcar small{font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .gxcar.on{box-shadow:inset 0 0 0 2px var(--acc);background:var(--accT)}.gxcar.on small{color:var(--acc)}
 #gar .gxcar{position:relative}.gxcb{position:absolute;left:4px;top:3px;font-style:normal;font-size:12px;line-height:1;padding:2px 3px;border-radius:6px;background:rgba(0,0,0,.55)}
-.gxcls{font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;white-space:nowrap;border:1px solid currentColor}
+.gxtr{display:inline-block;font-style:normal;font-size:10.5px;font-weight:900;line-height:1.5;padding:0 6px;border-radius:5px;white-space:nowrap;color:#10151a;background:#9aa3a0}.gxtr.t2{background:#5cb6ff}.gxtr.t3{background:#f2c14e}.gxcar{position:relative}.gxcar>.gxtr{position:absolute;left:27px;top:4px;font-size:9px;padding:0 4px}.fcst span{white-space:nowrap}.gxcls{font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;white-space:nowrap;border:1px solid currentColor}
 .cl-bike{color:#ffb35a}.cl-sedan{color:#7cc4ff}.cl-heavy{color:#a6d36a}
 #gar .gxcars h3{flex-wrap:wrap}.gxcf{flex-basis:100%;order:9;margin:4px 0 0!important}.gxcf button{min-height:28px;padding:0 10px;font-size:12px}
 .gxdots{display:flex;gap:3px}.gxdots i{width:12px;height:4px;border-radius:2px}
@@ -884,7 +884,7 @@ const GX_T={
  brake:{nm:'브레이크',e:'🛑',n:['녹슨 브레이크','중고 브레이크','스포츠 브레이크','레이싱 브레이크']},
  armor:{nm:'장갑',e:'🛡️',n:['고철 장갑','리벳 장갑','강화 장갑','군용 장갑']},
  tire:{nm:'타이어',e:'🛞',n:['낡은 타이어','중고 타이어','오프로드 타이어','군용 타이어']}};
-const GX_ST=[['spd','속도'],['brk','제동'],['dur','내구'],['off','험지']],GX_SMAX=160;
+const GX_ST=[['spd','속도'],['brk','제동'],['dur','내구'],['off','험지']],GX_SMAX=200;
 /* 🏅 차량 등급(선이 12/21) — 차 인스턴스 c.g = 0~9 (CAR_GR 순서 D…S+) · 옛 저장 = D
    생산(정비공장 수령) 때 CAR_GRADE_ROLL 확률(%)로 굴림 · 능력치 = 모델 기본치 × CAR_GRADE_MUL[등급](반올림) + 부품 (부품 수치는 등급 영향 없음)
    승격(차고): 대상 차 + 같은 등급 차 1대(재료) + 현금 CAR_PROMO_COST → CAR_PROMO_RATE 확률로 대상이 한 등급 ↑
@@ -901,24 +901,24 @@ const gxGN=c=>CAR_GR[gxG(c)],gxGC=c=>CAR_GC[gxGN(c)],gxGMul=c=>CAR_GRADE_MUL[gxG
 const gxGrB=(c,cls)=>`<span class="cgr${cls?' '+cls:''}${gxG(c)>=CAR_GR_HI?' hi':''}" style="--cg:${gxGC(c)}" title="차량 등급 ${gxGN(c)} · 기본 능력치 ×${gxGMul(c).toFixed(2)}">${gxGN(c)}</span>`;
 function carRollGrade(r){const T=CAR_GRADE_ROLL,tot=CAR_GR.reduce((a,g)=>a+(T[g]||0),0);let x=(r==null?Math.random():r)*tot;for(let i=0;i<CAR_GR.length;i++){x-=T[CAR_GR[i]]||0;if(x<0)return i;}return 0;}
 window.carRollGrade=carRollGrade;
-/* 차급(선이 12/20): 오토바이 = 속도↑ 장갑↓ · 세단 = 속도 약간↑ 장갑 중간 · 중갑차 = 속도↓ 장갑↑ (험지: 중갑차↑ 오토바이 중간 세단↓)
-   모델 능력치 = 차급 기본치(GX_CLS.b) + 모델 보정(o) */
+/* 차급(선이 12/20): 오토바이 = 속도↑ 장갑↓ · 세단 = 중간 · 중갑차 = 속도↓ 장갑↑
+   차량 티어(선이 12/31): 차급마다 1·2·3티어 한 대씩(tr) · 티어가 높을수록 능력치 4개(b)가 모두 높고 생산·수리 비용과 시간도 큼 */
 const GX_CLS={
- bike:{nm:'오토바이',e:'🏍️',tag:'BIKE',b:{spd:72,brk:42,dur:22,off:26}},
- sedan:{nm:'세단',e:'🚗',tag:'SEDAN',b:{spd:58,brk:48,dur:44,off:16}},
- heavy:{nm:'중갑차',e:'🛡️',tag:'HEAVY',b:{spd:38,brk:32,dur:70,off:62}}};
+ bike:{nm:'오토바이',e:'🏍️',tag:'BIKE'},
+ sedan:{nm:'세단',e:'🚗',tag:'SEDAN'},
+ heavy:{nm:'중갑차',e:'🛡️',tag:'HEAVY'}};
 const GX_CLO=['bike','sedan','heavy'];
 const GX_CAR=[
- {k:'chopper',nm:'좀비 초퍼',cl:'bike',ty:'초퍼',w:128,h:106,sz:.7,o:{spd:-14,brk:-10,dur:8,off:6}},
- {k:'shinobi',nm:'시노비',cl:'bike',ty:'스포츠 바이크',w:114,h:95,sz:.7,o:{spd:2,brk:4,dur:-2,off:-6}},
- {k:'hakuchou',nm:'하쿠초',cl:'bike',ty:'스포츠 바이크',w:119,h:94,sz:.7,o:{spd:8,brk:0,dur:0,off:-8}},
- {k:'tailgater',nm:'테일게이터 S',cl:'sedan',ty:'스포츠 세단',w:119,h:80,sz:1,o:{spd:0,brk:2,dur:4,off:2}},
- {k:'cinquemila',nm:'친퀘밀라',cl:'sedan',ty:'고급 세단',w:119,h:74,sz:1,o:{spd:4,brk:0,dur:0,off:-2}},
- {k:'omnis',nm:'옵니스 e-GT',cl:'sedan',ty:'전기 쿠페',w:125,h:80,sz:1,o:{spd:8,brk:4,dur:-6,off:-4}},
- {k:'patriot',nm:'밀스펙 패트리어트',cl:'heavy',ty:'군용 SUV',w:125,h:78,sz:1,o:{spd:-2,brk:2,dur:6,off:4}},
- {k:'bodhi',nm:'보디',cl:'heavy',ty:'픽업트럭',w:122,h:84,sz:1,o:{spd:6,brk:-2,dur:-12,off:-4}},
- {k:'brawler',nm:'브롤러',cl:'heavy',ty:'오프로드',w:120,h:93,sz:1,o:{spd:2,brk:0,dur:-4,off:8}}];
-for(const c of GX_CAR){const B=GX_CLS[c.cl].b;c.b={};for(const k in B)c.b[k]=B[k]+((c.o&&c.o[k])|0);}
+ {k:'chopper',nm:'좀비 초퍼',cl:'bike',ty:'초퍼',w:128,h:106,sz:.7,tr:1,b:{spd:58,brk:32,dur:30,off:32}},
+ {k:'hakuchou',nm:'하쿠초우',cl:'bike',ty:'스포츠 바이크',w:119,h:94,sz:.7,tr:2,b:{spd:80,brk:44,dur:34,off:36}},
+ {k:'shinobi',nm:'시노비',cl:'bike',ty:'스포츠 바이크',w:114,h:95,sz:.7,tr:3,b:{spd:94,brk:56,dur:42,off:42}},
+ {k:'tailgater',nm:'테일게이터 S',cl:'sedan',ty:'스포츠 세단',w:119,h:80,sz:1,tr:1,b:{spd:58,brk:50,dur:48,off:18}},
+ {k:'cinquemila',nm:'친퀘밀라',cl:'sedan',ty:'고급 세단',w:119,h:74,sz:1,tr:2,b:{spd:72,brk:58,dur:60,off:24}},
+ {k:'omnis',nm:'옵니스 e-GT',cl:'sedan',ty:'전기 쿠페',w:125,h:80,sz:1,tr:3,b:{spd:86,brk:66,dur:72,off:30}},
+ {k:'bodhi',nm:'보디',cl:'heavy',ty:'픽업트럭',w:122,h:84,sz:1,tr:1,b:{spd:44,brk:30,dur:58,off:58}},
+ {k:'patriot',nm:'밀스펙 패트리어트',cl:'heavy',ty:'군용 SUV',w:125,h:78,sz:1,tr:2,b:{spd:50,brk:38,dur:78,off:70}},
+ {k:'brawler',nm:'브롤러',cl:'heavy',ty:'오프로드',w:120,h:93,sz:1,tr:3,b:{spd:58,brk:46,dur:96,off:84}}];
+const gxTrB=c=>`<span class="gxtr t${c.tr}">${c.tr}티어</span>`;
 const gxCls=c=>GX_CLS[c.cl]||GX_CLS.heavy,gxClsBadge=c=>`<span class="gxcls cl-${c.cl}">${gxCls(c).e} ${gxCls(c).nm}</span>`;
 const GX_KEY='apocGarage2',GX_KEY1='apocGarage1',GX_SO=[['g','등급순'],['t','종류순'],['u','강화순']];
 let GX=null,gxM={mode:null,sel:{}};
@@ -932,7 +932,7 @@ const gxHpBar=(c,cls)=>{const h=gxHp(c);return `<span class="gxhp${cls?' '+cls:'
 const gxCarHurt=c=>gxBroken(c)?'<em class="gxbrk" title="내구도 0% · 정비공장에서 수리">고장</em>':'';
 const gxNewCar=(s,model,parts,g)=>{s.cid=(s.cid|0)+1;const c={uid:s.cid,model,name:'',parts:{},lock:false,hp:100,g:gxG({g})};for(const p of GX_PT)c.parts[p]=parts&&parts[p]?parts[p]:null;s.cars.push(c);return c;};
 function gxSeed(){const s={v:2,id:0,cid:0,it:[],cars:[],sel:0,frag:300,so:'g',ft:'all',cf:'all'},add=(t,g,u)=>{s.id++;s.it.push({id:s.id,t,g,u:u|0,lk:0});return s.id;};
- for(const m of ['patriot','bodhi','chopper','shinobi','hakuchou','patriot','chopper','tailgater'])gxNewCar(s,m);
+ for(const m of ['bodhi','bodhi','chopper','chopper','chopper','bodhi','chopper','tailgater'])gxNewCar(s,m);
  const pat=s.cars[0];for(const t of GX_PT){const ids=[0,0,0,1,1,2,3].map((g,i)=>add(t,g,i===3?2:0));if(t==='engine'||t==='tire')pat.parts[t]=ids[0];}s.sel=pat.uid;return s;}
 /* 예전 저장(apocGarage1: 모델별 cars{patriot:{engine:id}}) → 인스턴스 목록으로 */
 function gxMigrate(o){const s={v:2,id:o.id|0,cid:0,it:o.it,cars:[],sel:0,frag:o.frag|0,so:o.so||'g',ft:o.ft||'all'},oc=o.cars&&typeof o.cars==='object'?o.cars:{};
@@ -943,7 +943,7 @@ function gxS(){if(GX)return GX;const ld=k=>{try{return JSON.parse(localStorage.g
  for(const c of GX.cars){c.uid=+c.uid||0;if(!c.parts||typeof c.parts!=='object')c.parts={};c.lock=!!c.lock;c.name=typeof c.name==='string'?c.name.trim().slice(0,12):'';c.hp=gxHp(c);/* 옛 저장 = 100% */c.g=gxG(c);/* 옛 저장 = D */
   for(const p of GX_PT){const v=c.parts[p];if(v&&ids.has(v)&&!used.has(v)&&gxById(v).t===p)used.add(v);else c.parts[p]=null;}}
  for(const c of GX.cars){if(!c.uid||GX.cars.some(d=>d!==c&&d.uid===c.uid))c.uid=0;mx=Math.max(mx,c.uid);}GX.cid=Math.max(GX.cid|0,mx);for(const c of GX.cars)if(!c.uid)c.uid=++GX.cid;
- if(!GX.cars.length)gxNewCar(GX,'patriot');if(!GX.cars.some(c=>c.uid===+GX.sel))GX.sel=GX.cars[0].uid;GX.sel=+GX.sel;
+ if(!GX.cars.length)gxNewCar(GX,'bodhi');if(!GX.cars.some(c=>c.uid===+GX.sel))GX.sel=GX.cars[0].uid;GX.sel=+GX.sel;
  GX.frag=GX.frag|0;if(!GX.ft)GX.ft='all';if(!GX.so)GX.so='g';if(GX.cf!=='all'&&!GX_CLS[GX.cf])GX.cf='all';if(fresh)gxSave();return GX;}
 function gxSave(){try{localStorage.setItem(GX_KEY,JSON.stringify(GX));}catch(e){}}
 const gxById=id=>gxS().it.find(e=>e.id===+id),gxNm=e=>GX_T[e.t].n[e.g],gxIm=e=>GART.part[e.t+'_'+GX_G[e.g]];
@@ -993,9 +993,9 @@ function gxView(){const s=gxS(),ci=gxCur(),car=gxCarD(ci.model),st=gxCarSt(ci),L
  for(const id in gxM.sel)if(!L.some(e=>e.id===+id&&gxDisOk(e)))delete gxM.sel[id];
  const stats=GX_ST.map(([k,n])=>{const b=st.b[k],a=st.add[k],t=b+a,bw=Math.min(100,Math.min(b,t)/GX_SMAX*100),aw=Math.max(0,Math.min(100-bw,a/GX_SMAX*100));
   return `<div class="gxsr"><span>${n}</span><span class="gxbar"><i style="width:${bw}%"></i><i style="width:${aw}%"></i></span><b>${t}${a?`<small class="${a>0?'up':'dn'}">${a>0?'+':''}${a}</small>`:''}</b></div>`;}).join('');
- const top=`<div class="gxtop"><div class="gxh"><button class="gxback" data-a="gxBack">‹ 은신처</button><span class="gxtag">GARAGE</span>${gxGrB(ci,'top')}<b class="gxcn">${gxCarLbl(ci)}</b><button class="gxren" data-a="gxRen" title="이름 바꾸기">✏️</button><button class="gxren gxclk${ci.lock?' on':''}" data-a="gxCLk" title="${ci.lock?'잠김 · 승격 재료로 쓰이지 않아요 (눌러서 풀기)':'잠그면 승격 재료로 쓰이지 않아요'}">${ci.lock?'🔒':'🔓'}</button>${gxClsBadge(car)}<span class="gxty">${car.ty}</span><span class="gxhpw" title="내구도: 파밍 회차마다 닳고, 0%면 고장 → 정비공장 › 수리">내구도 ${gxHpBar(ci)}${gxCarHurt(ci)}</span><span class="gxsc" title="기본 능력치 ×${gxGMul(ci).toFixed(2)} (${gxGN(ci)}등급) + 부품">차량 점수 <b>${gxScore(ci)}</b></span><button class="gxbt gxprob${gxG(ci)>=CAR_GR.length-1?' off':''}" data-a="gxPro" title="같은 차종·같은 등급 차 1대를 재료로 한 등급 올리기">⏫ 승격</button></div><div class="gxbd"><div class="gxstg">${gxStage(ci)}</div><div class="gxst">${stats}</div></div></div>`;
+ const top=`<div class="gxtop"><div class="gxh"><button class="gxback" data-a="gxBack">‹ 은신처</button><span class="gxtag">GARAGE</span>${gxGrB(ci,'top')}<b class="gxcn">${gxCarLbl(ci)}</b><button class="gxren" data-a="gxRen" title="이름 바꾸기">✏️</button><button class="gxren gxclk${ci.lock?' on':''}" data-a="gxCLk" title="${ci.lock?'잠김 · 승격 재료로 쓰이지 않아요 (눌러서 풀기)':'잠그면 승격 재료로 쓰이지 않아요'}">${ci.lock?'🔒':'🔓'}</button>${gxClsBadge(car)}${gxTrB(car)}<span class="gxty">${car.ty}</span><span class="gxhpw" title="내구도: 파밍 회차마다 닳고, 0%면 고장 → 정비공장 › 수리">내구도 ${gxHpBar(ci)}${gxCarHurt(ci)}</span><span class="gxsc" title="기본 능력치 ×${gxGMul(ci).toFixed(2)} (${gxGN(ci)}등급) + 부품">차량 점수 <b>${gxScore(ci)}</b></span><button class="gxbt gxprob${gxG(ci)>=CAR_GR.length-1?' off':''}" data-a="gxPro" title="같은 차종·같은 등급 차 1대를 재료로 한 등급 올리기">⏫ 승격</button></div><div class="gxbd"><div class="gxstg">${gxStage(ci)}</div><div class="gxst">${stats}</div></div></div>`;
  const cf=s.cf||'all',CL=gxCarsSorted().filter(i=>cf==='all'||gxCarD(i.model).cl===cf).sort((a,b)=>s.cso==='g'?gxG(b)-gxG(a):0),cfb=`<span class="gxft gxcf">${[['all','전체']].concat(GX_CLO.map(k=>[k,GX_CLS[k].e+' '+GX_CLS[k].nm])).map(([k,n])=>`<button class="${cf===k?'on':''}" data-a="gxCf" data-x="${k}">${n}</button>`).join('')}</span>`;
- const cars=`<div class="gxbox gxcars"><h3>🚙 차량 <span class="tag">${cf==='all'?s.cars.length:CL.length+'/'+s.cars.length}대</span><button class="gxcso${s.cso==='g'?' on':''}" data-a="gxCso" title="${s.cso==='g'?'등급순 정렬 중 (눌러서 차종순)':'차종순 정렬 중 (눌러서 등급순)'}">🏅</button>${cfb}</h3><div class="gxlist">${CL.length?'':'<div class="gxe">이 차급 차량이 없어요</div>'}<div class="gxcl">${CL.map(i=>{const c=gxCarD(i.model),eq=i.parts,lb=gxCarLbl(i);return `<button class="gxcar${i.uid===s.sel?' on':''}" data-a="gxCar" data-x="${i.uid}" title="${lb}"><img src="${GART.car[c.k]}" alt="" style="height:${Math.round(50*c.sz)}px;margin-top:${Math.round(50*(1-c.sz))}px"><small>${lb}</small><em class="gxcb cl-${c.cl}" title="${gxCls(c).nm}">${gxCls(c).e}</em><span class="gxdots">${GX_PT.map(p=>{const e=eq[p]&&gxById(eq[p]);return `<i style="background:${e?GX_C[e.g]:'#2b3331'}" title="${GX_T[p].nm}"></i>`;}).join('')}</span>${gxHpBar(i,'gxchp')}${gxCarHurt(i)}${gxGrB(i,'gl')}${i.lock?'<em class="gxclki">🔒</em>':''}</button>`;}).join('')}</div></div></div>`;
+ const cars=`<div class="gxbox gxcars"><h3>🚙 차량 <span class="tag">${cf==='all'?s.cars.length:CL.length+'/'+s.cars.length}대</span><button class="gxcso${s.cso==='g'?' on':''}" data-a="gxCso" title="${s.cso==='g'?'등급순 정렬 중 (눌러서 차종순)':'차종순 정렬 중 (눌러서 등급순)'}">🏅</button>${cfb}</h3><div class="gxlist">${CL.length?'':'<div class="gxe">이 차급 차량이 없어요</div>'}<div class="gxcl">${CL.map(i=>{const c=gxCarD(i.model),eq=i.parts,lb=gxCarLbl(i);return `<button class="gxcar${i.uid===s.sel?' on':''}" data-a="gxCar" data-x="${i.uid}" title="${lb}"><img src="${GART.car[c.k]}" alt="" style="height:${Math.round(50*c.sz)}px;margin-top:${Math.round(50*(1-c.sz))}px"><small>${lb}</small><em class="gxcb cl-${c.cl}" title="${gxCls(c).nm}">${gxCls(c).e}</em>${gxTrB(c)}<span class="gxdots">${GX_PT.map(p=>{const e=eq[p]&&gxById(eq[p]);return `<i style="background:${e?GX_C[e.g]:'#2b3331'}" title="${GX_T[p].nm}"></i>`;}).join('')}</span>${gxHpBar(i,'gxchp')}${gxCarHurt(i)}${gxGrB(i,'gl')}${i.lock?'<em class="gxclki">🔒</em>':''}</button>`;}).join('')}</div></div></div>`;
  const fl=`<div class="gxft">${[['all','전체']].concat(GX_PT.map(p=>[p,GX_T[p].nm])).map(([k,n])=>`<button class="${s.ft===k?'on':''}" data-a="gxFt" data-x="${k}">${n}</button>`).join('')}</div>`;
  let tool,foot='';
  if(m==='dis'){const pick=L.filter(e=>gxM.sel[e.id]),tot=pick.reduce((a,e)=>a+gxDisV(e),0);
@@ -1048,7 +1048,7 @@ function gxProOpen(t,su){if(!t)return;const g=gxG(t);if(g>=CAR_GR.length-1){toas
  if(gxPro.t!==t.uid)gxPro={t:t.uid,s:0};if(su!=null)gxPro.s=+su;if(!ok.some(c=>c.uid===gxPro.s))gxPro.s=0;
  const s0=gxStAt(t,g),s1=gxStAt(t,g+1),d=gxCarD(t.model),v=gxPro.s&&gxCarBy(gxPro.s),okC=cash>=cost;
  const why=!C.length?`같은 차종(${gxCarD(t.model).nm||'같은 차'}) ${G0}등급 차가 없어요 · 🏭 정비공장에서 생산하세요`:!ok.length?`같은 차종 ${G0}등급 차가 모두 쓸 수 없는 상태예요 (잠김·작전팀 배정·수리 중)`:!v?'재료로 쓸 차를 고르세요':!okC?`현금이 ${cost-cash} 모자라요`:'';
- const card=c=>{const m=gxCarD(c.model),w=gxProWhy(c),np=GX_PT.filter(p=>c.parts[p]).length;return `<button class="cgpk${c.uid===gxPro.s?' on':''}${w?' off':''}" data-a="gxProPick" data-x="${c.uid}"${w?' disabled':''}><span class="tcim"><img src="${GART.car[m.k]}" alt=""></span><span><b>${gxGrB(c,'sm')} ${gxCarLbl(c)}</b>${gxHpBar(c,'tchp')}<small>${gxCls(m).e} ${gxCls(m).nm}${np?` · 🧩 부품 ${np}개 → 보관함`:''}</small><small>${w||(c.uid===gxPro.s?'✔ 재료':'눌러서 선택')}</small></span></button>`;};
+ const card=c=>{const m=gxCarD(c.model),w=gxProWhy(c),np=GX_PT.filter(p=>c.parts[p]).length;return `<button class="cgpk${c.uid===gxPro.s?' on':''}${w?' off':''}" data-a="gxProPick" data-x="${c.uid}"${w?' disabled':''}><span class="tcim"><img src="${GART.car[m.k]}" alt=""></span><span><b>${gxGrB(c,'sm')} ${gxCarLbl(c)}</b>${gxHpBar(c,'tchp')}<small>${gxTrB(m)} ${gxCls(m).e} ${gxCls(m).nm}${np?` · 🧩 부품 ${np}개 → 보관함`:''}</small><small>${w||(c.uid===gxPro.s?'✔ 재료':'눌러서 선택')}</small></span></button>`;};
  modal(`<h2>⏫ 차량 승격 <small class="sub">${gxCarLbl(t)}</small></h2>
  <div class="cgpt"><span class="tcim cgim"><img src="${GART.car[d.k]}" alt=""></span><div class="cgpa">${gxGrB(t,'big')}<b>→</b>${gxGrB({g:g+1},'big')}</div>
  <div class="cgps">${GX_ST.map(([k,n])=>`<div><span>${n}</span><b>${s0[k]} → <em>${s1[k]}</em></b></div>`).join('')}</div></div>
@@ -1429,7 +1429,7 @@ render();
 .smk img{display:block;width:48px;height:48px;border-radius:5px;object-fit:cover;background:#1a1f24;pointer-events:none;-webkit-user-drag:none}
 .rk{display:inline-block!important;width:var(--rk,1.35em)!important;height:var(--rk,1.35em)!important;aspect-ratio:auto!important;object-fit:contain!important;background:none!important;box-shadow:none!important;border-radius:0!important;filter:none!important;margin:0!important;vertical-align:-.3em;pointer-events:none}
 .rkt{white-space:nowrap}.rkt .rk{margin-right:3px!important}
-.nm .rk,.gcdx b .rk,.nf b .rk,.hqpf .rk,.semnm .rk{margin-right:2px!important}.smgd{--rk:20px}.semup{--rk:26px}.trg{--rk:28px}
+.nm .rk,.gcdx b .rk,.nf b .rk,.hqldt .rk,.semnm .rk{margin-right:2px!important}.smgd{--rk:20px}.semup{--rk:26px}.trg{--rk:28px}
 .smk .smst{position:absolute;left:-3px;top:51px;width:54px;text-align:center;font-size:9.5px;line-height:10px;letter-spacing:.5px;color:var(--gold)}.smst i{font-style:normal;color:#3d4442}
 .smk .fb{position:absolute;left:-1px;right:-1px;top:63px;height:5px;background:#0a0c0b;box-shadow:0 0 0 1px #2c3331;border-radius:3px;overflow:hidden}
 .smk .fb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4fd17a,#f2c14e 70%,#ff5d73);transition:width .3s linear}
@@ -1534,9 +1534,9 @@ body.smdrag,body.smdrag *{cursor:grabbing!important}
 @media (max-width:560px){.smr{grid-template-columns:40px repeat(6,1fr);grid-template-areas:"f n n n n n n" "a a a b b b b" "q q q q q q q"}.smr>.smc:nth-child(4){grid-area:b}}
 @media (max-height:460px){.smgrid.top .smcol.wait{grid-column:2/-1}.smtbl{font-size:11px}.smtbl td,.smtbl th{padding:2px 3px}}
 /* 배치판(선이 12/21): 📋 대기는 맨 아래 · 작전팀 줄 2행(1행 팀원 · 2행 🚙 차량 박스) */
-.smgrid.top.solo{grid-template-columns:1fr}.smgrid.top.duo{grid-template-columns:minmax(150px,.9fr) minmax(0,2.1fr)}.smcol.adm h4{color:#9fd3ff}
+.smgrid.top.solo{grid-template-columns:1fr}.smgrid.top.duo{grid-template-columns:minmax(150px,.9fr) minmax(0,2.1fr)}
 @media (max-aspect-ratio:1/1){.smgrid.top.duo{grid-template-columns:1fr}}
-@media (max-height:460px){.smboard>.smgrid.duo>.smcol.adm{grid-column:2/-1}} /* 낮은 화면: 리더 1칸 + 행정반 나머지 */.smgrid.bot{grid-template-columns:1fr}
+.smgrid.bot{grid-template-columns:1fr}
 @media (max-height:460px){.smcol.wait{grid-column:1/-1}}
 /* 🎓 세미나 — 봉다방 타이쿤 세미나 화면·교육 모션 CSS 이식 (선이 12/21) */
 .smact .btn.smbsemi.on{box-shadow:inset 0 0 0 2px var(--bc),0 0 10px color-mix(in srgb,var(--bc) 40%,transparent)}
@@ -1621,14 +1621,12 @@ const stTeamB=L=>({atk:L.reduce((a,p)=>a+stAtk(p),0),def:L.reduce((a,p)=>a+stDef
 /* 🧭 파밍조 → 🧭 작전 1~4팀(각 3명, 선이 12/23). 작전실은 팀 단위로 장소에 배정 */
 /* 🔧 정비조 · 🍳 취사조 없앰, 🛡️ 경비조 → 🚨 5분대기조(키 'g' 그대로, 3명 · 선이 12/23): 작전팀과 같은 줄·같은 팀 공격력/방어력, 단 작전 참가 불가 · 거점 수비 전용 (선이 12/20) */
 /* 작전팀 5개로 증량(선이 12/20) — 팀마다 3명 + 차량 3대(ST.tc) */
-/* 🗃️ 행정반(선이 12/21): 리더 옆 칸 · 정원 4 · 자동화 담당(UI는 은신처 본부에 나중에) · 작전 불가 · 월급 없음(식사는 모두와 같음) */
-const ST_D=[['b','👑 리더',1],['adm','🗃️ 행정반',4],['o1','🧭 작전 1팀',3],['o2','🧭 작전 2팀',3],['o3','🧭 작전 3팀',3],['o4','🧭 작전 4팀',3],['g','🚨 5분대기조',3],['w','📋 대기',Infinity]]; /* 대기는 무제한 · 총원에 안 들어감(선이 12/23) */
-const stCapN=ST_D.reduce((a,x)=>a+(x[0]==='w'?0:x[2]),0),stOnN=()=>ST.L.filter(p=>p.d!=='w').length; /* 총원 20 · 자리에 있는 사람 수 */
+/* 행정반은 없앰(선이 12/31): 본부 자동화 4가지는 모두 리더가 맡음 · 옛 저장의 행정반 사람은 stMig에서 📋 대기로 */
+const ST_D=[['b','👑 리더',1],['o1','🧭 작전 1팀',3],['o2','🧭 작전 2팀',3],['o3','🧭 작전 3팀',3],['o4','🧭 작전 4팀',3],['g','🚨 5분대기조',3],['w','📋 대기',Infinity]]; /* 대기는 무제한 · 총원에 안 들어감(선이 12/23) */
+const stCapN=ST_D.reduce((a,x)=>a+(x[0]==='w'?0:x[2]),0),stOnN=()=>ST.L.filter(p=>p.d!=='w').length; /* 총원 16 · 자리에 있는 사람 수 */
 const stDN=d=>(ST_D.find(x=>x[0]===d)||ST_D.find(x=>x[0]==='w'))[1],stCap=d=>(ST_D.find(x=>x[0]===d)||[0,0,99])[2];
 const ST_OPS=['o1','o2','o3','o4'],stOpNm=d=>stDN(d).replace(/^\S+ /,'');
 const ST_QRF='g',ST_TEAMS=[...ST_OPS,ST_QRF];
-const ST_ADM='adm',stAdm=()=>ST.L.filter(p=>p.d===ST_ADM).sort(stSortG); /* 행정반 팀원 — 앞으로 자동화 기능이 읽음 */
-window.stAdm=()=>stAdm();
 /* 거점 수비(오버월드 공격·수비 계산용): 5분대기조 팀원 + 팀 공격력·방어력 합 */
 function stDefense(){const L=ST.L.filter(p=>p.d===ST_QRF).sort(stSortG).slice(0,stCap(ST_QRF));const b=stTeamB(L);return {L,n:L.length,atk:b.atk,def:b.def};}
 const ST_EQ=['머리','옷','도구','장신구'];
@@ -1670,7 +1668,7 @@ const stEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 const stN=d=>ST.L.filter(p=>p.d===d).length;
 const stWork=p=>ST_TEAMS.includes(p.d)||p.d==='b';
 const stStars=(n,big)=>`<span class="${big?'smstbig':'smst'}">${'★'.repeat(n)}<i>${'★'.repeat(ST_SMAX-n)}</i></span>`;
-const stState=p=>p.dead?'💀 아사 · 🩹 붕대로 되살릴 수 있어요':p.d==='w'?'📋 대기 중':p.d==='b'?'👑 은신처를 이끄는 중':ST_OPS.includes(p.d)?stOpSt(p.d):p.d===ST_QRF?'🚨 5분대기조 · 🏠 거점 수비 중':p.d===ST_ADM?(typeof admStateTxt==='function'?admStateTxt(p):'🗃️ 행정반'):'📋 대기 중';
+const stState=p=>p.dead?'💀 아사 · 🩹 붕대로 되살릴 수 있어요':p.d==='w'?'📋 대기 중':p.d==='b'?'👑 은신처를 이끄는 중':ST_OPS.includes(p.d)?stOpSt(p.d):p.d===ST_QRF?'🚨 5분대기조 · 🏠 거점 수비 중':'📋 대기 중';
 /* 작전팀 상태 글: 작전실(opJs)의 배정·진행을 읽음 */
 function stOpSt(d){const w=typeof opTeamLoc==='function'?opTeamLoc(d):null,t=stOpNm(d);return w?(w.on?`🧭 ${t} · ${w.ic} ${w.nm} 파밍 중`:`🧭 ${t} · ${w.ic} ${w.nm} 배정 (출발 전)`):`🧭 ${t} 대기 중`;}
 const stGcls=g=>g==='S+'||g[0]==='E'?'gSp':g==='S'?'gS':g[0]==='A'?'gA':'';
@@ -1688,7 +1686,7 @@ function stOpRow(d){const L=ST.L.filter(p=>p.d===d).sort(stSortG),cap=stCap(d),w
  return `<div class="smcol smop${L.length>=cap?' full':''}${w&&w.on?' out':''}" data-sd="${d}"${w?` style="--lc:${w.col}"`:''}><h4>${stDN(d)} <small>${L.length} / ${cap}명</small>${L.length?(b=>`<i class="smtb" title="팀 공격력 · 방어력 · 파밍 추가 확률(계급)">⚔️${b.atk} 🛡️${b.def} 🍀+${b.farm}% 🚙${tcCars(d).length}/${tcNeed(d)}</i>`)(stTeamB(L.slice(0,cap))):''}<em>${w?(w.on?'⏳ ':'📍 ')+w.ic+' '+w.nm+(w.on?' 파밍 중':' 배정'):'🏠 은신처 대기'}</em></h4><div class="smcrew">${L.map(stTile).join('')||'<em class="emp">비어 있음 · 생존자를 끌어 놓아요</em>'}</div></div>`;}
 function stBoard(){const ld=ST.L.find(p=>p.d==='b');
  const lbox=`<div class="smcol ldr" data-sd="b"><h4>👑 리더</h4><div class="smldr">${ld?stTile(ld):''}<em class="emp">${ld?stEsc(ld.nm)+' · 지휘 Lv.'+ld.lv:'비어 있음 · 생존자를 끌어 놓아요'}</em></div></div>`;
- return `<div class="smboard"><div class="smgrid top duo">${lbox}${stCol(ST_ADM,'adm')}</div><div class="smops">${ST_OPS.map(stOpRow).join('')}${stQrfRow()}</div><div class="smgrid bot">${stCol('w','wait')}</div></div><p class="smhint">생존자를 눌러 직원 창을 열고, 끌어서 다른 조로 옮겨요. 리더 칸에 놓으면 리더가 바뀌어요(전 리더는 대기로). 🧭 작전팀은 🗺️ 작전실에서 파밍 장소에 보내요. 🚨 5분대기조는 작전에 못 나가고 거점 수비만 해요.</p>`;}
+ return `<div class="smboard"><div class="smgrid top solo">${lbox}</div><div class="smops">${ST_OPS.map(stOpRow).join('')}${stQrfRow()}</div><div class="smgrid bot">${stCol('w','wait')}</div></div><p class="smhint">생존자를 눌러 직원 창을 열고, 끌어서 다른 조로 옮겨요. 리더 칸에 놓으면 리더가 바뀌어요(전 리더는 대기로). 🧭 작전팀은 🗺️ 작전실에서 파밍 장소에 보내요. 🚨 5분대기조는 작전에 못 나가고 거점 수비만 해요.</p>`;}
 /* 직원 한눈에 보기(봉다방 monHtml) */
 function stMon(){const so=ST.so,ft=ST.ft,pr=p=>p.s<ST_SMAX?p.pc/ST_PC[p.s]:-1;
  const key={pc:p=>-pr(p),gr:p=>ST_GO.indexOf(p.g),st:p=>-(p.s*1000+p.lv),lv:p=>-p.lv}[so]||(p=>ST_GO.indexOf(p.g));
@@ -2085,7 +2083,7 @@ function opGo(k){const l=OP.L[k];opClean();if(!l.tk){toast('먼저 팀을 배정
  l.short=0;l.on=1;l.t0=Date.now();l.cyc=0;opSave();opRe();toast('▶ '+opLoc(k)[3]+' '+opLoc(k)[1]+' 파밍 시작 · 한 회차 '+opMs(opT(k)/opSpd()));}
 function opStop(k){const l=OP.L[k];opTick();l.on=0;l.t0=0;opSave();opRe();toast('⏹ '+opLoc(k)[1]+' 중지 · 팀이 은신처로 돌아왔어요'+(opBagK(k).length?' (모은 아이템은 수령하세요)':''));}
 /* 수령: 각 시스템으로 */
-function opGet(k,quiet){opTick(); /* quiet = 🧭 작전참모 자동 수령(창 없이) */const l=OP.L[k],B=l.bag,keys=opBagK(k);if(!keys.length)return;const got=[],to=new Set(),lvUp=[];let ax=0,fg=0,gx=0,cu=0,st=0;
+function opGet(k,quiet){opTick(); /* quiet = 본부 작전 자동 수령(창 없이) */const l=OP.L[k],B=l.bag,keys=opBagK(k);if(!keys.length)return;const got=[],to=new Set(),lvUp=[];let ax=0,fg=0,gx=0,cu=0,st=0;
  let full=0;for(const q of keys){const n0=B[q]|0,n=whFit(whKeyOf(q),n0),[a,b,c]=q.split(':'),g=+c;if(n<n0)full=1;if(n<1)continue;
   if(a==='ax'){for(let i=0;i<n;i++)fgNew(b,g);ax=1;}
   else if(a==='axm'){const s=axS();s.it[b]=(s.it[b]|0)+n;ax=1;}
@@ -2292,22 +2290,24 @@ h2.cgok{color:var(--gold)}h2.cgno{color:#ff8a7a}
    시작할 때 자원을 빼고, 취소하면 돌려줌 · 생산 완료 → 수령하면 차고에 새 차(addCar) · 화면 닫아도 진행(꺼져 있던 시간은 8시간까지) · 저장 apocFactory1 {q 생산, r 수리} */
 const FC_KEY='apocFactory1',FC_OFF=8*3600e3;
 /* 차 생산 설정 [초, 비용] — 비용 키: frag=부품조각, 나머지는 무기고 재료 키(AX_MAT) */
-/* 차급별 기준: 오토바이 싸고 빠름 · 세단 중간 · 중갑차 비싸고 느림 */
+/* 티어가 오를수록 비싸고 오래 걸림(선이 12/31): 2티어 ≈ 1티어의 2.3배, 3티어 ≈ 5배 · 1티어 값은 예전 그대로 */
 const FC_CFG={
  chopper:{t:120,c:{frag:60,steel:30,plas:6}},
- shinobi:{t:180,c:{frag:80,steel:38,plas:12,cash:40}},
- hakuchou:{t:240,c:{frag:100,steel:46,plas:16,cash:60}},
+ hakuchou:{t:360,c:{frag:140,steel:70,plas:20,cash:120}},
+ shinobi:{t:900,c:{frag:300,steel:150,plas:45,cash:300}},
  tailgater:{t:300,c:{frag:120,steel:64,plas:18,cash:50}},
- cinquemila:{t:330,c:{frag:130,steel:70,plas:22,cash:70}},
- omnis:{t:360,c:{frag:150,steel:76,plas:26,cash:90}},
+ cinquemila:{t:900,c:{frag:280,steel:150,plas:42,cash:180}},
+ omnis:{t:1800,c:{frag:600,steel:320,plas:90,cash:420}},
  bodhi:{t:420,c:{frag:160,steel:84,plas:20}},
- brawler:{t:510,c:{frag:190,steel:107,plas:22,cash:80}},
- patriot:{t:600,c:{frag:220,steel:130,plas:24,cash:120}}};
-/* 🛠️ 수리 설정(차급별) — 내구도 0%(고장)인 차만 · t=초 · c=비용(부품조각·현금) · 끝나면 내구도 100% */
+ patriot:{t:1200,c:{frag:370,steel:195,plas:46,cash:240}},
+ brawler:{t:2700,c:{frag:800,steel:420,plas:100,cash:560}}};
+/* 🛠️ 수리(1티어 기준값 × 티어 배수) — 내구도 0%(고장)인 차만 · t=초 · c=비용(부품조각·현금) · 끝나면 내구도 100% */
 const FC_REPAIR={
  bike:{t:120,c:{frag:30,cash:40}},
  sedan:{t:180,c:{frag:45,cash:60}},
  heavy:{t:240,c:{frag:70,cash:90}}};
+const FC_REPT={1:{c:1,t:1},2:{c:1.5,t:1.25},3:{c:2.2,t:1.5}}; /* 티어별 수리 비용·시간 배수 */
+const fcRepC=d=>{const R=FC_REPAIR[d.cl],M=FC_REPT[d.tr]||FC_REPT[1],c={};for(const k in R.c)c[k]=Math.round(R.c[k]*M.c);return {t:Math.round(R.t*M.t),c};};
 const FC_RES=[['frag','부품조각'],...AX_MAT.filter(([k])=>k!=='cash').map(([k,n])=>[k,n]),['cash','현금']];
 let FC=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem(FC_KEY)||'null');}catch(e){}if(!o||o.v!==1||!Array.isArray(o.q))o={v:1,q:[],seen:Date.now(),made:0};
  const seenM=new Set();o.q=o.q.filter(j=>j&&FC_CFG[j.m]&&isFinite(+j.t0)&&+j.T>0&&!seenM.has(j.m)&&seenM.add(j.m)); /* 예전 '생산 라인 1개' 제한 없앰 · 모델마다 한 대씩 */
@@ -2347,17 +2347,17 @@ function fcRow(car){const m=car.k,cf=FC_CFG[m],j=fcJob(m),sh=fcShort(m);
  else R=`<button class="gxbt${!sh.length?' pri':' off'}" data-a="fcGo" data-x="${m}">🔧 생산</button><small>${sh.length?'<span style="color:var(--red)">자원 부족</span>':'바로 시작할 수 있어요'}</small>`;
  const done=j&&fcLeft(j)<=0;
  return `<div class="fcr${j?(done?' done':' run'):''}" data-fcm="${m}">
- <div class="fcl">${fcImBox(m,car.cl,GX_CLS[car.cl].tag)}<div><b>${car.nm}</b><small>${GX_CLS[car.cl].e} ${GX_CLS[car.cl].nm} · ${car.ty}</small><small>차고 보유 <em>${fcOwn(m)}대</em></small></div></div>
+ <div class="fcl">${fcImBox(m,car.cl,GX_CLS[car.cl].tag)}<div><b>${car.nm}</b><small>${gxTrB(car)} ${GX_CLS[car.cl].e} ${GX_CLS[car.cl].nm} · ${car.ty}</small><small class="fcst">${[['spd','🚀'],['brk','🛑'],['dur','🛡️'],['off','⛰️']].map(([k,e])=>`<span title="${GX_ST.find(x=>x[0]===k)[1]}">${e}<em>${car.b[k]}</em></span>`).join(' ')}</small><small>차고 보유 <em>${fcOwn(m)}대</em></small></div></div>
  <div class="fcc"><div class="fcmt">${fcMats(cf.c)}</div><div class="fctm">⏱️ 생산 시간 <b>${fcTxt(cf.t/fcSpd())}</b>${fcSpd()!==1?` <small>(×${fcSpd()})</small>`:''} <button class="fcodds" data-a="fcOdds" title="생산 등급 확률">🎲 등급 D~S+ 확률 ⓘ</button></div></div>
  <div class="fcrt">${R}</div></div>`;}
 /* ---------- 🛠️ 수리 ---------- */
-function fcRepRow(c){const d=gxCarD(c.model),rc=FC_REPAIR[d.cl],j=fcRep(c.uid),h=gxHp(c),dead=h<=0,sh=fcShortC(rc.c),tm=typeof tcTeamOf==='function'?tcTeamOf(c.uid):'';
+function fcRepRow(c){const d=gxCarD(c.model),rc=fcRepC(d),j=fcRep(c.uid),h=gxHp(c),dead=h<=0,sh=fcShortC(rc.c),tm=typeof tcTeamOf==='function'?tcTeamOf(c.uid):'';
  let R;
  if(j)R=`<div class="fcbar"><i data-fcrb="${c.uid}" style="width:${(fcF(j)*100).toFixed(1)}%"></i></div><small data-fcrt="${c.uid}">🛠️ <b>${fcMs(fcLeft(j))}</b> 남음</small>${BD.spBtn('r',c.uid)}<button class="gxbt stop" data-a="fcRepX" data-x="${c.uid}">✖ 취소</button>`;
  else if(!dead)R=`<button class="gxbt off" data-a="fcRepGo" data-x="${c.uid}" title="내구도 0%일 때 수리 가능">🛠️ 수리</button><small>내구도 0%일 때 수리 가능</small>`;
  else R=`<button class="gxbt${sh.length?' off':' pri'}" data-a="fcRepGo" data-x="${c.uid}">🛠️ 수리</button><small>${sh.length?'<span style="color:var(--red)">자원 부족</span>':'🔧 고장 · 바로 수리할 수 있어요'}</small>`;
  return `<div class="fcr rep${j?' run':dead?' dead':''}" data-fcu="${c.uid}">
- <div class="fcl">${fcImBox(c.model,d.cl,GX_CLS[d.cl].tag)}<div><b>${gxGrB(c,'sm')} ${gxCarLbl(c)}</b><small>${GX_CLS[d.cl].e} ${GX_CLS[d.cl].nm} · ${d.ty}${tm?' · 📍 '+stOpNm(tm):''}</small><span class="fchpr">${gxHpBar(c,'fchp')}${dead&&!j?'<em class="gxbrk">고장</em>':''}</span></div></div>
+ <div class="fcl">${fcImBox(c.model,d.cl,GX_CLS[d.cl].tag)}<div><b>${gxGrB(c,'sm')} ${gxCarLbl(c)}</b><small>${gxTrB(d)} ${GX_CLS[d.cl].e} ${GX_CLS[d.cl].nm} · ${d.ty}${tm?' · 📍 '+stOpNm(tm):''}</small><span class="fchpr">${gxHpBar(c,'fchp')}${dead&&!j?'<em class="gxbrk">고장</em>':''}</span></div></div>
  <div class="fcc"><div class="fcmt">${fcMats(rc.c)}</div><div class="fctm">⏱️ 수리 시간 <b>${fcTxt(rc.t/fcSpd())}</b> · 끝나면 내구도 <b>100%</b></div></div>
  <div class="fcrt">${R}</div></div>`;}
 function fcView(){fcTick();const tab=FC.tab,cars=gxCarsSorted(),dead=cars.filter(gxBroken).length,run=FC.q.length;
@@ -2382,9 +2382,9 @@ function fcCancel(m){const j=fcJob(m),car=gxCarD(m);if(!j)return;
  modal(`<h2>✖ 생산 취소</h2><p class="sub">${car.nm} 생산을 멈출까요? 쓴 자원은 모두 돌려받아요.</p>`,[['계속 생산'],['취소하기','pri',()=>{const k=fcJob(m);if(!k)return;if(fcLeft(k)<=0){toast('이미 완성됐어요 · 수령하세요');fcRe();return;}FC.q=FC.q.filter(x=>x!==k);fcPay(FC_CFG[m].c,1);fcSave();fcRe();toast('↩️ 자원을 돌려받았어요');}]]);}
 function fcGet(m){const j=fcJob(m),car=gxCarD(m);if(!j||fcLeft(j)>0)return;const g=carRollGrade(),uid=addCar(m,g);if(uid==null)return;
  FC.q=FC.q.filter(x=>x!==j);FC.made++;fcSave();fcRe();const G=CAR_GR[g],hi=g>=CAR_GR_HI;toast(`${hi?'✨ ':''}🚗 ${car.nm} 생산 · 등급 ${G}${hi?' — 대박!':''}`);
- modal(`<h2 class="${hi?'cgok':''}">🚗 생산 완료${hi?' ✨':''}</h2><div class="cgroll${hi?' hi':''}" style="--cg:${CAR_GC[G]}"><div style="display:flex;align-items:center;gap:12px;margin:8px 0">${fcImBox(m,car.cl)}${gxGrB({g},'big')}<div><b>${car.nm}</b> <small class="sub">${G}등급 · 기본 능력치 ×${CAR_GRADE_MUL[G].toFixed(2)} · 확률 ${CAR_GRADE_ROLL[G]}%</small><div class="sub">${GX_CLS[car.cl].e} ${GX_CLS[car.cl].nm} · ${car.ty} · 🚗 차고에 들어갔어요 (보유 ${fcOwn(m)}대)</div></div></div></div>`,
+ modal(`<h2 class="${hi?'cgok':''}">🚗 생산 완료${hi?' ✨':''}</h2><div class="cgroll${hi?' hi':''}" style="--cg:${CAR_GC[G]}"><div style="display:flex;align-items:center;gap:12px;margin:8px 0">${fcImBox(m,car.cl)}${gxGrB({g},'big')}<div><b>${gxTrB(car)} ${car.nm}</b> <small class="sub">${G}등급 · 기본 능력치 ×${CAR_GRADE_MUL[G].toFixed(2)} · 확률 ${CAR_GRADE_ROLL[G]}%</small><div class="sub">${GX_CLS[car.cl].e} ${GX_CLS[car.cl].nm} · ${car.ty} · 🚗 차고에 들어갔어요 (보유 ${fcOwn(m)}대)</div></div></div></div>`,
   [['🚗 차고로','',()=>{const s=gxS();s.sel=uid;gxSave();S.tab='garage';render();}],['확인','pri']]);}
-function fcRepGo(u){fcTick();const c=gxCarBy(u);if(!c)return;const d=gxCarD(c.model),rc=FC_REPAIR[d.cl];
+function fcRepGo(u){fcTick();const c=gxCarBy(u);if(!c)return;const d=gxCarD(c.model),rc=fcRepC(d);
  if(fcRep(u)){toast('🛠️ 이미 수리 중이에요');return;}
  if(!gxBroken(c)){toast(`🛠️ 내구도 0%일 때 수리 가능 (지금 ${Math.floor(gxHp(c))}%)`);return;}
  const sh=fcShortC(rc.c);if(sh.length){toast('자원이 부족해요: '+sh.map(k=>`${fcResNm(k)} ${F(rc.c[k]-fcHave(k))}`).join(', ')+' 부족');return;}
@@ -2516,7 +2516,7 @@ function whList(){const L=[],A=axS(),Fg=fgS(),G=gxS(),fc=k=>typeof FC_CFG!=='und
  const BP={bpP:[3,'권총 한 자루를 만드는 설계도. 성공하든 실패하든 제작 한 번에 한 장.','🔧 병기공방 · 권총 제작'],bpR:[3,'라이플 한 정을 만드는 설계도. 권총보다 재료가 많이 든다.','🔧 병기공방 · 라이플 제작'],bpM:[3,'근접 무기 한 자루를 만드는 설계도. 야구방망이부터 기사단검까지.','🔧 병기공방 · 근접 무기 제작'],bpT:[2,'조준경·총구·하부레일·탄창 중 하나를 만드는 설계도.','🔧 병기공방 · 파츠 제작']};
  for(const k in FG_BP){const b=BP[k]||[2,'',''];L.push({k:'bp:'+k,c:'bp',n:FG_BP[k][0],im:FGART[k],g:b[0],d:b[1],f:whFrom('bp:'+k).join(' · ')||'—',u:b[2],o:'🔧 병기공방',to:'forge',get:()=>Fg.bp[k]|0,set:v=>{Fg.bp[k]=v;fgSave();}});}
  const CD=[[0,'통조림·전투식량·라면. 생존자들이 먹고 버티는 식량.']];
- S.curr.slice(0,1).forEach((c,i)=>{const d=CD[i]||[0,''];L.push({k:'c:'+i,c:'con',n:c[1],im:typeof ecIm==='function'?ecIm('food'):'',e:c[0],g:d[0],d:d[1]+(typeof ecUpTxt==='function'?'<br><b>'+ecUpTxt()+'</b>':''),f:[...whFrom('cur:'+i),'🏚️ 은신처 본부 생산'].join(' · ')||'—',u:'🍖 배급하기(숙소 · 🍳 취사병 자동 배급) · 🧭 작전 비용 · 위 자원 띠에 표시',o:'위 자원 띠',to:'',get:()=>Math.floor(S.curr[i][2]),set:v=>{S.curr[i][2]=v;if(typeof opCurSave==='function')opCurSave();}});});
+ S.curr.slice(0,1).forEach((c,i)=>{const d=CD[i]||[0,''];L.push({k:'c:'+i,c:'con',n:c[1],im:typeof ecIm==='function'?ecIm('food'):'',e:c[0],g:d[0],d:d[1]+(typeof ecUpTxt==='function'?'<br><b>'+ecUpTxt()+'</b>':''),f:[...whFrom('cur:'+i),'🏚️ 은신처 본부 생산'].join(' · ')||'—',u:'🍖 배급하기(숙소 · 자동 배급) · 🧭 작전 비용 · 위 자원 띠에 표시',o:'위 자원 띠',to:'',get:()=>Math.floor(S.curr[i][2]),set:v=>{S.curr[i][2]=v;if(typeof opCurSave==='function')opCurSave();}});});
  for(const id in WH_ITEMS){const t=WH_ITEMS[id],c=t.c||'etc';L.push({k:'x:'+id,c,n:t.n,im:t.im,g:t.g,d:t.d,f:t.f,u:t.u,wh:1,o:'🗄️ 창고 ('+({mat:'재료',con:'소모품',etc:'기타'}[c]||'기타')+')',to:'',get:()=>WH.it[id]|0,set:v=>{WH.it[id]=v;whSave();}});}
  return L;}
 const WH_CO=['mat','bp','con','etc'];
@@ -2896,7 +2896,7 @@ const EC_IMG={"ammo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAY
 /* 창고 아이템(탄약 = 소모품) — 얻는 곳은 OP_LOC에서 읽음 */
 Object.assign(WH_ITEMS,{
  ammo:{n:'탄약',g:0,c:'con',im:EC_IMG.ammo,d:'7.62mm·9mm가 섞인 탄약 상자. 작전에 나갈 때마다 쓰고, 나중에 전투에서도 쓴다.',f:'👮 경찰서 · ⚓ 항구 파밍 · 🏚️ 은신처 본부 생산',u:'🧭 작전 회차 비용 · ⚔️ 전투(예정)'}});
-const EC_RES=[['cash','현금'],['steel','철주괴'],['frag','부품조각'],['food','식량'],['ammo','탄약'],['plas','플라스틱'],['band','붕대']]; /* 🔫 탄약도 위 띠에(작전 비용이라 안 보이면 작전참모가 왜 멈췄는지 모름, 선이 12/21) */
+const EC_RES=[['cash','현금'],['steel','철주괴'],['frag','부품조각'],['food','식량'],['ammo','탄약'],['plas','플라스틱'],['band','붕대']]; /* 🔫 탄약도 위 띠에(작전 비용이라 안 보이면 본부 작전이 왜 멈췄는지 모름, 선이 12/21) */
 const EC_NM={cash:'현금',steel:'철주괴',band:'붕대',plas:'플라스틱',frag:'부품조각',food:'식량',ammo:'탄약'};
 function ecIm(k){if(k==='cash'||k==='steel'||k==='plas')return axMatIm(k);if(k==='band')return AXART.eq_as_B||'';return EC_IMG[k]||'';}
 const ecImH=(k,c='eci')=>`<img class="${c}" src="${ecIm(k)}" alt="${EC_NM[k]||k}">`;
@@ -2928,7 +2928,7 @@ let upWarnT=0;
 function ecUpkeep(quiet){const now=ecNow(),T=UP_T();if(now<UP.t){UP.t=now;upSave();return 0;}
  let n=Math.floor((now-UP.t)/T);if(n<=0)return 0;const cap=Math.floor(UPKEEP.offH*60/UPKEEP.tickMin);UP.t+=n*T;if(n>cap)n=cap;
  const r=upRates();
- /* 🍖 식량: 이제 자동으로 안 빠짐 — 배급할 때만(🍖 배급하기 · 🍳 취사병, admJs · 선이 12/21) */const hun=0;
+ /* 🍖 식량: 이제 자동으로 안 빠짐 — 배급할 때만(🍖 배급하기 · 자동 배급, admJs · 선이 12/21) */const hun=0;
  /* 💵 정비비 + 월급 */const A=axS();let cash=A.it.cash|0,unpaid=0;
  if(r.cash>0){const can=Math.floor(cash/r.cash),paid=Math.min(n,can);cash-=paid*r.cash;unpaid=n-paid;if(unpaid>0)cash=0;}
  A.it.cash=cash;axSave();
@@ -2993,7 +2993,7 @@ let tcFrom=0; /* 직원 창에서 열었으면 끝나고 직원 창으로 */
 const tcBack=id=>{if(tcFrom){tcFrom=0;stOpen(id,1);}};
 function tcPick(id){const p=stBy(id);if(!p)return;const cur=tcCar(p),L=gxCarsSorted();
  const row=c=>{const m=gxCarD(c.model),s=tcTot(c),o=tcOwner(c.uid),on=c===cur,brk=gxBroken(c)&&!on,off=brk||(o&&!on&&tcBusy(o));
-  return `<button class="${on?'on':''}${off?' off':''}" data-a="tcSet" data-x="${p.id}:${c.uid}"${off?' disabled':''}><span class="tcim"><img src="${tcCarIm(c)}" alt=""></span><span><b>${gxGrB(c,'sm')} ${gxCarLbl(c)} ${gxCarHurt(c)}</b>${gxHpBar(c,'tchp')}<small>${gxCls(m).e} ${gxCls(m).nm} · 🚀${s.spd} 🛡️${s.dur} ⛰️${s.off}</small><small>${on?'✔ 타는 중':o?'👤 '+stEsc(o.nm)+(tcBusy(o)?' (파밍 중)':''):brk?'🔧 고장':'🅿️ 차고'}</small></span></button>`;};
+  return `<button class="${on?'on':''}${off?' off':''}" data-a="tcSet" data-x="${p.id}:${c.uid}"${off?' disabled':''}><span class="tcim"><img src="${tcCarIm(c)}" alt=""></span><span><b>${gxGrB(c,'sm')} ${gxCarLbl(c)} ${gxCarHurt(c)}</b>${gxHpBar(c,'tchp')}<small>${gxTrB(m)} ${gxCls(m).e} ${gxCls(m).nm} · 🚀${s.spd} 🛡️${s.dur} ⛰️${s.off}</small><small>${on?'✔ 타는 중':o?'👤 '+stEsc(o.nm)+(tcBusy(o)?' (파밍 중)':''):brk?'🔧 고장':'🅿️ 차고'}</small></span></button>`;};
  modal(`<h2>🚙 차량 <small class="sub">👤 ${stEsc(p.nm)}</small></h2><div class="tcpk">${L.length?L.map(row).join(''):'<p class="sub">차가 없어요</p>'}</div>`,
   [['🚗 차고','',()=>{tcFrom=0;S.tab='garage';render();}],...(cur?[['떼기','',()=>{if(tcBusy(p))toast('⏳ 파밍 중에는 차를 뗄 수 없어요');else{p.car=0;stSave();render();toast('🅿️ '+gxCarRaw(cur)+' → 차고');}tcBack(p.id);}]]:[]),['닫기','pri',()=>tcBack(p.id)]]);}
 /* 태우기: 다른 사람이 타던 차면 서로 맞바꿈 */
@@ -3105,7 +3105,7 @@ setInterval(()=>{hqAccrue();const n=ecUpkeep();if(n)render();else ecBar();},1500
 render();
 </script>
 <style id="admCss">
-/* ===== 🗃️ 행정반 · 배고픔 · 체력 · 건물 레벨 (admJs, 선이 12/21) ===== */
+/* ===== 본부 자동화 · 배고픔 · 체력 · 건물 레벨 (admJs, 선이 12/21) ===== */
 .smk .smvb{position:absolute;left:-1px;right:-1px;top:62px;height:4px;background:#0a0c0b;box-shadow:0 0 0 1px #2c3331;border-radius:2px;overflow:hidden;pointer-events:none}
 .smk .smvb.hu{top:67px}.smk .smvb>i{display:block;height:100%}
 .smk .nm{top:73px}
@@ -3163,7 +3163,12 @@ render();
 .hqhq img{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.7)) sepia(.3) hue-rotate(110deg) saturate(.8)}
 .hqhq .pu{position:absolute;left:50%;top:58%;width:70%;aspect-ratio:2/1;translate:-50% -50%;border-radius:50%;box-shadow:0 0 0 2px var(--acc);animation:hqPu 1.8s ease-out infinite}
 @keyframes hqPu{from{transform:scale(.7);opacity:.9}to{transform:scale(1.35);opacity:0}}
-.hqcore>b{font-size:15px;letter-spacing:.3em;color:#cfeee0}.hqcore>small{font-size:10.5px;color:#7f958d;text-align:center}
+#hqv .hqhq{width:min(62%,120px)}
+.hqld{width:100%;max-width:200px;border:0;padding:0 0 8px;cursor:pointer;display:flex;flex-direction:column;color:var(--text);font:inherit;text-align:center;background:linear-gradient(180deg,rgba(18,30,34,.96),rgba(8,13,14,.96));box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(242,193,78,.6);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.hqld.bad{box-shadow:inset 0 0 0 1.5px #ff6a5a}.hqld.em .hqpa{opacity:.5}.hqld.dead .hqpa{filter:grayscale(1) brightness(.5)}
+.hqld .hqpa{height:190px}.hqldt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px 0;min-width:0}
+.hqldt em{font-style:normal;font-size:11px;font-weight:900;color:#f2c14e}.hqldt>b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hqldt>small{font-size:11px;color:var(--dim)}
+.hqld .admvit{width:100%;min-width:0}.hqcore>small{font-size:10.5px;color:#7f958d;text-align:center}
 .hqrc{--rc:var(--acc);position:relative;z-index:3;min-width:0;display:flex;flex-direction:column;gap:6px;padding:8px 10px 9px 12px;background:linear-gradient(180deg,rgba(18,30,34,.96),rgba(8,13,14,.96));border-left:4px solid var(--rc);box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 0 0 1px color-mix(in srgb,var(--rc) 40%,transparent);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
 .hqrc[data-r=ops]{grid-area:ops}.hqrc[data-r=med]{grid-area:med}.hqrc[data-r=cook]{grid-area:cook}.hqrc[data-r=eng]{grid-area:eng}
 .hqrc.run{box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 0 0 1px color-mix(in srgb,var(--rc) 75%,transparent),inset 0 0 22px color-mix(in srgb,var(--rc) 14%,transparent)}
@@ -3178,11 +3183,7 @@ render();
 @keyframes hqLt{0%{box-shadow:0 0 0 0 rgba(92,255,168,.8)}100%{box-shadow:0 0 0 7px rgba(92,255,168,0)}}
 @keyframes hqBl{50%{opacity:.25}}
 .hqrb{flex:1;min-height:0;display:flex;gap:9px}
-.hqpf{flex:0 0 96px;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 0 4px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc) 45%,transparent);color:var(--text);font:inherit;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
-.hqpa{display:block;width:100%;height:82px;background:#0d1412 center/cover no-repeat}.hqpa.stand{background-size:cover;background-position:center 12%}
-.hqpf.em .hqpa{opacity:.5}.hqpf.dead .hqpa{filter:grayscale(1) brightness(.5)}
-.hqpf>b{font-size:12px;white-space:nowrap;max-width:92px;overflow:hidden;text-overflow:ellipsis}.hqpf>small{font-size:10px;color:var(--dim)}
-.hqpf .admvit{min-width:0;width:88px}
+.hqpa{display:block;width:100%;background:#0d1412 center/cover no-repeat}.hqpa.stand{background-size:cover;background-position:center 12%}
 .hqnow{flex:1;min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px;font-size:12px}
 .hqol{display:flex;flex-direction:column;gap:2px}
 .hqor{display:grid;grid-template-columns:16px minmax(0,68px) 26px 24px minmax(24px,1fr) minmax(0,82px);column-gap:4px;align-items:center;padding:1px 4px;min-height:19px;background:rgba(0,0,0,.25);box-shadow:inset 2px 0 0 var(--lc)}
@@ -3216,26 +3217,26 @@ render();
  #hqv{padding:4px 6px;gap:5px}
  .hqbd{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"core core" "ops med" "cook eng";gap:8px;padding:8px}
  .hqln,.hqcmp{display:none}
- .hqcore{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px 10px}.hqhq{width:54px}.hqcore>b{font-size:12px}
+ .hqcore{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px 10px}.hqcore .hqhq{display:none}.hqld{flex-direction:row;max-width:none;padding:0;text-align:left}.hqld .hqpa{flex:none;width:96px;height:96px}.hqldt{flex:1;align-items:flex-start;justify-content:center;padding:4px 14px 4px 10px}
  .hqprod{margin-left:0}.hqpd{font-size:11px}
- .hqpa{height:64px}.hqpf{flex-basis:84px}
 }
+@media (max-height:460px){.hqld .hqpa{width:64px;height:58px}.hqldt{display:grid;grid-template-columns:auto auto 1fr;gap:2px 10px;align-items:center}.hqldt .admvit{grid-column:1/-1}.smboard>.smgrid.solo>.smcol{grid-column:1/-1}}
 @media (max-width:620px){.hqbd{grid-template-columns:1fr;grid-template-rows:none;grid-auto-rows:auto;grid-template-areas:"core" "ops" "med" "cook" "eng"}}
 @media (prefers-reduced-motion:reduce){.hqscan::after,.hqhq .pu,.hqlt i,.admbub{animation:none}}
 </style>
 <script id="admJs">
 'use strict';
-/* ===== 🗃️ 행정반 자동화 · 🍖 배고픔 · ❤️ 체력 · 🏗️ 건물 레벨 (선이 12/21) =====
+/* ===== 본부 자동화 · 🍖 배고픔 · ❤️ 체력 · 🏗️ 건물 레벨 (선이 12/21) =====
    숫자는 전부 아래 설정표에 — 밸런스는 나중에 RL로 조정
-   저장: 생존자 배고픔·체력·사망 = apocStaff1 (p.hu · p.hp · p.dead, ST.huT 마지막 계산 시각, ST.adm 역할 → 생존자 id)
+   저장: 생존자 배고픔·체력·사망 = apocStaff1 (p.hu · p.hp · p.dead, ST.huT 마지막 계산 시각)
          자동화 설정 = apocAuto1 · 건물 레벨 = apocBldg1 (은신처 본부만 apocHq1 HQ.lv 그대로)
-   행정반 4역할(🧭 작전참모 · 🩹 의무병 · 🍳 취사병 · 🛠️ 공병)은 🏚️ 은신처 본부 화면(S.tab='hq')에서 행정반 4인 중에서 지정(admAssign · 이미 담당이 있으면 맞바꿈) · 👥 숙소 배치판은 행정반 박스 하나에 4인까지
-   역할은 살아 있고 부상이 아닌 담당자가 있고 켜져 있을 때만 일함 · AUTO_CFG.tickSec마다(꺼져 있던 시간은 배고픔만 HUNGER.offH까지 몰아서) */
+   본부 자동화 4가지(작전 · 치료 · 배급 · 건설)는 👑 리더 혼자 모두 맡음(선이 12/31) · 일마다 켜고 끄기·설정은 은신처 본부 화면(S.tab='hq')
+   리더가 살아 있고 부상이 아닐 때, 켜져 있는 일만 함 · AUTO_CFG.tickSec마다(꺼져 있던 시간은 배고픔만 HUNGER.offH까지 몰아서) */
 
 /* ---------- 설정표 ---------- */
 const HUNGER={max:100,start:100,   /* 배고픔 0~100, 새 생존자 100 */
  ratePerH:6,                        /* 시간당 −6 (100 → 0 약 16.7시간) */
- offH:8,stepMin:10,                 /* 꺼져 있던 시간 최대 8시간 · 10분 단위로 몰아서 계산(그 사이 취사병·의무병도 일함) */
+ offH:8,stepMin:10,                 /* 꺼져 있던 시간 최대 8시간 · 10분 단위로 몰아서 계산(그 사이 자동 배급·되살리기도 함) */
  btnThr:70,                         /* 살아 있는 생존자 중 누구라도 이 아래면 숙소 위 '🍖 배급하기' 말풍선 */
  foodPerPt:.5};                     /* 배고픔 1 채우는 데 🍖 식량 0.5 (0→100 = 식량 50) */
 const HP_CFG={bandB:20,bandK:.025};   /* 🩹 붕대 1개 = 체력 20 + 최대 체력 2.5% · 최대 체력 식은 stJs ST_F */
@@ -3244,13 +3245,13 @@ const HP_DMG={base:{cvs:1,ems:2,car:2,bld:3,pol:4,port:4},def:2, /* 파밍 한 �
  durRef:40,durK:.005,               /* 팀 차량 평균 내구(🛡️)가 40보다 1 높을 때마다 −0.5% */
  minK:.3,maxK:1.5,rnd:.3};          /* 보정 0.3~1.5배 · ±30% 흔들림 · 체력 0 = 부상(작전 불가) */
 const REVIVE={band:10,hp:1,hunger:30}; /* 아사한 생존자 되살리기: 붕대 10 → 체력 1 · 배고픔 30 */
-const AUTO_CFG={tickSec:30};        /* 행정반 자동화 주기(초) */
+const AUTO_CFG={tickSec:30};        /* 본부 자동화 주기(초) */
 const AUTO_DEF={                    /* 자동화 기본 설정(유저가 본부 ⚙에서 바꿈) */
  ops:{on:1,pol:{},run:1,get:1,skip:1,repair:1,repairAll:0,rsv:{food:10,ammo:10,cash:50,frag:30}}, /* pol[장소] = keep(지금 배정 팀 유지)·auto·o1~o3·off(손대지 않음), 기본 keep · repair = 고장 차(내구도 0%) 자동 수리(작전팀 차 먼저 · repairAll이면 팀 밖 차도) · 부품조각·현금은 rsv 아래로 안 씀 */
  med:{on:1,thr:60,rsv:5,rev:1},     /* 체력 60% 아래면 치료 · 붕대 5개는 남김 · 아사자 자동 되살리기 */
  cook:{on:1,thr:50,rsv:20},         /* 배고픔 50 아래면 배급 · 식량 20은 남김 */
  eng:{on:1,order:['hq','dorm','ops','garage','factory','forge','armory','storage'],rsv:{cash:300,steel:30,frag:30,plas:20}}};
-const ADM_ROLES=[['ops','🧭','작전참모','OPS STAFF','#4fe0d6'],['med','🩹','의무병','MEDIC','#ff6b7d'],['cook','🍳','취사병','COOK','#f2c14e'],['eng','🛠️','공병','ENGINEER','#b99bff']];
+const ADM_ROLES=[['ops','🧭','작전','OPERATION','#4fe0d6'],['med','🩹','치료','MEDICAL','#ff6b7d'],['cook','🍳','배급','RATION','#f2c14e'],['eng','🛠️','건설','BUILD','#b99bff']];
 /* 건물 레벨 — 레벨업은 바로 끝남(시간 없음). 비용 = cost[건물] × curve[레벨−1] (반올림) · 은신처 본부는 원래 HQ_UP/HQ_PROD 그대로 */
 const BLDG_LV={max:10,maxOf:{ops:30,factory:30,forge:30,armory:30}, /* 차고·숙소·창고는 10 (선이 12/24) */
  curve:[.6,1,1.6,2.5,3.8,5.6,8,11.4,15.6],
@@ -3319,7 +3320,7 @@ function hpMig(){if(ST.hpv===3)return 0;for(const p of ST.L){if(p.dead||p.hp==nu
 function vitInit(){let ch=hpMig();for(const p of ST.L){if(p.hu==null||!isFinite(+p.hu)){p.hu=HUNGER.start;ch=1;}if(p.hp==null||!isFinite(+p.hp)){p.hp=hpMax(p);ch=1;}p.dead=p.dead?1:0;
   if(window.BDgf&&BDgf.gfEnd(p))ch=1;const mx=hpMax(p);if(p.hp>mx){p.hp=mx;ch=1;}if(p.dead){p.hp=0;p.hu=0;}}
  if(!ST.huT){ST.huT=ecNow();ch=1;}return ch;}
-/* 사망: 작전팀·5분대기조에서 📋 대기로 빠짐 · 리더·행정반 자리는 유지(역할은 멈춤) */
+/* 사망: 작전팀·5분대기조에서 📋 대기로 빠짐 · 리더 자리는 유지(본부 일은 멈춤) */
 function starve(p){p.dead=1;p.hu=0;p.hp=0;if(ST_TEAMS.includes(p.d))p.d='w';}
 function feedList(L,budget){L=L.filter(p=>alive(p)&&p.hu<HUNGER.max).sort((a,b)=>a.hu-b.hu);let used=0,n=0;
  for(const p of L){const need=HUNGER.max-p.hu,can=Math.floor((budget-used)/HUNGER.foodPerPt);if(can<=0)break;const pts=Math.min(need,can);used+=Math.ceil(pts*HUNGER.foodPerPt-1e-9);p.hu=Math.min(HUNGER.max,p.hu+pts);n++;}
@@ -3346,32 +3347,13 @@ function admDmgPv(k){const l=OP.L[k],tm=opTeam(k),M=tcMod(l.tk,k),b=dmgBase(k);
 window.admFoodTick=()=>ST.L.filter(alive).length*huRate()*HUNGER.foodPerPt/(60/UPKEEP.tickMin);
 ecStaffLine=function(p){const s=upSal(p)*UP_PH();return `배고픔 −${huRate()}/시간${s?` · 월급 💵 ${s}/시간`:''}`;};
 
-/* ---------- 행정반 역할 ---------- */
+/* ---------- 본부 일: 모두 리더가 맡음 ---------- */
 const roleOf=r=>ADM_ROLES.find(x=>x[0]===r);
-function admSync(){let ch=0;if(!ST.adm||typeof ST.adm!=='object'){ST.adm={};ch=1;}
- for(const [r] of ADM_ROLES){const p=stBy(ST.adm[r]);if(!p||p.d!==ST_ADM){if(ST.adm[r]){ST.adm[r]=0;ch=1;}}}
- if(ch)stSave();return ch;}
-const admWho=r=>{const p=stBy((ST.adm||{})[r]);return p&&p.d===ST_ADM?p:null;};
-const admRoleOf=p=>{if(!p||!ST.adm)return null;const e=ADM_ROLES.find(([r])=>ST.adm[r]===p.id);return e||null;};
-window.admStateTxt=p=>{const e=admRoleOf(p);return e?`🗃️ 행정반 · ${e[1]} ${e[2]}${p.dead?' (사망 · 멈춤)':hurt(p)?' (부상 · 멈춤)':AUTO[e[0]].on?' · 자동 가동':' · 꺼짐'}`:'🗃️ 행정반 · 담당 없음';};
-/* 담당자 상태: 일할 수 있으면 '' */
-function admBlock(r){const p=admWho(r);if(!p)return '담당 없음';if(p.dead)return '사망';if(hurt(p))return '부상';return '';}
-const admWorks=r=>!admBlock(r)&&AUTO[r].on;
-function admAssign(r,id){const p=stBy(id);if(!p||p.dead||p.d!==ST_ADM)return; /* 행정반 4인 중에서만(선이 12/23) · 이미 다른 담당이면 서로 맞바꿈 */
- const a=admRoleOf(p),q=admWho(r);if(a&&a[0]===r){closeM();return;}
- if(a)ST.adm[a[0]]=q?q.id:0;ST.adm[r]=p.id;stSave();closeM();render();toast(a&&q?`🔁 ${roleOf(r)[1]} ${p.nm} ⇄ ${a[1]} ${q.nm}`:`${roleOf(r)[1]} ${roleOf(r)[2]} → ${p.nm}`);}
-function admClear(r){const p=admWho(r);if(!p)return;ST.adm[r]=0;stSave();closeM();render();toast(`${roleOf(r)[1]} ${roleOf(r)[2]} 비움`);}
-function admPick(r){const R=roleOf(r),cur=admWho(r);
- const L=stAdm();
- const row=p=>{const busy=p.dead,e=admRoleOf(p);
-  return `<button class="${cur&&cur.id===p.id?'on':''}${busy?' off':''}" data-a="admPut" data-x="${r}:${p.id}"${busy?' disabled':''}><img src="${stIm(p)}" alt="" style="width:40px;height:40px;border-radius:6px;object-fit:cover"><span><b style="color:${ST_GR[p.g]}">${rkT(p.g)} ${stEsc(p.nm)}</b><small>Lv.${p.lv} · ${e?e[1]+' '+e[2]:'담당 없음'}</small><small>${p.dead?'💀 사망':`❤️ ${Math.ceil(p.hp)}/${hpMax(p)} · 🍖 ${Math.round(p.hu)}`}</small></span></button>`;};
- modal(`<h2>${R[1]} ${R[2]} 지정</h2>${L.length?`<div class="tcpk">${L.map(row).join('')}</div>`:'<p class="sub">행정반이 비어 있어요</p>'}`,
-  [...(cur?[['비우기','',()=>admClear(r)]]:[]),...(L.length?[]:[['👥 숙소로','',()=>{closeM();S.tab='dorm';render();}]]),['닫기','pri']]);}
-/* 숙소 배치판: 행정반 = 4인 박스 하나(다른 조와 같은 끌어 놓기) · 담당은 본부 화면에서 고름(선이 12/23) */
-function admWhyNot(p){if(!p)return '?';if(p.d==='b')return '👑 리더는 행정반에 들어갈 수 없어요';if(p.dead)return '💀 사망한 생존자는 배치할 수 없어요 · 🩹 붕대로 되살리세요';
- const w=ST_OPS.includes(p.d)&&opTeamLoc(p.d);if(w&&w.on)return '⏳ '+stOpNm(p.d)+'이 파밍 중이라 뺄 수 없어요';return '';}
-{const _d=stDrop;stDrop=function(p,d){if(d===ST_ADM&&p&&p.d!==ST_ADM){const why=admWhyNot(p);if(why){toast(why);return;}}
- if(p&&p.dead&&d!=='w'&&d!=='semi'&&d!=='seminv'){toast('💀 사망한 생존자는 배치할 수 없어요 · 🩹 붕대로 되살리세요');return;}_d(p,d);admSync();};}
+const admLd=()=>ST.L.find(p=>p.d==='b')||null;
+/* 리더가 일할 수 있으면 '' */
+function admBlock(){const p=admLd();return !p?'리더 없음':p.dead?'리더 사망':hurt(p)?'리더 부상':'';}
+const admWorks=r=>!admBlock()&&AUTO[r].on;
+{const _d=stDrop;stDrop=function(p,d){if(p&&p.dead&&d!=='w'&&d!=='semi'&&d!=='seminv'){toast('💀 사망한 생존자는 배치할 수 없어요 · 🩹 붕대로 되살리세요');return;}_d(p,d);};}
 
 /* ---------- 자동화 일 ---------- */
 let opsBlk={};
@@ -3390,13 +3372,13 @@ function runOps(){const A=AUTO.ops;let ch=0;opTick();opsBlk={};
   if(!opsRsvOk(k)){opsBlk[k]=opsShort(k).join(' · ')+' 부족';continue;}
   l.short=0;l.on=1;l.t0=Date.now();l.cyc=0;ch=1;}
  if(ch){opSave();}return ch;}
-/* 🔧 작전참모: 고장 차 자동 수리 — 정비공장 수리 탭과 같은 fcRepGo · 순서 = 장소에 배정된(정책 켜진) 팀 차 → 다른 작전팀 차 → (repairAll) 팀 밖 차 · 내고 나서도 부품조각·현금이 예비 이상일 때만 */
+/* 🔧 본부 작전: 고장 차 자동 수리 — 정비공장 수리 탭과 같은 fcRepGo · 순서 = 장소에 배정된(정책 켜진) 팀 차 → 다른 작전팀 차 → (repairAll) 팀 밖 차 · 내고 나서도 부품조각·현금이 예비 이상일 때만 */
 let opsRep={run:0,dead:0,blk:0};
 function opsRepair(){const A=AUTO.ops;if(typeof fcRepGo!=='function'||typeof FC==='undefined')return 0;fcTick();
  const cars=gxS().cars,bk=cars.filter(c=>gxBroken(c)&&!fcRep(c.uid));opsRep={run:FC.r.length,dead:bk.length,blk:0};if(!A.repair||!bk.length)return 0;
  const pri=c=>{const d=tcTeamOf(c.uid);if(!d)return A.repairAll?3:-1;const L=opAt(d);return L&&opsPol(L[0])!=='off'?1:2;};
  const L=bk.map(c=>[pri(c),c]).filter(x=>x[0]>0).sort((a,b)=>a[0]-b[0]);let n=0;
- for(const [,c] of L){const rc=FC_REPAIR[gxCarD(c.model).cl];if(!rc)continue;
+ for(const [,c] of L){const rc=fcRepC(gxCarD(c.model));
   if(Object.keys(rc.c).some(q=>ecGet(q)-rc.c[q]<((A.rsv[q])|0))){opsRep.blk++;continue;}
   fcRepGo(c.uid);if(fcRep(c.uid))n++;}
  opsRep.run=FC.r.length;opsRep.dead=cars.filter(c=>gxBroken(c)&&!fcRep(c.uid)).length;return n?1:0;}
@@ -3411,14 +3393,14 @@ function runCook(){const A=AUTO.cook,L=ST.L.filter(p=>alive(p)&&p.hu<A.thr);if(!
 /* Lv.10까지는 순서대로 하나씩, 모두 Lv.10이 되면 가장 낮은 건물부터 고르게 */
 function engTarget(){const L=AUTO.eng.order.filter(k=>BLD[k]&&bldCost(k));return L.find(k=>bldLv(k)<BLDG_LV.max)||L.reduce((a,k)=>!a||bldLv(k)<bldLv(a)?k:a,null);}
 function runEng(){const A=AUTO.eng;for(const k of A.order){const c=BLD[k]&&bldCost(k);if(!c)continue;if(!bldShort(c,A.rsv).length){bldUp(k,1);return 1;}}return 0;}
-/* 배고픔 시간 흐름(꺼져 있던 시간 포함, 10분 단위) — 그 사이 취사병 배급 · 의무병 되살리기 */
+/* 배고픔 시간 흐름(꺼져 있던 시간 포함, 10분 단위) — 그 사이 자동 배급 · 되살리기 */
 function huTick(){const now=ecNow();let t=+ST.huT||now;if(t>now)t=now;let el=Math.min(now-t,HUNGER.offH*3600e3);ST.huT=now;if(el<=0)return 0;let ch=0;const st=HUNGER.stepMin*60e3,died=[];
  while(el>0){const d=Math.min(st,el);el-=d;const dec=huRate()*d/3600e3;
   for(const p of ST.L){if(!alive(p))continue;p.hu=Math.max(0,p.hu-dec*(window.BDgf?BDgf.gfHu(p,now-el-d,now-el):1));if(p.hu<=0){starve(p);died.push(p.nm);}}ch=1;
   if(admWorks('cook'))runCook();if(admWorks('med'))runMed(1);}
  if(died.length)toast('💀 아사: '+[...new Set(died)].join(', ')+' · 🩹 붕대 '+REVIVE.band+'개로 되살릴 수 있어요');return ch;}
 let admBusy=0;
-function admTick(quiet){if(admBusy)return;admBusy=1;try{admSync();vitInit();huTick();
+function admTick(quiet){if(admBusy)return;admBusy=1;try{vitInit();huTick();
   if(admWorks('cook'))runCook();if(admWorks('med'))runMed();if(admWorks('ops'))runOps();if(admWorks('eng'))runEng();
   stSave();bldSync();}finally{admBusy=0;}
  if(quiet)return;if(typeof ecBar==='function')ecBar();
@@ -3463,7 +3445,7 @@ function bubRefresh(){if(S.tab!=='co')return;const g=$('stg');if(!g)return;const
 addEventListener('resize',()=>setTimeout(bubPos,50));
 
 /* ---------- 🏚️ 은신처 본부 화면 (S.tab='hq') — 작전 지도 + 짭인우드 전장 HUD ---------- */
-function roleStat(r){const b=admBlock(r);if(b)return {c:'bad',t:'⚠ 불가 · '+b};if(!AUTO[r].on)return {c:'off',t:'⏸ 꺼짐'};
+function roleStat(r){const b=admBlock();if(b)return {c:'bad',t:'⚠ 불가 · '+b};if(!AUTO[r].on)return {c:'off',t:'⏸ 꺼짐'};
  if(r==='ops'){const K=Object.keys(opsBlk);if(K.length){const run=OP_LOC.some(L=>OP.L[L[0]].on);const q=[...new Set(K.flatMap(k=>(opsBlk[k].match(/(식량|탄약|현금)/g)||[])))].join('·');return {c:run?'run':'bad',t:(run?'가동 중 · ':'⚠ 불가 · ')+(q||'재화')+' 부족 '+K.length+'곳'};}}
  if(r==='med'){const need=ST.L.some(p=>alive(p)&&p.hp<hpMax(p)*AUTO.med.thr/100)||(AUTO.med.rev&&ST.L.some(p=>p.dead));if(need&&ecGet('band')<=(AUTO.med.rsv|0))return {c:'bad',t:'⚠ 불가 · 붕대 부족 (예비 아래)'};}
  if(r==='cook'){if(ST.L.some(p=>alive(p)&&p.hu<AUTO.cook.thr)&&ecGet('food')<=(AUTO.cook.rsv|0))return {c:'bad',t:'⚠ 불가 · 식량 부족 (예비 아래)'};}
@@ -3482,20 +3464,20 @@ function hqNowCook(){const A=AUTO.cook,L=ST.L.filter(alive),lo=L.slice().sort((a
 function hqNowEng(){const A=AUTO.eng,k=engTarget(),c=k&&bldCost(k);
  return `<div class="hqet">${k?`<b>다음 목표 ▸ ${BL_IC[k]} ${bldNm(k)} Lv.${bldLv(k)} → ${bldLv(k)+1}</b><div class="hqc blc">${bldCostH(c,A.rsv)}</div><small>${bldShort(c,A.rsv).length?'모자람: '+bldShort(c,A.rsv).map(q=>EC_NM[q]+' '+(c[q]+((A.rsv[q])|0)-ecGet(q))).join(' · ')+' (예비 포함)':'바로 올릴 수 있어요'}</small>`:'<b>⭐ 모든 건물 최대 레벨</b>'}</div>
  <div class="hqeo">${A.order.map((q,i)=>`<span class="${q===k?'on':''}${bldCost(q)?'':' mx'}">${i+1}. ${BL_IC[q]} ${bldLv(q)}</span>`).join('')}</div>`;}
-function hqCard(r){const R=roleOf(r),p=admWho(r),st=roleStat(r),on=AUTO[r].on,stand=p&&stStand(p);
+function hqCard(r){const R=roleOf(r),st=roleStat(r),on=AUTO[r].on;
  const now={ops:hqNowOps,med:hqNowMed,cook:hqNowCook,eng:hqNowEng}[r]();
  return `<div class="hqrc ${st.c}" data-r="${r}" style="--rc:${R[4]}"><div class="hqrh"><span class="hqtag">${R[3]}</span><b>${R[1]} ${R[2]}</b><span class="hqlt ${st.c}"><i></i>${st.t}</span></div>
- <div class="hqrb"><button class="hqpf${p?'':' em'}${p&&p.dead?' dead':''}" data-a="admPick" data-x="${r}" title="눌러서 담당 지정"><span class="hqpa${stand?' stand':''}" style="background-image:url('${p?(stand||stIm(p)):ST_SIL}')"></span>${p?`<b style="color:${ST_GR[p.g]}">${rkI(p.g)}${stEsc(p.nm)}</b><small>Lv.${p.lv}</small>${admVitH(p)}`:'<b>＋ 담당 지정</b><small>비어 있음</small>'}</button>
- <div class="hqnow">${now}</div></div>
- <div class="hqrf"><button class="hqtg${on?' on':''}" data-a="admTog" data-x="${r}" role="switch" aria-checked="${on?'true':'false'}"><i></i>${on?'자동 ON':'자동 OFF'}</button><button class="gxbt" data-a="admSet" data-x="${r}">⚙ 설정</button><button class="gxbt" data-a="admPick" data-x="${r}">👤 담당</button></div></div>`;}
-function hqView(){hqAccrue();admSync();const c=bldCost('hq'),r=upRates();
+ <div class="hqrb"><div class="hqnow">${now}</div></div>
+ <div class="hqrf"><button class="hqtg${on?' on':''}" data-a="admTog" data-x="${r}" role="switch" aria-checked="${on?'true':'false'}"><i></i>${on?'자동 ON':'자동 OFF'}</button><button class="gxbt" data-a="admSet" data-x="${r}">⚙ 설정</button></div></div>`;}
+function hqLdH(){const p=admLd(),st=p&&stStand(p),b=admBlock();return `<button class="hqld${p?'':' em'}${p&&p.dead?' dead':''}${b?' bad':''}" data-a="hqLd"><span class="hqpa${st?' stand':''}" style="background-image:url('${p?(st||stIm(p)):ST_SIL}')"></span><span class="hqldt"><em>👑 리더</em>${p?`<b style="color:${ST_GR[p.g]}">${rkI(p.g)}${stEsc(p.nm)}</b><small>Lv.${p.lv}</small>${admVitH(p)}`:'<b>비어 있음</b>'}</span></button>`;}
+function hqView(){hqAccrue();const c=bldCost('hq'),r=upRates();
  const prod=HQ_RK.map(k=>{const a=Math.floor(HQ.acc[k]),cap=hqRate(k)*HQ_CAPH;return `<span class="hqpd" title="${EC_NM[k]} · 최대 ${F(cap)}">${ecImH(k,'')}<b>${ecN(a)}</b><small>+${hqRate(k)}/h</small><i><i style="width:${Math.min(100,HQ.acc[k]/cap*100).toFixed(0)}%"></i></i></span>`;}).join('');
  const lines=`<svg class="hqln" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${[['ops',27,22],['med',73,22],['cook',27,78],['eng',73,78]].map(([q,x,y])=>{const st=roleStat(q).c,mx=x<50?40:60;return `<path class="${st}" style="--rc:${roleOf(q)[4]}" d="M50,50 L${mx},${y} L${x},${y}"/>`;}).join('')}</svg>`;
  const nAdm=ADM_ROLES.filter(([q])=>admWorks(q)).length;
  return `<div id="hqv"><div class="gxtop"><div class="gxh"><button class="gxback" data-a="hqBack">‹ 은신처</button><span class="gxtag">HEADQUARTERS</span><b class="gxcn">🏚️ 은신처 본부 <em class="hqlv">LV.${String(HQ.lv).padStart(2,'0')}</em></b>
  <span class="hqprod">${prod}</span><span class="chip" title="본부 생산품은 자동으로 들어와요">🔄 자동 수령</span>${c?`<button class="gxbt hqup" data-a="bldUpAsk" data-x="hq">⬆️ Lv.${HQ.lv+1}</button>`:'<span class="chip">⭐ MAX</span>'}</div></div>
  <div class="hqbd"><div class="hqgrid"></div><div class="hqscan"></div>${lines}
-  <div class="hqcore"><div class="hqcmp">N</div><div class="hqhq"><i class="pu"></i><img src="${ART.hq}" alt=""></div><b>COMMAND</b><small>🗃️ 행정반 가동 ${nAdm}/4 · 💵 −${r.cashH}/h</small></div>
+  <div class="hqcore"><div class="hqcmp">N</div><div class="hqhq"><i class="pu"></i><img src="${ART.hq}" alt=""></div>${hqLdH()}<small>자동 가동 ${nAdm}/4 · 💵 −${r.cashH}/h</small></div>
   ${ADM_ROLES.map(([q])=>hqCard(q)).join('')}</div></div>`;}
 hqPanel=function(){S.tab='hq';render();};window.hqPanel=hqPanel;
 GROUP.hq='co';FVIEW.hq=()=>hqView();
@@ -3525,7 +3507,7 @@ function bldHdr(){const k=BL_TAB[S.tab];if(!k)return;const h=document.querySelec
 /* ---------- 클릭 ---------- */
 const ADMACT={admFeedAll(){feedAll();},admHealAll(){healAll();},
  admHeal(x){const p=stBy(x);healOne(p);render();stOpen(x,1);},admFeed(x){const p=stBy(x);feedOne(p);render();stOpen(x,1);},admRev(x){reviveOne(stBy(x));render();stOpen(x,1);},
- admPick(x){admPick(x);},admPut(x){const [r,id]=x.split(':');admAssign(r,id);},
+ hqLd(){const p=admLd();if(p)stOpen(p.id);else{S.tab='dorm';render();}},
  admTog(x){AUTO[x].on=AUTO[x].on?0:1;autoSave();if(AUTO[x].on)admTick();else render();},
  admSet(x){admSet(x);},admSetT(x){const [r,k]=x.split('.');AUTO[r][k]=AUTO[r][k]?0:1;autoSave();admSet(r);},
  admMv(x){const [k,d]=x.split(':'),O=AUTO.eng.order,i=O.indexOf(k),j=i+(+d);if(i<0||j<0||j>=O.length)return;[O[i],O[j]]=[O[j],O[i]];autoSave();admSet('eng');},
@@ -3533,7 +3515,7 @@ const ADMACT={admFeedAll(){feedAll();},admHealAll(){healAll();},
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-a]');if(!el)return;const f=ADMACT[el.dataset.a];if(f){e.stopPropagation();e.preventDefault();f(el.dataset.x,el);}},true);
 
 /* 📦 창고: 🩹 붕대도 보이게(저장은 무기고 axS().it.band 한 곳) */
-{const _w=whList;whList=function(){const L=_w(),A=axS();L.push({k:'m:band',c:'con',n:'붕대',im:ecIm('band'),e:'🩹',g:1,d:'깨끗한 천 붕대. 이제 장비가 아니라 재화예요 — 생존자 체력을 회복하고, 아사한 생존자를 되살려요.',f:whFrom('ec:band').join(' · ')||'—',u:`🩹 치료(붕대 1 = 체력 ${HP_CFG.bandB} + 최대 체력 ${HP_CFG.bandK*100}%) · 💉 되살리기(${REVIVE.band}) · 🩹 의무병 자동 치료`,o:'위 자원 띠',to:'',get:()=>A.it.band|0,set:v=>{A.it.band=v;axSave();}});return L;};}
+{const _w=whList;whList=function(){const L=_w(),A=axS();L.push({k:'m:band',c:'con',n:'붕대',im:ecIm('band'),e:'🩹',g:1,d:'깨끗한 천 붕대. 이제 장비가 아니라 재화예요 — 생존자 체력을 회복하고, 아사한 생존자를 되살려요.',f:whFrom('ec:band').join(' · ')||'—',u:`🩹 치료(붕대 1 = 체력 ${HP_CFG.bandB} + 최대 체력 ${HP_CFG.bandK*100}%) · 💉 되살리기(${REVIVE.band}) · 🩹 자동 치료`,o:'위 자원 띠',to:'',get:()=>A.it.band|0,set:v=>{A.it.band=v;axSave();}});return L;};}
 /* ---------- 그리기 연결 ---------- */
 {const _r=render;render=function(){bldSync();const sc=document.querySelector('#hqv .hqbd'),st=sc?sc.scrollTop:0;_r();
  if(S.tab==='hq'){S.lastMain.co='co';const n=document.querySelector('#hqv .hqbd');if(n&&sc)n.scrollTop=st;}
@@ -3542,7 +3524,7 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
 setInterval(()=>{if(document.hidden||S.tab!=='hq')return;for(const [k] of OP_LOC){const l=OP.L[k];if(!l.on)continue;const pg=opPg(k),b=document.querySelector(`[data-hqb="${k}"]`),t=document.querySelector(`[data-hqt="${k}"]`);if(b)b.style.width=(pg.f*100).toFixed(0)+'%';if(t&&l.bc<OP_BAG)t.textContent='⏳ '+opMs(opT(k)/opSpd()-(Date.now()-l.t0));}},1000);
 setInterval(()=>admTick(),AUTO_CFG.tickSec*1000);
 /* 시작 */
-admSync();vitInit();admTick(1);bldSync();stSave();render();
+vitInit();admTick(1);bldSync();stSave();render();
 </script>
 <script id="oplvJs">
 'use strict';
@@ -3550,7 +3532,7 @@ admSync();vitInit();admTick(1);bldSync();stSave();render();
    숫자는 전부 OPLV_CFG — 밸런스는 나중에 RL로 조정. 공식은 아래 '공식' 칸 한 곳에만.
    저장: 작전실 apocOps1의 장소마다 l.lv(고른 레벨) · l.lvMax(열린 최고 레벨) · l.last(지난 회차 결과) · l.rs(이번 출발 승/고/패 수)
    열림 규칙: 레벨 L에서 회차 결과가 '승리'이고 L이 지금 열린 최고 레벨이면 L+1이 열림 (장소마다 따로)
-   작전참모 레벨 정책: AUTO.ops.lvp[장소] = {m:'fix'(작전실에서 고른 레벨 고정) | 'auto'(예상 승률 ≥ x% 인 가장 높은 열린 레벨), x} */
+   본부 작전 레벨 정책: AUTO.ops.lvp[장소] = {m:'fix'(작전실에서 고른 레벨 고정) | 'auto'(예상 승률 ≥ x% 인 가장 높은 열린 레벨), x} */
 const OPLV_CFG={
  maxL:120,
  loc:{cvs:.8,bld:.9,ems:1,car:1,pol:1.15,port:1.2,air:1.2},          /* 장소 난이도 배율 (적 전투력) */
@@ -3577,7 +3559,7 @@ const OPLV_CFG={
   car:[['gpr:3',.008,1,1,50]],
   port:[['ax:rif:2',.004,1,1,40],['gpr:3',.003,1,1,70]],
   ems:[['ec:band',.3,2,5,30]]},
- autoX:70};                                                  /* 작전참모 '자동' 기본 승률 기준(%) */
+ autoX:70};                                                  /* 본부 작전 '자동' 기본 승률 기준(%) */
 window.OPLV_CFG=OPLV_CFG;
 for(const L of OP_LOC){const ex=OPLV_CFG.extra[L[0]];if(ex)for(const e of ex)if(!L[8].some(x=>x[0]===e[0]&&x[4]===e[4]))L[8].push(e.slice());}
 
@@ -3659,7 +3641,7 @@ const oplvPc=x=>Math.round(x*100)+'%';
 const oplvOC={win:['승리','w'],hard:['고전','h'],lose:['패배','l']};
 function oplvStep(k,big){const L=oplvL(k),mx=oplvMax(k),c=oplvCalc(k,L),au=oplvPol(k).m==='auto',b=(d,t,dis)=>`<button class="oplvb" data-a="oplvD" data-x="${k}:${d}"${dis?' disabled':''} title="${d>0?'+':''}${d}">${t}</button>`;
  const ch=k!=='air'&&c.tm.length?`<span class="oplvw ${c.ch.win>=.7?'w':c.ch.win+c.ch.hard>=.5?'h':'l'}" title="예상 승리 ${oplvPc(c.ch.win)} · 고전 ${oplvPc(c.ch.hard)} · 패배 ${oplvPc(c.ch.lose)}">⚔️ ${oplvPc(c.ch.win)}</span>`:'';
- return `<div class="oplv${big?' big':''}" data-oplv="${k}">${b(-10,'«',L<=1)}${b(-1,'−',L<=1)}<span class="oplvn" title="고른 레벨 / 열린 최고 레벨 (승리하면 다음 레벨 열림)"><b>Lv.${L}</b><small>/${mx}</small></span>${b(1,'+',L>=mx)}${b(10,'»',L>=mx)}${ch}${au?'<em class="oplva" title="🧭 작전참모가 승률 기준으로 레벨을 고름">🧭자동</em>':''}</div>`;}
+ return `<div class="oplv${big?' big':''}" data-oplv="${k}">${b(-10,'«',L<=1)}${b(-1,'−',L<=1)}<span class="oplvn" title="고른 레벨 / 열린 최고 레벨 (승리하면 다음 레벨 열림)"><b>Lv.${L}</b><small>/${mx}</small></span>${b(1,'+',L>=mx)}${b(10,'»',L>=mx)}${ch}${au?'<em class="oplva" title="👑 리더가 승률 기준으로 레벨을 고름">🧭자동</em>':''}</div>`;}
 window.oplvStep=oplvStep;
 function oplvSet(k,v){const l=OP.L[k];if(!l)return;const n=OPLV.clamp(Math.round(+v)||1,1,oplvMax(k));if(n===l.lv)return;l.lv=n;opSave();opRe();
  const pv=document.querySelector(`#mBody [data-oplvpv="${k}"]`);if(pv&&$('mBg').style.display==='flex')opPv(k);}
@@ -3688,14 +3670,14 @@ const oplvTag=(h,L)=>{const i=h.indexOf(`<em>${L[2]}</em>`);return i<0?h:h.slice
 {const _a=tmPinH;tmPinH=function(k){return oplvTag(_a(k),opLoc(k));};}
 {const _a=tmRowH;tmRowH=function(k){return oplvTag(_a(k),opLoc(k));};}
 {const _a=tmSideH;tmSideH=function(){const h=_a(),S0=window.tmSel;if(!S0||!S0.p)return h;const i=h.indexOf('<p class="tmds">');if(i<0)return h;const j=h.indexOf('</p>',i);return j<0?h:h.slice(0,j+4)+oplvStep(S0.p)+h.slice(j+4);};}
-/* 은신처 본부 작전참모 줄에 Lv */
+/* 은신처 본부 본부 작전 줄에 Lv */
 {const _a=hqNowOps;hqNowOps=function(){let h=_a();for(const L of OP_LOC){const t=`<b>${L[1]}</b><em>`,i=h.indexOf(t);if(i>=0)h=h.slice(0,i)+`<b>${L[1]} <i class="oplvt">Lv.${oplvL(L[0])}${oplvPol(L[0]).m==='auto'?'·A':''}</i></b><em>`+h.slice(i+t.length);}return h;};}
-/* 은신처 본부 작전참모 카드: 🔧 수리 상태 한 줄 */
+/* 은신처 본부 본부 작전 카드: 🔧 수리 상태 한 줄 */
 {const _a=hqNowOps;hqNowOps=function(){const R=opsRep,run=typeof FC!=='undefined'?FC.r.length:0,dead=gxS().cars.filter(c=>gxBroken(c)&&!fcRep(c.uid)).length;
  return _a()+`<p class="hqnx hqrep">🔧 수리 중 <b>${run}대</b> · 고장 <b class="${dead?'r':''}">${dead}대</b>${AUTO.ops.repair?'':' · 자동 수리 꺼짐'}${AUTO.ops.repair&&R.blk&&dead?' <span class="wn">⚠ 수리 재료 부족 (예비 아래)</span>':''}</p>`;};}
-/* 작전참모 설정 창: 장소마다 레벨 정책 (admJs admSet이 부름) */
+/* 본부 작전 설정 창: 장소마다 레벨 정책 (admJs admSet이 부름) */
 window.oplvPolH=k=>{const v=oplvPol(k);return `<label class="hqin oplvpol"><span>└ ⚔️ 레벨 · 자동 승률 X%</span><select data-set="ops.lvp.${k}.m"><option value="fix"${v.m==='fix'?' selected':''}>고정 Lv.${oplvL(k)}</option><option value="auto"${v.m==='auto'?' selected':''}>자동: 승률 ≥ X%</option></select><input type="number" min="0" max="100" step="5" value="${v.x}" data-set="ops.lvp.${k}.x" title="자동일 때 X (예상 승리 확률 %)" aria-label="승률 기준 %"></label>`;};
-/* 작전참모 자동 레벨: 예상 승률 ≥ x% 인 가장 높은 열린 레벨 (없으면 Lv.1) */
+/* 본부 작전 자동 레벨: 예상 승률 ≥ x% 인 가장 높은 열린 레벨 (없으면 Lv.1) */
 function oplvAuto(){let ch=0;for(const [k] of OP_LOC){const v=oplvPol(k),l=OP.L[k];if(v.m!=='auto'||opsPol(k)==='off'||!l.tk||!opTeam(k).length)continue;
   const T=OPLV.team(k),x=v.x/100;let best=1;for(let L=oplvMax(k);L>=1;L--){if(OPLV.chance(T.tp/OPLV.E(k,L)).win>=x-1e-9){best=L;break;}}
   if(l.lv!==best){l.lv=best;ch=1;}}
@@ -4125,7 +4107,7 @@ function btSettle(){let r=null,s=null;try{r=JSON.parse(sessionStorage.getItem('b
   stSave();oplvWear(k,o,t.n);opSave();btShow(k,t,r,why,got);}
  try{if(r||s){sessionStorage.removeItem('bfResult');sessionStorage.removeItem('bfStart');}}catch(e){}}
 function btShow(k,t,r,why,got){S.mode='company';S.tab='ops';const it=Object.keys(got||{});
- setTimeout(()=>modal(`<h2>${opIcH(k,' t')} ${opLoc(k)[1]} Lv.${t.L} · ${!r?'작전 중단':{loot:'작전 성공',time:'시간 초과',dead:'작전 실패',quit:'작전 중단'}[why]}</h2><div class="btr">${it.length?it.map(q=>opIco(q,got[q])).join(''):'<em class="emp">가져온 물건 없음</em>'}</div>`,[['확인','pri']]),0);}
+ setTimeout(()=>modal(`<h2>${opIcH(k,' t')} ${opLoc(k)[1]} Lv.${t.L} · ${!r?'작전 중단':{loot:'작전 성공',time:'시간 초과',dead:'작전 실패',quit:'작전 중지'}[why]}</h2><div class="btr">${it.length?it.map(q=>opIco(q,got[q])).join(''):'<em class="emp">가져온 물건 없음</em>'}</div>`,[['확인','pri']]),0);}
 /* 3분이 지나면 잠금 풀기 · 자동 파밍 중에 직접 나갔으면 자동을 이어감 */
 {const _t=opTick;opTick=function(){let ch=0;for(const k in btT){const t=btT[k];if(!t||btEnd(t)>Date.now())continue;if(!t.done&&Date.now()-t.t0<BT.LOST){if(!t.fr){t.fr=1;ch=1;}continue;}const rk=t.rk||k,l=OP.L[rk];if(l&&t.re&&!l.on&&l.tk===t.tk&&l.bc<OP_BAG&&opReady(rk)){l.on=1;l.t0=btEnd(t);l.short=0;opSave();}delete btT[k];ch=1;}if(ch)btSave();return _t()||ch;};}
 /* 나가 있는 동안 그 팀·그 장소는 못 씀 */
@@ -4145,7 +4127,7 @@ const btBtn=k=>{if(!BT.MAP[k])return '';const l=OP.L[k],on=l.tk&&!btDone(k)&&!bt
 OPACT.btGo=x=>btGo(x);
 document.head.insertAdjacentHTML('beforeend','<style id="btCss">@media(min-width:901px){.opr[data-opk="air"] .opbt{min-width:297px}}.gxbt.bt3d{background:linear-gradient(180deg,#8a6a24,#5f4817);box-shadow:inset 0 0 0 1px rgba(242,193,78,.6);color:#fff3d2}.gxbt.bt3d.off{opacity:.45}.gxbt.bt3d{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;white-space:nowrap}.gxbt.bt3d i{font-style:normal;color:#ffe08a}.gxbt.bt3d small{font-size:11px;font-weight:600;opacity:.9}.gxbt.bt3d{flex:none}@media (max-width:700px){.opr:has(.bt3d){grid-template-areas:"l l l" "t p p" "o o o" "b b b"}.opr:has(.bt3d) .opbt{justify-content:stretch}.opr:has(.bt3d) .opbt .gxbt{flex:1 1 auto}}@media (max-width:900px) and (min-width:701px){.opr:has(.bt3d) .opbt{display:grid;grid-template-columns:1fr auto}.opr .bt3d{grid-column:1/-1;font-size:12px;padding-left:4px;padding-right:4px}.opr:has(.bt3d) .opbt{width:112px}.opr:has(.bt3d) .opbt .gxbt{padding-left:6px;padding-right:6px}}.btr{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}</style>');
 window.btSettle=btSettle;window.BT=BT;window.BE=BE;window.beNow=beNow;
-/* 이 줄보다 먼저 돈 작전참모가 나가 있는 곳을 시작했으면 되돌림 */
+/* 이 줄보다 먼저 돈 본부 작전가 나가 있는 곳을 시작했으면 되돌림 */
 for(const k in btT)if(btLock(k)&&OP.L[k]&&OP.L[k].on){OP.L[k].on=0;OP.L[k].t0=0;btT[k].re=1;opSave();btSave();}
 btSettle();opTick();render();
 /* 뒤로 가기로 돌아온 화면(페이지가 통째로 되살아남)은 새로 읽음 */
